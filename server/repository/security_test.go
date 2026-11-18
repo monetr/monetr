@@ -23,7 +23,7 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		result, _, err := repo.Login(t.Context(), login.Email, password)
 		assert.NoError(t, err, "must not return an error for valid credentials")
@@ -36,7 +36,7 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		email := strings.ToUpper(login.Email)
 
@@ -50,7 +50,7 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 		t.Parallel()
 
 		clock := clock.NewMock()
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 		email := testutils.GetUniqueEmail(t)
 		password := gofakeit.Lexify("????????")
 
@@ -65,7 +65,7 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
-		repo := repository.NewSecurityRepository(testutils.GetBadPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetBadPgDatabase(t), clock, nil)
 
 		result, _, err := repo.Login(t.Context(), login.Email, password)
 		assert.EqualError(t, err, "failed to verify credentials: forcing a bad connection")
@@ -85,7 +85,7 @@ func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
 
 		assert.NotEqual(t, password, newPassword, "passwords must be different")
 
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		{ // Make sure that we can authenticate with the initial hashed password.
 			result, _, err := repo.Login(t.Context(), login.Email, password)
@@ -124,7 +124,7 @@ func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
 		newPassword := gofakeit.Lexify("?????????????")
 		assert.NotEqual(t, password, newPassword, "new password cannot match the current password")
 
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		{ // Make sure that we can authenticate with the initial hashed password.
 			result, _, err := repo.Login(t.Context(), login.Email, password)
@@ -158,7 +158,7 @@ func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
 		t.Parallel()
 
 		clock := clock.NewMock()
-		repo := repository.NewSecurityRepository(testutils.GetBadPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetBadPgDatabase(t), clock, nil)
 		bogusPassword := gofakeit.Lexify("?????????????")
 		newPassword := gofakeit.Lexify("?????????????")
 
@@ -179,7 +179,7 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 		assert.Empty(t, login.TOTPRecoveryCodes, "login should have no TOTP recovery codes")
 		assert.Nil(t, login.TOTPEnabledAt, "login should have a nil TOTP enabled at")
 
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		ctx, cancel := context.WithTimeout(t.Context(), 1*time.Second)
 		defer cancel()
@@ -199,7 +199,7 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 
 		clock := clock.NewMock()
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		ctx1, cancel1 := context.WithTimeout(t.Context(), 1*time.Second)
 		defer cancel1()
@@ -225,7 +225,7 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 
 		clock := clock.NewMock()
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
-		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
+		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock, nil)
 
 		{ // Initially setup the TOTP stuff.
 			ctx, cancel := context.WithTimeout(t.Context(), 1*time.Second)
