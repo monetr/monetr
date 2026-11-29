@@ -2,6 +2,7 @@ package encryption
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
 	"log/slog"
 	"math"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/monetr/monetr/server/certs"
 	"github.com/monetr/monetr/server/config"
+	"github.com/monetr/monetr/server/crumbs"
 	"github.com/monetr/monetr/server/logging"
 	"github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/round"
@@ -22,9 +24,9 @@ import (
 )
 
 type openBaoWrapper struct {
-	log    *slog.Logger
-	client *OpenBaoTransit
-	keyId  string
+	log   *slog.Logger
+	bao   *OpenBaoTransit
+	keyId string
 }
 
 func newOpenBaoWrapper(
@@ -38,9 +40,9 @@ func newOpenBaoWrapper(
 	}
 
 	return &openBaoWrapper{
-		log:    log,
-		client: client,
-		keyId:  config.KeyID,
+		log:   log,
+		bao:   client,
+		keyId: config.KeyID,
 	}, nil
 }
 
@@ -56,7 +58,32 @@ func (o *openBaoWrapper) Wrap(
 	ctx context.Context,
 	rootKey, aad []byte,
 ) (models.RootKeyWrapper, error) {
-	return models.RootKeyWrapper{}, errors.New("wrapping root keys with OpenBao is not implemented yet")
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+
+	result, err := o.bao.Write(
+		span.Context(),
+		fmt.Sprintf("transit/encrypt/%s", o.keyId),
+		map[string]any{
+			"plaintext":       base64.StdEncoding.EncodeToString(rootKey),
+			"associated_data": base64.StdEncoding.EncodeToString(aad),
+		},
+	)
+	if err != nil {
+		o.log.ErrorContext(span.Context(),
+			"failed to wrap root key using openbao",
+			"keyId", o.keyId,
+			"err", err,
+		)
+		return models.RootKeyWrapper{}, errors.Wrap(err, "openbao failed to wrap root key")
+	}
+
+	wrapped := result.Data["ciphertext"].(string)
+	return models.RootKeyWrapper{
+		Kind:      models.RootKeyKindOpenBao,
+		Reference: o.keyId,
+		Data:      models.EncryptionEncoding.EncodeToString([]byte(wrapped)),
+	}, nil
 }
 
 func (o *openBaoWrapper) Unwrap(ctx context.Context, w models.RootKeyWrapper, aad []byte) ([]byte, error) {
@@ -330,6 +357,37 @@ func (o *OpenBaoTransit) authenticate(ctx context.Context) error {
 	log.Log(ctx, logging.LevelTrace, "successfully authenticated to openbao")
 
 	return nil
+}
+
+func (o *OpenBaoTransit) Write(
+	ctx context.Context,
+	key string,
+	value map[string]any,
+) (*openbao.Secret, error) {
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+	span.Data = map[string]any{
+		"key": key,
+	}
+
+	log := o.log.With("key", key, "action", "write")
+	log.Log(span.Context(), logging.LevelTrace,
+		"handling secret with openbao",
+	)
+	secret, err := o.client.Logical().WriteWithContext(
+		span.Context(),
+		key,
+		value,
+	)
+	if err != nil {
+		log.ErrorContext(span.Context(),
+			"failed to write secret to openbao",
+			"err", err,
+		)
+		return nil, errors.Wrap(err, "failed to write secret")
+	}
+
+	return secret, nil
 }
 
 func (o *OpenBaoTransit) Close(ctx context.Context) error {
