@@ -9,7 +9,11 @@ import (
 )
 
 func TestRunMigrations(t *testing.T) {
+	t.Parallel()
+
 	t.Run("clean database", func(t *testing.T) {
+		t.Parallel()
+
 		db := newCleanDatabase(t)
 		log := testlog.GetLog(t)
 
@@ -23,6 +27,8 @@ func TestRunMigrations(t *testing.T) {
 	})
 
 	t.Run("failure is returned", func(t *testing.T) {
+		t.Parallel()
+
 		db := connectTestDatabase(testPgOptions(t)...)
 		require.NoError(t, db.Close())
 		log := testlog.GetLog(t)

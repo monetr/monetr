@@ -15,8 +15,12 @@ import (
 )
 
 func TestFourierImplementation(t *testing.T) {
+	t.Parallel()
+
 	// Based on: https://github.com/gonum/gonum/blob/1ca563a018b641e805317f1ac9ae0d37b32d162c/dsp/fourier/fourier_test.go#L65-L68
 	t.Run("known #1", func(t *testing.T) {
+		t.Parallel()
+
 		input := []float64{
 			1, 0, 1, 0, 1, 0, 1, 0,
 		}
@@ -35,6 +39,8 @@ func TestFourierImplementation(t *testing.T) {
 	})
 
 	t.Run("parsevals theorem", func(t *testing.T) {
+		t.Parallel()
+
 		sineWave := func(length int, freq float64, sampleRate float64) []float64 {
 			signal := make([]float64, length)
 			for i := 0; i < length; i++ {
@@ -96,6 +102,8 @@ func TestFourierImplementation(t *testing.T) {
 // the time series has had its length adjusted for the minimum size of data. It
 // could also just always adjust to a set data length such as 2048.
 func TestFFTEvenDistribution(t *testing.T) {
+	t.Parallel()
+
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1")
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1")
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
@@ -203,6 +211,8 @@ func TestFFTEvenDistribution(t *testing.T) {
 }
 
 func TestFFTReverse(t *testing.T) {
+	t.Parallel()
+
 	rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1")
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1")
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
@@ -416,6 +426,8 @@ func IsolateFrequencyComponent(result []complex128, index int) []complex128 {
 }
 
 func TestFFTRoundTrip(t *testing.T) {
+	t.Parallel()
+
 	sineWave := func(length int, freq float64, sampleRate float64) []float64 {
 		signal := make([]float64, length)
 		for i := 0; i < length; i++ {

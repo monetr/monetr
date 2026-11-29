@@ -8,6 +8,8 @@ import (
 )
 
 func TestUnique_Strings(t *testing.T) {
+	t.Parallel()
+
 	rule := validators.Unique[string]()
 	cases := []struct {
 		name    string
@@ -60,6 +62,8 @@ func TestUnique_Strings(t *testing.T) {
 }
 
 func TestUnique_Ints(t *testing.T) {
+	t.Parallel()
+
 	rule := validators.Unique[int]()
 
 	assert.NoError(t, rule.Validate([]int{1, 2, 3}), "unique ints accepted")
@@ -67,6 +71,8 @@ func TestUnique_Ints(t *testing.T) {
 }
 
 func TestUnique_ComparableStruct(t *testing.T) {
+	t.Parallel()
+
 	// Unique works on any `comparable` type, including structs whose fields are
 	// all comparable. This mirrors how it's used against FieldRef in the csv
 	// package: two entries are duplicates only if every field matches.
@@ -96,6 +102,8 @@ func TestUnique_ComparableStruct(t *testing.T) {
 }
 
 func TestUnique_PointerToSlice(t *testing.T) {
+	t.Parallel()
+
 	// Struct field validation can hand the rule a pointer to the slice rather
 	// than the slice itself.
 	rule := validators.Unique[string]()
@@ -110,6 +118,8 @@ func TestUnique_PointerToSlice(t *testing.T) {
 }
 
 func TestUnique_DecodedJSONArray(t *testing.T) {
+	t.Parallel()
+
 	// Schemas validate the raw decoded request body, so arrays arrive as []any
 	// rather than a typed slice.
 	rule := validators.Unique[string]()
@@ -121,6 +131,8 @@ func TestUnique_DecodedJSONArray(t *testing.T) {
 }
 
 func TestUnique_NotASlice(t *testing.T) {
+	t.Parallel()
+
 	// Values that are not a slice of T are left for other rules to reject.
 	rule := validators.Unique[string]()
 

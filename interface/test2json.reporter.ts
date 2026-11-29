@@ -1,4 +1,4 @@
-import type { Reporter, TestResult } from '@rstest/core';
+import type { Reporter, RstestConfig, TestInfo, TestResult } from '@rstest/core';
 
 import path from 'node:path';
 import { createInterface } from 'node:readline';
@@ -17,6 +17,11 @@ const ROOT_SUITE_NAME = 'Rstest:_internal_root_suite';
 // -json, from cmake/scripts/UnifiedTests.cmake) are written out through the same
 // writer. That lets both run in parallel without two processes sharing a pipe,
 // where large events could get split and interleaved mid-line.
+//
+// When filter is set it should be the same pattern rstest was given with -t.
+// rstest still reports every test that pattern excluded as skipped, but Go
+// doesn't report tests excluded by -run at all, so only matching tests and the
+// describe blocks above them are emitted.
 export class Test2JsonReporter implements Reporter {
   flushOutputStreams = false;
 
@@ -28,10 +33,30 @@ export class Test2JsonReporter implements Reporter {
   // the package instead, gotestsum treats output for a finished test as a new
   // test that never completed and fails it.
   private readonly finished = new Set<string>();
+  private readonly filter: RegExp | undefined;
+  // Tests and describe blocks that match the filter, or contain something that
+  // does. Only used when there is a filter.
+  private readonly included = new Set<string>();
 
-  constructor(root: string, forwardStdin: boolean) {
+  constructor(root: string, forwardStdin: boolean, filter: string | undefined) {
     this.root = root;
     this.forwardStdin = forwardStdin;
+    this.filter = filter ? new RegExp(filter) : undefined;
+  }
+
+  private key(pkg: string, test: string): string {
+    return `${pkg}\0${test}`;
+  }
+
+  private isIncluded(pkg: string, test: string): boolean {
+    return !this.filter || this.included.has(this.key(pkg, test));
+  }
+
+  // Mirrors how rstest matches -t: the full name joined with spaces, or with
+  // " > " when the pattern itself contains a ">".
+  private matches(filter: RegExp, parents: Array<string> | undefined, name: string): boolean {
+    const delimiter = filter.source.includes('>') ? ' > ' : ' ';
+    return filter.test([...(parents ?? []), name].join(delimiter));
   }
 
   private pkg(testPath: string): string {
@@ -51,11 +76,17 @@ export class Test2JsonReporter implements Reporter {
       Package: this.pkg(result.testPath),
       ...(isPackage ? {} : { Test: this.name(result.parentNames, result.name) }),
     };
-    if (!isPackage) {
-      this.finished.add(`${base.Package}\0${base.Test}`);
+    if (base.Test !== undefined) {
+      if (!this.isIncluded(base.Package, base.Test)) {
+        return;
+      }
+      this.finished.add(this.key(base.Package, base.Test));
     }
     for (const error of result.errors ?? []) {
-      this.emit({ ...base, Action: 'output', Output: `${error.stack ?? error.message}\n` });
+      // The stack only carries the assertion message, the diff is what shows
+      // what actually differed.
+      const details = [error.stack ?? error.message, error.diff].filter(Boolean).join('\n');
+      this.emit({ ...base, Action: 'output', Output: `${details}\n` });
     }
     this.emit({
       ...base,
@@ -84,11 +115,38 @@ export class Test2JsonReporter implements Reporter {
     this.emit({ Action: 'start', Package: this.pkg(file.testPath) });
   };
 
-  onTestSuiteStart: Reporter['onTestSuiteStart'] = suite => {
-    if (suite.name === ROOT_SUITE_NAME) {
+  onTestFileReady: Reporter['onTestFileReady'] = file => {
+    const filter = this.filter;
+    if (!filter) {
       return;
     }
-    this.emit({ Action: 'run', Package: this.pkg(suite.testPath), Test: this.name(suite.parentNames, suite.name) });
+    const pkg = this.pkg(file.testPath);
+    // Returns whether anything at or below this test matched, so describe
+    // blocks are kept when one of their cases is.
+    const walk = (test: TestInfo): boolean => {
+      let matched = test.type === 'case' && this.matches(filter, test.parentNames, test.name);
+      if (test.type === 'suite') {
+        for (const child of test.tests) {
+          matched = walk(child) || matched;
+        }
+      }
+      if (matched) {
+        this.included.add(this.key(pkg, this.name(test.parentNames, test.name)));
+      }
+      return matched;
+    };
+    for (const test of file.tests) {
+      walk(test);
+    }
+  };
+
+  onTestSuiteStart: Reporter['onTestSuiteStart'] = suite => {
+    const pkg = this.pkg(suite.testPath);
+    const test = this.name(suite.parentNames, suite.name);
+    if (suite.name === ROOT_SUITE_NAME || !this.isIncluded(pkg, test)) {
+      return;
+    }
+    this.emit({ Action: 'run', Package: pkg, Test: test });
   };
 
   onTestSuiteResult: Reporter['onTestSuiteResult'] = result => {
@@ -97,8 +155,13 @@ export class Test2JsonReporter implements Reporter {
     }
   };
 
-  onTestCaseStart: Reporter['onTestCaseStart'] = test => {
-    this.emit({ Action: 'run', Package: this.pkg(test.testPath), Test: this.name(test.parentNames, test.name) });
+  onTestCaseStart: Reporter['onTestCaseStart'] = info => {
+    const pkg = this.pkg(info.testPath);
+    const test = this.name(info.parentNames, info.name);
+    if (!this.isIncluded(pkg, test)) {
+      return;
+    }
+    this.emit({ Action: 'run', Package: pkg, Test: test });
   };
 
   onTestCaseResult: Reporter['onTestCaseResult'] = result => this.finish(result, false);
@@ -108,7 +171,7 @@ export class Test2JsonReporter implements Reporter {
   onUserConsoleLog: Reporter['onUserConsoleLog'] = log => {
     const pkg = this.pkg(log.testPath);
     const test = log.taskName ? this.name(log.taskParentNames, log.taskName) : undefined;
-    const attach = test !== undefined && !this.finished.has(`${pkg}\0${test}`);
+    const attach = test !== undefined && this.isIncluded(pkg, test) && !this.finished.has(this.key(pkg, test));
     this.emit({
       Action: 'output',
       Package: pkg,
@@ -116,4 +179,19 @@ export class Test2JsonReporter implements Reporter {
       Output: log.content.endsWith('\n') ? log.content : `${log.content}\n`,
     });
   };
+}
+
+// Reporters for an rstest config. When TEST2JSON is set this emits Go test2json
+// events on stdout instead of the human readable output, so gotestsum can
+// render these tests alongside the Go tests. TEST2JSON_FORWARD_STDIN also
+// passes through events piped in on stdin, and TEST2JSON_FILTER is the -t
+// pattern rstest was given. See cmake/scripts/UnifiedTests.cmake. root is the
+// repository root, test2json packages are named relative to it.
+export function test2JsonReporters(root: string): RstestConfig['reporters'] {
+  if (process.env.TEST2JSON !== '1') {
+    return ['default'];
+  }
+  return [
+    new Test2JsonReporter(root, process.env.TEST2JSON_FORWARD_STDIN === '1', process.env.TEST2JSON_FILTER || undefined),
+  ];
 }

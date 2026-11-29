@@ -286,6 +286,9 @@ importers:
       '@rsbuild/core':
         specifier: 2.3.3
         version: 2.3.3
+      '@rstest/core':
+        specifier: 0.12.6
+        version: 0.12.6(jsdom@26.1.0(supports-color@9.4.0))
       '@types/hast':
         specifier: 3.0.5
         version: 3.0.5

@@ -10,6 +10,8 @@ import (
 )
 
 func TestTransactionRecurringLinksMigration(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log := testlog.GetLog(t)
 

@@ -10,7 +10,11 @@ import (
 )
 
 func TestPostTransactionImportMapping(t *testing.T) {
+	t.Parallel()
+
 	t.Run("empty mapping returns the full structured validation error", func(t *testing.T) {
+		t.Parallel()
+
 		// An empty mapping triggers every required-field error across every
 		// sub-spec. The response body is asserted as a complete map so that any
 		// drift in the JSON shape (added/removed fields, wrong nesting, lost oneOf
@@ -130,6 +134,8 @@ func TestPostTransactionImportMapping(t *testing.T) {
 	})
 
 	t.Run("valid mapping is accepted", func(t *testing.T) {
+		t.Parallel()
+
 		// A fully consistent mapping satisfies one variant of every union and every
 		// required field, with FieldRef names referencing entries in Headers. The
 		// endpoint does not yet persist or echo the mapping back, so the assertion
@@ -188,6 +194,8 @@ func TestPostTransactionImportMapping(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The mapping endpoints accept API key authentication. A valid API key that
 		// belongs to the same account must be able to create a mapping exactly the
 		// same way a session token can.
@@ -249,6 +257,8 @@ func TestPostTransactionImportMapping(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A well-formed but non-existent API key must be rejected with a 401 before
 		// the request body is ever considered.
 		_, e := NewTestApplication(t)
@@ -272,7 +282,11 @@ func TestPostTransactionImportMapping(t *testing.T) {
 }
 
 func TestGetTransactionImportMappings(t *testing.T) {
+	t.Parallel()
+
 	t.Run("empty list", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -286,6 +300,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("returns mappings ordered most-recent first", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -335,6 +351,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("filters by signature", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -383,6 +401,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("paginates with limit and offset", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -422,6 +442,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("rejects limit above 10", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -435,6 +457,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("rejects limit below 1", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -448,6 +472,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("rejects negative offset", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -461,6 +487,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("isolates by account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		userA, passwordA := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		tokenA := GivenILogin(t, e, userA.Login.Email, passwordA)
@@ -492,6 +520,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Listing mappings accepts API key authentication. A valid API key must see
 		// exactly the mappings that belong to its own account.
 		app, e := NewTestApplication(t)
@@ -529,6 +559,8 @@ func TestGetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A well-formed but non-existent API key must be rejected with a 401.
 		_, e := NewTestApplication(t)
 

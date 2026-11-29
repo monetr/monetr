@@ -8,7 +8,11 @@ import (
 )
 
 func TestLunchFlow_ValidateConfig(t *testing.T) {
+	t.Parallel()
+
 	t.Run("disabled is a no-op", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			Enabled:        false,
 			AllowedApiUrls: []string{"not a valid url"},
@@ -17,6 +21,8 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("no allowed urls is a no-op", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			Enabled: true,
 		}
@@ -24,6 +30,8 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("valid urls are accepted", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			Enabled: true,
 			AllowedApiUrls: []string{
@@ -35,6 +43,8 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("unparseable url is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			Enabled:        true,
 			AllowedApiUrls: []string{"https://lunchflow.app/%zz"},
@@ -43,6 +53,8 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("url with query parameters is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			Enabled:        true,
 			AllowedApiUrls: []string{"https://www.lunchflow.app/api/v1?token=secret"},
@@ -51,6 +63,8 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("invalid url in config", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			Enabled:        true,
 			AllowedApiUrls: []string{"example.com"},
@@ -60,7 +74,11 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 }
 
 func TestLunchFlow_IsAllowedApiUrl(t *testing.T) {
+	t.Parallel()
+
 	t.Run("exact match is allowed", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			AllowedApiUrls: []string{"https://www.lunchflow.app/api/v1"},
 		}
@@ -68,6 +86,8 @@ func TestLunchFlow_IsAllowedApiUrl(t *testing.T) {
 	})
 
 	t.Run("mismatch is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			AllowedApiUrls: []string{"https://www.lunchflow.app/api/v1"},
 		}
@@ -77,12 +97,16 @@ func TestLunchFlow_IsAllowedApiUrl(t *testing.T) {
 	})
 
 	t.Run("empty list rejects everything", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{}
 		assert.False(t, configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"))
 		assert.False(t, configuration.IsAllowedApiUrl(""))
 	})
 
 	t.Run("multiple entries match any of them", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.LunchFlow{
 			AllowedApiUrls: []string{
 				"https://www.lunchflow.app/api/v1",

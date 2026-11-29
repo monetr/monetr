@@ -8,7 +8,11 @@ import (
 )
 
 func TestUnion(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		a := []int{1, 2, 3}
 		b := []int{4, 5}
 
@@ -17,6 +21,8 @@ func TestUnion(t *testing.T) {
 	})
 
 	t.Run("handles duplicates", func(t *testing.T) {
+		t.Parallel()
+
 		a := []int{1, 2, 3, 2}
 		b := []int{3, 4, 1, 5}
 
@@ -25,6 +31,8 @@ func TestUnion(t *testing.T) {
 	})
 
 	t.Run("does not modify inputs", func(t *testing.T) {
+		t.Parallel()
+
 		backing := []int{1, 2, 3, 99}
 		a := backing[:3]
 		b := []int{4}
@@ -34,6 +42,8 @@ func TestUnion(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.Union([]int{}, []int{})
 		assert.Empty(t, result)
 	})

@@ -36,11 +36,15 @@ func buildSparseVectors(
 }
 
 func TestSparseNeighbors32_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		rng := rand.New(rand.NewSource(1))
 		signatures, norms, offsets, indices, values := buildSparseVectors(rng, 1000, 128)
 		dense := make([]float32, 128)
@@ -67,6 +71,8 @@ func TestSparseNeighbors32_AVX(t *testing.T) {
 	})
 
 	t.Run("every length", func(t *testing.T) {
+		t.Parallel()
+
 		// The signature pass and the dot product pass both have their own
 		// leftovers, so walk the lengths around them
 		for test := range 41 {
@@ -94,6 +100,8 @@ func TestSparseNeighbors32_AVX(t *testing.T) {
 	})
 
 	t.Run("nothing in common", func(t *testing.T) {
+		t.Parallel()
+
 		rng := rand.New(rand.NewSource(2))
 		signatures, norms, offsets, indices, values := buildSparseVectors(rng, 100, 128)
 		dense := make([]float32, 128)
@@ -105,6 +113,8 @@ func TestSparseNeighbors32_AVX(t *testing.T) {
 	})
 
 	t.Run("doesnt write past output", func(t *testing.T) {
+		t.Parallel()
+
 		// Every block stores all 4 lanes even when only some of them are
 		// candidates. Every vector here is a candidate, so the last block is the
 		// one that would go past the end if anything did
@@ -124,11 +134,15 @@ func TestSparseNeighbors32_AVX(t *testing.T) {
 }
 
 func TestSparseNeighbors32_AVX512VL(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512VL() {
 		t.Skip("host does not support AVX512VL")
 	}
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		rng := rand.New(rand.NewSource(1))
 		signatures, norms, offsets, indices, values := buildSparseVectors(rng, 1000, 128)
 		dense := make([]float32, 128)
@@ -155,6 +169,8 @@ func TestSparseNeighbors32_AVX512VL(t *testing.T) {
 	})
 
 	t.Run("every length", func(t *testing.T) {
+		t.Parallel()
+
 		// The signature pass does blocks of 8 and then 1 at a time, so walk the
 		// lengths around a few blocks
 		for test := range 41 {
@@ -182,6 +198,8 @@ func TestSparseNeighbors32_AVX512VL(t *testing.T) {
 	})
 
 	t.Run("nothing in common", func(t *testing.T) {
+		t.Parallel()
+
 		rng := rand.New(rand.NewSource(2))
 		signatures, norms, offsets, indices, values := buildSparseVectors(rng, 100, 128)
 		dense := make([]float32, 128)
@@ -193,6 +211,8 @@ func TestSparseNeighbors32_AVX512VL(t *testing.T) {
 	})
 
 	t.Run("doesnt write past output", func(t *testing.T) {
+		t.Parallel()
+
 		// Every block stores all 8 lanes even when only some of them are
 		// candidates. Every vector here is a candidate, so the last block is the
 		// one that would go past the end if anything did
@@ -212,11 +232,15 @@ func TestSparseNeighbors32_AVX512VL(t *testing.T) {
 }
 
 func TestSparseNeighbors32_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512() {
 		t.Skip("host does not support AVX512")
 	}
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		rng := rand.New(rand.NewSource(1))
 		signatures, norms, offsets, indices, values := buildSparseVectors(rng, 1000, 128)
 		dense := make([]float32, 128)
@@ -243,6 +267,8 @@ func TestSparseNeighbors32_AVX512(t *testing.T) {
 	})
 
 	t.Run("every length", func(t *testing.T) {
+		t.Parallel()
+
 		// The signature pass does blocks of 16 and then 1 at a time, so walk the
 		// lengths around a few blocks
 		for test := range 41 {
@@ -270,6 +296,8 @@ func TestSparseNeighbors32_AVX512(t *testing.T) {
 	})
 
 	t.Run("nothing in common", func(t *testing.T) {
+		t.Parallel()
+
 		rng := rand.New(rand.NewSource(2))
 		signatures, norms, offsets, indices, values := buildSparseVectors(rng, 100, 128)
 		dense := make([]float32, 128)
@@ -281,6 +309,8 @@ func TestSparseNeighbors32_AVX512(t *testing.T) {
 	})
 
 	t.Run("doesnt write past output", func(t *testing.T) {
+		t.Parallel()
+
 		// Every block stores all 16 lanes even when only some of them are
 		// candidates. Every vector here is a candidate, so the last block is the
 		// one that would go past the end if anything did

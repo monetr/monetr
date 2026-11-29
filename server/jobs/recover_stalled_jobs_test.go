@@ -15,7 +15,11 @@ import (
 )
 
 func TestRecoverStalledJobsCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no stalled jobs", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -34,6 +38,8 @@ func TestRecoverStalledJobsCron(t *testing.T) {
 	})
 
 	t.Run("recovers stalled job with retries remaining", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -71,6 +77,8 @@ func TestRecoverStalledJobsCron(t *testing.T) {
 	})
 
 	t.Run("marks stalled job as failed when attempts exhausted", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -107,6 +115,8 @@ func TestRecoverStalledJobsCron(t *testing.T) {
 	})
 
 	t.Run("does not touch jobs within the threshold", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -145,6 +155,8 @@ func TestRecoverStalledJobsCron(t *testing.T) {
 	})
 
 	t.Run("handles mixed stalled jobs", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()

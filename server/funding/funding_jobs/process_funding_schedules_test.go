@@ -19,7 +19,11 @@ import (
 )
 
 func TestProcessFundingSchedulesCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no funding schedules to process", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -53,6 +57,8 @@ func TestProcessFundingSchedulesCron(t *testing.T) {
 	})
 
 	t.Run("enqueues funding schedules that are due", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -118,6 +124,8 @@ func TestProcessFundingSchedulesCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -177,7 +185,11 @@ func TestProcessFundingSchedulesCron(t *testing.T) {
 }
 
 func TestProcessFundingSchedule(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path with spending", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -256,6 +268,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("no spending objects for funding schedule", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -313,6 +327,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("paused spending is skipped", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -392,6 +408,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("spending already at target amount is skipped", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -470,6 +488,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("late expense at target amount still receives contribution", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -581,6 +601,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("funding schedule not yet due is skipped", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -660,6 +682,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("goal spending type uses progress amount", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -738,6 +762,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("goal spending type receives contribution", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -814,6 +840,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("past due goal still receives contribution", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -890,6 +918,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("multiple funding schedules for same bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1005,6 +1035,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("auto creates deposit transaction on manual link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1085,6 +1117,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("does not auto create deposit on non-manual link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1156,6 +1190,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("does not auto create deposit when estimated deposit is nil", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1226,6 +1262,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("does not auto create deposit when flag is off", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1297,6 +1335,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("auto creates expense transaction on manual link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1418,6 +1458,8 @@ func TestProcessFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("does not auto create expense transaction before its due date", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

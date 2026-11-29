@@ -206,7 +206,11 @@ func serverHandshake(
 }
 
 func TestFileSource(t *testing.T) {
+	t.Parallel()
+
 	t.Run("verifies server against ca", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		_, _, server := ca.issue(t, "postgres.monetr.local")
@@ -224,6 +228,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("rejects server from another ca", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		other := newTestAuthority(t)
@@ -242,6 +248,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("rejects server with wrong hostname", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		_, _, server := ca.issue(t, "evil.monetr.local")
@@ -259,6 +267,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("insecure skip verify", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		other := newTestAuthority(t)
@@ -278,6 +288,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("presents client certificate", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		_, _, server := ca.issue(t, "postgres.monetr.local")
@@ -304,6 +316,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("missing files", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		source, err := NewFileSource(testlog.GetLog(t), Options{
 			CACertificatePath: filepath.Join(directory, "ca.crt"),
@@ -314,6 +328,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("certificate without key", func(t *testing.T) {
+		t.Parallel()
+
 		source, err := NewFileSource(testlog.GetLog(t), Options{
 			CertificatePath: "/tmp/tls.crt",
 		})
@@ -322,6 +338,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("reload swaps certificates on the same config", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		oldCA := newTestAuthority(t)
 		newCA := newTestAuthority(t)
@@ -347,6 +365,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("failed reload keeps previous certificates", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		_, _, server := ca.issue(t, "postgres.monetr.local")
@@ -367,6 +387,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("watches for changes", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		_, _, server := ca.issue(t, "postgres.monetr.local")
@@ -409,6 +431,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("polls for changes", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		oldCA := newTestAuthority(t)
 		newCA := newTestAuthority(t)
@@ -437,6 +461,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("serves certificate", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		serverCert, serverKey, _ := ca.issue(t, "my.monetr.local")
@@ -458,6 +484,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("requires client certificate when ca is provided", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		serverCert, serverKey, _ := ca.issue(t, "my.monetr.local")
@@ -486,6 +514,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("rejects client certificate from another ca", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		other := newTestAuthority(t)
@@ -510,6 +540,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("does not require client certificate without ca", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		serverCert, serverKey, _ := ca.issue(t, "my.monetr.local")
@@ -534,6 +566,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("trusts rotated client ca", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		serverCA := newTestAuthority(t)
 		oldCA := newTestAuthority(t)
@@ -567,6 +601,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("server without certificate", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		writeFile(t, filepath.Join(directory, "ca.crt"), ca.pem)
@@ -582,6 +618,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("serves rotated certificate", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		oldCA := newTestAuthority(t)
 		newCA := newTestAuthority(t)
@@ -624,6 +662,8 @@ func TestFileSource(t *testing.T) {
 	})
 
 	t.Run("stop without start", func(t *testing.T) {
+		t.Parallel()
+
 		directory := t.TempDir()
 		ca := newTestAuthority(t)
 		writeFile(t, filepath.Join(directory, "ca.crt"), ca.pem)

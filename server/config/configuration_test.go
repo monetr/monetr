@@ -61,6 +61,8 @@ email:
 }
 
 func TestLoadConfigurationEx(t *testing.T) {
+	t.Parallel()
+
 	// When we added the Set decode hook we had to pass viper.DecodeHook, which
 	// completely replaces viper's defaults. These tests are just a sanity check
 	// that the rest of the config still loads like it always did, in particular
@@ -68,6 +70,8 @@ func TestLoadConfigurationEx(t *testing.T) {
 	// we spelled them out by hand. This is NOT trying to cover the whole config,
 	// just one of each interesting kind of value.
 	t.Run("a bool loads", func(t *testing.T) {
+		t.Parallel()
+
 		v := viper.New()
 		v.SetConfigType("yaml")
 		require.NoError(t, v.ReadConfig(strings.NewReader("allowSignUp: true\n")), "must be able to read the yaml")
@@ -77,6 +81,8 @@ func TestLoadConfigurationEx(t *testing.T) {
 	})
 
 	t.Run("an integer loads", func(t *testing.T) {
+		t.Parallel()
+
 		yamlData := `
 postgreSql:
   port: 6000
@@ -90,6 +96,8 @@ postgreSql:
 	})
 
 	t.Run("a string loads", func(t *testing.T) {
+		t.Parallel()
+
 		v := viper.New()
 		v.SetConfigType("yaml")
 		require.NoError(t, v.ReadConfig(strings.NewReader("environment: production\n")), "must be able to read the yaml")
@@ -99,6 +107,8 @@ postgreSql:
 	})
 
 	t.Run("a float loads", func(t *testing.T) {
+		t.Parallel()
+
 		yamlData := `
 sentry:
   sampleRate: 0.25
@@ -112,6 +122,8 @@ sentry:
 	})
 
 	t.Run("a duration loads", func(t *testing.T) {
+		t.Parallel()
+
 		// Durations come in through viper's StringToTimeDurationHookFunc, one of
 		// the defaults we had to re-add by hand, so this guards against us having
 		// dropped it.
@@ -128,6 +140,8 @@ proofOfWork:
 	})
 
 	t.Run("a string slice loads", func(t *testing.T) {
+		t.Parallel()
+
 		// Slices come in through StringToSliceHookFunc, the other default we had
 		// to re-add, so this is the matching regression guard for it.
 		yamlData := `

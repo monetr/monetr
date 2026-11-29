@@ -13,7 +13,11 @@ import (
 )
 
 func TestGetRecurringTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -33,6 +37,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("pagination", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -77,6 +83,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("ended ones come last", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -99,6 +107,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("invalid limit", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -116,6 +126,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("filter by direction and ended", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -142,6 +154,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("invalid direction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -159,6 +173,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("invalid ended", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -176,6 +192,8 @@ func TestGetRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("cant get someone elses recurring", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		otherUser, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		otherLink := fixtures.GivenIHaveAManualLink(t, app.Clock, otherUser)
@@ -196,7 +214,11 @@ func TestGetRecurringTransactions(t *testing.T) {
 }
 
 func TestGetRecurringTransaction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -220,6 +242,8 @@ func TestGetRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("with an api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -239,6 +263,8 @@ func TestGetRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -255,6 +281,8 @@ func TestGetRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("cant read someone elses recurring", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var bank BankAccount
@@ -279,6 +307,8 @@ func TestGetRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid bank account id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -294,6 +324,8 @@ func TestGetRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid recurring transaction id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -311,6 +343,8 @@ func TestGetRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/recurring/{transactionRecurringId}").
@@ -324,7 +358,11 @@ func TestGetRecurringTransaction(t *testing.T) {
 }
 
 func TestPatchRecurringTransaction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("links an expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -370,6 +408,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("links a funding schedule", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -401,6 +441,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("with an api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -425,6 +467,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("clears the link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -454,6 +498,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("clearing the link turns off auto assign", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -485,6 +531,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("change the linked expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -511,6 +559,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("clears auto matched", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -552,6 +602,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("same expense keeps auto matched", func(t *testing.T) {
+		t.Parallel()
+
 		// The spending ID is a pointer, sending the same expense back gives us a
 		// different pointer to the same value. That should not count as the user
 		// changing the expense.
@@ -587,6 +639,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("turns on auto assign", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -616,6 +670,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("auto assign without an expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -640,6 +696,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("auto assign on a credit", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -668,6 +726,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("expense already linked", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -697,6 +757,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("expense on a credit", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -722,6 +784,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("funding schedule on a debit", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -744,6 +808,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("cant link a goal", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -767,6 +833,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("expense does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -788,6 +856,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("expense from another bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -812,6 +882,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("funding schedule from another bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -837,6 +909,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("rejects other fields", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -861,6 +935,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("deleting expense clears link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -894,6 +970,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("deleting expense turns off auto assign", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -928,6 +1006,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("undelete a recurring transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -972,6 +1052,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("cant set deleted at", func(t *testing.T) {
+		t.Parallel()
+
 		// Deleting has to go through the DELETE endpoint, the patch can only clear
 		// the deleted at.
 		app, e := NewTestApplication(t)
@@ -999,6 +1081,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("cant patch someone elses recurring", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var bank BankAccount
@@ -1033,6 +1117,8 @@ func TestPatchRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/recurring/{transactionRecurringId}").
@@ -1049,7 +1135,11 @@ func TestPatchRecurringTransaction(t *testing.T) {
 }
 
 func TestDeleteRecurringTransaction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1083,6 +1173,8 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("clears the expense link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1127,6 +1219,8 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("clears the funding schedule link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1152,6 +1246,8 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("already deleted", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1172,6 +1268,8 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("cant delete someone elses recurring", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var bank BankAccount

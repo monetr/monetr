@@ -46,7 +46,11 @@ func NewTestCacheWithRedis(t *testing.T) (cache.Cache, *miniredis.Miniredis) {
 }
 
 func TestRedisCache_Set(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 
 		err := memoryCache.Set(t.Context(), "test:data", TestValue)
@@ -54,6 +58,8 @@ func TestRedisCache_Set(t *testing.T) {
 	})
 
 	t.Run("nil value", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 
 		err := memoryCache.Set(t.Context(), "test:data", nil)
@@ -61,6 +67,8 @@ func TestRedisCache_Set(t *testing.T) {
 	})
 
 	t.Run("no key", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 
 		err := memoryCache.Set(t.Context(), "", TestValue)
@@ -73,9 +81,13 @@ func TestRedisCache_Set(t *testing.T) {
 // means the key exists (the proof of work replay marker especially) then reads
 // back a missing key and blames the caller for it.
 func TestRedisCache_WritesSurfaceErrors(t *testing.T) {
+	t.Parallel()
+
 	const redisIsUnhappy = "LOADING Redis is loading the dataset in memory"
 
 	t.Run("set", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		miniRedis.SetError(redisIsUnhappy)
 
@@ -91,6 +103,8 @@ func TestRedisCache_WritesSurfaceErrors(t *testing.T) {
 	})
 
 	t.Run("set ttl", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		miniRedis.SetError(redisIsUnhappy)
 
@@ -99,6 +113,8 @@ func TestRedisCache_WritesSurfaceErrors(t *testing.T) {
 	})
 
 	t.Run("delete", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		miniRedis.SetError(redisIsUnhappy)
 
@@ -108,7 +124,11 @@ func TestRedisCache_WritesSurfaceErrors(t *testing.T) {
 }
 
 func TestRedisCache_CompareAndSwap(t *testing.T) {
+	t.Parallel()
+
 	t.Run("swaps when the current value matches", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 		ctx := t.Context()
 
@@ -127,6 +147,8 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("does not swap when the current value does not match", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 		ctx := t.Context()
 
@@ -141,6 +163,8 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("does not swap when the key is absent", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 		ctx := t.Context()
 
@@ -157,6 +181,8 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache := NewTestCache(t)
 
 		_, err := memoryCache.CompareAndSwap(t.Context(), "", []byte("unused"), []byte("consumed"), time.Minute)
@@ -167,6 +193,8 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 	// against miniredis. miniredis runs our EVAL script the same way real redis
 	// does, including the SET options (KEEPTTL and PX) we use inside the script.
 	t.Run("keeps the existing TTL when ttl is zero", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		ctx := t.Context()
 
@@ -184,6 +212,8 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("refreshes the TTL when one is provided", func(t *testing.T) {
+		t.Parallel()
+
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		ctx := t.Context()
 

@@ -21,7 +21,11 @@ import (
 )
 
 func TestReconcileSubscriptionCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("detect stale subscription", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -79,6 +83,8 @@ func TestReconcileSubscriptionCron(t *testing.T) {
 	})
 
 	t.Run("billing not enabled", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -110,6 +116,8 @@ func TestReconcileSubscriptionCron(t *testing.T) {
 	})
 
 	t.Run("no stale subscriptions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -161,6 +169,8 @@ func TestReconcileSubscriptionCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

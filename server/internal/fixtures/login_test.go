@@ -9,6 +9,8 @@ import (
 )
 
 func TestGivenIHaveLogin(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	login, password := GivenIHaveLogin(t, clock)
 	assert.NotEmpty(t, password, "password cannot be empty")
@@ -16,6 +18,8 @@ func TestGivenIHaveLogin(t *testing.T) {
 }
 
 func TestGivenIHaveABasicAccount(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	user, password := GivenIHaveABasicAccount(t, clock)
 	assert.NotEmpty(t, password, "password cannot be empty")
@@ -33,6 +37,8 @@ func TestGivenIHaveABasicAccount(t *testing.T) {
 }
 
 func TestGivenIHaveTOTPForLogin(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	login, _ := GivenIHaveLogin(t, clock)
 	assert.NotZero(t, login.LoginId, "login must have been created")

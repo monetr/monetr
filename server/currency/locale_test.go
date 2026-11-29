@@ -9,31 +9,43 @@ import (
 )
 
 func TestParseLocale(t *testing.T) {
+	t.Parallel()
+
 	t.Run("bcp 47", func(t *testing.T) {
+		t.Parallel()
+
 		tag, err := currency.ParseLocale("en-US")
 		assert.NoError(t, err, "should parse a regular locale")
 		assert.Equal(t, "en-US", tag.String())
 	})
 
 	t.Run("posix", func(t *testing.T) {
+		t.Parallel()
+
 		tag, err := currency.ParseLocale("en_US")
 		assert.NoError(t, err, "should parse a posix locale")
 		assert.Equal(t, "en-US", tag.String())
 	})
 
 	t.Run("posix with encoding", func(t *testing.T) {
+		t.Parallel()
+
 		tag, err := currency.ParseLocale("de_CH.UTF-8")
 		assert.NoError(t, err, "should strip the encoding off")
 		assert.Equal(t, "de-CH", tag.String())
 	})
 
 	t.Run("posix with modifier", func(t *testing.T) {
+		t.Parallel()
+
 		tag, err := currency.ParseLocale("de_DE@euro")
 		assert.NoError(t, err, "should strip the modifier off")
 		assert.Equal(t, "de-DE", tag.String())
 	})
 
 	t.Run("unicode extension", func(t *testing.T) {
+		t.Parallel()
+
 		// The browser can give us this from Intl, the extension should be kept but
 		// not mistaken for anything else
 		tag, err := currency.ParseLocale("en-u-nu-latn")
@@ -42,18 +54,26 @@ func TestParseLocale(t *testing.T) {
 	})
 
 	t.Run("blank", func(t *testing.T) {
+		t.Parallel()
+
 		_, err := currency.ParseLocale("  ")
 		assert.EqualError(t, err, "locale cannot be blank")
 	})
 
 	t.Run("garbage", func(t *testing.T) {
+		t.Parallel()
+
 		_, err := currency.ParseLocale("!!")
 		assert.Error(t, err, "should not parse garbage")
 	})
 }
 
 func TestGetCurrencyForLocale(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a region", func(t *testing.T) {
+		t.Parallel()
+
 		cases := map[string]string{
 			"en_US":       "USD",
 			"en_US.UTF-8": "USD",
@@ -70,6 +90,8 @@ func TestGetCurrencyForLocale(t *testing.T) {
 	})
 
 	t.Run("language only", func(t *testing.T) {
+		t.Parallel()
+
 		cases := map[string]string{
 			"en": "USD",
 			"ja": "JPY",
@@ -84,6 +106,8 @@ func TestGetCurrencyForLocale(t *testing.T) {
 	})
 
 	t.Run("script changes the region", func(t *testing.T) {
+		t.Parallel()
+
 		// zh on its own is China, but traditional chinese is Taiwan
 		code, err := currency.GetCurrencyForLocale("zh-Hant")
 		assert.NoError(t, err)
@@ -95,6 +119,8 @@ func TestGetCurrencyForLocale(t *testing.T) {
 	})
 
 	t.Run("unicode extension is not a region", func(t *testing.T) {
+		t.Parallel()
+
 		// nu is also the region code for Niue, this used to return NZD
 		code, err := currency.GetCurrencyForLocale("en-u-nu-latn")
 		assert.NoError(t, err)
@@ -102,6 +128,8 @@ func TestGetCurrencyForLocale(t *testing.T) {
 	})
 
 	t.Run("region without a currency", func(t *testing.T) {
+		t.Parallel()
+
 		// 419 is Latin America which isn't a single country
 		code, err := currency.GetCurrencyForLocale("es-419")
 		assert.EqualError(t, err, "no currency found for locale [es-419] region [419]")
@@ -109,6 +137,8 @@ func TestGetCurrencyForLocale(t *testing.T) {
 	})
 
 	t.Run("macro region without a currency", func(t *testing.T) {
+		t.Parallel()
+
 		// 150 is Europe, which isn't a single country either
 		code, err := currency.GetCurrencyForLocale("en-150")
 		assert.EqualError(t, err, "no currency found for locale [en-150] region [150]")
@@ -116,12 +146,16 @@ func TestGetCurrencyForLocale(t *testing.T) {
 	})
 
 	t.Run("unknown language", func(t *testing.T) {
+		t.Parallel()
+
 		code, err := currency.GetCurrencyForLocale("xx")
 		assert.Error(t, err)
 		assert.Empty(t, code)
 	})
 
 	t.Run("blank", func(t *testing.T) {
+		t.Parallel()
+
 		code, err := currency.GetCurrencyForLocale("")
 		assert.EqualError(t, err, "locale cannot be blank")
 		assert.Empty(t, code)
@@ -129,13 +163,19 @@ func TestGetCurrencyForLocale(t *testing.T) {
 }
 
 func TestMatchLocale(t *testing.T) {
+	t.Parallel()
+
 	t.Run("falls back to english", func(t *testing.T) {
+		t.Parallel()
+
 		for _, header := range []string{"", "!!", "*", "xx", "en;q=0"} {
 			assert.Equal(t, "en", currency.MatchLocale(header), "should fall back to en for %q", header)
 		}
 	})
 
 	t.Run("picks the closest locale", func(t *testing.T) {
+		t.Parallel()
+
 		cases := map[string]string{
 			"en-US,en;q=0.9": "en",
 			"de-DE,de;q=0.9": "de",
@@ -151,7 +191,11 @@ func TestMatchLocale(t *testing.T) {
 }
 
 func TestGetCurrency(t *testing.T) {
+	t.Parallel()
+
 	t.Run("english", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.GetCurrency("en", "USD")
 		assert.NoError(t, err)
 		assert.Equal(t, currency.Currency{
@@ -167,6 +211,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("japanese", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.GetCurrency("ja", "JPY")
 		assert.NoError(t, err)
 		assert.Equal(t, currency.Currency{
@@ -182,6 +228,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("inherits from the parent locale", func(t *testing.T) {
+		t.Parallel()
+
 		// zh-Hant-HK doesn't have its own name for USD so it should come from
 		// zh-Hant, not from zh which is simplified chinese
 		result, err := currency.GetCurrency("zh-Hant-HK", "USD")
@@ -190,6 +238,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("script locale does not inherit other scripts", func(t *testing.T) {
+		t.Parallel()
+
 		// az-Cyrl's parent is root and not az, so anything it doesn't have should
 		// fall back to english instead of the latin script names from az
 		result, err := currency.GetCurrency("az-Cyrl", "AMD")
@@ -202,6 +252,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("includes the separators", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.GetCurrency("de", "EUR")
 		assert.NoError(t, err)
 		assert.Equal(t, ",", result.DecimalSeparator)
@@ -214,6 +266,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("unsupported currency", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.GetCurrency("en", "DEM")
 		assert.EqualError(t, err, "currency not supported")
 		assert.Empty(t, result)
@@ -221,7 +275,11 @@ func TestGetCurrency(t *testing.T) {
 }
 
 func TestGetCurrencyList(t *testing.T) {
+	t.Parallel()
+
 	t.Run("has every currency", func(t *testing.T) {
+		t.Parallel()
+
 		codes := currency.GetCurrencies()
 		result := currency.GetCurrencyList("en")
 		assert.Len(t, result, len(codes), "should have every supported currency")
@@ -241,7 +299,11 @@ func TestGetCurrencyList(t *testing.T) {
 }
 
 func TestGetFractionalDigits(t *testing.T) {
+	t.Parallel()
+
 	t.Run("supported currencies", func(t *testing.T) {
+		t.Parallel()
+
 		cases := map[string]int64{
 			"USD": 2,
 			"EUR": 2,
@@ -257,6 +319,8 @@ func TestGetFractionalDigits(t *testing.T) {
 	})
 
 	t.Run("retired currency", func(t *testing.T) {
+		t.Parallel()
+
 		assert.False(t, currency.IsSupportedCurrency("DEM"), "DEM should not be supported")
 		digits, err := currency.GetFractionalDigits("DEM")
 		assert.EqualError(t, err, "currency not supported")
@@ -265,7 +329,11 @@ func TestGetFractionalDigits(t *testing.T) {
 }
 
 func TestGetMinusSign(t *testing.T) {
+	t.Parallel()
+
 	t.Run("minus signs", func(t *testing.T) {
+		t.Parallel()
+
 		cases := map[string]string{
 			"en":    "-",
 			"de":    "-",
@@ -281,7 +349,11 @@ func TestGetMinusSign(t *testing.T) {
 }
 
 func TestGetSeparators(t *testing.T) {
+	t.Parallel()
+
 	t.Run("locale separators", func(t *testing.T) {
+		t.Parallel()
+
 		cases := []struct {
 			locale  string
 			code    string
@@ -304,6 +376,8 @@ func TestGetSeparators(t *testing.T) {
 	})
 
 	t.Run("currency specific separators", func(t *testing.T) {
+		t.Parallel()
+
 		// Cape Verde writes escudos like 1$50
 		decimal, _ := currency.GetSeparators("pt-CV", "CVE")
 		assert.Equal(t, "$", decimal)
@@ -315,7 +389,11 @@ func TestGetSeparators(t *testing.T) {
 }
 
 func TestGetCLDRVersion(t *testing.T) {
+	t.Parallel()
+
 	t.Run("has a version", func(t *testing.T) {
+		t.Parallel()
+
 		assert.NotEmpty(t, currency.GetCLDRVersion())
 	})
 }

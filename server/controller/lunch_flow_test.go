@@ -16,7 +16,11 @@ import (
 )
 
 func TestPostLunchFlowLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/lunch_flow/link").
@@ -35,6 +39,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// This endpoint is part of the billedKeyOrToken route group so an API key
 		// that belongs to the same account should be able to create a Lunch Flow
 		// link exactly like a session token can.
@@ -58,6 +64,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A well formed but bogus API key must be rejected by the authentication
 		// middleware before the request ever reaches the handler.
 		_, e := NewTestApplication(t)
@@ -74,6 +82,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("lunch flow is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.LunchFlow.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -92,6 +102,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("invalid API URL, no protocol", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/lunch_flow/link").
@@ -109,6 +121,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("invalid API URL, query params", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/lunch_flow/link").
@@ -126,6 +140,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("invalid API URL, scheme", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/lunch_flow/link").
@@ -143,6 +159,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("IP address is not in the allowlist", func(t *testing.T) {
+		t.Parallel()
+
 		// A link local IP like the cloud metadata endpoint is exactly the kind of
 		// SSRF target the allowlist is supposed to keep out. The allowlist check
 		// happens in the handler now so it comes back as a plain bad request
@@ -164,6 +182,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("localhost is not in the allowlist", func(t *testing.T) {
+		t.Parallel()
+
 		// Pointing the API URL back at ourselves should never be allowed either.
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -182,6 +202,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("attacker controlled URL is not in the allowlist", func(t *testing.T) {
+		t.Parallel()
+
 		// And a perfectly well formed external URL that just is not one we trust
 		// should be rejected too.
 		_, e := NewTestApplication(t)
@@ -201,6 +223,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("allowlist with multiple entries accepts any", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.LunchFlow.AllowedApiUrls = []string{
 			"https://www.lunchflow.app/api/v1",
@@ -221,6 +245,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/lunch_flow/link").
@@ -238,6 +264,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("empty name", func(t *testing.T) {
+		t.Parallel()
+
 		// The name validation now comes from the shared schemas.Name helper, make
 		// sure it is actually wired up. An empty string trips the Required rule on
 		// that helper which has its own custom message.
@@ -258,6 +286,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("api key with invalid characters", func(t *testing.T) {
+		t.Parallel()
+
 		// The api key has to be letters and numbers only, anything with spaces or
 		// symbols in it should be rejected by the is.UTFLetterNumeric rule.
 		_, e := NewTestApplication(t)
@@ -277,6 +307,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("lunch flow URL is not a string", func(t *testing.T) {
+		t.Parallel()
+
 		// The schema now asserts the URL is actually a string before it tries to
 		// parse it. A caller sending a number should trip the IsString rule rather
 		// than blow up somewhere downstream.
@@ -297,6 +329,8 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("api key is not a string", func(t *testing.T) {
+		t.Parallel()
+
 		// Same idea as the URL, the api key has to be a string and the IsString
 		// rule should catch a non string value.
 		_, e := NewTestApplication(t)
@@ -647,7 +681,11 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 }
 
 func TestGetLunchFlowLinks(t *testing.T) {
+	t.Parallel()
+
 	t.Run("can list lunch flow links", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -698,6 +736,8 @@ func TestGetLunchFlowLinks(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Listing Lunch Flow links should work with an API key that belongs to the
 		// same account that created the links.
 		_, e := NewTestApplication(t)
@@ -726,6 +766,8 @@ func TestGetLunchFlowLinks(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/lunch_flow/link").
 			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
@@ -735,6 +777,8 @@ func TestGetLunchFlowLinks(t *testing.T) {
 	})
 
 	t.Run("no cross user reads", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		{
@@ -764,6 +808,8 @@ func TestGetLunchFlowLinks(t *testing.T) {
 	})
 
 	t.Run("lunch flow is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.LunchFlow.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -778,7 +824,11 @@ func TestGetLunchFlowLinks(t *testing.T) {
 }
 
 func TestPostLunchFlowLinkSync(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		// An active Lunch Flow link that has never been manually synced should kick
 		// off a sync and come back accepted. We dont have any bank accounts on it
 		// so nothing actually gets enqueued, but the endpoint still accepts the
@@ -800,6 +850,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Manually triggering a sync should work with an API key that belongs to the
 		// same account that owns the link. The link has no bank accounts so nothing
 		// is enqueued, but the request is still accepted.
@@ -821,6 +873,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.POST("/api/lunch_flow/link/sync").
 			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
@@ -833,6 +887,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("missing link Id", func(t *testing.T) {
+		t.Parallel()
+
 		// The endpoint used to just bind the body and run with a zero value link
 		// Id, now it validates that a link Id was actually provided.
 		_, e := NewTestApplication(t)
@@ -848,6 +904,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("link Id is not a valid Id", func(t *testing.T) {
+		t.Parallel()
+
 		// A link Id that is present but does not look like one of our IDs should be
 		// rejected by the ValidID rule before we ever go to the database.
 		_, e := NewTestApplication(t)
@@ -865,6 +923,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("link does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		// A well formed link Id that just is not in the database should come back
 		// as a not found rather than blowing up.
 		_, e := NewTestApplication(t)
@@ -884,6 +944,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("cannot sync a non-Lunch Flow link", func(t *testing.T) {
+		t.Parallel()
+
 		// Manual sync only makes sense for Lunch Flow links. Pointing it at a
 		// manual link should be rejected.
 		app, e := NewTestApplication(t)
@@ -903,6 +965,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("deactivated link will not sync", func(t *testing.T) {
+		t.Parallel()
+
 		// A link that the user has deactivated should not be syncable. We flip the
 		// status directly since theres no API to deactivate a link.
 		app, e := NewTestApplication(t)
@@ -925,6 +989,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("cannot sync too recently", func(t *testing.T) {
+		t.Parallel()
+
 		// The first sync sets the last manual sync timestamp, a second one right
 		// after it should be rejected because we only allow a manual sync every 30
 		// minutes. The mock clock does not advance between the two calls so the
@@ -959,6 +1025,8 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 	})
 
 	t.Run("lunch flow is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.LunchFlow.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -976,7 +1044,11 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 }
 
 func TestGetLunchFlowLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Retrieving a single Lunch Flow link should work with an API key that
 		// belongs to the same account that created the link.
 		_, e := NewTestApplication(t)
@@ -1009,6 +1081,8 @@ func TestGetLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/lunch_flow/link/{lunchFlowLinkId}").
 			WithPath("lunchFlowLinkId", "lfx_bogusbogusbogusbogusbo").
@@ -1020,7 +1094,11 @@ func TestGetLunchFlowLink(t *testing.T) {
 }
 
 func TestGetLunchFlowLinkBankAccounts(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Listing the bank accounts for a Lunch Flow link should work with an API
 		// key that belongs to the same account. The freshly created link has no bank
 		// accounts yet so the endpoint returns an empty array, which is still a
@@ -1054,6 +1132,8 @@ func TestGetLunchFlowLinkBankAccounts(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts").
 			WithPath("lunchFlowLinkId", "lfx_bogusbogusbogusbogusbo").
@@ -1065,7 +1145,11 @@ func TestGetLunchFlowLinkBankAccounts(t *testing.T) {
 }
 
 func TestGetLunchFlowLinkSyncProgress(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// This endpoint upgrades the connection to a websocket. A valid API key that
 		// belongs to the same account should be accepted and the handshake should
 		// succeed, which the server signals with a 101 Switching Protocols response
@@ -1091,6 +1175,8 @@ func TestGetLunchFlowLinkSyncProgress(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// An invalid API key must be rejected by the authentication middleware
 		// before the websocket upgrade is ever attempted.
 		_, e := NewTestApplication(t)

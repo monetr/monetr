@@ -1185,7 +1185,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 }
 
 func TestPostSimpleFinLinkSync(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		// An active SimpleFIN link that has never been manually synced should
 		// enqueue exactly one sync for the whole link and come back accepted.
 		app, e := NewTestApplication(t)
@@ -1225,6 +1229,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Manually triggering a sync should work with an API key that belongs to
 		// the same account that owns the link.
 		app, e := NewTestApplication(t)
@@ -1260,6 +1266,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.POST("/api/simplefin/link/sync").
 			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
@@ -1272,6 +1280,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("missing link Id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/simplefin/link/sync").
@@ -1285,6 +1295,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("link Id is not a valid Id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/simplefin/link/sync").
@@ -1300,6 +1312,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("link does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.POST("/api/simplefin/link/sync").
@@ -1314,6 +1328,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("cannot sync a non-SimpleFIN link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1331,6 +1347,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("deactivated link will not sync", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, app.Clock, user)
@@ -1351,6 +1369,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("pending link will not sync", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, app.Clock, user)
@@ -1371,6 +1391,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("error link can be synced", func(t *testing.T) {
+		t.Parallel()
+
 		// A manual sync is how a link in the error status recovers, the cron skips
 		// these so this has to be allowed.
 		app, e := NewTestApplication(t)
@@ -1407,6 +1429,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("cannot sync too recently", func(t *testing.T) {
+		t.Parallel()
+
 		// The first sync sets the last manual sync timestamp, so another one is
 		// rejected until 2 hours have passed on the mock clock.
 		app, e := NewTestApplication(t)
@@ -1468,6 +1492,8 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 	})
 
 	t.Run("simplefin is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.SimpleFin.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -1485,7 +1511,11 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 }
 
 func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// This endpoint upgrades the connection to a websocket. A valid API key that
 		// belongs to the same account should be accepted and the handshake should
 		// succeed, which the server signals with a 101 Switching Protocols response
@@ -1509,6 +1539,8 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// An invalid API key must be rejected by the authentication middleware
 		// before the websocket upgrade is ever attempted.
 		_, e := NewTestApplication(t)
@@ -1521,6 +1553,8 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 	})
 
 	t.Run("non-SimpleFIN link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1536,6 +1570,8 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 	})
 
 	t.Run("link Id is not a valid Id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		response := e.GET("/api/simplefin/link/sync/{linkId}/progress").
@@ -1548,6 +1584,8 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 	})
 
 	t.Run("simplefin is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.SimpleFin.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -1563,7 +1601,11 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 }
 
 func TestGetSimpleFinLinkBankAccounts(t *testing.T) {
+	t.Parallel()
+
 	t.Run("excludes deleted accounts", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, app.Clock, user)
@@ -1586,6 +1628,8 @@ func TestGetSimpleFinLinkBankAccounts(t *testing.T) {
 	})
 
 	t.Run("no cross user reads", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, app.Clock, user)
@@ -1602,6 +1646,8 @@ func TestGetSimpleFinLinkBankAccounts(t *testing.T) {
 	})
 
 	t.Run("simplefin is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.SimpleFin.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)

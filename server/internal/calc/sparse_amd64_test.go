@@ -47,6 +47,8 @@ func buildSparseVector(
 }
 
 func TestSparseDot32Scalar_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
@@ -55,6 +57,8 @@ func TestSparseDot32Scalar_AVX(t *testing.T) {
 	// and even lengths.
 	for _, nnz := range []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 64, 100, 500} {
 		t.Run(fmt.Sprint(nnz), func(t *testing.T) {
+			t.Parallel()
+
 			rng := rand.New(rand.NewSource(int64(nnz)))
 			dense, indices, values := buildSparseVector(rng, 2048, nnz)
 			require.Len(t, indices, nnz, "must have built the requested number of entries")
@@ -81,6 +85,8 @@ func TestSparseDot32Scalar_AVX(t *testing.T) {
 // sparse vector is enough to recover the distance that EuclideanDistance32
 // would have calculated by walking every index of both.
 func TestSparseDot32_MatchesEuclideanDistance32(t *testing.T) {
+	t.Parallel()
+
 	rng := rand.New(rand.NewSource(9))
 	for range 500 {
 		aDense, _, aValues := buildSparseVector(rng, 2048, 1+rng.Intn(12))
@@ -108,6 +114,8 @@ func TestSparseDot32_MatchesEuclideanDistance32(t *testing.T) {
 // prefilter is built on. Two normalized vectors that share no indicies have a
 // dot product of exactly zero, which puts them at a squared distance of ~2.0.
 func TestSparseDot32_ZeroIntersection(t *testing.T) {
+	t.Parallel()
+
 	dense := make([]float32, 64)
 	dense[0], dense[1] = 0.6, 0.8
 

@@ -8,7 +8,11 @@ import (
 )
 
 func TestIntersection(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		a := []int{1, 2, 3, 4, 5}
 		b := []int{2, 4, 1, 8}
 
@@ -17,6 +21,8 @@ func TestIntersection(t *testing.T) {
 	})
 
 	t.Run("handles duplicates", func(t *testing.T) {
+		t.Parallel()
+
 		a := []int{1, 2, 3, 4, 5, 2, 4, 1}
 		b := []int{2, 4, 1, 8, 2, 3}
 

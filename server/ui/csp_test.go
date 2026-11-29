@@ -25,7 +25,11 @@ func resetCSPCache() {
 }
 
 func TestBuildPolicies(t *testing.T) {
+	t.Parallel()
+
 	t.Run("sentry csp endpoint configured wires up reporting directives", func(t *testing.T) {
+		t.Parallel()
+
 		controller := &UIController{
 			configuration: config.Configuration{
 				Sentry: config.Sentry{
@@ -46,6 +50,8 @@ func TestBuildPolicies(t *testing.T) {
 	})
 
 	t.Run("sentry enabled but no csp endpoint omits reporting directives", func(t *testing.T) {
+		t.Parallel()
+
 		controller := &UIController{
 			configuration: config.Configuration{
 				Sentry: config.Sentry{

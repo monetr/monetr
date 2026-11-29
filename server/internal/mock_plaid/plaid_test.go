@@ -8,6 +8,8 @@ import (
 )
 
 func TestPlaidHeaders(t *testing.T) {
+	t.Parallel()
+
 	assert.NotPanics(t, func() {
 		headers := PlaidHeaders(t, nil, nil, http.StatusOK)
 		assert.NotEmpty(t, headers, "headers should not be empty")

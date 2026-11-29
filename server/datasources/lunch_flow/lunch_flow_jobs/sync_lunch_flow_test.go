@@ -687,7 +687,11 @@ func TestSyncLunchFlow(t *testing.T) {
 }
 
 func TestSyncLunchFlowCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no bank accounts to sync", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -724,6 +728,8 @@ func TestSyncLunchFlowCron(t *testing.T) {
 	})
 
 	t.Run("enqueues one job per bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -776,6 +782,8 @@ func TestSyncLunchFlowCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

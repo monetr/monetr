@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@rsbuild/core": "2.3.3",
+    "@rstest/core": "0.12.6",
     "@types/hast": "3.0.5",
     "@types/node": "^24.0.0",
     "@types/react": "19.3.0",

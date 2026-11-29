@@ -24,6 +24,8 @@ func GetTestUnauthenticatedRepository(t *testing.T, clock clock.Clock) repositor
 }
 
 func TestUnauthenticatedRepo_CreateAccount(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	repo := GetTestUnauthenticatedRepository(t, clock)
 	account := models.Account{
@@ -40,7 +42,11 @@ func TestUnauthenticatedRepo_CreateAccount(t *testing.T) {
 }
 
 func TestUnauthenticatedRepo_CreateLogin(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 		email, password := gofakeit.Email(), gofakeit.Password(true, true, true, true, false, 32)
@@ -51,6 +57,8 @@ func TestUnauthenticatedRepo_CreateLogin(t *testing.T) {
 	})
 
 	t.Run("duplicate email", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 		email := gofakeit.Email()
@@ -73,6 +81,8 @@ func TestUnauthenticatedRepo_CreateLogin(t *testing.T) {
 	})
 
 	t.Run("duplicate email different case", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 		email := strings.ToLower(gofakeit.Email())
@@ -96,7 +106,11 @@ func TestUnauthenticatedRepo_CreateLogin(t *testing.T) {
 }
 
 func TestUnauthenticatedRepo_CreateUser(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 		email, password := gofakeit.Email(), gofakeit.Password(true, true, true, true, false, 32)
@@ -130,6 +144,8 @@ func TestUnauthenticatedRepo_CreateUser(t *testing.T) {
 	})
 
 	t.Run("unique login per account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 		email, password := gofakeit.Email(), gofakeit.Password(true, true, true, true, false, 32)
@@ -169,6 +185,8 @@ func TestUnauthenticatedRepo_CreateUser(t *testing.T) {
 	})
 
 	t.Run("unique owner per account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 
@@ -224,6 +242,8 @@ func TestUnauthenticatedRepo_CreateUser(t *testing.T) {
 	})
 
 	t.Run("missing role", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 
@@ -258,7 +278,11 @@ func TestUnauthenticatedRepo_CreateUser(t *testing.T) {
 }
 
 func TestUnauthenticatedRepo_ResetPassword(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
@@ -268,6 +292,8 @@ func TestUnauthenticatedRepo_ResetPassword(t *testing.T) {
 	})
 
 	t.Run("bad login", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := GetTestUnauthenticatedRepository(t, clock)
 
@@ -301,6 +327,8 @@ func seedLogin(t *testing.T, login *models.Login) {
 }
 
 func TestEmailRepositoryBase_SetEmailVerified(t *testing.T) {
+	t.Parallel()
+
 	assertEmailVerified := func(t *testing.T, emailAddress string, verified bool) {
 		db := testutils.GetPgDatabase(t)
 		exists, err := db.NewSelect().
@@ -337,6 +365,8 @@ func TestEmailRepositoryBase_SetEmailVerified(t *testing.T) {
 	})
 
 	t.Run("login with email does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		emailAddress := testutils.GetUniqueEmail(t)
 
@@ -392,7 +422,11 @@ func TestEmailRepositoryBase_SetEmailVerified(t *testing.T) {
 }
 
 func TestEmailRepositoryBase_GetLoginForEmail(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		emailAddress := testutils.GetUniqueEmail(t)
 
@@ -412,6 +446,8 @@ func TestEmailRepositoryBase_GetLoginForEmail(t *testing.T) {
 	})
 
 	t.Run("email does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		emailAddress := testutils.GetUniqueEmail(t)
 

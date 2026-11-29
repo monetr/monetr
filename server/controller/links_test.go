@@ -490,7 +490,11 @@ func TestPostLink(t *testing.T) {
 }
 
 func TestGetLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		tokenA, tokenB := GivenIHaveToken(t, e), GivenIHaveToken(t, e)
@@ -558,6 +562,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("unauthenticated", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/links").
 			Expect()
@@ -567,6 +573,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("precise", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -600,6 +608,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("precise not found", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -615,6 +625,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("precise bad Id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -629,6 +641,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("plaid link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var token string
@@ -651,6 +665,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("cant get someone elses link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var link models.Link
@@ -677,6 +693,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("list with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -708,6 +726,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("list with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// A well formed but unknown API key must not be able to list any links.
@@ -719,6 +739,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("precise with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -752,6 +774,8 @@ func TestGetLink(t *testing.T) {
 	})
 
 	t.Run("precise with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// The auth check happens before we ever look up the link, so a bogus Id is
@@ -766,7 +790,11 @@ func TestGetLink(t *testing.T) {
 }
 
 func TestPatchLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple manual link", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -804,6 +832,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("simple plaid link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
@@ -826,6 +856,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("cant update any other fields", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
@@ -848,6 +880,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("cant patch someone elses link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var link models.Link
@@ -877,6 +911,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("update the description", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -913,6 +949,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("clear the description", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -949,6 +987,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("update bank account order", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -995,6 +1035,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("rename keeps bank account order", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1045,6 +1087,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("duplicate bank account ids", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1075,6 +1119,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("invalid bank account id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1104,6 +1150,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("unauthenticated", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1134,6 +1182,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1172,6 +1222,8 @@ func TestPatchLink(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// A well formed but unknown API key must be rejected before the patch is

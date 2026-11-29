@@ -7,7 +7,11 @@ import (
 )
 
 func TestParseStripeForm(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		queryString := `allow_promotion_codes=true&cancel_url=https%3A%2F%2Fhttp%3A%2F%2Flocalhost%3A1234%2Faccount%2Fsubscribe&customer=cus_KEvUDWuJgVXHZp&line_items[0][price]=price_5xHNDnbnzHO8IGty0n1KCANn&line_items[0][quantity]=1&mode=subscription&payment_method_types[0]=card&subscription_data[metadata][environment]=&subscription_data[metadata][revision]=&subscription_data[metadata][release]=&subscription_data[metadata][accountId]=1087&success_url=https%3A%2F%2Fhttp%3A%2F%2Flocalhost%3A1234%2Faccount%2Fsubscribe%2Fafter%3Fsession%3D%7BCHECKOUT_SESSION_ID%7D`
 
 		values, err := url.ParseQuery(queryString)

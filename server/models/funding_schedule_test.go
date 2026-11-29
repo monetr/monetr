@@ -11,7 +11,11 @@ import (
 )
 
 func TestFundingSchedule_CalculateNextOccurrence(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		rule := testutils.RuleToSet(t, time.UTC, "FREQ=DAILY", clock.Now())
 
@@ -37,6 +41,8 @@ func TestFundingSchedule_CalculateNextOccurrence(t *testing.T) {
 	})
 
 	t.Run("would skip", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		rule := testutils.RuleToSet(t, time.UTC, "FREQ=DAILY", clock.Now())
 
@@ -60,6 +66,8 @@ func TestFundingSchedule_CalculateNextOccurrence(t *testing.T) {
 	})
 
 	t.Run("calculate on blank next", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		rule := testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
 		rule.DTStart(rule.GetDTStart().AddDate(0, -1, 0))
@@ -77,7 +85,11 @@ func TestFundingSchedule_CalculateNextOccurrence(t *testing.T) {
 }
 
 func TestFundingSchedule_GetNextContributionDateAfter(t *testing.T) {
+	t.Parallel()
+
 	t.Run("dont skip weekends", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 5, 1, 0, 0, 0, 0, time.UTC)
 		rule := testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", now)
 
@@ -95,6 +107,8 @@ func TestFundingSchedule_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("dont fall on a weekend #1", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 5, 1, 0, 0, 0, 0, time.UTC)
 		rule := testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", now)
 
@@ -112,6 +126,8 @@ func TestFundingSchedule_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("dont fall on a weekend #2", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		// 12:23:10 AM on September 31st 2022.
 		now := time.Date(2022, 9, 31, 0, 23, 10, 0, timezone)
@@ -141,6 +157,8 @@ func TestFundingSchedule_GetNextContributionDateAfter(t *testing.T) {
 	// the 15th, which is the next day. But we actually need the 31st because the 15th funding schedule was processed
 	// early.
 	t.Run("odd early-after calculation", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 5, 14, 0, 0, 0, 0, time.UTC)
 		rule := testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", now)
 
@@ -158,6 +176,8 @@ func TestFundingSchedule_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("prevent regression calculating midnight", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		// 1 Second after midnight in timezone on last funding day. But in UTC because that's the server timezone.
 		now := time.Date(2022, 9, 15, 0, 0, 1, 0, timezone).UTC()

@@ -11,6 +11,8 @@ import (
 )
 
 func TestMapping_Validate(t *testing.T) {
+	t.Parallel()
+
 	// Mapping.Validate composes the per-sub-spec validators and injects the
 	// mapping's own Headers into the context. Each sub-spec's error is nested
 	// under its JSON tag (id, amount, memo, merchant, date, posted, balance)
@@ -237,6 +239,8 @@ func TestMapping_Validate(t *testing.T) {
 }
 
 func TestMapping_Validate_JSONShape(t *testing.T) {
+	t.Parallel()
+
 	// MarshalErrorTree plus the OneOfError / validation.Errors MarshalJSON
 	// methods should produce a nested JSON tree that mirrors the structure of
 	// the failures: per-field maps for non-union sub-specs, a {"oneOf": [...]}
@@ -262,6 +266,8 @@ func TestMapping_Validate_JSONShape(t *testing.T) {
 	}
 
 	t.Run("empty mapping json shape", func(t *testing.T) {
+		t.Parallel()
+
 		m := table.Mapping{}
 		err := m.Validate(t.Context())
 		require.Error(t, err)

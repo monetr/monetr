@@ -10,7 +10,11 @@ import (
 // This test is here to make sure that the url.Parse function behaves how I expect it to behave as part of the storage
 // interface.
 func TestParseURI(t *testing.T) {
+	t.Parallel()
+
 	t.Run("s3 uri", func(t *testing.T) {
+		t.Parallel()
+
 		uri := "s3://bucket/folder/file.txt"
 		url, err := url.Parse(uri)
 		assert.NoError(t, err, "must be able to parse the uri")
@@ -21,6 +25,8 @@ func TestParseURI(t *testing.T) {
 	})
 
 	t.Run("gcs uri", func(t *testing.T) {
+		t.Parallel()
+
 		uri := "gcs://bucket/folder/file.txt"
 		url, err := url.Parse(uri)
 		assert.NoError(t, err, "must be able to parse the uri")
@@ -31,6 +37,8 @@ func TestParseURI(t *testing.T) {
 	})
 
 	t.Run("file uri", func(t *testing.T) {
+		t.Parallel()
+
 		uri := "file:///root/folder/file.txt"
 		url, err := url.Parse(uri)
 		assert.NoError(t, err, "must be able to parse the uri")

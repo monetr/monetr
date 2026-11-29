@@ -14,7 +14,11 @@ import (
 )
 
 func TestGetTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -38,6 +42,8 @@ func TestGetTransactions(t *testing.T) {
 	})
 
 	t.Run("pagination", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -87,6 +93,8 @@ func TestGetTransactions(t *testing.T) {
 	})
 
 	t.Run("cant get transactions for someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -115,6 +123,8 @@ func TestGetTransactions(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -142,6 +152,8 @@ func TestGetTransactions(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// An unknown API key must be rejected by the authentication middleware
@@ -156,6 +168,8 @@ func TestGetTransactions(t *testing.T) {
 	})
 
 	t.Run("filtered by recurring transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -193,6 +207,8 @@ func TestGetTransactions(t *testing.T) {
 	})
 
 	t.Run("invalid recurring transaction id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -211,7 +227,11 @@ func TestGetTransactions(t *testing.T) {
 }
 
 func TestGetTransaction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -239,6 +259,8 @@ func TestGetTransaction(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/{transactionId}").
@@ -252,7 +274,11 @@ func TestGetTransaction(t *testing.T) {
 }
 
 func TestGetSimilarTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -293,6 +319,8 @@ func TestGetSimilarTransactions(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/{transactionId}/similar").
@@ -306,7 +334,11 @@ func TestGetSimilarTransactions(t *testing.T) {
 }
 
 func TestPostTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("bad request", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -329,6 +361,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("name is required", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -355,6 +389,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("date is required", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -381,6 +417,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("amount is required", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -407,6 +445,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("bogus spending object", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -434,6 +474,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("adjusts balance", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -501,6 +543,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("does not adjust balance", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -549,6 +593,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("cannot create transactions for Plaid links", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -581,6 +627,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("nil fields", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -616,6 +664,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("will use a spending object", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -700,6 +750,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("sets last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -775,6 +827,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("create a transaction for a non-usd bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		{ // Register a new user
@@ -868,6 +922,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -900,6 +956,8 @@ func TestPostTransactions(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// Auth runs before the handler, so the body is never validated. An unknown
@@ -920,7 +978,11 @@ func TestPostTransactions(t *testing.T) {
 }
 
 func TestPatchTransaction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("update transaction name", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -958,6 +1020,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("update merchant name on a non manual link", func(t *testing.T) {
+		t.Parallel()
+
 		// This one has no PUT equivalent on purpose. We just added merchantName to
 		// the non-manual patch schema so make sure a Plaid transaction can actually
 		// have its display merchant name updated.
@@ -994,6 +1058,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("transaction does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1011,6 +1077,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid bank account Id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1027,6 +1095,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid transaction Id word", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1042,6 +1112,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("malformed json", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1073,6 +1145,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("no authentication token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH(`/api/bank_accounts/bac_bogus/transactions/txn_bogus`).
@@ -1086,6 +1160,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("bad authentication token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH(`/api/bank_accounts/bac_bogus/transactions/txn_bogus`).
@@ -1100,6 +1176,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("spend from an expense with more than the transaction amount", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1175,6 +1253,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("update preserves lunch flow transaction id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1235,6 +1315,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("update preserves simplefin transaction id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1290,6 +1372,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("update does not overwrite spending amount", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1327,6 +1411,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("cant patch someone elses transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1360,6 +1446,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("cannot update fields that shouldn't be updated", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1414,6 +1502,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link can patch just the name", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1449,6 +1539,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link can change the amount", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1480,6 +1572,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link can change the date", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1510,6 +1604,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link can set is pending to true", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1540,6 +1636,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link can set is pending back to false", func(t *testing.T) {
+		t.Parallel()
+
 		// This is the regression test for the is pending schema fix. false is the
 		// zero value for a bool, so a validation.Required rule would have rejected
 		// this perfectly valid attempt to mark a transaction as no longer pending.
@@ -1576,6 +1674,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link rejects an amount of zero", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1607,6 +1707,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link rejects an invalid date", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1636,6 +1738,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link accepts a date with milliseconds", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1670,6 +1774,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("manual link rejects adjusts balance", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1704,6 +1810,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("non manual link cannot change the amount", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1733,6 +1841,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("non manual link cannot change the date", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1762,6 +1872,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("non manual link cannot change is pending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1791,6 +1903,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("name that is too long is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1820,6 +1934,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("name cannot be blanked out", func(t *testing.T) {
+		t.Parallel()
+
 		// cleanStrings trims the body before validation, so a whitespace only name
 		// collapses to an empty string and Name's Required rule rejects it.
 		app, e := NewTestApplication(t)
@@ -1851,6 +1967,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("name cannot be null", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1880,6 +1998,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("merchant name that is too long is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1909,6 +2029,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("invalid spending Id is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1940,6 +2062,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("patch with only the name leaves the other fields untouched", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1976,6 +2100,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("empty patch is a no op", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2003,6 +2129,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("remove an expense by setting spending id to null", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		now := app.Clock.Now()
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2082,6 +2210,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("move a transaction from one expense to another", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		now := app.Clock.Now()
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2185,6 +2315,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("cannot spend from a deposit", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		now := app.Clock.Now()
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2245,6 +2377,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("changing the amount on a manual transaction does not adjust the balance", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2290,6 +2424,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2324,6 +2460,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/transactions/{transactionId}").
@@ -2339,6 +2477,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("spending sets last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2425,6 +2565,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("older transaction keeps last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		// If the expense was already spent from by a newer transaction then
 		// spending an older one should not move the date backwards.
 		app, e := NewTestApplication(t)
@@ -2531,6 +2673,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("newer transaction moves last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2636,6 +2780,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("unspending rolls back last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		// Rent is due on the 1st and was paid on the 3rd. When we unspend it the
 		// 1st of October is unpaid again, so last spent from should go back to the
 		// recurrence before that, the 1st of September.
@@ -2725,6 +2871,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("unspending an early transaction", func(t *testing.T) {
+		t.Parallel()
+
 		// The transaction is on the 28th of September, which is before October's
 		// rent is due. So it paid for the 1st of September and we should roll back
 		// to the 1st of August.
@@ -2814,6 +2962,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("unspending an older transaction keeps last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		// The newer transaction is what set last spent from, so taking the older
 		// one off of the expense shouldn't touch it.
 		app, e := NewTestApplication(t)
@@ -2921,6 +3071,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("unspending the first recurrence clears last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		// The expense starts on the 1st of October, so there is no recurrence
 		// before the one the transaction paid for to roll back to.
 		app, e := NewTestApplication(t)
@@ -3009,6 +3161,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("unspending a goal clears last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3094,6 +3248,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("moving to another expense updates both", func(t *testing.T) {
+		t.Parallel()
+
 		// Moving the transaction should roll back the expense it was on, and set
 		// last spent from on the one it moved to.
 		app, e := NewTestApplication(t)
@@ -3228,6 +3384,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("undelete a manual transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3289,6 +3447,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("undelete a plaid transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3325,6 +3485,8 @@ func TestPatchTransaction(t *testing.T) {
 	})
 
 	t.Run("cant set deleted at", func(t *testing.T) {
+		t.Parallel()
+
 		// Deleting has to go through the DELETE endpoint, the patch can only clear
 		// the deleted at.
 		app, e := NewTestApplication(t)
@@ -3360,7 +3522,11 @@ func TestPatchTransaction(t *testing.T) {
 }
 
 func TestDeleteTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3451,6 +3617,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("happy path with balance adjustment", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3543,6 +3711,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("deleting a pending transaction twice is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3624,6 +3794,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("happy path with spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3805,6 +3977,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("hard delete with spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -3986,6 +4160,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("no authentication token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.DELETE(`/api/bank_accounts/bac_bogus/transactions/txn_bogus`).
@@ -3999,6 +4175,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("bad authentication token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.DELETE(`/api/bank_accounts/bac_bogus/transactions/txn_bogus`).
@@ -4013,6 +4191,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("transaction does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var token string
@@ -4036,6 +4216,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("bank account does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var token string
@@ -4056,6 +4238,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("plaid link doesnt allow transaction deletion", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var token string
@@ -4081,6 +4265,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -4108,6 +4294,8 @@ func TestDeleteTransactions(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.DELETE("/api/bank_accounts/{bankAccountId}/transactions/{transactionId}").

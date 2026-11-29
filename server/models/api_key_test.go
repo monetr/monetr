@@ -14,7 +14,11 @@ import (
 )
 
 func TestNewApiKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		key, secret, err := NewApiKey()
 		require.NoError(t, err, "must be able to generate a new API key")
 		require.NotNil(t, key, "generated key must not be nil")
@@ -32,6 +36,8 @@ func TestNewApiKey(t *testing.T) {
 	})
 
 	t.Run("keys are unique", func(t *testing.T) {
+		t.Parallel()
+
 		keyA, secretA, err := NewApiKey()
 		require.NoError(t, err, "must be able to generate the first API key")
 		keyB, secretB, err := NewApiKey()
@@ -43,6 +49,8 @@ func TestNewApiKey(t *testing.T) {
 }
 
 func TestApiKey_Verify(t *testing.T) {
+	t.Parallel()
+
 	// newKey generates a key and assigns it an Id, mimicking what the database
 	// would do on insert. It takes the subtest's own *testing.T so that a failed
 	// require targets the correct test goroutine.
@@ -119,7 +127,11 @@ func TestApiKey_Verify(t *testing.T) {
 }
 
 func TestApiKey_BeforeInsert(t *testing.T) {
+	t.Parallel()
+
 	t.Run("assigns an id and timestamps", func(t *testing.T) {
+		t.Parallel()
+
 		key := &ApiKey{}
 		require.True(t, key.ApiKeyId.IsZero(), "the key should not have an Id before insert")
 
@@ -133,6 +145,8 @@ func TestApiKey_BeforeInsert(t *testing.T) {
 	})
 
 	t.Run("preserves an existing id and created at", func(t *testing.T) {
+		t.Parallel()
+
 		existingId := NewID[ApiKey]()
 		existingCreatedAt := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 		key := &ApiKey{
@@ -150,7 +164,11 @@ func TestApiKey_BeforeInsert(t *testing.T) {
 }
 
 func TestApiKey_BeforeUpdate(t *testing.T) {
+	t.Parallel()
+
 	t.Run("sets updated at", func(t *testing.T) {
+		t.Parallel()
+
 		key := &ApiKey{}
 		require.True(t, key.UpdatedAt.IsZero(), "updated at should be zero before update")
 
@@ -162,7 +180,11 @@ func TestApiKey_BeforeUpdate(t *testing.T) {
 }
 
 func TestApiKey_IdentityPrefix(t *testing.T) {
+	t.Parallel()
+
 	t.Run("matches the id kind", func(t *testing.T) {
+		t.Parallel()
+
 		assert.Equal(t, "key", ApiKey{}.IdentityPrefix(), "the api key identity prefix should be 'key'")
 		assert.Equal(t, string(ApiKeyIDKind), ApiKey{}.IdentityPrefix(), "the identity prefix should match the api key id kind")
 	})

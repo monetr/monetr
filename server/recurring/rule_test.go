@@ -43,6 +43,8 @@ func inTimezone(ruleset *models.RuleSet, timezone *time.Location) *models.RuleSe
 }
 
 func TestGenerateRuleSet(t *testing.T) {
+	t.Parallel()
+
 	central, err := time.LoadLocation("America/Chicago")
 	require.NoError(t, err, "must be able to load the timezone")
 
@@ -1052,33 +1054,51 @@ func TestGenerateRuleSet(t *testing.T) {
 }
 
 func TestEarlierDay(t *testing.T) {
+	t.Parallel()
+
 	t.Run("smaller day", func(t *testing.T) {
+		t.Parallel()
+
 		assert.True(t, earlierDay(14, 15), "smaller day should be earlier")
 	})
 
 	t.Run("larger day", func(t *testing.T) {
+		t.Parallel()
+
 		assert.False(t, earlierDay(16, 15), "larger day should not be earlier")
 	})
 
 	t.Run("same day", func(t *testing.T) {
+		t.Parallel()
+
 		assert.False(t, earlierDay(15, 15), "same day should not be earlier")
 	})
 
 	t.Run("before the last day", func(t *testing.T) {
+		t.Parallel()
+
 		assert.True(t, earlierDay(31, -1), "any day should be earlier than the last day")
 	})
 
 	t.Run("last day", func(t *testing.T) {
+		t.Parallel()
+
 		assert.False(t, earlierDay(-1, 28), "the last day should never be earlier")
 	})
 
 	t.Run("last day twice", func(t *testing.T) {
+		t.Parallel()
+
 		assert.False(t, earlierDay(-1, -1), "the last day should not be earlier than itself")
 	})
 }
 
 func TestMostCommonDay(t *testing.T) {
+	t.Parallel()
+
 	t.Run("highest count wins", func(t *testing.T) {
+		t.Parallel()
+
 		assert.Equal(t, 15, mostCommonDay(map[int]int{
 			14: 1,
 			15: 3,
@@ -1087,6 +1107,8 @@ func TestMostCommonDay(t *testing.T) {
 	})
 
 	t.Run("earlier day wins a tie", func(t *testing.T) {
+		t.Parallel()
+
 		// Run it a few times since map iteration order is random, the result
 		// must not depend on which day is seen first.
 		for range 20 {
@@ -1098,6 +1120,8 @@ func TestMostCommonDay(t *testing.T) {
 	})
 
 	t.Run("last day loses a tie", func(t *testing.T) {
+		t.Parallel()
+
 		for range 20 {
 			assert.Equal(t, 30, mostCommonDay(map[int]int{
 				-1: 2,

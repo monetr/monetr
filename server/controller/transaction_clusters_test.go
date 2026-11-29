@@ -11,7 +11,11 @@ import (
 )
 
 func TestGetTransactionClusters(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -45,6 +49,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("pagination", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -101,6 +107,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("no clusters", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -123,6 +131,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("cant get clusters for someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -156,6 +166,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("invalid bank account Id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -170,6 +182,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("invalid pagination", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -217,6 +231,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -251,6 +267,8 @@ func TestGetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/similar").

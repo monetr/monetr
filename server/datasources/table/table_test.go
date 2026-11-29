@@ -13,6 +13,8 @@ import (
 )
 
 func TestTable_Read(t *testing.T) {
+	t.Parallel()
+
 	// Each case feeds a CSV string and a Mapping into NewTable, drains Read()
 	// until an error, and asserts the produced rows + the terminal error. Full
 	// table.Row equality is intentional: every field is part of expected so
@@ -1474,6 +1476,8 @@ func TestTable_Read(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			reader := csv.NewReader(strings.NewReader(tc.csv))
 			tbl := table.NewTable(reader, tc.mapping, tc.firstRowHeaders)
 

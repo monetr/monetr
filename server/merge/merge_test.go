@@ -18,7 +18,11 @@ type Embedded struct {
 }
 
 func TestMerge(t *testing.T) {
+	t.Parallel()
+
 	t.Run("cannot merge into a non struct", func(t *testing.T) {
+		t.Parallel()
+
 		var dst int
 		src := map[string]any{
 			"bar": "this is a string",
@@ -28,6 +32,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("cannot merge into nil", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Bar *string `json:"bar"`
 		}
@@ -41,6 +47,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("merge simple", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Bar string `json:"bar"`
 		}
@@ -56,6 +64,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("merge pointer", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Bar *string `json:"bar"`
 		}
@@ -71,6 +81,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("null clears a pointer field", func(t *testing.T) {
+		t.Parallel()
+
 		// An explicit null in the source body should actually unset a nullable
 		// destination field. This is the bug that meant a client could never clear
 		// a bank account mask, the null was just silently ignored and the existing
@@ -93,6 +105,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("null does not affect a non nullable field", func(t *testing.T) {
+		t.Parallel()
+
 		// A null cannot be represented by a non pointer field, so just like
 		// encoding/json we leave the destination alone rather than zeroing it out.
 		// This matters because the validation layer does NOT reject a null on a non
@@ -119,6 +133,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("null skips when skipping zero values", func(t *testing.T) {
+		t.Parallel()
+
 		// When the caller asked us to skip zero values a null is just another zero
 		// so we leave the nullable field exactly as it was. This also proves we do
 		// not panic trying to call IsZero on an invalid value.
@@ -141,6 +157,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("merge embedded struct fields", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Embedded
 
@@ -162,6 +180,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("merge embedded struct fields handle duplicate", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Embedded
 
@@ -183,6 +203,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("merge using json.Unmarshaller", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			RuleSet *models.RuleSet `json:"ruleset"`
 		}
@@ -200,6 +222,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle weird custom types", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			SpendingId models.ID[models.Spending] `json:"spendingId"`
 			RuleSet    *models.RuleSet            `json:"ruleset"`
@@ -220,6 +244,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle weird nullable custom types", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			SpendingId *models.ID[models.Spending] `json:"spendingId"`
 		}
@@ -236,6 +262,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle json numbers", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Amount int64 `json:"amount"`
 		}
@@ -251,6 +279,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle json pointer numbers", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Amount *int64 `json:"amount"`
 		}
@@ -266,6 +296,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle unsigned json numbers", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Amount uint64 `json:"amount"`
 		}
@@ -281,6 +313,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle unsigned json pointer numbers", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Amount *uint64 `json:"amount"`
 		}
@@ -296,6 +330,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle unsigned json numbers larger than the max int64", func(t *testing.T) {
+		t.Parallel()
+
 		// This is the whole reason we parse the string as a uint instead of going
 		// through Int64. A value like this fits just fine in a uint64 but Int64
 		// would choke on it, so make sure the full range actually works.
@@ -314,6 +350,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle timestamps", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Timestamp time.Time `json:"timestamp"`
 		}
@@ -330,6 +368,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle slices of custom string types", func(t *testing.T) {
+		t.Parallel()
+
 		// JSON arrays decode as []any, which cannot be set directly on a typed
 		// slice. Each element needs to go through the same conversions a single
 		// field would.
@@ -350,6 +390,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("handle slices of json numbers", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Amounts []int64 `json:"amounts"`
 		}
@@ -365,6 +407,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("empty slice replaces existing values", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Names []string `json:"names"`
 		}
@@ -382,6 +426,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("slice with an element of the wrong type", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Names []string `json:"names"`
 		}
@@ -396,6 +442,8 @@ func TestMerge(t *testing.T) {
 	})
 
 	t.Run("slice with a null element", func(t *testing.T) {
+		t.Parallel()
+
 		type Foo struct {
 			Names []string `json:"names"`
 		}
