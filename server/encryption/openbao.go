@@ -2,17 +2,28 @@ package encryption
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
+	"math"
+	"net/http"
+	"net/url"
+	"os"
+	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/monetr/monetr/server/certs"
 	"github.com/monetr/monetr/server/config"
+	"github.com/monetr/monetr/server/logging"
 	"github.com/monetr/monetr/server/models"
-	"github.com/monetr/monetr/server/secrets"
+	"github.com/monetr/monetr/server/round"
+	openbao "github.com/openbao/openbao/api/v2"
 	"github.com/pkg/errors"
 )
 
 type openBaoWrapper struct {
-	client *secrets.OpenBaoTransit // reuse the auth and refresh setup from secrets.NewOpenBaoTransit
+	log    *slog.Logger
+	client *OpenBaoTransit
 	keyId  string
 }
 
@@ -21,26 +32,16 @@ func newOpenBaoWrapper(
 	log *slog.Logger,
 	config config.OpenBaoTransit,
 ) (*openBaoWrapper, error) {
-	secrets.NewOpenBaoTransit(ctx, secrets.OpenBaoTransitConfig{
-		Log:                log,
-		KeyID:              config.KeyID,
-		Address:            config.Endpoint,
-		Role:               config.Role,
-		AuthMethod:         config.AuthMethod,
-		Token:              config.Token,
-		TokenFile:          config.TokenFile,
-		Username:           config.Username,
-		Password:           config.Password,
-		Timeout:            15 * time.Second,
-		TLSCertificatePath: config.TLSCertificatePath,
-		TLSKeyPath:         config.TLSKeyPath,
-		TLSCAPath:          config.TLSCAPath,
-		InsecureSkipVerify: config.InsecureSkipVerify,
-		IdleConnTimeout:    15 * time.Second,
-	})
+	client, err := NewOpenBaoTransit(ctx, log, config)
+	if err != nil {
+		return nil, err
+	}
 
-	// TODO Implement openbao properly?
-	return nil, nil
+	return &openBaoWrapper{
+		log:    log,
+		client: client,
+		keyId:  config.KeyID,
+	}, nil
 }
 
 func (o *openBaoWrapper) Kind() models.RootKeyKind {
@@ -60,4 +61,299 @@ func (o *openBaoWrapper) Wrap(
 
 func (o *openBaoWrapper) Unwrap(ctx context.Context, w models.RootKeyWrapper, aad []byte) ([]byte, error) {
 	panic("not implemented")
+}
+
+type OpenBaoTransit struct {
+	tokenTTL        sync.Once
+	tokenSync       sync.RWMutex
+	tokenExpiration int64
+	tokenCloser     chan chan error
+	host            string
+	config          config.OpenBaoTransit
+	log             *slog.Logger
+	client          *openbao.Client
+	usingCustomTLS  bool
+	certificates    certs.Source
+}
+
+func NewOpenBaoTransit(
+	ctx context.Context,
+	log *slog.Logger,
+	config config.OpenBaoTransit,
+) (*OpenBaoTransit, error) {
+	host, err := url.Parse(config.Endpoint)
+	if err != nil {
+		log.ErrorContext(ctx, "failed to parse openbao URL",
+			"url", config.Endpoint,
+			"err", err,
+		)
+		return nil, errors.Wrap(err, "failed to parse openbao URL")
+	}
+
+	helper := &OpenBaoTransit{
+		host:           host.Hostname(),
+		config:         config,
+		log:            log,
+		client:         nil,
+		usingCustomTLS: config.TLSCAPath != "",
+	}
+
+	transport := &http.Transport{
+		IdleConnTimeout: config.IdleConnTimeout,
+	}
+	trip := round.NewObservabilityRoundTripper(
+		transport,
+		func(
+			ctx context.Context,
+			request *http.Request,
+			_ *http.Response,
+			err error,
+			_ time.Duration,
+		) {
+			logEntry := log.With(slog.Group("openbao",
+				"method", request.Method,
+				"url", request.URL.String(),
+			))
+			if err != nil {
+				logEntry = logEntry.With("err", err)
+			}
+			logEntry.Log(ctx, logging.LevelTrace, "making request to openbao API")
+		},
+	)
+
+	openbaoConfig := &openbao.Config{
+		Address: config.Endpoint,
+		HttpClient: &http.Client{
+			Transport: trip,
+			Timeout:   config.Timeout,
+		},
+		MaxRetries:       3,
+		Timeout:          config.Timeout,
+		Error:            nil,
+		Backoff:          nil,
+		CheckRetry:       nil,
+		Limiter:          nil,
+		OutputCurlString: false,
+		SRVLookup:        false,
+	}
+
+	// If we have a custom certificate authority specified then we are using
+	// custom TLS certificates too. We need to watch the certificate files to see
+	// if they change at all.
+	if helper.usingCustomTLS {
+		helper.certificates, err = certs.NewFileSource(log, certs.Options{
+			CACertificatePath:  config.TLSCAPath,
+			CertificatePath:    config.TLSCertificatePath,
+			KeyPath:            config.TLSKeyPath,
+			ServerName:         helper.host,
+			InsecureSkipVerify: config.InsecureSkipVerify,
+		})
+		if err != nil {
+			log.ErrorContext(ctx, "failed to configure TLS", "err", err)
+			return nil, errors.Wrap(err, "failed to configure TLS")
+		}
+		if err := helper.certificates.Start(); err != nil {
+			return nil, err
+		}
+		// Set the TLS config on the inner transport so requests still go through
+		// the observability round tripper.
+		transport.TLSClientConfig = helper.certificates.ClientConfig()
+	}
+
+	helper.client, err = openbao.NewClient(openbaoConfig)
+	if err != nil {
+		log.ErrorContext(ctx, "failed to create openbao client", "err", err)
+		return nil, errors.Wrap(err, "failed to create openbao client")
+	}
+
+	if err = helper.authenticate(ctx); err != nil {
+		return nil, err
+	}
+
+	// Start the authentication worker.
+	helper.authenticationWorker()
+
+	return helper, nil
+}
+
+func (o *OpenBaoTransit) authenticationWorker() {
+	o.tokenTTL.Do(func() {
+		log := o.log
+		if atomic.LoadInt64(&o.tokenExpiration) == math.MaxInt64 {
+			log.Info("openbao token will never expire, background token refresher will not be started")
+			return
+		}
+
+		go func() {
+			log.Debug("openbao token refresh worker has started, tokens will be refreshed before they expire")
+			o.tokenCloser = make(chan chan error, 1)
+
+			// Check to see if the token is going to expire every minute
+			frequency := 30 * time.Second
+			ticker := time.NewTicker(frequency)
+			for {
+				select {
+				case <-ticker.C:
+					// If the token will expire before we check it next, then refresh the token.
+					if atomic.LoadInt64(&o.tokenExpiration) < time.Now().Add(frequency).Unix() {
+						log.Debug("token will expire before the next check, refreshing token")
+						err := func() error {
+							ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+							defer cancel()
+							return o.authenticate(ctx)
+						}()
+						if err != nil {
+							log.Error("failed to refresh openbao token",
+								"err", err,
+							)
+						}
+					}
+				case promise := <-o.tokenCloser:
+					log.Info("stopping refresh token worker")
+					promise <- nil
+					return
+				}
+			}
+		}()
+	})
+}
+
+func (o *OpenBaoTransit) authenticate(ctx context.Context) error {
+	o.tokenSync.Lock()
+	defer o.tokenSync.Unlock()
+	log := o.log.With("method", o.config.AuthMethod)
+
+	var auth *openbao.SecretAuth
+	switch o.config.AuthMethod {
+	// TODO Implement app role authentication
+	// https://openbao.org/docs/auth/approle/
+	case "userpass":
+		// https://openbao.org/docs/auth/userpass/
+		log.Log(ctx, logging.LevelTrace, "authenticating to openbao")
+		result, err := o.client.Logical().WriteWithContext(
+			ctx,
+			"auth/userpass/login/"+o.config.Username,
+			map[string]any{
+				"password": o.config.Password,
+				"role":     o.config.Role,
+			},
+		)
+		if err != nil {
+			log.ErrorContext(ctx,
+				"failed to authenticate to openbao",
+				"err", err,
+			)
+			return errors.Wrap(err, "failed to authenticate to openbao")
+		}
+		auth = result.Auth
+	case "token":
+		// https://openbao.org/docs/auth/token/
+		o.client.SetToken(o.config.Token)
+		_, err := o.client.Auth().Token().LookupSelfWithContext(ctx)
+		if err != nil {
+			log.ErrorContext(ctx,
+				"failed to authenticate to openbao",
+				"err", err,
+			)
+			return errors.Wrap(err, "failed to authenticate to openbao")
+		}
+		auth = &openbao.SecretAuth{
+			ClientToken:   o.config.Token,
+			LeaseDuration: 0,
+		}
+	case "kubernetes":
+		// https://openbao.org/docs/auth/kubernetes/
+		log.Log(ctx, logging.LevelTrace, "authenticating to openbao")
+		var token string
+		tokenPath := "/var/run/secrets/kubernetes.io/serviceaccount/token"
+
+		switch {
+		case o.config.Token != "":
+			log.Log(ctx, logging.LevelTrace, "using included token")
+			token = o.config.Token
+		case o.config.TokenFile != "":
+			tokenPath = o.config.TokenFile
+			fallthrough
+		default:
+			log.Log(ctx, logging.LevelTrace,
+				"reading token from specified file",
+				"file", tokenPath,
+			)
+			data, err := os.ReadFile(tokenPath)
+			if err != nil {
+				log.ErrorContext(ctx,
+					"failed to read token from specified file",
+					"file", tokenPath,
+					"err", err,
+				)
+				return errors.Wrap(err, "failed to read token from specified file")
+			}
+			token = string(data)
+		}
+
+		log.Log(ctx, logging.LevelTrace, "authenticating to openbao")
+		result, err := o.client.Logical().WriteWithContext(
+			ctx,
+			"auth/kubernetes/login",
+			map[string]any{
+				"role": o.config.Role,
+				"jwt":  token,
+			},
+		)
+		if err != nil {
+			log.ErrorContext(ctx, "failed to authenticate to openbao", "err", err)
+			return errors.Wrap(err, "failed to authenticate to openbao")
+		}
+		auth = result.Auth
+	default:
+		return errors.Errorf("%s authentication not implemented", o.config.AuthMethod)
+	}
+
+	if auth == nil {
+		log.ErrorContext(ctx, "no authentication returned from openbao")
+		return errors.Errorf("no authentication returned from openbao")
+	}
+
+	var nextExpiration int64
+	if auth.LeaseDuration == 0 {
+		// If the token does not expire, store a timestamp so far in the future that we won't ever re-auth
+		nextExpiration = math.MaxInt64
+	} else {
+		// If the token does expire, store the expiration time (minus 1 minute) to have a safe buffer.
+		nextExpiration = time.Now().Add(time.Duration(auth.LeaseDuration)*time.Second - 1*time.Minute).Unix()
+		log.DebugContext(ctx, fmt.Sprintf("openbao authentication will refresh by %s", time.Unix(nextExpiration, 0)))
+	}
+
+	atomic.StoreInt64(&o.tokenExpiration, nextExpiration)
+
+	o.client.SetToken(auth.ClientToken)
+	log.Log(ctx, logging.LevelTrace, "successfully authenticated to openbao")
+
+	return nil
+}
+
+func (o *OpenBaoTransit) Close(ctx context.Context) error {
+	var err error
+	if o.certificates != nil {
+		err = o.certificates.Stop()
+		if err != nil {
+			o.log.ErrorContext(ctx, "failed to close TLS worker",
+				"err", err,
+			)
+		}
+	}
+
+	if o.tokenCloser != nil {
+		promise := make(chan error)
+		o.tokenCloser <- promise
+
+		err = <-promise
+		if err != nil {
+			o.log.ErrorContext(ctx, "failed to close token refresh worker",
+				"err", err,
+			)
+		}
+	}
+
+	return err
 }
