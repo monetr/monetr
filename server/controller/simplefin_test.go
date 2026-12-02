@@ -324,6 +324,48 @@ func TestPostSimpleFinLink(t *testing.T) {
 		response.JSON().Path("$.problems.setupToken").String().IsEqual("required key is missing")
 		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have made any requests")
 	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/encrypted")
+		accessUrl := mock_simplefin.AccessUrl(t)
+		mock_simplefin.MockClaimSetupToken(t, claimUrl, accessUrl)
+
+		app, e := NewTestApplicationWithEncryption(t)
+		token := GivenIHaveToken(t, e)
+
+		var simpleFinLinkId ID[SimpleFinLink]
+		{ // Create the SimpleFIN link
+			response := e.POST("/api/simplefin/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":       "SimpleFIN Bridge",
+					"setupToken": mock_simplefin.SetupToken(t, claimUrl),
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			simpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+			assert.NotZero(t, simpleFinLinkId, "must be able to extract the SimpleFIN link ID")
+		}
+
+		var link SimpleFinLink
+		err := testutils.GetPgDatabase(t).NewSelect().
+			Model(&link).
+			Where(`"simplefin_link"."simplefin_link_id" = ?`, simpleFinLinkId).
+			Scan(t.Context())
+		assert.NoError(t, err, "must be able to read the SimpleFIN link")
+		assert.NotZero(t, link.SecretId, "should still store the access URL in the secrets table")
+		assert.True(t, link.IsEncrypted(), "should store the encrypted access URL on the link")
+
+		aad, err := EncryptionAAD(&link)
+		assert.NoError(t, err, "must be able to build the link AAD")
+		result, err := link.Decrypt(t.Context(), app.Encryption, aad)
+		assert.NoError(t, err, "should decrypt the access URL")
+		assert.Equal(t, accessUrl, result.Secret, "decrypted access URL should match the claimed one")
+	})
 }
 
 func TestGetSimpleFinLinks(t *testing.T) {
