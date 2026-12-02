@@ -29,7 +29,8 @@ func newAWSWrapper(
 ) (*awsWrapper, error) {
 	var configOptions []func(*awsconfig.LoadOptions) error
 
-	configOptions = append(configOptions,
+	configOptions = append(
+		configOptions,
 		awsconfig.WithLogger(logging.NewAWSLogger(log)),
 		awsconfig.WithClientLogMode(aws.LogRetries|aws.LogDeprecatedUsage|aws.LogSigning),
 	)
@@ -85,7 +86,8 @@ func (a *awsWrapper) Wrap(
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
-	a.log.DebugContext(span.Context(),
+	a.log.DebugContext(
+		span.Context(),
 		"wrapping root key using AWS KMS",
 		"awsKeyId", a.keyArn,
 	)
@@ -98,7 +100,8 @@ func (a *awsWrapper) Wrap(
 		},
 	})
 	if err != nil {
-		a.log.ErrorContext(span.Context(),
+		a.log.ErrorContext(
+			span.Context(),
 			"failed to wrap root key using AWS KMS",
 			"awsKeyId", a.keyArn,
 			"err", err,
@@ -126,22 +129,24 @@ func (a *awsWrapper) Unwrap(
 	if err != nil {
 		return nil, errors.Wrap(err, "KMS wrapper is not valid base32")
 	}
-	a.log.DebugContext(span.Context(),
+	a.log.DebugContext(
+		span.Context(),
 		"unwrapping root key using AWS KMS",
-		"awsKeyId", a.keyArn,
+		"awsKeyId", wrapper.Reference,
 	)
 	result, err := a.client.Decrypt(ctx, &kms.DecryptInput{
 		CiphertextBlob:      blob,
-		KeyId:               aws.String(a.keyArn), // KMS rejects it if a different key made it
+		KeyId:               aws.String(wrapper.Reference), // KMS rejects it if a different key made it
 		EncryptionAlgorithm: types.EncryptionAlgorithmSpecSymmetricDefault,
 		EncryptionContext: map[string]string{
 			"aad": string(aad),
 		},
 	})
 	if err != nil {
-		a.log.ErrorContext(span.Context(),
+		a.log.ErrorContext(
+			span.Context(),
 			"failed to unwrap root key using AWS KMS",
-			"awsKeyId", a.keyArn,
+			"awsKeyId", wrapper.Reference,
 			"err", err,
 		)
 		return nil, errors.Wrap(err, "KMS failed to unwrap root key")
