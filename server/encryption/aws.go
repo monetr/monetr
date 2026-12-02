@@ -134,7 +134,7 @@ func (a *awsWrapper) Unwrap(
 		"unwrapping root key using AWS KMS",
 		"awsKeyId", wrapper.Reference,
 	)
-	result, err := a.client.Decrypt(ctx, &kms.DecryptInput{
+	result, err := a.client.Decrypt(span.Context(), &kms.DecryptInput{
 		CiphertextBlob:      blob,
 		KeyId:               aws.String(wrapper.Reference), // KMS rejects it if a different key made it
 		EncryptionAlgorithm: types.EncryptionAlgorithmSpecSymmetricDefault,
