@@ -31,8 +31,9 @@ services:
       - --migrate
       # Since certificates will not have been created, make some.
       - --generate-certificates
-      # If encryption is not already setup then set it up now.
-      - --init-encryption
+      # Uncomment once you have upgraded to the version of monetr with encryption
+      # # If encryption is not already setup then set it up now.
+      # - --init-encryption
     ports:
       - "4000:4000"
     depends_on:
