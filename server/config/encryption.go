@@ -23,5 +23,5 @@ type Encryption struct {
 
 type Secretbox struct {
 	Secret *string `yaml:"secret"`
-	Path   *string `yaml:"Path"`
+	Path   *string `yaml:"path"`
 }
