@@ -86,8 +86,56 @@ func (o *openBaoWrapper) Wrap(
 	}, nil
 }
 
-func (o *openBaoWrapper) Unwrap(ctx context.Context, w models.RootKeyWrapper, aad []byte) ([]byte, error) {
-	panic("not implemented")
+func (o *openBaoWrapper) Unwrap(
+	ctx context.Context,
+	wrapper models.RootKeyWrapper,
+	aad []byte,
+) ([]byte, error) {
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+
+	blob, err := models.EncryptionEncoding.DecodeString(wrapper.Data)
+	if err != nil {
+		return nil, errors.Wrap(err, "KMS wrapper is not valid base32")
+	}
+	o.log.DebugContext(span.Context(),
+		"unwrapping root key using openbao",
+		"keyId", wrapper.Reference,
+	)
+
+	result, err := o.bao.Write(
+		span.Context(),
+		// When we decrypt data we don't use the key ID from the config, we use the
+		// key ID from the wrapper because then if the key ID changes over time we
+		// still properly decrypt old values. This would mean that the operator
+		// changed the config at some point tho, not that openbao automatically
+		// rotated something.
+		fmt.Sprintf("transit/decrypt/%s", wrapper.Reference),
+		map[string]any{
+			// I don't think this needs to be base64 encoded since it is the value
+			// that came FROM openbao in the wrap stage.
+			"ciphertext": string(blob),
+			// associated_data should be the exact same as what was provided when we
+			// encrypted it.
+			// https://openbao.org/docs/api/secret/transit/#decrypt-data
+			"associated_data": base64.StdEncoding.EncodeToString(aad),
+		},
+	)
+	if err != nil {
+		o.log.ErrorContext(span.Context(),
+			"failed to unwrap root key using openbao",
+			"keyId", wrapper.Reference,
+			"err", err,
+		)
+		return nil, errors.Wrap(err, "KMS failed to unwrap root key")
+	}
+
+	value, err := base64.StdEncoding.DecodeString(result.Data["plaintext"].(string))
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to decode decrypted root key")
+	}
+
+	return value, nil
 }
 
 type OpenBaoTransit struct {

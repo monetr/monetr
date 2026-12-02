@@ -243,12 +243,14 @@ func TestNewMigrationsManager_SeedFromGopgMigrations(t *testing.T) {
 
 	require.Len(t, got, 2, "2021050999 (deleted test migration) must be filtered out")
 	assert.Equal(t, int64(2021041100), got[0].Version)
-	assert.True(t, originalCreated.Equal(got[0].AppliedAt),
+	assert.True(
+		t, originalCreated.Equal(got[0].AppliedAt),
 		"seeded applied_at must equal original created_at: got %s want %s",
 		got[0].AppliedAt, originalCreated,
 	)
 	assert.Equal(t, int64(2023060100), got[1].Version)
-	assert.False(t, got[1].AppliedAt.IsZero(),
+	assert.False(
+		t, got[1].AppliedAt.IsZero(),
 		"null created_at must fall back to NOW(), not zero",
 	)
 
@@ -310,14 +312,17 @@ func TestUp_FreshFullEmbed(t *testing.T) {
 	m, err := NewMigrationsManager(t.Context(), log, db)
 	require.NoError(t, err)
 
+	ups, err := discoverMigrations(pgMigrations)
+	require.NoError(t, err)
+	require.NotEmpty(t, ups)
+	expected := ups[len(ups)-1].Version
+
 	oldV, newV, err := m.Up(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, int64(0), oldV)
-	assert.Equal(t, int64(2026102400), newV)
+	assert.Equal(t, expected, newV)
 
 	versions := readSchemaVersions(t, db)
-	ups, err := discoverMigrations(pgMigrations)
-	require.NoError(t, err)
 	assert.Equal(t, len(ups), len(versions))
 
 	// A second Up() against an already-current database must be a no-op.
@@ -330,5 +335,5 @@ func TestUp_FreshFullEmbed(t *testing.T) {
 	current, err := m.CurrentVersion(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, latest, current)
-	assert.Equal(t, int64(2026102400), latest)
+	assert.Equal(t, expected, latest)
 }
