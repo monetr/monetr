@@ -23,6 +23,8 @@ import (
 	"github.com/monetr/monetr/server/communication"
 	"github.com/monetr/monetr/server/config"
 	"github.com/monetr/monetr/server/controller"
+	"github.com/monetr/monetr/server/encryption"
+	"github.com/monetr/monetr/server/internal/fixtures"
 	"github.com/monetr/monetr/server/internal/mockgen"
 	"github.com/monetr/monetr/server/internal/myownsanity"
 	"github.com/monetr/monetr/server/internal/testutils"
@@ -95,28 +97,41 @@ type TestApp struct {
 	Configuration config.Configuration
 	Clock         *clock.Mock
 	Email         *mockgen.MockEmailCommunication
-	Queue         *mockgen.MockEnqueuer
-	Storage       *mockgen.MockStorage
-	Tokens        security.ClientTokens
+	// Encryption is only set for apps built with
+	// NewTestApplicationWithEncryption.
+	Encryption *encryption.Keyring
+	Queue      *mockgen.MockEnqueuer
+	Storage    *mockgen.MockStorage
+	Tokens     security.ClientTokens
 }
 
 type TestAppInterfaces struct{}
 
 func NewTestApplicationWithConfig(t *testing.T, configuration config.Configuration) (*TestApp, *httpexpect.Expect) {
-	return newTestApplication(t, configuration, testutils.GetPgDatabase(t))
+	return newTestApplication(t, configuration, testutils.GetPgDatabase(t), nil)
 }
 
 // NewTestApplicationWithBadDatabase builds a test application whose database
 // will refuse every connection, simulating the database being down. Requests
 // against it should fail with a 500, not with an authentication error.
 func NewTestApplicationWithBadDatabase(t *testing.T) (*TestApp, *httpexpect.Expect) {
-	return newTestApplication(t, NewTestApplicationConfig(t), testutils.GetBadPgDatabase(t))
+	return newTestApplication(t, NewTestApplicationConfig(t), testutils.GetBadPgDatabase(t), nil)
+}
+
+// NewTestApplicationWithEncryption builds a test application with secretbox
+// encryption set up. Encryption can only be set up once per database, so the
+// app uses an isolated database for the test.
+func NewTestApplicationWithEncryption(t *testing.T) (*TestApp, *httpexpect.Expect) {
+	db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+	keyring := fixtures.GivenIHaveEncryption(t, clock.NewMock(), db)
+	return newTestApplication(t, NewTestApplicationConfig(t), db, keyring)
 }
 
 func newTestApplication(
 	t *testing.T,
 	configuration config.Configuration,
 	db *bun.DB,
+	keyring *encryption.Keyring,
 ) (*TestApp, *httpexpect.Expect) {
 	mockController := gomock.NewController(t)
 	t.Cleanup(func() {
@@ -236,6 +251,7 @@ func newTestApplication(
 		Configuration:            configuration,
 		DB:                       db,
 		Email:                    email,
+		Encryption:               keyring,
 		FileStorage:              fileStorage,
 		KMS:                      kms,
 		Log:                      log,
@@ -285,6 +301,7 @@ func newTestApplication(
 	return &TestApp{
 		Configuration: configuration,
 		Email:         email,
+		Encryption:    keyring,
 		Storage:       fileStorage,
 		Queue:         queue,
 		Clock:         clock,

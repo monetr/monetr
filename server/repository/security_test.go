@@ -10,9 +10,11 @@ import (
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/monetr/monetr/server/internal/fixtures"
 	"github.com/monetr/monetr/server/internal/testutils"
+	"github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/repository"
 	"github.com/pkg/errors"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestBaseSecurityRepository_Login(t *testing.T) {
@@ -220,5 +222,55 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 		assert.EqualError(t, err, "login already has TOTP enabled")
 		assert.Empty(t, recoveryCodes, "should not return any recovery codes")
 		assert.Empty(t, uri, "should not return a TOTP URI")
+	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		clock := clock.NewMock()
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+		keyring := fixtures.GivenIHaveEncryption(t, clock, db)
+		login, _ := fixtures.GivenIHaveLogin(t, clock)
+		repo := repository.NewSecurityRepository(db, clock, keyring)
+
+		uri, recoveryCodes, err := repo.SetupTOTP(t.Context(), login.LoginId)
+		assert.NoError(t, err, "should setup TOTP without an error")
+		assert.NotEmpty(t, uri, "should return a TOTP uri")
+
+		afterSetup := testutils.MustDBRead(t, login)
+		require.True(t, afterSetup.IsEncrypted(), "must have stored the encrypted TOTP settings")
+
+		aad, err := models.EncryptionAAD(&afterSetup)
+		assert.NoError(t, err, "must be able to build the login AAD")
+		result, err := afterSetup.Decrypt(t.Context(), keyring, aad)
+		assert.NoError(t, err, "should decrypt the TOTP settings")
+		assert.Equal(t, afterSetup.TOTP, result.TOTP, "encrypted TOTP secret should match the plaintext one")
+		assert.Equal(t, recoveryCodes, result.TOTPRecoveryCodes, "encrypted recovery codes should match the returned ones")
+	})
+
+	t.Run("without encryption clears encrypted", func(t *testing.T) {
+		// Setting up TOTP again replaces the secret, so if encryption is no longer
+		// available the old encrypted copy must not be left behind.
+		clock := clock.NewMock()
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+		keyring := fixtures.GivenIHaveEncryption(t, clock, db)
+		login, _ := fixtures.GivenIHaveLogin(t, clock)
+
+		{ // Setup TOTP with encryption
+			repo := repository.NewSecurityRepository(db, clock, keyring)
+			_, _, err := repo.SetupTOTP(t.Context(), login.LoginId)
+			assert.NoError(t, err, "should setup TOTP without an error")
+
+			afterSetup := testutils.MustDBRead(t, login)
+			assert.True(t, afterSetup.IsEncrypted(), "should have stored the encrypted TOTP settings")
+		}
+
+		{ // Setup TOTP again without encryption
+			repo := repository.NewSecurityRepository(db, clock, nil)
+			_, _, err := repo.SetupTOTP(t.Context(), login.LoginId)
+			assert.NoError(t, err, "should setup TOTP without an error")
+
+			afterSetup := testutils.MustDBRead(t, login)
+			assert.NotEmpty(t, afterSetup.TOTP, "should have a plaintext TOTP secret")
+			assert.False(t, afterSetup.IsEncrypted(), "should have cleared the encrypted TOTP settings")
+		}
 	})
 }
