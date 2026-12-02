@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/benbjohnson/clock"
 	"github.com/monetr/monetr/server/config"
@@ -64,17 +65,20 @@ func encryptionInit(parent *cobra.Command) {
 						); err != nil {
 							return errors.Wrapf(err, "failed to write secretbox key to path: %q", arguments.SecretFile)
 						}
+						log.InfoContext(
+							ctx,
+							"secretbox key has been written to disk",
+							"path", arguments.SecretFile,
+						)
 					}
 
 					if arguments.PrintSecret {
-						// TODO This goes through the logger, so with a log level above info
-						// the secret is never printed, and with only --print-secret it would
-						// be lost. It also ends up wherever logs are shipped. Print it to
-						// stdout instead (cmd.OutOrStdout()).
-						log.InfoContext(ctx,
-							"Generated secretbox key for monetr, please store this key safely!",
-							"secret", secret,
-						)
+						// Logs go to stderr, so stdout only ever has the key on it and can
+						// be redirected or piped. If this write fails setup is rolled back,
+						// so the key is never committed without being delivered.
+						if _, err := fmt.Fprintln(cmd.OutOrStdout(), secret); err != nil {
+							return errors.Wrap(err, "failed to print secretbox key")
+						}
 					}
 
 					return nil
@@ -84,7 +88,7 @@ func encryptionInit(parent *cobra.Command) {
 	}
 
 	command.PersistentFlags().BoolVarP(&arguments.MigrateDatabase, "migrate", "m", false, "Automatically run database migrations on startup. Defaults to: false")
-	command.PersistentFlags().BoolVarP(&arguments.PrintSecret, "print-secret", "p", false, "Prints the generated secret that monetr can use to unseal its encrypted data. Store the secret safely. Defaults to: false")
+	command.PersistentFlags().BoolVarP(&arguments.PrintSecret, "print-secret", "p", false, "Prints the generated secret to stdout, it is what monetr uses to unseal its encrypted data. Store the secret safely. Defaults to: false")
 	command.PersistentFlags().StringVarP(&arguments.SecretFile, "secret-file", "f", "", "Write the generated secret to the specified file on the disk, this file must not already exist.")
 
 	viper.BindPFlag("PostgreSQL.Migrate", command.PersistentFlags().Lookup("migrate"))
