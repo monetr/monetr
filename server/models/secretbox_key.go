@@ -22,9 +22,7 @@ func (SecretboxKey) IdentityPrefix() string {
 	return "sbk"
 }
 
-var (
-	_ bun.BeforeAppendModelHook = (*Secret)(nil)
-)
+var _ bun.BeforeAppendModelHook = (*SecretboxKey)(nil)
 
 func (o *SecretboxKey) BeforeAppendModel(ctx context.Context, query bun.Query) error {
 	switch query.(type) {

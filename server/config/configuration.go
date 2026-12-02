@@ -491,7 +491,7 @@ func setupEnv(v *viper.Viper) {
 
 	v.MustBindEnv("Encryption.Kind", "MONETR_ENCRYPTION_KIND")
 	v.MustBindEnv("Encryption.AWS.AccessKey", "AWS_ACCESS_KEY_ID")
-	v.MustBindEnv("Encryption.AWS.SecretKey", "AWS_ACCESS_KEY")
+	v.MustBindEnv("Encryption.AWS.SecretKey", "AWS_SECRET_ACCESS_KEY")
 	v.MustBindEnv("Encryption.OpenBao.AuthMethod", "MONETR_OPENBAO_AUTH_METHOD")
 	v.MustBindEnv("Encryption.OpenBao.Token", "MONETR_OPENBAO_TOKEN")
 	v.MustBindEnv("Encryption.OpenBao.Endpoint", "MONETR_OPENBAO_ENDPOINT")

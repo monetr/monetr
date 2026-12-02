@@ -21,9 +21,7 @@ func (KeyEncryptionKey) IdentityPrefix() string {
 	return "kek"
 }
 
-var (
-	_ bun.BeforeAppendModelHook = (*Secret)(nil)
-)
+var _ bun.BeforeAppendModelHook = (*KeyEncryptionKey)(nil)
 
 func (o *KeyEncryptionKey) BeforeAppendModel(ctx context.Context, query bun.Query) error {
 	switch query.(type) {
