@@ -25,6 +25,11 @@ func encryptionInit(parent *cobra.Command) {
 	command := &cobra.Command{
 		Use:   "init",
 		Short: "Initializes monetr's secret key, root key, and key encryption key.",
+		// Bind here instead of at registration: viper keeps one flag per key, so
+		// only the command actually running may own PostgreSQL.Migrate.
+		PreRunE: func(cmd *cobra.Command, _ []string) error {
+			return viper.BindPFlag("PostgreSQL.Migrate", cmd.Flags().Lookup("migrate"))
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			clock := clock.New()
 			configuration := config.LoadConfiguration()
@@ -90,8 +95,6 @@ func encryptionInit(parent *cobra.Command) {
 	command.PersistentFlags().BoolVarP(&arguments.MigrateDatabase, "migrate", "m", false, "Automatically run database migrations on startup. Defaults to: false")
 	command.PersistentFlags().BoolVarP(&arguments.PrintSecret, "print-secret", "p", false, "Prints the generated secret to stdout, it is what monetr uses to unseal its encrypted data. Store the secret safely. Defaults to: false")
 	command.PersistentFlags().StringVarP(&arguments.SecretFile, "secret-file", "f", "", "Write the generated secret to the specified file on the disk, this file must not already exist.")
-
-	viper.BindPFlag("PostgreSQL.Migrate", command.PersistentFlags().Lookup("migrate"))
 
 	parent.AddCommand(command)
 }

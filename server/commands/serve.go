@@ -61,6 +61,11 @@ func ServeCommand(parent *cobra.Command) {
 	command := &cobra.Command{
 		Use:   "serve",
 		Short: "Run the monetr HTTP server",
+		// Bind here instead of at registration: viper keeps one flag per key, so
+		// only the command actually running may own PostgreSQL.Migrate.
+		PreRunE: func(cmd *cobra.Command, _ []string) error {
+			return viper.BindPFlag("PostgreSQL.Migrate", cmd.Flags().Lookup("migrate"))
+		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			clock := clock.New()
 			configuration := config.LoadConfiguration()
@@ -257,7 +262,8 @@ func ServeCommand(parent *cobra.Command) {
 							); err != nil {
 								return errors.Wrapf(err, "failed to write secretbox key to path: %q", *path)
 							}
-							log.InfoContext(ctx,
+							log.InfoContext(
+								ctx,
 								"encryption initialized and secret has been written to disk",
 								"path", *path,
 							)
@@ -565,8 +571,6 @@ func ServeCommand(parent *cobra.Command) {
 	command.PersistentFlags().BoolVarP(&arguments.GenerateCertificates, "generate-certificates", "g", false, "Generate certificates for authentication if they do not already exist. Defaults to: false")
 	command.PersistentFlags().IntVarP(&arguments.Port, "port", "p", 0, "Specify a port to serve HTTP traffic on for monetr.")
 	command.PersistentFlags().BoolVar(&arguments.InitEncryption, "init-encryption", false, "Set up encryption on startup if it hasn't been set up yet. The generated secret is written to the configured encryption.secretbox.path, which must be defined, and which must not already exist. Defaults to: false")
-
-	viper.BindPFlag("PostgreSQL.Migrate", command.PersistentFlags().Lookup("migrate"))
 
 	parent.AddCommand(command)
 }
