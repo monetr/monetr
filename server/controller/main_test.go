@@ -97,18 +97,20 @@ type TestApp struct {
 	Configuration config.Configuration
 	Clock         *clock.Mock
 	Email         *mockgen.MockEmailCommunication
-	// Encryption is only set for apps built with
-	// NewTestApplicationWithEncryption.
-	Encryption *encryption.Keyring
-	Queue      *mockgen.MockEnqueuer
-	Storage    *mockgen.MockStorage
-	Tokens     security.ClientTokens
+	Encryption    *encryption.Keyring
+	Queue         *mockgen.MockEnqueuer
+	Storage       *mockgen.MockStorage
+	Tokens        security.ClientTokens
 }
 
 type TestAppInterfaces struct{}
 
+// NewTestApplicationWithConfig builds a test application on the shared
+// database with encryption set up using encryptiontest.SecretboxKey.
 func NewTestApplicationWithConfig(t *testing.T, configuration config.Configuration) (*TestApp, *httpexpect.Expect) {
-	return newTestApplication(t, configuration, testutils.GetPgDatabase(t), nil)
+	db := testutils.GetPgDatabase(t)
+	keyring := fixtures.GivenIHaveEncryption(t, clock.NewMock())
+	return newTestApplication(t, configuration, db, keyring)
 }
 
 // NewTestApplicationWithBadDatabase builds a test application whose database
@@ -116,15 +118,6 @@ func NewTestApplicationWithConfig(t *testing.T, configuration config.Configurati
 // against it should fail with a 500, not with an authentication error.
 func NewTestApplicationWithBadDatabase(t *testing.T) (*TestApp, *httpexpect.Expect) {
 	return newTestApplication(t, NewTestApplicationConfig(t), testutils.GetBadPgDatabase(t), nil)
-}
-
-// NewTestApplicationWithEncryption builds a test application with secretbox
-// encryption set up. Encryption can only be set up once per database, so the
-// app uses an isolated database for the test.
-func NewTestApplicationWithEncryption(t *testing.T) (*TestApp, *httpexpect.Expect) {
-	db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
-	keyring := fixtures.GivenIHaveEncryption(t, clock.NewMock(), db)
-	return newTestApplication(t, NewTestApplicationConfig(t), db, keyring)
 }
 
 func newTestApplication(

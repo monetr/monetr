@@ -316,7 +316,7 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 
 	t.Run("with encryption", func(t *testing.T) {
-		app, e := NewTestApplicationWithEncryption(t)
+		app, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
 		var lunchFlowLinkId ID[LunchFlowLink]
