@@ -226,8 +226,8 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 
 	t.Run("with encryption", func(t *testing.T) {
 		clock := clock.NewMock()
-		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
-		keyring := fixtures.GivenIHaveEncryption(t, clock, db)
+		db := testutils.GetPgDatabase(t)
+		keyring := fixtures.GivenIHaveEncryption(t, clock)
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
 		repo := repository.NewSecurityRepository(db, clock, keyring)
 
@@ -250,8 +250,8 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 		// Setting up TOTP again replaces the secret, so if encryption is no longer
 		// available the old encrypted copy must not be left behind.
 		clock := clock.NewMock()
-		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
-		keyring := fixtures.GivenIHaveEncryption(t, clock, db)
+		db := testutils.GetPgDatabase(t)
+		keyring := fixtures.GivenIHaveEncryption(t, clock)
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
 
 		{ // Setup TOTP with encryption
