@@ -5,11 +5,10 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/pem"
+	"log/slog"
 	"os"
 	"path"
 	"path/filepath"
-
-	"log/slog"
 
 	"github.com/monetr/monetr/server/config"
 	"github.com/pkg/errors"
@@ -19,13 +18,13 @@ func loadCertificates(
 	configuration config.Configuration,
 	log *slog.Logger,
 	generateCertificates bool,
-) (ed25519.PublicKey, ed25519.PrivateKey, error) {
-	log.Debug("loading certificates",
+) (ed25519.PrivateKey, error) {
+	log.Debug(
+		"loading certificates",
 		"privateKeyPath", configuration.Security.PrivateKey,
 		"generateCertificates", generateCertificates,
 	)
 
-	var publicKey ed25519.PublicKey
 	var privateKey ed25519.PrivateKey
 	var ok bool
 
@@ -45,14 +44,14 @@ func loadCertificates(
 				log.Info("private key does not exist, a random security key will be generated for this runtime")
 			}
 
-			publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
+			_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 			if err != nil {
-				return nil, nil, errors.Wrap(err, "failed to generate certificate")
+				return nil, errors.Wrap(err, "failed to generate certificate")
 			}
 
 			privateKeyBytes, err := x509.MarshalPKCS8PrivateKey(privateKey)
 			if err != nil {
-				return nil, nil, errors.Wrap(err, "failed to marshal private key")
+				return nil, errors.Wrap(err, "failed to marshal private key")
 			}
 			privateKeyBlock := &pem.Block{
 				Type:  "PRIVATE KEY",
@@ -65,45 +64,40 @@ func loadCertificates(
 			if generateCertificates {
 				directory, err := filepath.Abs(path.Dir(configuration.Security.PrivateKey))
 				if err != nil {
-					return nil, nil, errors.Wrap(err, "public key directory is not valid")
+					return nil, errors.Wrap(err, "public key directory is not valid")
 				}
-				if err := os.MkdirAll(directory, 0700); err != nil {
-					return nil, nil, errors.Wrap(err, "failed to create directory for certificates")
+				if err := os.MkdirAll(directory, 0o700); err != nil {
+					return nil, errors.Wrap(err, "failed to create directory for certificates")
 				}
 				if err := os.WriteFile(
 					configuration.Security.PrivateKey,
 					privateKeyPem,
-					0600,
+					0o600,
 				); err != nil {
-					return nil, nil, errors.Wrap(err, "failed to write private key")
+					return nil, errors.Wrap(err, "failed to write private key")
 				}
 			}
 
-			return publicKey, privateKey, nil
+			return privateKey, nil
 		} else if err != nil {
-			return nil, nil, errors.Wrap(err, "unable to read private key")
+			return nil, errors.Wrap(err, "unable to read private key")
 		}
 
 		keyBlock, _ := pem.Decode(keyBytes)
 		if keyBlock == nil {
-			return nil, nil, errors.New("failed to decode PEM block containing private key")
+			return nil, errors.New("failed to decode PEM block containing private key")
 		}
 
 		key, err := x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
 		if err != nil {
-			return nil, nil, errors.Wrap(err, "failed to parse private key")
+			return nil, errors.Wrap(err, "failed to parse private key")
 		}
 
 		privateKey, ok = key.(ed25519.PrivateKey)
 		if !ok {
-			return nil, nil, errors.New("provided private key is not an ED25519 private key")
+			return nil, errors.New("provided private key is not an ED25519 private key")
 		}
 
-		publicKey, ok = privateKey.Public().(ed25519.PublicKey)
-		if !ok {
-			return nil, nil, errors.New("provided key does not contain a ED25519 public key")
-		}
-
-		return publicKey, privateKey, nil
+		return privateKey, nil
 	}
 }

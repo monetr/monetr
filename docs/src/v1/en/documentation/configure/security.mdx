@@ -1,19 +1,19 @@
 ---
 title: "Security Configuration"
-description: "Set up the Ed25519 key a self-hosted monetr instance uses to sign auth tokens and password reset links."
+description: "Set up the Ed25519 key a self-hosted monetr instance uses to protect auth tokens and password reset links."
 ---
 
 # Security Configuration
 
 monetr uses [Platform-Agnostic Security Tokens](https://paseto.io/) for authentication as well as other stateless
-validation. For example, the links sent for resetting your password via email include a short-lived token signed and
+validation. For example, the links sent for resetting your password via email include a short-lived token encrypted and
 scoped exclusively for password resets. This is all done using
 [github.com/aidantwoods/go-paseto](https://github.com/aidantwoods/go-paseto).
 
-These tokens require an [Ed25519](https://en.wikipedia.org/wiki/EdDSA#Ed25519) public and private key. If you are using
-the provided Docker compose file then these are generated automatically the first time the server starts (via
-`--generate-certificates` on the serve command). The generated certificate is stored in a single file
-`/etc/monetr/ed25519.key` in PEM format, containing both the public and private key.
+These tokens are encrypted with a key that monetr derives from an [Ed25519](https://en.wikipedia.org/wiki/EdDSA#Ed25519)
+private key. If you are using the provided Docker compose file then this key is generated automatically the first time
+the server starts (via `--generate-certificates` on the serve command). The generated certificate is stored in a single
+file `/etc/monetr/ed25519.key` in PEM format, containing both the public and private key.
 
 ```yaml title="config.yaml"
 security:

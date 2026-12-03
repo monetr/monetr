@@ -71,7 +71,7 @@ func adminLoginResetPassword(parent *cobra.Command) {
 				fmt.Println("WARNING: this login's email is not verified; sign-in may be blocked depending on configuration.")
 			}
 
-			// The link's reset token has to be signed with the same Ed25519 key the
+			// The link's reset token has to be created from the same Ed25519 key the
 			// running monetr server uses, otherwise the server will reject it on
 			// consumption. The loadCertificates helper would otherwise silently fall
 			// back to a fresh in-memory key (useful for first boot serve, useless
@@ -83,7 +83,7 @@ func adminLoginResetPassword(parent *cobra.Command) {
 				return errors.Wrap(err, "configured signing key is not readable; tokens minted now will not validate against the running server")
 			}
 
-			publicKey, privateKey, err := loadCertificates(configuration, log, false)
+			privateKey, err := loadCertificates(configuration, log, false)
 			if err != nil {
 				log.Error("failed to load ed25519 keypair", "err", err)
 				return err
@@ -93,7 +93,6 @@ func adminLoginResetPassword(parent *cobra.Command) {
 				log,
 				clock.New(),
 				configuration.Server.GetBaseURL().String(),
-				publicKey,
 				privateKey,
 			)
 			if err != nil {

@@ -2,10 +2,11 @@ package security
 
 import (
 	"crypto/ed25519"
+	"crypto/hkdf"
+	"crypto/sha256"
 	"fmt"
-	"time"
-
 	"log/slog"
+	"time"
 
 	"aidanwoods.dev/go-paseto"
 	"github.com/benbjohnson/clock"
@@ -89,47 +90,45 @@ type ClientTokens interface {
 	Create(lifetime time.Duration, claims Claims) (string, error)
 }
 
-// In order to generate the public and private keys you will need to do this:
-//
-// openssl genpkey -algorithm ED25519 -out private.pem
-// openssl pkey -in private.pem -out public.pem -pubout
-//
-// These can then be loaded into the app.
+const (
+	tokenKeyInfo = "monetr-paseto-v4-local-v1"
+)
+
+// Tokens are encrypted with v4.local instead of signed with v4.public because
+// ed25519 signatures can be forged by a quantum computer, a 256 bit symmetric
+// key can't be. The symmetric key is derived from the ed25519 seed so self
+// hosted instances don't need to configure anything new.
 type pasetoClientTokens struct {
-	log        *slog.Logger
-	clock      clock.Clock
-	issuer     string
-	publicKey  ed25519.PublicKey
-	privateKey ed25519.PrivateKey
-	pub        paseto.V4AsymmetricPublicKey
-	pri        paseto.V4AsymmetricSecretKey
+	log    *slog.Logger
+	clock  clock.Clock
+	issuer string
+	key    paseto.V4SymmetricKey
 }
 
 func NewPasetoClientTokens(
 	log *slog.Logger,
 	clock clock.Clock,
 	issuer string,
-	public ed25519.PublicKey,
 	private ed25519.PrivateKey,
 ) (ClientTokens, error) {
-	pub, err := paseto.NewV4AsymmetricPublicKeyFromEd25519(public)
+	// Derive from the seed and not the expanded private key. HKDF is one way so
+	// this stays independent of the ed25519 key and of the proof of work secret
+	// which is derived from the same seed.
+	keyBytes, err := hkdf.Key(sha256.New, private.Seed(), nil, tokenKeyInfo, 32)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to create asymmetric public key from ed25519 provided")
+		return nil, errors.Wrap(err, "failed to derive token key from ed25519 seed")
 	}
 
-	pri, err := paseto.NewV4AsymmetricSecretKeyFromEd25519(private)
+	key, err := paseto.V4SymmetricKeyFromBytes(keyBytes)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to create asymmetric private key from ed25519 provided")
+		return nil, errors.Wrap(err, "failed to create symmetric key from derived token key")
 	}
 
 	return &pasetoClientTokens{
-		log:        log,
-		clock:      clock,
-		issuer:     issuer,
-		publicKey:  public,
-		privateKey: private,
-		pub:        pub,
-		pri:        pri,
+		log:    log,
+		clock:  clock,
+		issuer: issuer,
+		key:    key,
 	}, nil
 }
 
@@ -139,7 +138,7 @@ func (p *pasetoClientTokens) Parse(token string) (*Claims, error) {
 	parser.AddRule(p.notExpired())
 	parser.AddRule(paseto.ValidAt(p.clock.Now()))
 
-	parsedToken, err := parser.ParseV4Public(p.pub, token, nil)
+	parsedToken, err := parser.ParseV4Local(p.key, token, nil)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to parse token")
 	}
@@ -186,6 +185,6 @@ func (p *pasetoClientTokens) Create(
 	token.SetSubject(c.EmailAddress)
 	token.SetFooter([]byte(fmt.Sprintf("monetr %s - %s", build.Release, build.Revision)))
 
-	result := token.V4Sign(p.pri, nil)
+	result := token.V4Encrypt(p.key, nil)
 	return result, nil
 }

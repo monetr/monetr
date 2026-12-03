@@ -100,8 +100,7 @@ type TestApp struct {
 	Tokens        security.ClientTokens
 }
 
-type TestAppInterfaces struct {
-}
+type TestAppInterfaces struct{}
 
 func NewTestApplicationWithConfig(t *testing.T, configuration config.Configuration) (*TestApp, *httpexpect.Expect) {
 	return newTestApplication(t, configuration, testutils.GetPgDatabase(t))
@@ -156,14 +155,13 @@ func newTestApplication(
 		1*time.Hour,
 	)
 
-	publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
+	_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 	require.NoError(t, err, "must be able to generate keys")
 
 	clientTokens, err := security.NewPasetoClientTokens(
 		log,
 		clock,
 		configuration.Server.GetBaseURL().String(),
-		publicKey,
 		privateKey,
 	)
 	require.NoError(t, err, "must be able to init the client tokens interface")
