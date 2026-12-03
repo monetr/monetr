@@ -11,6 +11,7 @@ import (
 	"github.com/benbjohnson/clock"
 	"github.com/monetr/monetr/server/config"
 	"github.com/monetr/monetr/server/crumbs"
+	"github.com/monetr/monetr/server/internal/encryptionseed"
 	"github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/repository"
 	"github.com/pkg/errors"
@@ -263,6 +264,39 @@ func isEncryptionInitialized(
 	}
 }
 
+func init() {
+	// encryptiontest sets up encryption with a fixed, publicly known secretbox
+	// key so tests can share a database. It goes through encryptionseed so that
+	// the encryption package itself has nothing exported for tests.
+	encryptionseed.Initialize = func(
+		ctx context.Context,
+		log *slog.Logger,
+		clock clock.Clock,
+		db *bun.DB,
+		secret string,
+	) error {
+		key, err := ParseSecretboxKey(secret)
+		if err != nil {
+			return err
+		}
+
+		return initialize(
+			ctx,
+			log,
+			clock,
+			config.Encryption{
+				Kind: string(models.RootKeyKindSecretBox),
+			},
+			db,
+			key,
+			func(context.Context, string) error {
+				// The caller already knows the secret, nothing to deliver.
+				return nil
+			},
+		)
+	}
+}
+
 // Initialize generates the secretbox key, root key, and first KEK and stores
 // them in a single transaction. deliver gets the encoded secretbox key before
 // commit, so if it fails nothing is saved. If encryption is already set up it
@@ -273,6 +307,28 @@ func Initialize(
 	clock clock.Clock,
 	configuration config.Encryption,
 	db *bun.DB,
+	deliver func(ctx context.Context, secret string) error,
+) error {
+	return initialize(
+		ctx,
+		log,
+		clock,
+		configuration,
+		db,
+		GenerateSecretboxKey(),
+		deliver,
+	)
+}
+
+// initialize is Initialize with the secretbox key provided by the caller.
+// Initialize always generates a new one, only encryptiontest provides its own.
+func initialize(
+	ctx context.Context,
+	log *slog.Logger,
+	clock clock.Clock,
+	configuration config.Encryption,
+	db *bun.DB,
+	secret SecretboxKey,
 	deliver func(ctx context.Context, secret string) error,
 ) error {
 	span := crumbs.StartFnTrace(ctx)
@@ -329,12 +385,12 @@ func Initialize(
 		// setup will actually run, so a configured secret isn't mistaken for the
 		// one being used.
 		if configuration.Secretbox.Secret != nil {
-			log.WarnContext(ctx,
+			log.WarnContext(
+				ctx,
 				"encryption.secretbox.secret is configured but this secret will not be used for init, a new secret will be generated and the configured one must be replaced with it",
 			)
 		}
 
-		secret := GenerateSecretboxKey()
 		secretbox, err := newSecretboxWrapper(secret)
 		if err != nil {
 			return err

@@ -52,7 +52,7 @@ func TestPostTokenCallback(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
-		app, e := NewTestApplicationWithEncryption(t)
+		app, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
 		publicToken := mock_plaid.MockExchangePublicToken(t)
