@@ -67,7 +67,7 @@ func TestInitialize(t *testing.T) {
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
-		fixtures.GivenIHaveEncryption(t, clock, db)
+		fixtures.GivenIHaveEncryption(t, clock)
 
 		var deliveries int
 		err := encryption.Initialize(
@@ -277,7 +277,7 @@ func TestStart(t *testing.T) {
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
-		fixtures.GivenIHaveEncryption(t, clock, db)
+		fixtures.GivenIHaveEncryption(t, clock)
 
 		repo := repository.NewEncryptionRepository(log, clock, db)
 		rootKey, err := repo.GetRootKey(t.Context())

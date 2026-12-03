@@ -333,7 +333,7 @@ func TestPostSimpleFinLink(t *testing.T) {
 		accessUrl := mock_simplefin.AccessUrl(t)
 		mock_simplefin.MockClaimSetupToken(t, claimUrl, accessUrl)
 
-		app, e := NewTestApplicationWithEncryption(t)
+		app, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
 		var simpleFinLinkId ID[SimpleFinLink]
