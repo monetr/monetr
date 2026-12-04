@@ -2,6 +2,17 @@
 
 ## [1.22.4](https://github.com/monetr/monetr/compare/v1.22.3...v1.22.4) (2026-12-04)
 
+This update includes a small change to how monetr issues it's authentication tokens or other tokens in general. These
+tokens are used for authentication, resetting a forgotten password, verifying a users email address and more. Previously
+these tokens were based on public private key cryptography which is under a bit more scrutiny as of late (or at least
+the algorithms that monetr was using is). As such I've tweaked the tokens to be local tokens instead, this means the
+tokens are still essentially the same content but are now symetrically encrypted instead of signed. This is more
+suitable in a "post-quantum" environment given recent developments. The token secret is still derived from the key that
+you have generated or stored and configured for monetr, so no action is required by you for this update. However upon
+updating all existing login sessions will be invalidated and users will be required to simply re-authenticate.
+
+More updates will follow for this type of stuff. Including a more secure form of secret management that will be rolling
+out in the next few updates.
 
 ### Bug Fixes
 
