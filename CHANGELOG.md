@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.22.4](https://github.com/monetr/monetr/compare/v1.22.3...v1.22.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* **api:** Moving tokens over to local from public ([#3848](https://github.com/monetr/monetr/issues/3848)) ([57bb085](https://github.com/monetr/monetr/commit/57bb0857902a9fdf266c6e41aa5233e5f3646e0f))
+
+
+### Dependencies
+
+* **api:** update module github.com/brianvoe/gofakeit/v7 to v7.18.11 ([#3839](https://github.com/monetr/monetr/issues/3839)) ([ef29202](https://github.com/monetr/monetr/commit/ef2920244abe06f021db77356ddc3670c4ed99ca))
+* **api:** update module github.com/micahparks/jwkset to v0.12.0 ([#3831](https://github.com/monetr/monetr/issues/3831)) ([dcc220c](https://github.com/monetr/monetr/commit/dcc220c21aa1e0a6f0726dc84f7492e96c9c88c1))
+* **ui:** update dependency @tanstack/react-query to v5.108.4 ([#3818](https://github.com/monetr/monetr/issues/3818)) ([ca5c559](https://github.com/monetr/monetr/commit/ca5c5594b82a09e13d437d0ee0fb92a19f4e4f4a))
+* **ui:** update dependency @tanstack/react-virtual to v3.14.28 ([#3835](https://github.com/monetr/monetr/issues/3835)) ([56f1c69](https://github.com/monetr/monetr/commit/56f1c696d78b2f84d04480985d4d80887f292d19))
+* **ui:** update dependency @testing-library/user-event to v14.6.13 ([#3813](https://github.com/monetr/monetr/issues/3813)) ([c74644f](https://github.com/monetr/monetr/commit/c74644fe36b7e1fe92ca611a69a83c3b04da70d0))
+* **ui:** update dependency pnpm to v12.23.0 ([#3832](https://github.com/monetr/monetr/issues/3832)) ([924b03d](https://github.com/monetr/monetr/commit/924b03dd6de4f762b401f13f172f83e68a9a4f59))
+* **ui:** update dependency spellchecker-cli to v7.0.6 ([#3801](https://github.com/monetr/monetr/issues/3801)) ([d9199c4](https://github.com/monetr/monetr/commit/d9199c4c20f27339be7b972d3401640eff606180))
+
 ## [1.22.3](https://github.com/monetr/monetr/compare/v1.22.2...v1.22.3) (2026-11-29)
 
 
