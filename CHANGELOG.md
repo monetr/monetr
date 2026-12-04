@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.22.5](https://github.com/monetr/monetr/compare/v1.22.4...v1.22.5) (2026-12-04)
+
+
+### Dependencies
+
+* **api:** update module github.com/alicebob/miniredis/v2 to v2.41.0 ([#3844](https://github.com/monetr/monetr/issues/3844)) ([e757256](https://github.com/monetr/monetr/commit/e7572568b847cd8fa05a077b308f294e97f8dd24))
+* **api:** update module github.com/plaid/plaid-go/v50 to v51 ([#3833](https://github.com/monetr/monetr/issues/3833)) ([6baaf74](https://github.com/monetr/monetr/commit/6baaf74204d072fc2f12810d34633a5c2e638360))
+* **containers:** update rustfs/rustfs docker tag to v1.0.7 ([#3847](https://github.com/monetr/monetr/issues/3847)) ([ba5b338](https://github.com/monetr/monetr/commit/ba5b338128be2f0f015db7053317a4c3536148fb))
+* **ui:** update dependency @testing-library/jest-dom to v8 ([#3834](https://github.com/monetr/monetr/issues/3834)) ([c19df8b](https://github.com/monetr/monetr/commit/c19df8bc3b579876f0f45d57dc5149502a0fd356))
+* **ui:** update dependency @types/node to v24.19.4 ([#3842](https://github.com/monetr/monetr/issues/3842)) ([ed05d5c](https://github.com/monetr/monetr/commit/ed05d5c491e8ba38cdd95c94f723957f55c7dde9))
+* **ui:** update dependency @types/react to v19.3.3 ([#3840](https://github.com/monetr/monetr/issues/3840)) ([8108d63](https://github.com/monetr/monetr/commit/8108d63ea841f0bad18dc3f21f1187a9da8b5c61))
+* **ui:** update dependency image-size to v2.2.0 ([#3850](https://github.com/monetr/monetr/issues/3850)) ([c40c8ec](https://github.com/monetr/monetr/commit/c40c8ec17d72341c45b44f840b3f083a9b06dad5))
+* **ui:** update dependency pnpm to v12.24.0 ([#3851](https://github.com/monetr/monetr/issues/3851)) ([0facb3a](https://github.com/monetr/monetr/commit/0facb3af15849386c8471bcb4ef32dbbb55dd23d))
+* **ui:** update rsbuild ([#3843](https://github.com/monetr/monetr/issues/3843)) ([2228ad0](https://github.com/monetr/monetr/commit/2228ad061020100428bffda0b65d9c55201e8790))
+* **ui:** update rspress to v2.1.5 ([#3846](https://github.com/monetr/monetr/issues/3846)) ([57af376](https://github.com/monetr/monetr/commit/57af376e9b24e9e162250b75c66cdf5daf013783))
+* **ui:** update sentry-javascript monorepo to v11.20.0 ([#3845](https://github.com/monetr/monetr/issues/3845)) ([e36595e](https://github.com/monetr/monetr/commit/e36595ebf3881098d1353cd8f5e259e27dcbf77a))
+
 ## [1.22.4](https://github.com/monetr/monetr/compare/v1.22.3...v1.22.4) (2026-12-04)
 
 This update includes a small change to how monetr issues it's authentication tokens or other tokens in general. These
