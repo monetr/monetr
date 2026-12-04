@@ -54,7 +54,11 @@ func TestRepositoryBase_CreateSimpleFinLink(t *testing.T) {
 }
 
 func TestRepositoryBase_UpdateSimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -91,6 +95,8 @@ func TestRepositoryBase_UpdateSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("cant update someone elses link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -206,7 +212,11 @@ func TestRepositoryBase_RemoveSimpleFinLink(t *testing.T) {
 }
 
 func TestRepositoryBase_GetSimpleFinLinks(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -236,6 +246,8 @@ func TestRepositoryBase_GetSimpleFinLinks(t *testing.T) {
 	})
 
 	t.Run("excludes deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -261,6 +273,8 @@ func TestRepositoryBase_GetSimpleFinLinks(t *testing.T) {
 	})
 
 	t.Run("no cross account reads", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -283,7 +297,11 @@ func TestRepositoryBase_GetSimpleFinLinks(t *testing.T) {
 }
 
 func TestRepositoryBase_GetSimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -306,6 +324,8 @@ func TestRepositoryBase_GetSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("cant read someone elses link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -327,6 +347,8 @@ func TestRepositoryBase_GetSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("get link includes simplefin link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

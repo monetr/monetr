@@ -14,7 +14,11 @@ import (
 )
 
 func TestPostgresPubSub_Notify(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		db := testutils.GetPgDatabase(t)
 		channelName := gofakeit.UUID()
 		log := testutils.GetLog(t).With("channel", channelName)

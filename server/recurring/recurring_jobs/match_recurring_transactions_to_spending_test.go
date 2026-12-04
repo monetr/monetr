@@ -110,7 +110,11 @@ func runMatchRecurringTransactionsToSpending(
 }
 
 func TestMatchRecurringTransactionsToSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -137,6 +141,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("one recent transaction", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -168,6 +174,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("only members count", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -211,6 +219,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("does not link goals", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -233,6 +243,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("existing link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -261,6 +273,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("expense already linked", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -290,6 +304,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("skips deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -319,6 +335,8 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 	})
 
 	t.Run("no recurring transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)

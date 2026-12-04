@@ -11,31 +11,43 @@ import (
 
 // Testing to see if x/text/currency and x/text/language will be viable.
 func TestGolangCurrency(t *testing.T) {
+	t.Parallel()
+
 	t.Run("german to euro", func(t *testing.T) {
+		t.Parallel()
+
 		result, confidence := gocurrency.FromTag(language.MustParse("de"))
 		assert.Equal(t, language.Low, confidence)
 		assert.Equal(t, "EUR", result.String())
 	})
 
 	t.Run("netherlands to euro", func(t *testing.T) {
+		t.Parallel()
+
 		result, confidence := gocurrency.FromTag(language.MustParse("nl"))
 		assert.Equal(t, language.Low, confidence)
 		assert.Equal(t, "EUR", result.String())
 	})
 
 	t.Run("ukraine", func(t *testing.T) {
+		t.Parallel()
+
 		result, confidence := gocurrency.FromTag(language.MustParse("uk"))
 		assert.Equal(t, language.Low, confidence)
 		assert.Equal(t, "UAH", result.String())
 	})
 
 	t.Run("japanese", func(t *testing.T) {
+		t.Parallel()
+
 		result, confidence := gocurrency.FromTag(language.MustParse("ja"))
 		assert.Equal(t, language.Low, confidence)
 		assert.Equal(t, "JPY", result.String())
 	})
 
 	t.Run("jpy currency precision", func(t *testing.T) {
+		t.Parallel()
+
 		result, _ := gocurrency.FromTag(language.MustParse("ja"))
 		scale, increment := gocurrency.Accounting.Rounding(result)
 		assert.Equal(t, 0, scale)
@@ -43,6 +55,8 @@ func TestGolangCurrency(t *testing.T) {
 	})
 
 	t.Run("eur currency precision", func(t *testing.T) {
+		t.Parallel()
+
 		result, _ := gocurrency.FromTag(language.MustParse("de"))
 		scale, increment := gocurrency.Accounting.Rounding(result)
 		assert.Equal(t, 2, scale)
@@ -50,6 +64,8 @@ func TestGolangCurrency(t *testing.T) {
 	})
 
 	t.Run("usd currency precision", func(t *testing.T) {
+		t.Parallel()
+
 		result, _ := gocurrency.FromRegion(language.MustParseRegion("US"))
 		scale, increment := gocurrency.Accounting.Rounding(result)
 		assert.Equal(t, 2, scale)
@@ -58,8 +74,12 @@ func TestGolangCurrency(t *testing.T) {
 }
 
 func TestCurrencyParity(t *testing.T) {
+	t.Parallel()
+
 	t.Skip("this test fails because of data mismatch")
 	t.Run("make sure they match", func(t *testing.T) {
+		t.Parallel()
+
 		currencies := currency.GetCurrencies()
 		for i := range currencies {
 			localeCurrency := currencies[i]

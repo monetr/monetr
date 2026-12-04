@@ -899,7 +899,11 @@ func TestPostSpending(t *testing.T) {
 }
 
 func TestGetSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -975,6 +979,8 @@ func TestGetSpending(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/bank_accounts/{bankAccountId}/spending").
 			WithPath("bankAccountId", "bac_fake").
@@ -984,6 +990,8 @@ func TestGetSpending(t *testing.T) {
 	})
 
 	t.Run("list spending objects", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1055,6 +1063,8 @@ func TestGetSpending(t *testing.T) {
 	})
 
 	t.Run("invalid bank account ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1071,6 +1081,8 @@ func TestGetSpending(t *testing.T) {
 	})
 
 	t.Run("cant get spending for someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1099,7 +1111,11 @@ func TestGetSpending(t *testing.T) {
 }
 
 func TestGetSpendingByID(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1175,6 +1191,8 @@ func TestGetSpendingByID(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
 			WithPath("bankAccountId", "bac_fake").
@@ -1185,6 +1203,8 @@ func TestGetSpendingByID(t *testing.T) {
 	})
 
 	t.Run("retrieve single spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1256,6 +1276,8 @@ func TestGetSpendingByID(t *testing.T) {
 	})
 
 	t.Run("invalid bank account ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1273,6 +1295,8 @@ func TestGetSpendingByID(t *testing.T) {
 	})
 
 	t.Run("invalid spending ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1292,6 +1316,8 @@ func TestGetSpendingByID(t *testing.T) {
 	})
 
 	t.Run("non-existant spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1311,6 +1337,8 @@ func TestGetSpendingByID(t *testing.T) {
 	})
 
 	t.Run("cant get someone elses spending by ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1373,7 +1401,11 @@ func TestGetSpendingByID(t *testing.T) {
 }
 
 func TestGetSpendingTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1483,6 +1515,8 @@ func TestGetSpendingTransactions(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}/transactions").
 			WithPath("bankAccountId", "bac_fake").
@@ -1493,6 +1527,8 @@ func TestGetSpendingTransactions(t *testing.T) {
 	})
 
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1610,6 +1646,8 @@ func TestGetSpendingTransactions(t *testing.T) {
 	})
 
 	t.Run("cant get spending transactions for someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1671,7 +1709,11 @@ func TestGetSpendingTransactions(t *testing.T) {
 }
 
 func TestPostSpendingTransfer(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1800,6 +1842,8 @@ func TestPostSpendingTransfer(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.POST("/api/bank_accounts/{bankAccountId}/spending/transfer").
 			WithPath("bankAccountId", "bac_fake").
@@ -1809,6 +1853,8 @@ func TestPostSpendingTransfer(t *testing.T) {
 	})
 
 	t.Run("move money into spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1933,6 +1979,8 @@ func TestPostSpendingTransfer(t *testing.T) {
 	})
 
 	t.Run("overdraw free to use", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -2024,6 +2072,8 @@ func TestPostSpendingTransfer(t *testing.T) {
 	})
 
 	t.Run("between two expenses happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -2210,6 +2260,8 @@ func TestPostSpendingTransfer(t *testing.T) {
 	})
 
 	t.Run("between two expenses overdraft", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -2390,7 +2442,11 @@ func TestPostSpendingTransfer(t *testing.T) {
 }
 
 func TestPatchSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -2473,6 +2529,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
 			WithPath("bankAccountId", "bac_fake").
@@ -2483,6 +2541,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -2564,6 +2624,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("cannot update another users spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -2642,6 +2704,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("cant patch someone elses spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2705,6 +2769,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects auto create transaction on goal during update", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -2774,6 +2840,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects auto create transaction on plaid link during update", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
@@ -2838,6 +2906,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("can toggle auto create transaction on manual link expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -2923,6 +2993,8 @@ func TestPatchSpending(t *testing.T) {
 	// asked to change.
 
 	t.Run("only updates the fields that were provided", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -3004,6 +3076,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("updating only the target amount recalculates the contribution", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3066,6 +3140,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("updating only the next recurrence normalizes to midnight", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3145,6 +3221,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("can update the ruleset on an expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -3225,6 +3303,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("cannot specify a ruleset on a goal", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3283,6 +3363,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("can pause and unpause a goal", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3380,6 +3462,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("can pause and unpause an expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3474,6 +3558,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("can create a paused expense", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3516,6 +3602,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects a zero target amount", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3575,6 +3663,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects an empty name", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3635,6 +3725,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("an empty patch is a no-op", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -3695,6 +3787,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("changing the funding schedule recalculates the contribution", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3786,6 +3880,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("the funding schedule must exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3855,6 +3951,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("can patch a goal", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3940,6 +4038,8 @@ func TestPatchSpending(t *testing.T) {
 	// make sure that we are not leaking anything or blowing up on bad input.
 
 	t.Run("invalid bank account Id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -3958,6 +4058,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("invalid spending Id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -3978,6 +4080,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("spending does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4000,6 +4104,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("malformed json", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4055,6 +4161,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("no authentication token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH(`/api/bank_accounts/bac_bogus/spending/spnd_bogus`).
@@ -4068,6 +4176,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("bad authentication token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH(`/api/bank_accounts/bac_bogus/spending/spnd_bogus`).
@@ -4082,6 +4192,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("cannot update a read only field", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4139,6 +4251,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("cannot change the spending type", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4207,6 +4321,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects a name that is too long", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4265,6 +4381,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects a null name", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4321,6 +4439,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects a null target amount", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4376,6 +4496,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects a null next recurrence", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4431,6 +4553,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("rejects an invalid ruleset", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4486,6 +4610,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("changing the ruleset clears last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -4568,6 +4694,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("changing the next recurrence clears last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -4641,6 +4769,8 @@ func TestPatchSpending(t *testing.T) {
 	})
 
 	t.Run("unchanged ruleset and next recurrence keep last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
@@ -4716,7 +4846,11 @@ func TestPatchSpending(t *testing.T) {
 }
 
 func TestDeleteSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -4871,6 +5005,8 @@ func TestDeleteSpending(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.DELETE("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
 			WithPath("bankAccountId", "bac_fake").
@@ -4881,6 +5017,8 @@ func TestDeleteSpending(t *testing.T) {
 	})
 
 	t.Run("delete spending happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -5031,6 +5169,8 @@ func TestDeleteSpending(t *testing.T) {
 	})
 
 	t.Run("delete spending that was used on a transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -5226,6 +5366,8 @@ func TestDeleteSpending(t *testing.T) {
 	})
 
 	t.Run("cant delete someone elses spending", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount

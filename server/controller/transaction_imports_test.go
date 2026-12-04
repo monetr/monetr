@@ -16,7 +16,11 @@ import (
 )
 
 func TestPostTransactionImport(t *testing.T) {
+	t.Parallel()
+
 	t.Run("import CSV success", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -65,6 +69,8 @@ func TestPostTransactionImport(t *testing.T) {
 	})
 
 	t.Run("rejects non-CSV input", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -96,6 +102,8 @@ func TestPostTransactionImport(t *testing.T) {
 	})
 
 	t.Run("rejects multiple files in the same request", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -128,6 +136,8 @@ func TestPostTransactionImport(t *testing.T) {
 	})
 
 	t.Run("storage disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Storage.Enabled = false
 		app, e := NewTestApplicationWithConfig(t, config)
@@ -161,6 +171,8 @@ func TestPostTransactionImport(t *testing.T) {
 	})
 
 	t.Run("requires authentication", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/transactions/import").
@@ -173,6 +185,8 @@ func TestPostTransactionImport(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The import endpoints accept API key authentication. Uploading a CSV with a
 		// valid API key that belongs to the same account must succeed exactly the
 		// same way a session token does.
@@ -228,6 +242,8 @@ func TestPostTransactionImport(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A well-formed but non-existent API key must be rejected with a 401 before
 		// the upload is ever processed, so Store is never called.
 		app, e := NewTestApplication(t)
@@ -252,7 +268,11 @@ func TestPostTransactionImport(t *testing.T) {
 }
 
 func TestGetTransactionImport(t *testing.T) {
+	t.Parallel()
+
 	t.Run("retrieve a transaction import by ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -299,6 +319,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("invalid bank account ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -314,6 +336,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("invalid transaction import ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -331,6 +355,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("zero transaction import ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -350,6 +376,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("non-existant transaction import", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -367,6 +395,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("cant get a transaction import from a different bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -409,6 +439,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("cant get someone elses transaction import by ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -458,6 +490,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Reading a transaction import accepts API key authentication. A valid API
 		// key that belongs to the owning account must be able to read the import.
 		app, e := NewTestApplication(t)
@@ -510,6 +544,8 @@ func TestGetTransactionImport(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A well-formed but non-existent API key must be rejected with a 401 before
 		// the import lookup ever happens.
 		_, e := NewTestApplication(t)
@@ -525,7 +561,11 @@ func TestGetTransactionImport(t *testing.T) {
 }
 
 func TestPatchTransactionImport(t *testing.T) {
+	t.Parallel()
+
 	t.Run("selecting a mapping kicks off the preview job", func(t *testing.T) {
+		t.Parallel()
+
 		// End-to-end happy path for the mapping -> pending-preview transition. The
 		// user uploads a CSV (which lands in the mapping status), creates a
 		// TransactionImportMapping that lines up with the file's headers, then
@@ -675,6 +715,8 @@ func TestPatchTransactionImport(t *testing.T) {
 	})
 
 	t.Run("invalid status transition", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -747,6 +789,8 @@ func TestPatchTransactionImport(t *testing.T) {
 	})
 
 	t.Run("no cross account patching", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -882,6 +926,8 @@ func TestPatchTransactionImport(t *testing.T) {
 	})
 
 	t.Run("patch invalid field", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -954,6 +1000,8 @@ func TestPatchTransactionImport(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The mapping -> pending-preview transition accepts API key authentication.
 		// A valid API key that belongs to the owning account must be able to patch
 		// the import and kick off the preview job exactly like a session token does.
@@ -1099,6 +1147,8 @@ func TestPatchTransactionImport(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A well-formed but non-existent API key must be rejected with a 401 before
 		// the import is ever patched.
 		_, e := NewTestApplication(t)

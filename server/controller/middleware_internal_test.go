@@ -14,7 +14,11 @@ import (
 )
 
 func TestDatabaseRepositoryMiddleware(t *testing.T) {
+	t.Parallel()
+
 	t.Run("cancelled request rolls back without panicking", func(t *testing.T) {
+		t.Parallel()
+
 		log, hook := testutils.GetTestLog(t)
 		db := testutils.GetPgDatabase(t)
 		c := &Controller{DB: db, Log: log}

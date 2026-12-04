@@ -14,7 +14,11 @@ import (
 )
 
 func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -58,6 +62,8 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 	})
 
 	t.Run("deleted bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -111,6 +117,8 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 	})
 
 	t.Run("past due goal", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -153,6 +161,8 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 	})
 
 	t.Run("past due goal with stale expense", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -211,7 +221,11 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 }
 
 func TestJobRepository_GetFundingSchedulesToProcess(t *testing.T) {
+	t.Parallel()
+
 	t.Run("deleted bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -256,7 +270,11 @@ func TestJobRepository_GetFundingSchedulesToProcess(t *testing.T) {
 }
 
 func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
+	t.Parallel()
+
 	t.Run("subscribed account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -292,6 +310,8 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 	})
 
 	t.Run("trial account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -334,6 +354,8 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 	})
 
 	t.Run("trial then subscribe", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -393,7 +415,11 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 }
 
 func TestJobRepository_GetAccountsWithTooManyFiles(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -438,7 +464,11 @@ func TestJobRepository_GetAccountsWithTooManyFiles(t *testing.T) {
 }
 
 func TestJobRepository_GetLunchFlowAccountsToSync(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -477,7 +507,11 @@ func TestJobRepository_GetLunchFlowAccountsToSync(t *testing.T) {
 }
 
 func TestJobRepository_GetStaleSimpleFinLinks(t *testing.T) {
+	t.Parallel()
+
 	t.Run("pending older than a day", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -496,6 +530,8 @@ func TestJobRepository_GetStaleSimpleFinLinks(t *testing.T) {
 	})
 
 	t.Run("pending newer than a day", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -513,6 +549,8 @@ func TestJobRepository_GetStaleSimpleFinLinks(t *testing.T) {
 	})
 
 	t.Run("active older than a day", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -529,7 +567,11 @@ func TestJobRepository_GetStaleSimpleFinLinks(t *testing.T) {
 }
 
 func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
+	t.Parallel()
+
 	t.Run("never attempted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -546,6 +588,8 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 	})
 
 	t.Run("recently attempted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -577,6 +621,8 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 	})
 
 	t.Run("links that are not active", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -600,6 +646,8 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 	})
 
 	t.Run("every bank account is inactive", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -617,6 +665,8 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 	})
 
 	t.Run("one row for a link with two active bank accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
@@ -633,6 +683,8 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 	})
 
 	t.Run("link converted to manual", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 

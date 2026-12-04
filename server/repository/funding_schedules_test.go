@@ -12,7 +12,11 @@ import (
 )
 
 func TestRepositoryBase_UpdateFundingSchedule(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)

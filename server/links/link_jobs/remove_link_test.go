@@ -17,7 +17,11 @@ import (
 )
 
 func TestRemoveLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -73,6 +77,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("no transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -118,6 +124,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("no bank accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -157,6 +165,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("manual link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -203,6 +213,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with spending and funding schedules", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -278,6 +290,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with auto assigned recurring", func(t *testing.T) {
+		t.Parallel()
+
 		// Auto assign can't be on without a spending, deleting the spending as part
 		// of the cascade must not trip that check constraint.
 		clock := clock.NewMock()
@@ -382,6 +396,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with transaction clusters and uploads", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -452,6 +468,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with plaid syncs", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -505,6 +523,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("lunch flow link with transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -572,6 +592,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("link not found", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -601,6 +623,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("multiple bank accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -665,6 +689,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("does not affect other links", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -797,6 +823,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("does not affect other link types", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -868,6 +896,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with transactions referencing spending", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -955,6 +985,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with pending plaid transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1017,6 +1049,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("lunch flow transactions referenced by transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1079,6 +1113,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("lunch flow bank account without a bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1150,6 +1186,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("simplefin link with transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1230,6 +1268,8 @@ func TestRemoveLink(t *testing.T) {
 	})
 
 	t.Run("with transaction imports", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

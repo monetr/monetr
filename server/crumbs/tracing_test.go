@@ -18,6 +18,8 @@ func (*structTest) Foo(ctx context.Context) *sentry.Span {
 }
 
 func TestStartFnTrace(t *testing.T) {
+	t.Parallel()
+
 	span := (&structTest{}).Foo(t.Context())
 	assert.NotEmpty(t, span.Description)
 }

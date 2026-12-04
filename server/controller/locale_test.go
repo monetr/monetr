@@ -9,7 +9,11 @@ import (
 )
 
 func TestListCurrencies(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The locale/currency endpoint lives on the billedKeyOrToken route group so
 		// it accepts an API key. It only requires authentication (plus an active
 		// subscription, which passes because billing is disabled in the test
@@ -29,6 +33,8 @@ func TestListCurrencies(t *testing.T) {
 	})
 
 	t.Run("locale query param takes priority over accept language", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -48,6 +54,8 @@ func TestListCurrencies(t *testing.T) {
 	})
 
 	t.Run("accept language is used without a locale query param", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -60,6 +68,8 @@ func TestListCurrencies(t *testing.T) {
 	})
 
 	t.Run("posix style locale query param", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -72,6 +82,8 @@ func TestListCurrencies(t *testing.T) {
 	})
 
 	t.Run("invalid locale query param falls back to english", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -85,6 +97,8 @@ func TestListCurrencies(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A syntactically plausible but non-existent API key must be rejected before
 		// the handler runs.
 		_, e := NewTestApplication(t)
@@ -97,7 +111,11 @@ func TestListCurrencies(t *testing.T) {
 }
 
 func TestGetCurrency(t *testing.T) {
+	t.Parallel()
+
 	t.Run("locale query param takes priority over accept language", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -121,6 +139,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("accept language is used without a locale query param", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -138,6 +158,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("currency code is trimmed and upper cased", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -151,6 +173,8 @@ func TestGetCurrency(t *testing.T) {
 	})
 
 	t.Run("unsupported currency", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 

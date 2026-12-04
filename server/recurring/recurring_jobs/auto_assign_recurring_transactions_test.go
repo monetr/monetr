@@ -44,7 +44,11 @@ func runAutoAssignRecurringTransactions(
 }
 
 func TestAutoAssignRecurringTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -95,6 +99,8 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("already spent", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -144,6 +150,8 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("before the spending existed", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -175,6 +183,8 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("auto assign is off", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)

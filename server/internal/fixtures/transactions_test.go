@@ -16,6 +16,8 @@ import (
 )
 
 func TestGivenIHaveATransaction(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	user, _ := GivenIHaveABasicAccount(t, clock)
 	link := GivenIHaveAPlaidLink(t, clock, user)
@@ -29,7 +31,11 @@ func TestGivenIHaveATransaction(t *testing.T) {
 }
 
 func TestAssertThatIHaveZeroTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
@@ -39,6 +45,8 @@ func TestAssertThatIHaveZeroTransactions(t *testing.T) {
 	})
 
 	t.Run("with transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
@@ -52,7 +60,11 @@ func TestAssertThatIHaveZeroTransactions(t *testing.T) {
 }
 
 func TestCountTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
@@ -62,6 +74,8 @@ func TestCountTransactions(t *testing.T) {
 	})
 
 	t.Run("with transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
@@ -73,7 +87,11 @@ func TestCountTransactions(t *testing.T) {
 }
 
 func TestCountPendingTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no pending transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
@@ -84,6 +102,8 @@ func TestCountPendingTransactions(t *testing.T) {
 	})
 
 	t.Run("one pending transaction", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)

@@ -12,7 +12,11 @@ import (
 )
 
 func TestCheckStatus(t *testing.T) {
+	t.Parallel()
+
 	t.Run("healthy", func(t *testing.T) {
+		t.Parallel()
+
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			assert.Equal(t, "/api/health", r.URL.Path, "should request the health endpoint")
 			w.WriteHeader(http.StatusOK)
@@ -33,6 +37,8 @@ func TestCheckStatus(t *testing.T) {
 	})
 
 	t.Run("healthy over tls", func(t *testing.T) {
+		t.Parallel()
+
 		server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
 		}))
@@ -51,6 +57,8 @@ func TestCheckStatus(t *testing.T) {
 	})
 
 	t.Run("unhealthy", func(t *testing.T) {
+		t.Parallel()
+
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusInternalServerError)
 			w.Write([]byte(`{"apiHealthy":true,"dbHealthy":false}`))
@@ -70,6 +78,8 @@ func TestCheckStatus(t *testing.T) {
 	})
 
 	t.Run("untrusted certificate", func(t *testing.T) {
+		t.Parallel()
+
 		server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
 		}))
@@ -89,6 +99,8 @@ func TestCheckStatus(t *testing.T) {
 	})
 
 	t.Run("server not running", func(t *testing.T) {
+		t.Parallel()
+
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
 		}))

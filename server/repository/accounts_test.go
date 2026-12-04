@@ -12,7 +12,11 @@ import (
 )
 
 func TestRepositoryBase_GetAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("account does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -30,6 +34,8 @@ func TestRepositoryBase_GetAccount(t *testing.T) {
 	})
 
 	t.Run("account exists", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -50,6 +56,8 @@ func TestRepositoryBase_GetAccount(t *testing.T) {
 	})
 
 	t.Run("will cache the account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)

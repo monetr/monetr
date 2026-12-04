@@ -26,7 +26,11 @@ func parseIconSearch(t *testing.T, body map[string]any) (*iconSearchRequest, err
 }
 
 func TestIconSearchSchema(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := parseIconSearch(t, map[string]any{
 			"name": "Amazon",
 		})
@@ -36,12 +40,16 @@ func TestIconSearchSchema(t *testing.T) {
 	})
 
 	t.Run("name is required", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := parseIconSearch(t, map[string]any{})
 		assert.Error(t, err, "a missing name must be rejected")
 		assert.Nil(t, result)
 	})
 
 	t.Run("name cannot be blank", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := parseIconSearch(t, map[string]any{
 			"name": "   ",
 		})
@@ -50,6 +58,8 @@ func TestIconSearchSchema(t *testing.T) {
 	})
 
 	t.Run("name is capped at 300 characters", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := parseIconSearch(t, map[string]any{
 			"name": strings.Repeat("a", 300),
 		})

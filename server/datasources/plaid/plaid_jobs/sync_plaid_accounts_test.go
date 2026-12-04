@@ -19,7 +19,11 @@ import (
 )
 
 func TestSyncPlaidAccountsCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("will sync accounts who have never been synced", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -70,6 +74,8 @@ func TestSyncPlaidAccountsCron(t *testing.T) {
 	})
 
 	t.Run("will not sync accounts that have been synced", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -125,6 +131,8 @@ func TestSyncPlaidAccountsCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -168,7 +176,11 @@ func TestSyncPlaidAccountsCron(t *testing.T) {
 }
 
 func TestSyncPlaidAccounts(t *testing.T) {
+	t.Parallel()
+
 	t.Run("deactivate an account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -259,6 +271,8 @@ func TestSyncPlaidAccounts(t *testing.T) {
 	})
 
 	t.Run("should reactivate an account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

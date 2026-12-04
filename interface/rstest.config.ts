@@ -1,6 +1,8 @@
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 import { defineConfig } from '@rstest/core';
 
+import { test2JsonReporters } from './test2json.reporter';
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -35,6 +37,7 @@ export default defineConfig({
   pool: {
     maxWorkers: 4,
   },
+  reporters: test2JsonReporters(path.resolve(dirname, '..')),
   globals: true,
   setupFiles: ['./src/setupTests.ts'],
   include: ['src/**/*.spec.{ts,tsx}'],

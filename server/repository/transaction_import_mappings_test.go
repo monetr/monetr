@@ -39,7 +39,11 @@ func validMapping(headers []string) table.Mapping {
 }
 
 func TestRepositoryBase_CreateTransactionImportMapping(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -74,7 +78,11 @@ func TestRepositoryBase_CreateTransactionImportMapping(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionImportMapping(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -100,6 +108,8 @@ func TestRepositoryBase_GetTransactionImportMapping(t *testing.T) {
 	})
 
 	t.Run("isolates by account", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		userA, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -125,7 +135,11 @@ func TestRepositoryBase_GetTransactionImportMapping(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionImportMappings(t *testing.T) {
+	t.Parallel()
+
 	t.Run("lists all for account ordered by created_at desc", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -154,6 +168,8 @@ func TestRepositoryBase_GetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("paginates results", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -193,6 +209,8 @@ func TestRepositoryBase_GetTransactionImportMappings(t *testing.T) {
 	})
 
 	t.Run("isolates by account", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		userA, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -223,7 +241,11 @@ func TestRepositoryBase_GetTransactionImportMappings(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionImportMappingsBySignature(t *testing.T) {
+	t.Parallel()
+
 	t.Run("matches by signature", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -260,6 +282,8 @@ func TestRepositoryBase_GetTransactionImportMappingsBySignature(t *testing.T) {
 	})
 
 	t.Run("signature is case insensitive", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, mock)
@@ -282,6 +306,8 @@ func TestRepositoryBase_GetTransactionImportMappingsBySignature(t *testing.T) {
 	})
 
 	t.Run("isolates by account", func(t *testing.T) {
+		t.Parallel()
+
 		mock := clock.NewMock()
 		log := testutils.GetLog(t)
 		userA, _ := fixtures.GivenIHaveABasicAccount(t, mock)

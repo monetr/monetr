@@ -7,6 +7,8 @@ import (
 )
 
 func TestGetUniqueEmail(t *testing.T) {
+	t.Parallel()
+
 	numberOfEmails := 1000
 	emails := map[string]struct{}{}
 	for i := 0; i < numberOfEmails; i++ {

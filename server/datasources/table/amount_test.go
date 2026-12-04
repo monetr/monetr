@@ -9,6 +9,8 @@ import (
 )
 
 func TestAmountSpec_Validate(t *testing.T) {
+	t.Parallel()
+
 	// AmountSpec has three valid shapes, selected by Kind:
 	//   - Sign:   exactly one Fields entry, no Credit/Debit strings
 	//   - Type:   exactly two Fields entries, both Credit and Debit strings set

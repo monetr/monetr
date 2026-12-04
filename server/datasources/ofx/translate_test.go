@@ -9,7 +9,11 @@ import (
 )
 
 func TestConvertOFXToXML(t *testing.T) {
+	t.Parallel()
+
 	t.Run("nfcu", func(t *testing.T) {
+		t.Parallel()
+
 		data := GetFixtures(t, "sample-nfcu.qfx")
 		token, err := Tokenize(t.Context(), data)
 		assert.NoError(t, err)
@@ -19,6 +23,8 @@ func TestConvertOFXToXML(t *testing.T) {
 	})
 
 	t.Run("nfcu wrapped", func(t *testing.T) {
+		t.Parallel()
+
 		data := GetFixtures(t, "sample-nfcu-wrapped.qfx")
 		token, err := Tokenize(t.Context(), data)
 		assert.NoError(t, err)
@@ -28,6 +34,8 @@ func TestConvertOFXToXML(t *testing.T) {
 	})
 
 	t.Run("us bank", func(t *testing.T) {
+		t.Parallel()
+
 		data := GetFixtures(t, "sample-usbank.qfx")
 		token, err := Tokenize(t.Context(), data)
 		assert.NoError(t, err)
@@ -38,7 +46,11 @@ func TestConvertOFXToXML(t *testing.T) {
 }
 
 func TestValidXMLOutput(t *testing.T) {
+	t.Parallel()
+
 	t.Run("nfcu", func(t *testing.T) {
+		t.Parallel()
+
 		data := GetFixtures(t, "sample-nfcu.qfx")
 		token, err := Tokenize(t.Context(), data)
 		assert.NoError(t, err)
@@ -53,6 +65,8 @@ func TestValidXMLOutput(t *testing.T) {
 	})
 
 	t.Run("nfcu wrapped", func(t *testing.T) {
+		t.Parallel()
+
 		data := GetFixtures(t, "sample-nfcu-wrapped.qfx")
 		token, err := Tokenize(t.Context(), data)
 		assert.NoError(t, err)
@@ -67,6 +81,8 @@ func TestValidXMLOutput(t *testing.T) {
 	})
 
 	t.Run("us bank", func(t *testing.T) {
+		t.Parallel()
+
 		data := GetFixtures(t, "sample-usbank.qfx")
 		token, err := Tokenize(t.Context(), data)
 		assert.NoError(t, err)

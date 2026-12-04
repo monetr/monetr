@@ -36,7 +36,11 @@ func GetTxnByUploadIdentifier(t *testing.T, bankAccount BankAccount, uploadId st
 }
 
 func TestProcessOFXUploadJob_Run(t *testing.T) {
+	t.Parallel()
+
 	t.Run("valid file two part upload", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -230,6 +234,8 @@ func TestProcessOFXUploadJob_Run(t *testing.T) {
 	})
 
 	t.Run("valid file no transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -334,6 +340,8 @@ func TestProcessOFXUploadJob_Run(t *testing.T) {
 	})
 
 	t.Run("valid file, no amount on one transaction", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -449,6 +457,8 @@ func TestProcessOFXUploadJob_Run(t *testing.T) {
 	})
 
 	t.Run("handle missing curdef in ofx file", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

@@ -8,6 +8,8 @@ import (
 )
 
 func TestDateSpec_Validate(t *testing.T) {
+	t.Parallel()
+
 	// DateSpec must have exactly one FieldRef (valid against the column set in
 	// context) and a non-empty human-readable Format like YYYY-MM-DD.
 	ctx := table.WithColumns(
@@ -275,6 +277,8 @@ func TestDateSpec_Validate(t *testing.T) {
 }
 
 func TestDateSpec_GetTimeFormat(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		name     string
 		spec     table.DateSpec
@@ -357,6 +361,8 @@ func TestDateSpec_GetTimeFormat(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			result := tc.spec.GetTimeFormat()
 			assert.EqualValues(t, tc.expected, result, "Expected time format to match expeced")
 		})
@@ -374,6 +380,8 @@ func TestDateSpec_GetTimeFormat(t *testing.T) {
 // test is the first rule to fail, so the validators for the other fields and
 // the length and character whitelist rules never get a chance to mask it.
 func TestDateSpec_Validate_TokenCounts(t *testing.T) {
+	t.Parallel()
+
 	ctx := table.WithColumns(t.Context(), []string{"Date"})
 
 	const (

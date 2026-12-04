@@ -384,7 +384,11 @@ func TestNotificationTrialExpiryCron(t *testing.T) {
 }
 
 func TestNotificationTrialExpiry(t *testing.T) {
+	t.Parallel()
+
 	t.Run("will send notification", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -443,6 +447,8 @@ func TestNotificationTrialExpiry(t *testing.T) {
 	})
 
 	t.Run("already sent a notification", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

@@ -15,7 +15,11 @@ import (
 )
 
 func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple monthly expense", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 10, 8, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=8")
@@ -87,6 +91,8 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 	})
 
 	t.Run("spending was late so balance is full", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 10, 2, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2")
@@ -215,6 +221,8 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 	})
 
 	t.Run("spent more frequently than funded", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 9, 16, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR")
@@ -320,6 +328,8 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 	})
 
 	t.Run("spent more frequently than funded excluding weekends", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 9, 16, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR")
@@ -433,6 +443,8 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 
 	// https://github.com/monetr/monetr/issues/1309
 	t.Run("weekend avoided funding lands the day before the expense", func(t *testing.T) {
+		t.Parallel()
+
 		t.Skip("this is broken but it proves its broken")
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -471,6 +483,8 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 	})
 
 	t.Run("spent from early is not spent again", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 1, 8, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=8")
@@ -548,6 +562,8 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 	})
 
 	t.Run("late expense is spent from before the forecast starts", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 1, 1, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
@@ -625,7 +641,11 @@ func TestSpendingInstructionBase_GetNextSpendingEventAfter(t *testing.T) {
 }
 
 func TestSpendingInstructionBase_GetSpendingEventsBetween(t *testing.T) {
+	t.Parallel()
+
 	t.Run("once a month for a year", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 1, 8, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=8")
@@ -664,6 +684,8 @@ func TestSpendingInstructionBase_GetSpendingEventsBetween(t *testing.T) {
 	})
 
 	t.Run("every other week for a year", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2021, 12, 31, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRule := testutils.NewRuleSet(t, 2022, 1, 7, timezone, "FREQ=WEEKLY;INTERVAL=2;BYDAY=FR")
@@ -701,6 +723,8 @@ func TestSpendingInstructionBase_GetSpendingEventsBetween(t *testing.T) {
 	})
 
 	t.Run("no spending events for paused spending objects", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2021, 12, 31, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		now := time.Date(2022, 1, 2, 13, 0, 1, 0, timezone).UTC()
@@ -731,6 +755,8 @@ func TestSpendingInstructionBase_GetSpendingEventsBetween(t *testing.T) {
 	})
 
 	t.Run("spending events infinite loop bug", func(t *testing.T) {
+		t.Parallel()
+
 		// This is part of: https://github.com/monetr/monetr/issues/1243
 		// Make sure we don't timeout when a goal lands on the funding day.
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
@@ -765,6 +791,8 @@ func TestSpendingInstructionBase_GetSpendingEventsBetween(t *testing.T) {
 	})
 
 	t.Run("odd goal contribution repro", func(t *testing.T) {
+		t.Parallel()
+
 		// This test makes sure that even when we are avoiding weekends that we are
 		// staying consistent in how we are contributing to a budget.
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
@@ -867,7 +895,11 @@ func TestSpendingInstructionBase_GetSpendingEventsBetween(t *testing.T) {
 }
 
 func TestSpendingInstructionBase_GetNextInflowEventAfter(t *testing.T) {
+	t.Parallel()
+
 	t.Run("next fuunding in the past updated", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		today := util.Midnight(time.Now(), time.UTC)
 		dayAfterTomorrow := util.Midnight(today.Add(48*time.Hour), time.UTC)
@@ -902,6 +934,8 @@ func TestSpendingInstructionBase_GetNextInflowEventAfter(t *testing.T) {
 	})
 
 	t.Run("next funding in the past is behind", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		today := util.Midnight(time.Now(), time.UTC)
 		dayAfterTomorrow := util.Midnight(time.Now().Add(48*time.Hour), time.UTC)
@@ -936,6 +970,8 @@ func TestSpendingInstructionBase_GetNextInflowEventAfter(t *testing.T) {
 	})
 
 	t.Run("timezone near midnight", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		// This test is here to prove a fix for https://github.com/monetr/monetr/issues/937
 		// Basically, we want to make sure that if the user is close to their

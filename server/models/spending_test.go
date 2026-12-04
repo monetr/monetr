@@ -14,7 +14,11 @@ import (
 )
 
 func TestSpending_GetProgressAmount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("expense", func(t *testing.T) {
+		t.Parallel()
+
 		expense := Spending{
 			SpendingType:  SpendingTypeExpense,
 			TargetAmount:  10000,
@@ -26,6 +30,8 @@ func TestSpending_GetProgressAmount(t *testing.T) {
 	})
 
 	t.Run("goal normal", func(t *testing.T) {
+		t.Parallel()
+
 		goal := Spending{
 			SpendingType:  SpendingTypeGoal,
 			TargetAmount:  10000,
@@ -38,6 +44,8 @@ func TestSpending_GetProgressAmount(t *testing.T) {
 	})
 
 	t.Run("goal with used", func(t *testing.T) {
+		t.Parallel()
+
 		goal := Spending{
 			SpendingType:  SpendingTypeGoal,
 			TargetAmount:  10000,
@@ -91,7 +99,11 @@ func GiveMeAFundingSchedule(nextContributionDate time.Time, ruleset *RuleSet) *F
 }
 
 func TestSpending_CalculateNextContribution(t *testing.T) {
+	t.Parallel()
+
 	t.Run("next funding in the past updated", func(t *testing.T) {
+		t.Parallel()
+
 		today := util.Midnight(time.Now(), time.UTC)
 		dayAfterTomorrow := util.Midnight(today.Add(48*time.Hour), time.UTC)
 		dayAfterDayAfterTomorrow := util.Midnight(time.Now().Add(72*time.Hour), time.UTC)
@@ -119,6 +131,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	// This might eventually become obsolete, but it covers a bug scenario I discovered while working on institutions.
 
 	t.Run("next funding in the past is behind", func(t *testing.T) {
+		t.Parallel()
+
 		today := util.Midnight(time.Now(), time.UTC)
 		dayAfterTomorrow := util.Midnight(time.Now().Add(48*time.Hour), time.UTC)
 		assert.True(t, dayAfterTomorrow.After(today), "dayAfterTomorrow timestamp must come after today's")
@@ -143,6 +157,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("timezone near midnight", func(t *testing.T) {
+		t.Parallel()
+
 		// This test is here to prove a fix for https://github.com/monetr/monetr/issues/937
 		// Basically, we want to make sure that if the user is close to their
 		// funding schedule such that the server is already on the next day; that we
@@ -176,6 +192,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("spend from a day early falls behind", func(t *testing.T) {
+		t.Parallel()
+
 		// This test is a placeholder for now. Recurring expenses are not always
 		// consistent about the day they come in. If we try to process an expense
 		// early then it can sometimes misrepresent that expense for the next cycle.
@@ -213,6 +231,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("spent the day after properly recalculates", func(t *testing.T) {
+		t.Parallel()
+
 		// This test is similar to the one above, but makes sure that if the
 		// spending is calculated the day after it is due, that it will recalculate
 		// properly.
@@ -247,6 +267,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("spend from a day early with last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		// This is the same as the "spend from a day early falls behind" test above.
 		// But now we know that the expense was spent from on the 9th, which is
 		// closest to the occurrence on the 10th. So the 10th has already been
@@ -280,6 +302,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("spent from early before a funding is not funded again", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		// Rent is due on the 1st but was paid on the 28th. Funding happens on the
 		// 31st, which is before rent is due. Without knowing it was already paid
@@ -326,6 +350,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("late expense keeps its allocation", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		// Rent was due on the 1st, but it's the 3rd and it hasn't come in yet. The
 		// money for it is still sitting in the expense. September was spent from
@@ -371,6 +397,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("late expense without enough is behind", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		now := time.Date(2022, 10, 3, 12, 0, 0, 0, timezone)
 		spentFrom := time.Date(2022, 9, 1, 0, 0, 0, 0, timezone)
@@ -399,6 +427,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("late expense past the halfway point is not late", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		// It's the 20th, which is closer to November 1st than October 1st. So if
 		// October hasn't been spent from by now we stop holding money for it.
@@ -440,6 +470,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("stale last spent from is ignored", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		// The last time this was spent from was July, so we don't know anything
 		// about whether October was paid or not.
@@ -479,6 +511,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("goal ignores last spent from", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		now := time.Date(2022, 10, 3, 12, 0, 0, 0, timezone)
 		spentFrom := time.Date(2022, 10, 2, 0, 0, 0, 0, timezone)
@@ -515,6 +549,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("more frequent than funding", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 4, 14, 12, 0, 0, 0, time.UTC)
 		nextDueDate := time.Date(2022, 4, 15, 0, 0, 0, 0, time.UTC)
 
@@ -550,6 +586,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("more frequent, odd scenario", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 4, 9, 12, 0, 0, 0, time.UTC)
 		nextDueDate := time.Date(2022, 4, 11, 0, 0, 0, 0, time.UTC)
 
@@ -594,6 +632,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("more frequent over-allocated", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 4, 9, 12, 0, 0, 0, time.UTC)
 		nextDueDate := time.Date(2022, 4, 11, 0, 0, 0, 0, time.UTC)
 
@@ -622,6 +662,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("goal over allocated", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2022, 4, 9, 12, 0, 0, 0, time.UTC)
 		nextDueDate := time.Date(2022, 4, 11, 0, 0, 0, 0, time.UTC)
 
@@ -646,6 +688,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("dont spend more frequent expense before funding", func(t *testing.T) {
+		t.Parallel()
+
 		// This tests what happens if we need $50 every monday, but one monday we don't spend it. What happens on the
 		// next funding.
 		now := time.Date(2022, 4, 9, 12, 0, 0, 0, time.UTC)
@@ -691,6 +735,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("generic monthly expense - central time", func(t *testing.T) {
+		t.Parallel()
+
 		location, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		// Now is before the pay day, so there should be two contributions.
@@ -720,6 +766,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("generic monthly expense stale", func(t *testing.T) {
+		t.Parallel()
+
 		location, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		// Now is before the pay day, so there should be two contributions.
@@ -749,6 +797,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("yearly generic", func(t *testing.T) {
+		t.Parallel()
+
 		location, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		// Now is before the pay day, so there should be two contributions.
@@ -778,6 +828,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("contribution rule is today", func(t *testing.T) {
+		t.Parallel()
+
 		location, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		// 3 minutes after the funding schedule is set to contribute.
@@ -808,6 +860,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("expense recurs on funding date", func(t *testing.T) {
+		t.Parallel()
+
 		timezone, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		now := time.Date(2022, 9, 27, 14, 32, 0, 0, timezone)
@@ -836,6 +890,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("expense recurring on the first funding date is funded by that paycheck", func(t *testing.T) {
+		t.Parallel()
+
 		// Expense costs $100 every Friday and we get paid on the 15th and last day
 		// of the month. In August 2025 the 15th is a Friday, so the spending lands
 		// right on a payday. The paycheck on the 15th has to cover every spending
@@ -870,6 +926,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("goal is due on a funding date", func(t *testing.T) {
+		t.Parallel()
+
 		timezone, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		now := time.Date(2022, 1, 1, 14, 0, 0, 0, timezone)
@@ -897,6 +955,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("daylight savings time fix", func(t *testing.T) {
+		t.Parallel()
+
 		timezone, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load timezone")
 		now, err := time.Parse(time.RFC3339, "2024-10-08T22:15:04.541Z")
@@ -938,6 +998,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("fund every wednesday", func(t *testing.T) {
+		t.Parallel()
+
 		userTimezone, err := time.LoadLocation("America/New_York")
 		require.NoError(t, err, "must be able to load timezone")
 
@@ -984,6 +1046,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("another miscalculation bug", func(t *testing.T) {
+		t.Parallel()
+
 		// Trying to reproduce the issue observed in
 		// https://github.com/monetr/monetr/issues/2623 but I'm not able to
 		// reproduce the issue. Ultimately the call stack ends at calculate next
@@ -1035,6 +1099,8 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 	})
 
 	t.Run("timezone ahead of UTC counts events in the right funding period", func(t *testing.T) {
+		t.Parallel()
+
 		// The stored DTSTART on a ruleset is the instant of midnight in the user's
 		// timezone but is represented in UTC. For timezones ahead of UTC that UTC
 		// representation falls on the previous day, and evaluating the rule without
@@ -1078,7 +1144,11 @@ func TestSpending_CalculateNextContribution(t *testing.T) {
 }
 
 func TestSpending_GetRecurrencesBefore(t *testing.T) {
+	t.Parallel()
+
 	t.Run("occurrences are relative to midnight in the users timezone", func(t *testing.T) {
+		t.Parallel()
+
 		timezone, err := time.LoadLocation("Australia/Sydney")
 		require.NoError(t, err, "must be able to load timezone")
 
@@ -1107,6 +1177,8 @@ func TestSpending_GetRecurrencesBefore(t *testing.T) {
 	})
 
 	t.Run("half-open interval includes the start boundary and excludes the end boundary", func(t *testing.T) {
+		t.Parallel()
+
 		// This window is half-open: we keep an occurrence that lands right on the
 		// start, but hand off one that lands on the end to the next window. If we
 		// dropped both (like the old code did) an expense that recurs on a payday
@@ -1134,6 +1206,8 @@ func TestSpending_GetRecurrencesBefore(t *testing.T) {
 }
 
 func TestSpending_GetIsStale(t *testing.T) {
+	t.Parallel()
+
 	now := time.Date(2026, 11, 11, 12, 0, 0, 0, time.UTC)
 
 	t.Run("expense in the past", func(t *testing.T) {

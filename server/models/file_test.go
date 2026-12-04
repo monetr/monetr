@@ -8,7 +8,11 @@ import (
 )
 
 func TestGetContentTypeIsValid(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		data := []struct {
 			ContentType string
 			Valid       bool
@@ -33,7 +37,11 @@ func TestGetContentTypeIsValid(t *testing.T) {
 }
 
 func TestFile_GetStorePath(t *testing.T) {
+	t.Parallel()
+
 	t.Run("will generate a good path", func(t *testing.T) {
+		t.Parallel()
+
 		file := models.File{
 			FileId:      models.ID[models.File]("file_01kheqbr884scw3wt8v70g95yk"),
 			AccountId:   models.ID[models.Account]("acct_01kheqbr884scw3wt8vacxg1sd"),
@@ -48,6 +56,8 @@ func TestFile_GetStorePath(t *testing.T) {
 	})
 
 	t.Run("will fail if the file ID is not valid", func(t *testing.T) {
+		t.Parallel()
+
 		file := models.File{
 			FileId:      models.ID[models.File](""),
 			AccountId:   models.ID[models.Account]("acct_01kheqbr884scw3wt8vacxg1sd"),
@@ -62,6 +72,8 @@ func TestFile_GetStorePath(t *testing.T) {
 	})
 
 	t.Run("will fail if the account ID is not valid", func(t *testing.T) {
+		t.Parallel()
+
 		file := models.File{
 			FileId:      models.ID[models.File]("file_01kheqbr884scw3wt8v70g95yk"),
 			AccountId:   models.ID[models.Account](""),

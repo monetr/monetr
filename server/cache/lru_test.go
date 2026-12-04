@@ -14,7 +14,11 @@ import (
 )
 
 func TestLruCache_Set(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -29,6 +33,8 @@ func TestLruCache_Set(t *testing.T) {
 	})
 
 	t.Run("overwrite", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -43,6 +49,8 @@ func TestLruCache_Set(t *testing.T) {
 	})
 
 	t.Run("never expires", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -58,6 +66,8 @@ func TestLruCache_Set(t *testing.T) {
 	})
 
 	t.Run("evicts oldest", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 2,
@@ -81,6 +91,8 @@ func TestLruCache_Set(t *testing.T) {
 	})
 
 	t.Run("recently read survives", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 2,
@@ -104,6 +116,8 @@ func TestLruCache_Set(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -115,7 +129,11 @@ func TestLruCache_Set(t *testing.T) {
 }
 
 func TestLruCache_SetTTL(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -132,6 +150,8 @@ func TestLruCache_SetTTL(t *testing.T) {
 	})
 
 	t.Run("expired", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -148,6 +168,8 @@ func TestLruCache_SetTTL(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -159,7 +181,11 @@ func TestLruCache_SetTTL(t *testing.T) {
 }
 
 func TestLruCache_Get(t *testing.T) {
+	t.Parallel()
+
 	t.Run("miss", func(t *testing.T) {
+		t.Parallel()
+
 		// This test is here to prove a fix for a nil pointer panic on a cache miss.
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
@@ -172,6 +198,8 @@ func TestLruCache_Get(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -183,12 +211,16 @@ func TestLruCache_Get(t *testing.T) {
 }
 
 func TestLruCache_SetEz(t *testing.T) {
+	t.Parallel()
+
 	type thing struct {
 		Name  string
 		Count int
 	}
 
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -208,6 +240,8 @@ func TestLruCache_SetEz(t *testing.T) {
 	})
 
 	t.Run("with ttl", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -228,6 +262,8 @@ func TestLruCache_SetEz(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -241,7 +277,11 @@ func TestLruCache_SetEz(t *testing.T) {
 }
 
 func TestLruCache_GetEz(t *testing.T) {
+	t.Parallel()
+
 	t.Run("miss", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -258,6 +298,8 @@ func TestLruCache_GetEz(t *testing.T) {
 	})
 
 	t.Run("not msgpack", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -272,6 +314,8 @@ func TestLruCache_GetEz(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -284,7 +328,11 @@ func TestLruCache_GetEz(t *testing.T) {
 }
 
 func TestLruCache_Delete(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -301,6 +349,8 @@ func TestLruCache_Delete(t *testing.T) {
 	})
 
 	t.Run("missing key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -311,6 +361,8 @@ func TestLruCache_Delete(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -322,7 +374,11 @@ func TestLruCache_Delete(t *testing.T) {
 }
 
 func TestLruCache_CompareAndSwap(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -340,6 +396,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("mismatch", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -353,6 +411,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("missing key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -368,6 +428,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("expired key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -383,6 +445,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("zero ttl", func(t *testing.T) {
+		t.Parallel()
+
 		// If the ttl is zero then we want to keep whatever expiry the key already
 		// had, the same way KEEPTTL works in valkey.
 		clock := clock.NewMock()
@@ -408,6 +472,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("refreshes ttl", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -427,6 +493,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("only one winner", func(t *testing.T) {
+		t.Parallel()
+
 		// This is what stops a proof of work challenge from being used twice, if a
 		// bunch of requests race to consume the same one only one of them can win.
 		clock := clock.NewMock()
@@ -453,6 +521,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 			MaxKeys: 128,
@@ -464,6 +534,8 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 }
 
 func TestLruCache_Close(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
 		MaxKeys: 128,

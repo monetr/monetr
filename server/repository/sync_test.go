@@ -14,7 +14,11 @@ import (
 )
 
 func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no previous syncs", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 
@@ -37,6 +41,8 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 	})
 
 	t.Run("one previous sync", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -72,6 +78,8 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 	})
 
 	t.Run("multiple previous syncs", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)

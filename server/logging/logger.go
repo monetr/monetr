@@ -23,6 +23,9 @@ func NewLoggerWithConfig(configuration config.Logging) *slog.Logger {
 	case "json":
 		inner = slog.NewJSONHandler(os.Stderr, opts)
 	case "pretty":
+		// Honor https://no-color.org, the unified test runner sets this since
+		// gotestsum doesn't render the escape codes.
+		noColor := os.Getenv("NO_COLOR") != ""
 		inner = devslog.NewHandler(os.Stderr, &devslog.Options{
 			DedupAttributes:     true,
 			HandlerOptions:      opts,
@@ -32,7 +35,7 @@ func NewLoggerWithConfig(configuration config.Logging) *slog.Logger {
 			NewLineAfterLog:     false,
 			StringIndentation:   true,
 			StringerFormatter:   true,
-			NoColor:             false,
+			NoColor:             noColor,
 			SameSourceInfoColor: false,
 		})
 	default: // "text"

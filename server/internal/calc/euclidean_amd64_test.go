@@ -288,6 +288,8 @@ func BenchmarkEuclideanDistance32_AVX512_FMA(bench *testing.B) {
 }
 
 func TestEuclideanDistance64_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
@@ -306,6 +308,8 @@ func TestEuclideanDistance64_AVX(t *testing.T) {
 }
 
 func TestEuclideanDistance64_AVX_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
@@ -324,11 +328,15 @@ func TestEuclideanDistance64_AVX_FMA(t *testing.T) {
 }
 
 func TestEuclideanDistance32_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
 
 	t.Run("complex-128", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 128)
 			b := make([]float32, 128)
@@ -345,6 +353,8 @@ func TestEuclideanDistance32_AVX(t *testing.T) {
 	})
 
 	t.Run("complex-1024", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 1024)
 			b := make([]float32, 1024)
@@ -363,11 +373,15 @@ func TestEuclideanDistance32_AVX(t *testing.T) {
 }
 
 func TestEuclideanDistance32_AVX_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
 
 	t.Run("complex-128", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 128)
 			b := make([]float32, 128)
@@ -384,6 +398,8 @@ func TestEuclideanDistance32_AVX_FMA(t *testing.T) {
 	})
 
 	t.Run("complex-1024", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 1024)
 			b := make([]float32, 1024)
@@ -402,6 +418,8 @@ func TestEuclideanDistance32_AVX_FMA(t *testing.T) {
 }
 
 func TestEuclideanDistance64_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512() {
 		t.Skip("host does not support AVX512")
 	}
@@ -420,6 +438,8 @@ func TestEuclideanDistance64_AVX512(t *testing.T) {
 }
 
 func TestEuclideanDistance65_AVX512_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512FMA() {
 		t.Skip("host does not support AVX512 and FMA")
 	}
@@ -438,11 +458,15 @@ func TestEuclideanDistance65_AVX512_FMA(t *testing.T) {
 }
 
 func TestEuclideanDistance32_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512() {
 		t.Skip("host does not support AVX")
 	}
 
 	t.Run("complex-128", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 128)
 			b := make([]float32, 128)
@@ -459,6 +483,8 @@ func TestEuclideanDistance32_AVX512(t *testing.T) {
 	})
 
 	t.Run("complex-1024", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 1024)
 			b := make([]float32, 1024)
@@ -477,11 +503,15 @@ func TestEuclideanDistance32_AVX512(t *testing.T) {
 }
 
 func TestEuclideanDistance32_AVX512_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512FMA() {
 		t.Skip("host does not support AVX512 and FMA")
 	}
 
 	t.Run("complex-128", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 128)
 			b := make([]float32, 128)
@@ -498,6 +528,8 @@ func TestEuclideanDistance32_AVX512_FMA(t *testing.T) {
 	})
 
 	t.Run("complex-1024", func(t *testing.T) {
+		t.Parallel()
+
 		for x := 0; x <= 10; x++ {
 			a := make([]float32, 1024)
 			b := make([]float32, 1024)

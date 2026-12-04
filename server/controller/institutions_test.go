@@ -6,7 +6,11 @@ import (
 )
 
 func TestGetInstitutionDetails(t *testing.T) {
+	t.Parallel()
+
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -22,6 +26,8 @@ func TestGetInstitutionDetails(t *testing.T) {
 	})
 
 	t.Run("plaid is not enabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Plaid.Enabled = false
 		_, e := NewTestApplicationWithConfig(t, config)

@@ -12,7 +12,11 @@ import (
 )
 
 func TestRepositoryBase_CreateSimpleFinBankAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -47,7 +51,11 @@ func TestRepositoryBase_CreateSimpleFinBankAccount(t *testing.T) {
 }
 
 func TestRepositoryBase_UpdateSimpleFinBankAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -80,6 +88,8 @@ func TestRepositoryBase_UpdateSimpleFinBankAccount(t *testing.T) {
 	})
 
 	t.Run("cant update someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -104,7 +114,11 @@ func TestRepositoryBase_UpdateSimpleFinBankAccount(t *testing.T) {
 }
 
 func TestRepositoryBase_GetSimpleFinBankAccountForSimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -130,6 +144,8 @@ func TestRepositoryBase_GetSimpleFinBankAccountForSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("wrong link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -156,6 +172,8 @@ func TestRepositoryBase_GetSimpleFinBankAccountForSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -186,6 +204,8 @@ func TestRepositoryBase_GetSimpleFinBankAccountForSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("get bank account includes simplefin bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -210,7 +230,11 @@ func TestRepositoryBase_GetSimpleFinBankAccountForSimpleFinLink(t *testing.T) {
 }
 
 func TestRepositoryBase_GetSimpleFinBankAccountsBySimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -233,6 +257,8 @@ func TestRepositoryBase_GetSimpleFinBankAccountsBySimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("excludes deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -261,6 +287,8 @@ func TestRepositoryBase_GetSimpleFinBankAccountsBySimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("no cross account reads", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -284,7 +312,11 @@ func TestRepositoryBase_GetSimpleFinBankAccountsBySimpleFinLink(t *testing.T) {
 }
 
 func TestRepositoryBase_GetAllSimpleFinBankAccountsBySimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("includes deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

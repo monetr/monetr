@@ -12,7 +12,11 @@ import (
 )
 
 func TestRepositoryBase_CreateSimpleFinTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -46,6 +50,8 @@ func TestRepositoryBase_CreateSimpleFinTransactions(t *testing.T) {
 	})
 
 	t.Run("duplicate simplefin id", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

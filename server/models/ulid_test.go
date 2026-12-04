@@ -9,7 +9,11 @@ import (
 )
 
 func TestNewID(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		id := NewID[Account]()
 		assert.NotEmpty(t, id, "generated ID must not be empty")
 		assert.True(t, strings.HasPrefix(id.String(), string(AccountIDKind)), "must have the account prefix for this ID")
@@ -30,7 +34,11 @@ func TestNewID(t *testing.T) {
 }
 
 func TestParseID(t *testing.T) {
+	t.Parallel()
+
 	t.Run("parse bank account ID", func(t *testing.T) {
+		t.Parallel()
+
 		input := "bac_123abc"
 		output, err := ParseID[BankAccount](input)
 		assert.NoError(t, err, "must be able to parse bank account ID")
@@ -39,6 +47,8 @@ func TestParseID(t *testing.T) {
 	})
 
 	t.Run("bad ID", func(t *testing.T) {
+		t.Parallel()
+
 		input := "123abc"
 		output, err := ParseID[BankAccount](input)
 		assert.EqualError(t, err, "failed to parse ID for models.BankAccount, expected prefix: bac ID: 123abc")
@@ -47,6 +57,8 @@ func TestParseID(t *testing.T) {
 	})
 
 	t.Run("mismatched data type", func(t *testing.T) {
+		t.Parallel()
+
 		input := "user_abc123"
 		output, err := ParseID[Account](input)
 		assert.EqualError(t, err, "failed to parse ID for models.Account, expected prefix: acct ID: user_abc123")
@@ -56,7 +68,11 @@ func TestParseID(t *testing.T) {
 }
 
 func TestIDWithoutPrefix(t *testing.T) {
+	t.Parallel()
+
 	t.Run("will trim prefix properly", func(t *testing.T) {
+		t.Parallel()
+
 		id := NewID[Account]()
 		prefix := (Account{}).IdentityPrefix()
 		assert.NotContains(t, id.WithoutPrefix(), prefix, "should not contain the prefix")

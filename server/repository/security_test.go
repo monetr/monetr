@@ -16,7 +16,11 @@ import (
 )
 
 func TestBaseSecurityRepository_Login(t *testing.T) {
+	t.Parallel()
+
 	t.Run("valid credentials", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
 		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
@@ -28,6 +32,8 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 	})
 
 	t.Run("oddly cased email", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
 		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
@@ -41,6 +47,8 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 	})
 
 	t.Run("invalid credentials", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
 		email := testutils.GetUniqueEmail(t)
@@ -53,6 +61,8 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 	})
 
 	t.Run("bad database connection", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
 		repo := repository.NewSecurityRepository(testutils.GetBadPgDatabase(t), clock)
@@ -64,7 +74,11 @@ func TestBaseSecurityRepository_Login(t *testing.T) {
 }
 
 func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
+	t.Parallel()
+
 	t.Run("successful", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
 		newPassword := gofakeit.Lexify("?????????????")
@@ -101,6 +115,8 @@ func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
 	})
 
 	t.Run("cannot change with bad old password", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, password := fixtures.GivenIHaveLogin(t, clock)
 		bogusPassword := gofakeit.Lexify("?????????????")
@@ -139,6 +155,8 @@ func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
 	})
 
 	t.Run("bad database connection", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		repo := repository.NewSecurityRepository(testutils.GetBadPgDatabase(t), clock)
 		bogusPassword := gofakeit.Lexify("?????????????")
@@ -150,7 +168,11 @@ func TestBaseSecurityRepository_ChangePassword(t *testing.T) {
 }
 
 func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
 		assert.Empty(t, login.TOTP, "login should not have a TOTP secret initially")
@@ -173,6 +195,8 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 	})
 
 	t.Run("setup multiple times before enabled", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
 		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)
@@ -197,6 +221,8 @@ func TestBaseSecurityRepository_SetupTOTP(t *testing.T) {
 	})
 
 	t.Run("already has TOTP enabled", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		login, _ := fixtures.GivenIHaveLogin(t, clock)
 		repo := repository.NewSecurityRepository(testutils.GetPgDatabase(t), clock)

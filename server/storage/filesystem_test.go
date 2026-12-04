@@ -23,7 +23,11 @@ func (*bufferWrapper) Close() error {
 }
 
 func TestFilesystemStorage(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		tempDir, err := os.MkdirTemp("", "monetr")
 		require.NoError(t, err, "must create temp directory")
 		log := testutils.GetLog(t)
@@ -56,6 +60,8 @@ func TestFilesystemStorage(t *testing.T) {
 	})
 
 	t.Run("blank base path", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 
 		fs, err := NewFilesystemStorage(log, "")
@@ -64,6 +70,8 @@ func TestFilesystemStorage(t *testing.T) {
 	})
 
 	t.Run("non-existant base directory", func(t *testing.T) {
+		t.Parallel()
+
 		tempDir, err := os.MkdirTemp("", "monetr")
 		require.NoError(t, err, "must create temp directory")
 		log := testutils.GetLog(t)
@@ -77,6 +85,8 @@ func TestFilesystemStorage(t *testing.T) {
 	})
 
 	t.Run("base directory is actually a file", func(t *testing.T) {
+		t.Parallel()
+
 		tempDir, err := os.MkdirTemp("", "monetr")
 		require.NoError(t, err, "must create temp directory")
 		tempFile, err := os.CreateTemp(tempDir, "temp-*")
@@ -92,6 +102,8 @@ func TestFilesystemStorage(t *testing.T) {
 }
 
 func TestFilesystemStoragePermissions(t *testing.T) {
+	t.Parallel()
+
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX file modes are not meaningful on Windows")
 	}
@@ -147,7 +159,11 @@ func TestFilesystemStoragePermissions(t *testing.T) {
 }
 
 func TestFilesystemStorageStore(t *testing.T) {
+	t.Parallel()
+
 	t.Run("store file", func(t *testing.T) {
+		t.Parallel()
+
 		buf := &bufferWrapper{bytes.NewReader([]byte("I am the contents of a file"))}
 		tempDir, err := os.MkdirTemp("", "monetr")
 		require.NoError(t, err, "must create temp directory")
@@ -170,7 +186,11 @@ func TestFilesystemStorageStore(t *testing.T) {
 }
 
 func TestFilesystemStorageRemove(t *testing.T) {
+	t.Parallel()
+
 	t.Run("file is already gone", func(t *testing.T) {
+		t.Parallel()
+
 		tempDir, err := os.MkdirTemp("", "monetr")
 		require.NoError(t, err, "must create temp directory")
 		log := testutils.GetLog(t)

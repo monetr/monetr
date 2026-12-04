@@ -10,7 +10,11 @@ import (
 )
 
 func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
+	t.Parallel()
+
 	t.Run("dont skip weekends", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -30,6 +34,8 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("dont fall on a weekend #1", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -49,6 +55,8 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("dont fall on a weekend #2", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -81,6 +89,8 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 	// the 15th, which is the next day. But we actually need the 31st because the 15th funding schedule was processed
 	// early.
 	t.Run("odd early-after calculation", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -100,6 +110,8 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("prevent regression calculating midnight", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -120,6 +132,8 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("next funding is empty", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -138,6 +152,8 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 	})
 
 	t.Run("we are before the next funding", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -157,7 +173,11 @@ func TestFundingScheduleBase_GetNextContributionDateAfter(t *testing.T) {
 }
 
 func TestFundingScheduleBase_GetNContributionDatesAfter(t *testing.T) {
+	t.Parallel()
+
 	t.Run("get next 2 funding dates", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -186,6 +206,8 @@ func TestFundingScheduleBase_GetNContributionDatesAfter(t *testing.T) {
 	})
 
 	t.Run("get next 4 funding dates", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -224,6 +246,8 @@ func TestFundingScheduleBase_GetNContributionDatesAfter(t *testing.T) {
 	})
 
 	t.Run("get next 4 funding dates excluding weekends", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -263,7 +287,11 @@ func TestFundingScheduleBase_GetNContributionDatesAfter(t *testing.T) {
 }
 
 func TestFundingScheduleBase_GetNumberOfContributionsBetween(t *testing.T) {
+	t.Parallel()
+
 	t.Run("september to christmas", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -284,6 +312,8 @@ func TestFundingScheduleBase_GetNumberOfContributionsBetween(t *testing.T) {
 	})
 
 	t.Run("one year twice a month", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -304,6 +334,8 @@ func TestFundingScheduleBase_GetNumberOfContributionsBetween(t *testing.T) {
 	})
 
 	t.Run("one year once a month", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 1, 1, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")

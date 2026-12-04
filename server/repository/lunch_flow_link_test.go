@@ -14,7 +14,11 @@ import (
 )
 
 func TestRepositoryBase_CreateLunchFlowLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		kms := secrets.NewPlaintextKMS()
@@ -52,7 +56,11 @@ func TestRepositoryBase_CreateLunchFlowLink(t *testing.T) {
 }
 
 func TestRepositoryBase_UpdateLunchFlowLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		kms := secrets.NewPlaintextKMS()

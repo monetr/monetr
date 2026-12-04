@@ -9,7 +9,11 @@ import (
 )
 
 func TestEmail_BlockedEmailDomain(t *testing.T) {
+	t.Parallel()
+
 	t.Run("empty list never blocks", func(t *testing.T) {
+		t.Parallel()
+
 		email := config.Email{}
 		domain, blocked := email.BlockedEmailDomain("person@example.com")
 		assert.False(t, blocked, "an empty blocklist should never block anything")
@@ -17,6 +21,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("blocks an exact domain match", func(t *testing.T) {
+		t.Parallel()
+
 		email := config.Email{
 			BlockedDomains: myownsanity.NewSet("example.com"),
 		}
@@ -26,6 +32,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("normalizes the incoming email", func(t *testing.T) {
+		t.Parallel()
+
 		// We only normalize the address the person is signing up with, the config
 		// entries are expected to already be lowercase. So a person signing up as
 		// EXAMPLE.com should still match the example.com entry.
@@ -38,6 +46,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("does not block a subdomain", func(t *testing.T) {
+		t.Parallel()
+
 		// We intentionally only match the domain exactly, blocking example.com
 		// should NOT also block mail.example.com.
 		email := config.Email{
@@ -49,6 +59,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("an address with no domain is not blocked", func(t *testing.T) {
+		t.Parallel()
+
 		email := config.Email{
 			BlockedDomains: myownsanity.NewSet("example.com"),
 		}
@@ -58,6 +70,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("an unrelated domain is not blocked", func(t *testing.T) {
+		t.Parallel()
+
 		email := config.Email{
 			BlockedDomains: myownsanity.NewSet("example.com"),
 		}
@@ -66,6 +80,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("a config entry that is not normalized will not match", func(t *testing.T) {
+		t.Parallel()
+
 		// It is on the operator to configure the blocklist with lowercase domains
 		// and no leading @. We do NOT normalize the config side, so a sloppy entry
 		// like this just silently wont match. This test is here to document that
@@ -78,6 +94,8 @@ func TestEmail_BlockedEmailDomain(t *testing.T) {
 	})
 
 	t.Run("blocks when one of several domains matches", func(t *testing.T) {
+		t.Parallel()
+
 		email := config.Email{
 			BlockedDomains: myownsanity.NewSet(
 				"mailinator.com",

@@ -9,6 +9,8 @@ import (
 )
 
 func TestPlaidTransaction_GetDates(t *testing.T) {
+	t.Parallel()
+
 	transaction := PlaidTransaction{
 		Amount:        128.00,
 		BankAccountId: gofakeit.Lexify("?????"),

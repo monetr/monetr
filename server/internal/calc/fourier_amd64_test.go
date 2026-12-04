@@ -54,6 +54,8 @@ var fourierAssemblyVariants = []fourierAssemblyVariant{
 }
 
 func TestFastFourierTransform_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512() {
 		t.Skip("host does not support AVX512")
 	}
@@ -61,6 +63,8 @@ func TestFastFourierTransform_AVX512(t *testing.T) {
 }
 
 func TestFastFourierTransform_AVX_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
@@ -68,6 +72,8 @@ func TestFastFourierTransform_AVX_FMA(t *testing.T) {
 }
 
 func TestFastFourierTransform_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
@@ -160,6 +166,8 @@ func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []co
 }
 
 func TestInverseFastFourierTransform_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512() {
 		t.Skip("host does not support AVX512")
 	}
@@ -167,6 +175,8 @@ func TestInverseFastFourierTransform_AVX512(t *testing.T) {
 }
 
 func TestInverseFastFourierTransform_AVX_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
@@ -174,6 +184,8 @@ func TestInverseFastFourierTransform_AVX_FMA(t *testing.T) {
 }
 
 func TestInverseFastFourierTransform_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}

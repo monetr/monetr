@@ -20,7 +20,11 @@ import (
 )
 
 func TestCleanupLunchFlowCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("lunch flow not enabled", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		log := testutils.GetLog(t)
@@ -52,6 +56,8 @@ func TestCleanupLunchFlowCron(t *testing.T) {
 	})
 
 	t.Run("enqueues cleanup for stale link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -138,6 +144,8 @@ func TestCleanupLunchFlowCron(t *testing.T) {
 	})
 
 	t.Run("does not enqueue for a link that is not yet stale", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -219,6 +227,8 @@ func TestCleanupLunchFlowCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -301,7 +311,11 @@ func TestCleanupLunchFlowCron(t *testing.T) {
 }
 
 func TestCleanupLunchFlow(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -420,6 +434,8 @@ func TestCleanupLunchFlow(t *testing.T) {
 	})
 
 	t.Run("won't delete a non-pending lunch flow link", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()

@@ -41,7 +41,11 @@ import (
 )
 
 func TestJsonDecode(t *testing.T) {
+	t.Parallel()
+
 	t.Run("handle merging json data", func(t *testing.T) {
+		t.Parallel()
+
 		// This might be a really useless test, but I want something that concretely
 		// proves that json decoding into a struct with existing values does not
 		// trample all of the values of that struct. Instead it just updates the

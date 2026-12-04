@@ -16,7 +16,11 @@ import (
 )
 
 func TestBilling_GetHasSubscription(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t)
 		memoryCache := testutils.GetCache(t)
@@ -48,6 +52,8 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 	})
 
 	t.Run("payment past due", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t)
 		memoryCache := testutils.GetCache(t)
@@ -74,6 +80,8 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 	})
 
 	t.Run("subscription is canceled", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t)
 		memoryCache := testutils.GetCache(t)
@@ -100,6 +108,8 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 	})
 
 	t.Run("status is nil", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t)
 		memoryCache := testutils.GetCache(t)
@@ -129,6 +139,8 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 	})
 
 	t.Run("account not found", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t)
 		memoryCache := testutils.GetCache(t)

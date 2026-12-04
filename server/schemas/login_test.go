@@ -11,7 +11,11 @@ import (
 )
 
 func TestLoginSchema(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"test@example.com","password":"password123"}`
 		result, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -26,6 +30,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("email and password are trimmed", func(t *testing.T) {
+		t.Parallel()
+
 		// cleanStrings inside Parse trims the string fields before validation even
 		// runs so a little stray whitespace should not trip anything up.
 		body := `{"email":"  test@example.com  ","password":"  password123  "}`
@@ -42,6 +48,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("email is required", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"password":"password123"}`
 		_, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -53,6 +61,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("email must be valid", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"not-an-email","password":"password123"}`
 		_, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -64,6 +74,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("email must be lower case", func(t *testing.T) {
+		t.Parallel()
+
 		// cleanStrings trims but it does not lowercase, so an email with capital
 		// letters survives all the way to validation and should be rejected. The
 		// caller is expected to send us a normalized lower case address.
@@ -78,6 +90,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("password is required", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"test@example.com"}`
 		_, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -89,6 +103,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("password cannot be too short", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"test@example.com","password":"short"}`
 		_, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -100,6 +116,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("password cannot be too long", func(t *testing.T) {
+		t.Parallel()
+
 		// 72 is the bcrypt limit. Anything longer than that gets silently truncated
 		// by the hashing down the line so we reject it up front instead of letting
 		// the user think those extra characters are doing anything.
@@ -114,6 +132,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("a password of exactly 72 characters is allowed", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"test@example.com","password":"` + strings.Repeat("a", 72) + `"}`
 		result, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -126,6 +146,8 @@ func TestLoginSchema(t *testing.T) {
 	})
 
 	t.Run("the challenge schema fields are not required here", func(t *testing.T) {
+		t.Parallel()
+
 		// The plain login schema is what we use when proof of work is disabled, so
 		// it should not care about a challenge or nonce being absent.
 		body := `{"email":"test@example.com","password":"password123"}`
@@ -140,6 +162,8 @@ func TestLoginSchema(t *testing.T) {
 }
 
 func TestLoginChallengeSchema(t *testing.T) {
+	t.Parallel()
+
 	// A real challenge token is always exactly powchallenge.EncodedTokenLength (96)
 	// base32 characters. The contents do not matter for these tests, only that it
 	// is the right length and a valid base32 alphabet, powchallenge.Verify is what
@@ -175,6 +199,8 @@ func TestLoginChallengeSchema(t *testing.T) {
 	})
 
 	t.Run("challenge is required", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"test@example.com","password":"password123","nonce":42}`
 		_, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -186,6 +212,8 @@ func TestLoginChallengeSchema(t *testing.T) {
 	})
 
 	t.Run("challenge must be base32", func(t *testing.T) {
+		t.Parallel()
+
 		body := `{"email":"test@example.com","password":"password123","challenge":"not valid base32!","nonce":42}`
 		_, err := schemas.Parse[schemas.LoginRequest](
 			t.Context(),
@@ -197,6 +225,8 @@ func TestLoginChallengeSchema(t *testing.T) {
 	})
 
 	t.Run("challenge must be the right length", func(t *testing.T) {
+		t.Parallel()
+
 		// This is valid base32 but it is not the fixed length of one of our tokens,
 		// so the length rule should catch it before we ever try to verify it.
 		body := `{"email":"test@example.com","password":"password123","challenge":"MZXW6YTB","nonce":42}`
