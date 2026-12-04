@@ -1,5 +1,7 @@
 package config
 
+import "time"
+
 // KeyManagement specifies the properties required to securely encrypt and
 // decrypt stored secrets. It is not recommended to change providers.
 type KeyManagement struct {
@@ -105,5 +107,7 @@ type OpenBaoTransit struct {
 	// Specify the path to the certificate authority that OpenBao is using.
 	TLSCAPath string `yaml:"tlsCAPath"`
 	// Ignores any TLS issues.
-	InsecureSkipVerify bool `yaml:"insecureSkipVerify"`
+	InsecureSkipVerify bool          `yaml:"insecureSkipVerify"`
+	Timeout            time.Duration `yaml:"timeout"`
+	IdleConnTimeout    time.Duration `yaml:"idleConnTimeout"`
 }

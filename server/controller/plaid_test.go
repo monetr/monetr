@@ -11,8 +11,13 @@ import (
 	"github.com/monetr/monetr/server/internal/fixtures"
 	"github.com/monetr/monetr/server/internal/mock_plaid"
 	"github.com/monetr/monetr/server/internal/mockqueue"
+	"github.com/monetr/monetr/server/internal/testutils"
+	"github.com/monetr/monetr/server/models"
+	"github.com/monetr/monetr/server/repository"
+	"github.com/monetr/monetr/server/secrets"
 	plaid "github.com/plaid/plaid-go/v50"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 )
 
@@ -41,6 +46,82 @@ func TestPostTokenCallback(t *testing.T) {
 
 		response.Status(http.StatusInternalServerError)
 		response.JSON().Path("$.error").String().IsEqual("could not retrieve details for any accounts")
+	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		app, e := NewTestApplication(t)
+		token := GivenIHaveToken(t, e)
+
+		publicToken := mock_plaid.MockExchangePublicToken(t)
+		mock_plaid.MockGetAccounts(t, []*plaid.AccountBase{
+			mock_plaid.BankAccountFixture(t),
+		})
+
+		app.Queue.EXPECT().
+			WithTransaction(
+				gomock.Any(),
+			).
+			Return(app.Queue)
+		app.Queue.EXPECT().
+			EnqueueAt(
+				gomock.Any(),
+				mockqueue.EqQueue(plaid_jobs.SyncPlaid),
+				gomock.Any(),
+				gomock.Any(),
+			).
+			MaxTimes(1).
+			Return(nil)
+
+		var linkId models.ID[models.Link]
+		{ // Create the Plaid link
+			response := e.POST("/api/plaid/link/token/callback").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"publicToken":     publicToken,
+					"institutionId":   "123",
+					"institutionName": gofakeit.Company(),
+					"accountIds": []string{
+						gofakeit.UUID(),
+					},
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			linkId = models.ID[models.Link](response.JSON().Path("$.linkId").String().Raw())
+			assert.NotZero(t, linkId, "must be able to extract the link ID")
+		}
+
+		db := testutils.GetPgDatabase(t)
+		var link models.Link
+		err := db.NewSelect().
+			Model(&link).
+			Relation("PlaidLink").
+			Where(`"link"."link_id" = ?`, linkId).
+			Scan(t.Context())
+		assert.NoError(t, err, "must be able to read the Plaid link")
+		require.NotNil(t, link.PlaidLink, "must have a Plaid link")
+		assert.True(t, link.PlaidLink.IsEncrypted(), "should store the encrypted access token on the link")
+
+		aad, err := models.EncryptionAAD(link.PlaidLink)
+		assert.NoError(t, err, "must be able to build the link AAD")
+		result, err := link.PlaidLink.Decrypt(t.Context(), app.Encryption, aad)
+		assert.NoError(t, err, "should decrypt the access token")
+
+		// Both copies of the access token have to match until the secrets table is
+		// removed.
+		secret, err := repository.NewSecretsRepository(
+			testutils.GetLog(t),
+			app.Clock,
+			db,
+			secrets.NewPlaintextKMS(),
+			link.AccountId,
+		).Read(t.Context(), link.PlaidLink.SecretId)
+		require.NoError(t, err, "must be able to read the access token from the secrets table")
+		assert.NotEmpty(t, result.AccessToken, "decrypted access token should not be empty")
+		assert.Equal(t, secret.Value, result.AccessToken, "decrypted access token should match the secrets table")
 	})
 }
 
