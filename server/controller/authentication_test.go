@@ -1286,10 +1286,10 @@ func TestVerifyEmail(t *testing.T) {
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		// Create a token generator with a different secret so it will always generate invalid tokens.
-		publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
+		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		tokenGenerator, err := security.NewPasetoClientTokens(log, app.Clock, "monetr.local", publicKey, privateKey)
+		tokenGenerator, err := security.NewPasetoClientTokens(log, app.Clock, "monetr.local", privateKey)
 		assert.NoError(t, err, "must be able to init the client tokens interface")
 
 		var registerRequest struct {

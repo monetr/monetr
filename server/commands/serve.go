@@ -115,7 +115,8 @@ func ServeCommand(parent *cobra.Command) {
 					strings.HasPrefix(host, "127.") ||
 					host == "::1"
 				if !secureContext {
-					log.Warn("proof of work is enabled but the external URL is not a secure context; browsers only expose the Web Crypto API over HTTPS or on localhost, so clients will not be able to solve challenges and authentication will fail. Serve monetr over HTTPS or disable proof of work.",
+					log.Warn(
+						"proof of work is enabled but the external URL is not a secure context; browsers only expose the Web Crypto API over HTTPS or on localhost, so clients will not be able to solve challenges and authentication will fail. Serve monetr over HTTPS or disable proof of work.",
 						"externalUrl", baseURL.String(),
 					)
 				}
@@ -123,7 +124,7 @@ func ServeCommand(parent *cobra.Command) {
 
 			// Load any timezone aliases from the host operating system.
 			zoneinfo.LoadAliasesFromHost(cmd.Context(), log)
-			publicKey, privateKey, err := loadCertificates(
+			privateKey, err := loadCertificates(
 				configuration,
 				log,
 				arguments.GenerateCertificates,
@@ -137,7 +138,6 @@ func ServeCommand(parent *cobra.Command) {
 				log,
 				clock,
 				configuration.Server.GetBaseURL().String(),
-				publicKey,
 				privateKey,
 			)
 			if err != nil {
@@ -467,7 +467,8 @@ func ServeCommand(parent *cobra.Command) {
 				serverErr <- err
 			}()
 
-			log.Info("monetr is running",
+			log.Info(
+				"monetr is running",
 				"listenAddress", fmt.Sprintf("%s://%s", protocol, listenAddress),
 				"externalAddress", configuration.Server.GetBaseURL().String(),
 			)
