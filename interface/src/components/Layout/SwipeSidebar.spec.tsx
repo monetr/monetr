@@ -51,8 +51,8 @@ function Page(): React.JSX.Element {
 
 // jsdom reports every element as 0x0, which would make the panel 1px wide.
 const panelWidth = 320;
-// What paint writes when the drawer is closed.
-const closedTransform = `translate3d(-${panelWidth}px,0,0)`;
+// What paint writes when the drawer is closed, as jsdom serializes it back out.
+const closedTransform = `translate3d(-${panelWidth}px, 0px, 0px)`;
 
 function stubPanelWidth(): () => void {
   const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
@@ -359,7 +359,7 @@ describe('SwipeSidebar', () => {
       // Partway through the spring.
       await new Promise(resolve => setTimeout(resolve, 60));
       const midFlight = panel.style.transform;
-      expect(midFlight).not.toBe('translate3d(0px,0,0)');
+      expect(midFlight).not.toBe('translate3d(0px, 0px, 0px)');
 
       // pointerdown freezes the animation, a press that isn't a drag should let it finish.
       await act(async () => {
@@ -367,7 +367,7 @@ describe('SwipeSidebar', () => {
         await new Promise(resolve => setTimeout(resolve, 800));
       });
 
-      expect(panel.style.transform).toBe('translate3d(0px,0,0)');
+      expect(panel.style.transform).toBe('translate3d(0px, 0px, 0px)');
       expect(panel).toHaveAttribute('aria-hidden', 'false');
     });
 
