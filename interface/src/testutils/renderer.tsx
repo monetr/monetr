@@ -25,6 +25,9 @@ function testRenderer<Q extends Queries = typeof queries, Container extends Elem
   options?: Options<Q, Container>,
 ): RenderResult<Q, Container> {
   const { hook } = memoryLocation({ path: options?.initialRoute ?? '/' });
+  // Wrapper is created once per render call and RTL keeps that same reference for the life of the render (including
+  // rerender), so it is never recreated underneath mounted state.
+  // biome-ignore lint/correctness/noComponentHookFactories: Stable for the life of the render, see above.
   const Wrapper = (props: React.PropsWithChildren<unknown>) => {
     return (
       <Router hook={options?.browserLocation ? undefined : hook}>

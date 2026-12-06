@@ -83,33 +83,31 @@ export function Combobox<V extends string, O extends ComboboxOption<V>>(props: C
   const [open, setOpen] = React.useState(false);
   const isMobile = useIsMobile();
 
-  function Picker(): React.JSX.Element {
-    return (
-      <Command>
-        {((props.options.length > 1 && props.showSearch !== false) || props.showSearch) && (
-          <CommandInput placeholder={props.searchPlaceholder} />
-        )}
-        <CommandList>
-          <CommandEmpty>{props.emptyString}</CommandEmpty>
-          <CommandGroup className={styles.group}>
-            {props.options.map(option => (
-              <CommandItem
-                key={option.value}
-                onSelect={() => {
-                  props.onSelect?.(option.value);
-                  setOpen(false);
-                }}
-                title={option.label}
-                value={`${option.label} ${option.value}` /* makes search work properly :( */}
-              >
-                <Item currentValue={props.value} option={option} />
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
-      </Command>
-    );
-  }
+  const picker = (
+    <Command>
+      {((props.options.length > 1 && props.showSearch !== false) || props.showSearch) && (
+        <CommandInput placeholder={props.searchPlaceholder} />
+      )}
+      <CommandList>
+        <CommandEmpty>{props.emptyString}</CommandEmpty>
+        <CommandGroup className={styles.group}>
+          {props.options.map(option => (
+            <CommandItem
+              key={option.value}
+              onSelect={() => {
+                props.onSelect?.(option.value);
+                setOpen(false);
+              }}
+              title={option.label}
+              value={`${option.label} ${option.value}` /* makes search work properly :( */}
+            >
+              <Item currentValue={props.value} option={option} />
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  );
 
   if (isMobile) {
     return (
@@ -131,7 +129,7 @@ export function Combobox<V extends string, O extends ComboboxOption<V>>(props: C
         </DrawerTrigger>
         <DrawerContent>
           <DrawerWrapper>
-            <Picker />
+            {picker}
             <div className={styles.drawerSpacer} />
           </DrawerWrapper>
         </DrawerContent>
@@ -156,9 +154,7 @@ export function Combobox<V extends string, O extends ComboboxOption<V>>(props: C
           <ChevronsUpDown className={styles.triggerIcon} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent>
-        <Picker />
-      </PopoverContent>
+      <PopoverContent>{picker}</PopoverContent>
     </Popover>
   );
 }
