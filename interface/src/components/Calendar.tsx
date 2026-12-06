@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { addYears, format, type Locale } from 'date-fns';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { DayPicker, type MonthCaptionProps, type PropsBase, type PropsSingle, useDayPicker } from 'react-day-picker';
@@ -13,6 +14,47 @@ export type CalendarProps = PropsBase &
     enableYearNavigation?: boolean;
   };
 
+// DayPicker renders MonthCaption itself, so the year navigation flag reaches it through context rather than props.
+const EnableYearNavigationContext = createContext<boolean>(true);
+
+function CalendarMonthCaption(captionProps: MonthCaptionProps) {
+  const { goToMonth, nextMonth, previousMonth, dayPickerProps } = useDayPicker();
+  const enableYearNavigation = useContext(EnableYearNavigationContext);
+  const displayMonth = captionProps.calendarMonth.date;
+  return (
+    <div className={styles.caption}>
+      <div className={styles.navGroup}>
+        {enableYearNavigation && (
+          <Button onClick={() => goToMonth(addYears(displayMonth, -1))} variant='calendar'>
+            <ChevronsLeft />
+          </Button>
+        )}
+        <Button disabled={!previousMonth} onClick={() => previousMonth && goToMonth(previousMonth)} variant='calendar'>
+          <ChevronLeft />
+        </Button>
+      </div>
+
+      <Typography className={styles.monthLabel} color='emphasis' size='sm'>
+        {format(displayMonth, 'LLLL yyy', { locale: dayPickerProps.locale as Locale })}
+      </Typography>
+
+      <div className={styles.navGroup}>
+        <Button disabled={!nextMonth} onClick={() => nextMonth && goToMonth(nextMonth)} variant='calendar'>
+          <ChevronRight />
+        </Button>
+        {enableYearNavigation && (
+          <Button onClick={() => goToMonth(addYears(displayMonth, 1))} variant='calendar'>
+            <ChevronsRight />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The navigation buttons are rendered by CalendarMonthCaption instead, so the built in ones render nothing.
+const CalendarHidden = () => <></>;
+
 function Calendar({
   className,
   classNames,
@@ -22,78 +64,40 @@ function Calendar({
   ...props
 }: CalendarProps) {
   return (
-    <DayPicker
-      className={mergeClasses(styles.root, className)}
-      classNames={{
-        months: styles.months,
-        month: styles.month,
-        month_caption: styles.captionRow,
-        nav: styles.nav,
-        button_previous: mergeClasses(buttonVariants({ variant: 'calendar' }), styles.navButtonPrevious),
-        button_next: mergeClasses(buttonVariants({ variant: 'calendar' }), styles.navButtonNext),
-        month_grid: styles.table,
-        weekdays: styles.headRow,
-        weekday: styles.headCell,
-        week: styles.row,
-        day: styles.cell,
-        day_button: styles.day,
-        selected: styles.daySelected,
-        today: styles.dayToday,
-        outside: styles.dayOutside,
-        disabled: styles.dayDisabled,
-        hidden: styles.dayHidden,
-        ...classNames,
-      }}
-      components={{
-        // biome-ignore lint/correctness/noNestedComponentDefinitions: Easier to structure it this way.
-        MonthCaption: (captionProps: MonthCaptionProps) => {
-          const { goToMonth, nextMonth, previousMonth } = useDayPicker();
-          const displayMonth = captionProps.calendarMonth.date;
-          return (
-            <div className={styles.caption}>
-              <div className={styles.navGroup}>
-                {enableYearNavigation && (
-                  <Button onClick={() => goToMonth(addYears(displayMonth, -1))} variant='calendar'>
-                    <ChevronsLeft />
-                  </Button>
-                )}
-                <Button
-                  disabled={!previousMonth}
-                  onClick={() => previousMonth && goToMonth(previousMonth)}
-                  variant='calendar'
-                >
-                  <ChevronLeft />
-                </Button>
-              </div>
-
-              <Typography className={styles.monthLabel} color='emphasis' size='sm'>
-                {format(displayMonth, 'LLLL yyy', { locale: locale as Locale })}
-              </Typography>
-
-              <div className={styles.navGroup}>
-                <Button disabled={!nextMonth} onClick={() => nextMonth && goToMonth(nextMonth)} variant='calendar'>
-                  <ChevronRight />
-                </Button>
-                {enableYearNavigation && (
-                  <Button onClick={() => goToMonth(addYears(displayMonth, 1))} variant='calendar'>
-                    <ChevronsRight />
-                  </Button>
-                )}
-              </div>
-            </div>
-          );
-        },
-        // biome-ignore lint/correctness/noNestedComponentDefinitions: Easier to structure it this way.
-        PreviousMonthButton: () => <></>,
-        // biome-ignore lint/correctness/noNestedComponentDefinitions: Easier to structure it this way.
-        NextMonthButton: () => <></>,
-        // biome-ignore lint/correctness/noNestedComponentDefinitions: Easier to structure it this way.
-        Nav: () => <></>,
-      }}
-      locale={locale}
-      showOutsideDays={showOutsideDays}
-      {...props}
-    />
+    <EnableYearNavigationContext.Provider value={enableYearNavigation}>
+      <DayPicker
+        className={mergeClasses(styles.root, className)}
+        classNames={{
+          months: styles.months,
+          month: styles.month,
+          month_caption: styles.captionRow,
+          nav: styles.nav,
+          button_previous: mergeClasses(buttonVariants({ variant: 'calendar' }), styles.navButtonPrevious),
+          button_next: mergeClasses(buttonVariants({ variant: 'calendar' }), styles.navButtonNext),
+          month_grid: styles.table,
+          weekdays: styles.headRow,
+          weekday: styles.headCell,
+          week: styles.row,
+          day: styles.cell,
+          day_button: styles.day,
+          selected: styles.daySelected,
+          today: styles.dayToday,
+          outside: styles.dayOutside,
+          disabled: styles.dayDisabled,
+          hidden: styles.dayHidden,
+          ...classNames,
+        }}
+        components={{
+          MonthCaption: CalendarMonthCaption,
+          PreviousMonthButton: CalendarHidden,
+          NextMonthButton: CalendarHidden,
+          Nav: CalendarHidden,
+        }}
+        locale={locale}
+        showOutsideDays={showOutsideDays}
+        {...props}
+      />
+    </EnableYearNavigationContext.Provider>
   );
 }
 Calendar.displayName = 'Calendar';
