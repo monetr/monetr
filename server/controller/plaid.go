@@ -303,6 +303,27 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 		log.InfoContext(c.getContext(ctx), "access token for link has not changed")
 	}
 
+	// Keep the encrypted copy in sync with the secrets table. This also stores
+	// an encrypted copy for links created before encryption was set up.
+	if c.Encryption != nil {
+		var encrypted Encrypted[PlaidLinkSecret]
+		aad, err := EncryptionAAD(link.PlaidLink)
+		if err != nil {
+			return c.internalError(ctx, err)
+		}
+		if err := encrypted.Encrypt(
+			c.getContext(ctx),
+			c.Encryption,
+			aad,
+			PlaidLinkSecret{
+				AccessToken: result.AccessToken,
+			},
+		); err != nil {
+			return c.internalError(ctx, err)
+		}
+		link.PlaidLink.Encrypted = &encrypted
+	}
+
 	link.PlaidLink.Status = PlaidLinkStatusSetup
 	link.PlaidLink.ErrorCode = nil
 	if err = repo.UpdatePlaidLink(c.getContext(ctx), link.PlaidLink); err != nil {
