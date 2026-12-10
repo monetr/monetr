@@ -125,6 +125,105 @@ func TestPostTokenCallback(t *testing.T) {
 	})
 }
 
+func TestUpdatePlaidTokenCallback(t *testing.T) {
+	t.Run("with encryption", func(t *testing.T) {
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		app, e := NewTestApplication(t)
+		token := GivenIHaveToken(t, e)
+
+		// Every exchange of this public token returns a new access token, so the
+		// update below gets a different token than the create did.
+		publicToken := mock_plaid.MockExchangePublicToken(t)
+		mock_plaid.MockGetAccounts(t, []*plaid.AccountBase{
+			mock_plaid.BankAccountFixture(t),
+		})
+
+		app.Queue.EXPECT().
+			WithTransaction(
+				gomock.Any(),
+			).
+			Times(2).
+			Return(app.Queue)
+		app.Queue.EXPECT().
+			EnqueueAt(
+				gomock.Any(),
+				mockqueue.EqQueue(plaid_jobs.SyncPlaid),
+				gomock.Any(),
+				gomock.Any(),
+			).
+			Times(2).
+			Return(nil)
+
+		var linkId models.ID[models.Link]
+		{ // Create the Plaid link
+			response := e.POST("/api/plaid/link/token/callback").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"publicToken":     publicToken,
+					"institutionId":   "123",
+					"institutionName": gofakeit.Company(),
+					"accountIds": []string{
+						gofakeit.UUID(),
+					},
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			linkId = models.ID[models.Link](response.JSON().Path("$.linkId").String().Raw())
+			assert.NotZero(t, linkId, "must be able to extract the link ID")
+		}
+
+		db := testutils.GetPgDatabase(t)
+		readAccessTokens := func() (encrypted, secret string) {
+			var link models.Link
+			err := db.NewSelect().
+				Model(&link).
+				Relation("PlaidLink").
+				Where(`"link"."link_id" = ?`, linkId).
+				Scan(t.Context())
+			require.NoError(t, err, "must be able to read the Plaid link")
+			require.NotNil(t, link.PlaidLink, "must have a Plaid link")
+			require.True(t, link.PlaidLink.IsEncrypted(), "should store the encrypted access token on the link")
+
+			aad, err := models.EncryptionAAD(link.PlaidLink)
+			require.NoError(t, err, "must be able to build the link AAD")
+			result, err := link.PlaidLink.Decrypt(t.Context(), app.Encryption, aad)
+			require.NoError(t, err, "should decrypt the access token")
+
+			stored, err := repository.NewSecretsRepository(
+				testutils.GetLog(t),
+				app.Clock,
+				db,
+				secrets.NewPlaintextKMS(),
+				link.AccountId,
+			).Read(t.Context(), link.PlaidLink.SecretId)
+			require.NoError(t, err, "must be able to read the access token from the secrets table")
+			return result.AccessToken, stored.Value
+		}
+
+		originalToken, _ := readAccessTokens()
+
+		{ // Update the Plaid link, this exchanges for a new access token
+			response := e.POST("/api/plaid/link/update/callback").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"linkId":      linkId,
+					"publicToken": publicToken,
+					"accountIds":  []string{},
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+		}
+
+		encryptedToken, secretToken := readAccessTokens()
+		assert.NotEqual(t, originalToken, encryptedToken, "encrypted access token should have been replaced")
+		assert.Equal(t, secretToken, encryptedToken, "decrypted access token should match the secrets table")
+	})
+}
+
 func TestPutUpdatePlaidLink(t *testing.T) {
 	t.Run("successful with account select enabled", func(t *testing.T) {
 		httpmock.Activate()
