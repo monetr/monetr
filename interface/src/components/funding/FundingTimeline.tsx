@@ -2,6 +2,7 @@ import { format, getUnixTime } from 'date-fns';
 import { ArrowUpRight } from 'lucide-react';
 
 import Typography from '@monetr/interface/components/Typography';
+import { useCurrentBalance } from '@monetr/interface/hooks/useCurrentBalance';
 import { type ForecastEvent, useForecast } from '@monetr/interface/hooks/useForecast';
 import { useFundingSchedule } from '@monetr/interface/hooks/useFundingSchedule';
 import useLocaleCurrency from '@monetr/interface/hooks/useLocaleCurrency';
@@ -23,17 +24,19 @@ interface TimelineItemData {
   totalContributedAmount: number;
   endingAllocation: number;
   spendingCount: number;
+  estimatedFreeToUse: number | null;
 }
 
 export default function FundingTimeline(props: FundingTimelineProps): React.JSX.Element {
   const { data: funding } = useFundingSchedule(props.fundingScheduleId);
-  const { data: forecast, isLoading, isError } = useForecast();
+  const { data: forecast, isLoading: forecastIsLoading, isError: forecastIsError } = useForecast();
+  const { data: balance, isLoading: balanceIsLoading, isError: balanceIsError } = useCurrentBalance();
 
-  if (isLoading) {
+  if (forecastIsLoading || balanceIsLoading) {
     return <Typography size='inherit'>Loading...</Typography>;
   }
 
-  if (isError || !funding) {
+  if (forecastIsError || balanceIsError || !funding || !balance) {
     return <Typography size='inherit'>Failed to load funding forecast!</Typography>;
   }
 
@@ -46,29 +49,39 @@ export default function FundingTimeline(props: FundingTimelineProps): React.JSX.
     }));
 
   // Take all of those events and prepare our data for the timeline.
-  const timelineItems: Array<TimelineItemData> = events.map(event => {
+  const timelineItems: Array<TimelineItemData> = [];
+  let runningDeficit = Math.min(0, balance.free);
+  for (const event of events) {
     const fundingOccurrence = event.funding.find(funding => funding.fundingScheduleId === props.fundingScheduleId);
-    const item: TimelineItemData = {
+    let contributedAmount = 0;
+    let spendingCount = 0;
+
+    for (const spending of event.spending) {
+      if (!spending.funding.find(funding => funding.fundingScheduleId === props.fundingScheduleId)) {
+        continue;
+      }
+
+      contributedAmount += spending.contributionAmount;
+      spendingCount++;
+    }
+
+    let estimatedFreeToUse: number | null = null;
+    if (funding.estimatedDeposit != null && funding.estimatedDeposit > 0) {
+      estimatedFreeToUse = runningDeficit + funding.estimatedDeposit - contributedAmount;
+      runningDeficit = Math.min(0, estimatedFreeToUse);
+    }
+
+    timelineItems.push({
       date: event.date,
       funding,
       originalDate: fundingOccurrence?.originalDate ?? event.date,
       totalContributedAmount: event.contribution,
-      contributedAmount: 0,
+      contributedAmount,
       endingAllocation: event.balance,
-      spendingCount: 0,
-    };
-
-    event.spending.forEach(spending => {
-      if (!spending.funding.find(funding => funding.fundingScheduleId === props.fundingScheduleId)) {
-        return;
-      }
-
-      item.contributedAmount += spending.contributionAmount;
-      item.spendingCount++;
+      spendingCount,
+      estimatedFreeToUse,
     });
-
-    return item;
-  });
+  }
 
   return (
     <ol className={styles.timeline}>
@@ -96,9 +109,9 @@ function TimelineItem({ funding, ...props }: TimelineItemData): React.JSX.Elemen
   header = 'Contribution';
   icon = <ArrowUpRight className={styles.icon} />;
   body = `${funding.name} will contribute ${currency.formatAmount(props.contributedAmount, AmountType.Stored)} to ${props.spendingCount} budget(s), resulting in a total allocation of ${currency.formatAmount(props.endingAllocation, AmountType.Stored)}.`;
-  if (funding.estimatedDeposit) {
+  if (props.estimatedFreeToUse !== null) {
     body += ' ';
-    body += `An estimated ${currency.formatAmount(funding.estimatedDeposit - props.contributedAmount, AmountType.Stored)} will be left over for Free-to-Use after this contribution.`;
+    body += `An estimated ${currency.formatAmount(props.estimatedFreeToUse, AmountType.Stored)} will be left over for Free-to-Use after this contribution.`;
   }
   if (props.date.getDate() !== props.originalDate.getDate() && funding.excludeWeekends) {
     dateExtra = `(Avoided weekend or holiday on ${format(inTimezone(props.originalDate), 'MMMM do')})`;
