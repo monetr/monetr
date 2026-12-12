@@ -252,8 +252,7 @@ func ServeCommand(parent *cobra.Command) {
 						case models.RootKeyKindSecretBox:
 							path := configuration.Encryption.Secretbox.Path
 							if path == nil || *path == "" {
-								// TODO Link to documentation here once it exists?
-								return errors.New("cannot initialize encryption with secretbox path unset and no KMS configured")
+								return errors.New("cannot initialize encryption with secretbox path unset and no KMS configured, see https://monetr.app/documentation/configure/encryption")
 							}
 
 							if err := encryption.WriteSecretboxKeyFile(
@@ -286,7 +285,6 @@ func ServeCommand(parent *cobra.Command) {
 				// table and the controller sees a nil keyring. This becomes a hard
 				// error once encryption is required. Anything else, like a missing or
 				// wrong key when encryption is already set up, still fails below.
-				// TODO Link to the encryption setup docs here once they exist.
 				log.WarnContext(
 					cmd.Context(),
 					strings.Join([]string{
@@ -297,6 +295,7 @@ func ServeCommand(parent *cobra.Command) {
 						"encryption init and configure the secretbox key it generates",
 					}, " "),
 					"kind", configuration.Encryption.Kind,
+					"documentation", "https://monetr.app/documentation/guides/setup-encryption",
 				)
 			case err != nil:
 				return errors.Wrap(err, "failed to start encryption")
