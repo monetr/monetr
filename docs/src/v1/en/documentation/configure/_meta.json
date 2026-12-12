@@ -3,6 +3,7 @@
   { "type": "file", "name": "cors", "label": "CORS" },
   { "type": "file", "name": "database", "label": "Database" },
   { "type": "file", "name": "email", "label": "Email" },
+  { "type": "file", "name": "encryption", "label": "Encryption" },
   { "type": "file", "name": "kms", "label": "Key Management" },
   { "type": "file", "name": "links", "label": "Links" },
   { "type": "file", "name": "logging", "label": "Logging" },
