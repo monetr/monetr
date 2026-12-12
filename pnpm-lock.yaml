@@ -354,8 +354,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1
       juice:
-        specifier: 12.2.6
-        version: 12.2.6
+        specifier: 12.2.8
+        version: 12.2.8
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -3125,8 +3125,8 @@ packages:
   jsonfile@6.2.1:
     resolution: {integrity: sha512-zwOTdL3rFQ/lRdBnntKVOX6k5cKJwEc1HdilT71BWEu7J41gXIB2MRp+vxduPSwZJPWBxEzv4yH1wYLJGUHX4Q==}
 
-  juice@12.2.6:
-    resolution: {integrity: sha512-dajL5aaskzBPPmPIYMmhHjM+SZVnMlXQ82/hN4KaTygo9NZ6MyhbeenTu5+FuFC7ePxmJmRtB6mEHh8dq0QssQ==}
+  juice@12.2.8:
+    resolution: {integrity: sha512-+Z6w5rFNwpk5C93VuxoJrWYDjvRo8B7CxK4zQsgK5cQVQh2HbvAWaNOgHWRvSJIVHrv2nPbmKCAxmV0ZeOwWBA==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -7189,7 +7189,7 @@ snapshots:
     optionalDependencies:
       graceful-fs: 4.2.11
 
-  juice@12.2.6:
+  juice@12.2.8:
     dependencies:
       cheerio: 1.2.0
       commander: 15.1.0
