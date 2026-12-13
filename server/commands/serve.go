@@ -272,7 +272,7 @@ func ServeCommand(parent *cobra.Command) {
 							// Run `monetr encryption show-secret` to recover the secret if
 							// you initialized via a KMS
 						default:
-							// TODO Fail here?
+							return errors.Errorf("invalid encryption kind: %+v", configuration.Encryption.Kind)
 						}
 
 						return nil
