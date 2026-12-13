@@ -40,7 +40,7 @@ type Controller struct {
 	Configuration            config.Configuration
 	DB                       *bun.DB
 	Email                    communication.EmailCommunication
-	Encryption               *encryption.Keyring
+	Encryption               encryption.Encryption
 	FileStorage              storage.Storage
 	Queue                    queue.Enqueuer
 	KMS                      secrets.KeyManagement

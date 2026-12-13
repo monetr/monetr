@@ -19,6 +19,10 @@ import (
 	"golang.org/x/crypto/chacha20poly1305"
 )
 
+type Encryption interface {
+	models.DataKeyWrapper
+}
+
 const (
 	SecretboxKeyPrefix = "monetr_sbk_"
 	SecretboxKeySize   = 32
@@ -166,7 +170,7 @@ func Start(
 	configuration config.Configuration,
 	db *bun.DB,
 	bootstrap Bootstrap,
-) (*Keyring, error) {
+) (Encryption, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 

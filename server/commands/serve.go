@@ -417,6 +417,7 @@ func ServeCommand(parent *cobra.Command) {
 					fileStorage,
 					bill,
 					email,
+					keyring,
 				)
 				if err := jobs.RegisterJobs(
 					cmd.Context(),

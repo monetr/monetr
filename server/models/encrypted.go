@@ -24,7 +24,8 @@ var EncryptionEncoding = base32.StdEncoding.WithPadding(base32.NoPadding)
 
 // DataKeyWrapper wraps and unwraps DEKs with a KEK. The keyring implements it.
 // It is defined here so models doesn't import the encryption package, and so
-// raw KEK bytes never leave the keyring.
+// raw KEK bytes never leave the keyring. This is here because of weird import
+// cycles.
 type DataKeyWrapper interface {
 	// WrapDataKey wraps dek with the active KEK and returns that KEK's ID along
 	// with the wrapped DEK.
