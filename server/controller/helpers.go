@@ -172,7 +172,9 @@ func (*Controller) mustGetDatabase(ctx *echo.Context) bun.IDB {
 // that can interact with more security sensitive parts of the data layer. This
 // interface is not specific to a single tenant. If the interface cannot be
 // created due then this method will panic.
-func (c *Controller) mustGetSecurityRepository(ctx *echo.Context) repository.SecurityRepository {
+func (c *Controller) mustGetSecurityRepository(
+	ctx *echo.Context,
+) repository.SecurityRepository {
 	db, ok := ctx.Get(databaseContextKey).(bun.IDB)
 	if !ok {
 		panic("failed to retrieve database object from controller context")

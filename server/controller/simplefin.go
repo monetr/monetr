@@ -141,8 +141,12 @@ func (c *Controller) postSimpleFinLink(ctx *echo.Context) error {
 		}
 		simpleFinLink.Encrypted = &encrypted
 	} else {
-		// TODO Log a warning about encryption not being enabled!
-		c.getLog(ctx).Warn("TODO")
+		c.getLog(ctx).
+			WarnContext(
+				c.getContext(ctx),
+				"encryption is not enabled, this will be required in a future update",
+				"documentation", "https://monetr.app/documentation/guides/setup-encryption",
+			)
 	}
 
 	if err := repo.CreateSimpleFinLink(

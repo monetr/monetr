@@ -322,6 +322,13 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 			return c.internalError(ctx, err)
 		}
 		link.PlaidLink.Encrypted = &encrypted
+	} else {
+		c.getLog(ctx).
+			WarnContext(
+				c.getContext(ctx),
+				"encryption is not enabled, this will be required in a future update",
+				"documentation", "https://monetr.app/documentation/guides/setup-encryption",
+			)
 	}
 
 	link.PlaidLink.Status = PlaidLinkStatusSetup
@@ -516,8 +523,12 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		}
 		plaidLink.Encrypted = &encrypted
 	} else {
-		// TODO Log a warning about encryption not being enabled!
-		c.getLog(ctx).Warn("TODO")
+		c.getLog(ctx).
+			WarnContext(
+				c.getContext(ctx),
+				"encryption is not enabled, this will be required in a future update",
+				"documentation", "https://monetr.app/documentation/guides/setup-encryption",
+			)
 	}
 
 	if err = repo.CreatePlaidLink(c.getContext(ctx), &plaidLink); err != nil {
