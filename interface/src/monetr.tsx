@@ -1,4 +1,4 @@
-import { Redirect, Route, Switch } from 'wouter';
+import { Redirect, Route, Switch, useRoute } from 'wouter';
 
 import BudgetingLayout from '@monetr/interface/components/Layout/BudgetLayout';
 import SettingsLayout from '@monetr/interface/components/Layout/SettingsLayout';
@@ -58,6 +58,12 @@ export default function Monetr(): React.JSX.Element {
   const { isLoading: authIsLoading, data: auth, isError: isAuthError } = useAuthentication();
   const { isLoading: linksIsLoading, data: links, isError: isLinksError } = useLinks();
   const { isLoading: bankAccountsIsLoading } = useBankAccounts();
+  // Logout is rendered here, above all of the authentication branches below, so that the page is not remounted when
+  // logging out changes the authentication state. A remount would fire the logout request a second time.
+  const [isLogout] = useRoute('/logout');
+  if (isLogout) {
+    return <LogoutPage />;
+  }
 
   const isAuthenticated = Boolean(auth?.user);
   // If the config or authentication is loading just show a loading page.
@@ -80,7 +86,6 @@ export default function Monetr(): React.JSX.Element {
     return (
       <Switch>
         <Route component={Login} path='/login' />
-        <Route component={LogoutPage} path='/logout' />
         {config?.allowSignUp && <Route component={Register} path='/register' />}
         {config?.allowForgotPassword && <Route component={ForgotPassword} path='/password/forgot' />}
         <Route component={PasswordReset} path='/password/reset' />
@@ -101,7 +106,6 @@ export default function Monetr(): React.JSX.Element {
     return (
       <Switch>
         <Route component={MultifactorAuthenticationPage} path='/login/multifactor' />
-        <Route component={LogoutPage} path='/logout' />
         <Route path='*'>
           <Redirect replace to='/login/multifactor' />
         </Route>
@@ -112,7 +116,6 @@ export default function Monetr(): React.JSX.Element {
   if (auth?.isActive === false) {
     return (
       <Switch>
-        <Route component={LogoutPage} path='/logout' />
         <Route component={SubscribePage} path='/account/subscribe' />
         <Route component={AfterCheckoutPage} path='/account/subscribe/after' />
         <Route path='*'>
@@ -126,7 +129,6 @@ export default function Monetr(): React.JSX.Element {
   if (!hasAnyLinks) {
     return (
       <Switch>
-        <Route component={LogoutPage} path='/logout' />
         <Route path='/setup'>{() => <SetupPage manualEnabled={config?.manualEnabled} />}</Route>
         <Route path='/setup/plaid'>{() => <PlaidSetup alreadyOnboarded />}</Route>
         <Route component={SetupManualLinkPage} path='/setup/manual' />
@@ -217,7 +219,6 @@ export default function Monetr(): React.JSX.Element {
               <Route component={SimpleFinSetupIntro} path='/link/create/simplefin' />
               <Route component={SimpleFinSetupAccounts} path='/link/create/simplefin/:simpleFinLinkId' />
               <Route component={SimpleFinSetupSync} path='/link/create/simplefin/:linkId/sync' />
-              <Route component={LogoutPage} path='/logout' />
               <Route component={OauthReturn} path='/plaid/oauth-return' />
               <Route component={SubscriptionPage} path='/subscription' />
               <Route path='/account/subscribe'>
