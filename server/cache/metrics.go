@@ -51,6 +51,10 @@ func init() {
 			"not_swapped",
 			"error",
 		},
+		"increment": {
+			"ok",
+			"error",
+		},
 	} {
 		for _, result := range results {
 			labels := prometheus.Labels{

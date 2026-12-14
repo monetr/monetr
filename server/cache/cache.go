@@ -24,6 +24,11 @@ type Cache interface {
 	// expected; a missing key or mismatch writes nothing and returns false. On a
 	// swap the expiry is refreshed to ttl, or kept (KEEPTTL) when ttl <= 0.
 	CompareAndSwap(ctx context.Context, key string, expected, next []byte, ttl time.Duration) (swapped bool, err error)
+	// Increment will add one to the counter at key and return the new value. If
+	// the key does not exist yet then it is created at 1 and will expire after
+	// the ttl, later increments do not change the expiry. Counters should only be
+	// touched with Increment and Delete.
+	Increment(ctx context.Context, key string, ttl time.Duration) (int64, error)
 	Close() error
 }
 
@@ -59,7 +64,8 @@ func GetCache(
 			configuration.Cache.Valkey.KeyPath = configuration.Redis.KeyPath
 			configuration.Cache.Valkey.CertificatePath = configuration.Redis.CertificatePath
 		} else {
-			log.WarnContext(ctx,
+			log.WarnContext(
+				ctx,
 				"Config warning! cache.kind is unset and redis is not enabled, monetr will use an in memory cache. Set cache.kind to memory or valkey to remove this warning",
 				"documentation", "https://monetr.app/documentation/configure/cache",
 			)
@@ -69,7 +75,8 @@ func GetCache(
 
 	switch strings.ToLower(kind) {
 	case "redis":
-		log.WarnContext(ctx,
+		log.WarnContext(
+			ctx,
 			"Config warning! redis.enabled is true and the config has not been migrated to use cache.valkey instead!",
 			"documentation", "https://monetr.app/documentation/configure/cache",
 		)

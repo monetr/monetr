@@ -352,6 +352,34 @@ func (c *Controller) postLogin(ctx *echo.Context) error {
 	}
 }
 
+const (
+	multifactorAttemptWindow       = 10 * time.Minute
+	multifactorMaxAttempts         = 10
+	multifactorHourlyAttemptWindow = time.Hour
+	multifactorMaxHourlyAttempts   = 30
+)
+
+// MultifactorAttemptKeys will return the cache keys used to count TOTP attempts
+// for a login at the provided time. The first is for the short window and the
+// second is for the hour. The window is part of the key so the counts reset on
+// their own when the next window starts.
+func MultifactorAttemptKeys(
+	loginId models.ID[models.Login],
+	now time.Time,
+) (attemptsKey string, hourlyAttemptsKey string) {
+	attemptsKey = fmt.Sprintf(
+		"monetr:%s:totp:%d",
+		loginId,
+		now.Unix()/int64(multifactorAttemptWindow.Seconds()),
+	)
+	hourlyAttemptsKey = fmt.Sprintf(
+		"monetr:%s:totp:hour:%d",
+		loginId,
+		now.Unix()/int64(multifactorHourlyAttemptWindow.Seconds()),
+	)
+	return attemptsKey, hourlyAttemptsKey
+}
+
 func (c *Controller) postMultifactor(ctx *echo.Context) error {
 	c.scrubSentryBody(ctx)
 	var request struct {
@@ -364,6 +392,53 @@ func (c *Controller) postMultifactor(ctx *echo.Context) error {
 	request.TOTP = strings.TrimSpace(request.TOTP)
 	if request.TOTP == "" {
 		return c.badRequest(ctx, "TOTP code is required")
+	}
+
+	// Count the attempt before we check the code. This way a bunch of requests
+	// sent at the same time can't all get checked before any of them are counted.
+	attemptsKey, hourlyAttemptsKey := MultifactorAttemptKeys(
+		c.mustGetLoginId(ctx),
+		c.Clock.Now(),
+	)
+	attempts, err := c.Cache.Increment(
+		c.getContext(ctx),
+		attemptsKey,
+		multifactorAttemptWindow,
+	)
+	if err != nil {
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to validate TOTP code",
+		)
+	}
+
+	hourlyAttempts, err := c.Cache.Increment(
+		c.getContext(ctx),
+		hourlyAttemptsKey,
+		multifactorHourlyAttemptWindow,
+	)
+	if err != nil {
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to validate TOTP code",
+		)
+	}
+
+	// If they are over the limit then don't even check the code, even a correct
+	// code is rejected until the window is over.
+	if attempts > multifactorMaxAttempts || hourlyAttempts > multifactorMaxHourlyAttempts {
+		totpVerifications.With(prometheus.Labels{
+			"result": "rate_limited",
+		}).Inc()
+		return c.returnError(
+			ctx,
+			http.StatusTooManyRequests,
+			"Too many failed attempts, please try again later",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -525,7 +600,8 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 	// a write only interface to the database.
 	repo, err := c.getUnauthenticatedRepository(ctx)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError,
+		return c.wrapAndReturnError(
+			ctx, err, http.StatusInternalServerError,
 			"cannot register user",
 		)
 	}
@@ -556,7 +632,8 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 		case repository.ErrEmailAlreadyExists:
 			return c.failure(ctx, http.StatusBadRequest, EmailAlreadyExists{})
 		default:
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError,
+			return c.wrapAndReturnError(
+				ctx, err, http.StatusInternalServerError,
 				"failed to create login",
 			)
 		}
@@ -580,7 +657,8 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 	// writing this we are only using the local time zone of the server, but in
 	// the future I want to have it somehow use the user's timezone.
 	if err = repo.CreateAccountV2(c.getContext(ctx), &account); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError,
+		return c.wrapAndReturnError(
+			ctx, err, http.StatusInternalServerError,
 			"failed to create account",
 		)
 	}
@@ -600,14 +678,16 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 		&user,
 	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError,
+		return c.wrapAndReturnError(
+			ctx, err, http.StatusInternalServerError,
 			"failed to create user",
 		)
 	}
 
 	if beta != nil {
 		if err = repo.UseBetaCode(c.getContext(ctx), beta.BetaId, user.UserId); err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError,
+			return c.wrapAndReturnError(
+				ctx, err, http.StatusInternalServerError,
 				"failed to use beta code",
 			)
 		}
@@ -661,9 +741,11 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 			UserId:       user.UserId.String(),
 			AccountId:    user.AccountId.String(),
 			LoginId:      user.LoginId.String(),
-		})
+		},
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError,
+		return c.wrapAndReturnError(
+			ctx, err, http.StatusInternalServerError,
 			"failed to create token",
 		)
 	}

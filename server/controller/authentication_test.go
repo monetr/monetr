@@ -728,6 +728,145 @@ func TestMultifactor(t *testing.T) {
 		}
 	})
 
+	t.Run("too many attempts", func(t *testing.T) {
+		app, e := NewTestApplication(t)
+		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+		totp := fixtures.GivenIHaveTOTPForLogin(t, app.Clock, user.Login)
+
+		var token string
+		{ // Login, this should return an MFA required error.
+			response := e.POST("/api/authentication/login").
+				WithJSON(map[string]any{
+					"email":    user.Login.Email,
+					"password": password,
+				}).
+				Expect()
+
+			response.Status(http.StatusPreconditionRequired)
+			token = AssertSetTokenCookie(t, response)
+		}
+
+		{ // Use up all of the attempts with a wrong code
+			for range 10 {
+				response := e.POST("/api/authentication/multifactor").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"totp": "123456",
+					}).
+					Expect()
+
+				response.Status(http.StatusUnauthorized)
+				response.JSON().Path("$.error").String().IsEqual("Invalid TOTP code")
+			}
+		}
+
+		{ // Even the correct code should be rejected now
+			response := e.POST("/api/authentication/multifactor").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"totp": totp.AtTime(app.Clock.Now()),
+				}).
+				Expect()
+
+			response.Status(http.StatusTooManyRequests)
+			response.JSON().Path("$.error").String().IsEqual("Too many failed attempts, please try again later")
+			response.Cookies().IsEmpty()
+		}
+
+		// Move into the next window. The MFA token will have expired by then so we
+		// need to login again too.
+		app.Clock.Add(10 * time.Minute)
+
+		{ // Login again
+			response := e.POST("/api/authentication/login").
+				WithJSON(map[string]any{
+					"email":    user.Login.Email,
+					"password": password,
+				}).
+				Expect()
+
+			response.Status(http.StatusPreconditionRequired)
+			token = AssertSetTokenCookie(t, response)
+		}
+
+		{ // Now the correct code should work
+			response := e.POST("/api/authentication/multifactor").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"totp": totp.AtTime(app.Clock.Now()),
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			response.JSON().Path("$.isActive").Boolean().IsTrue()
+		}
+	})
+
+	t.Run("too many attempts in an hour", func(t *testing.T) {
+		app, e := NewTestApplication(t)
+		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+		totp := fixtures.GivenIHaveTOTPForLogin(t, app.Clock, user.Login)
+
+		// The test clock does not start on the hour, move it to the start of the
+		// next hour so all of the windows below land in the same hour.
+		app.Clock.Set(app.Clock.Now().Truncate(time.Hour).Add(time.Hour))
+
+		var token string
+		// Spread 30 wrong codes over 3 windows, this way the 10 minute limit is
+		// never hit but the hourly one is.
+		for range 3 {
+			{ // Login, the MFA token from the last window will have expired
+				response := e.POST("/api/authentication/login").
+					WithJSON(map[string]any{
+						"email":    user.Login.Email,
+						"password": password,
+					}).
+					Expect()
+
+				response.Status(http.StatusPreconditionRequired)
+				token = AssertSetTokenCookie(t, response)
+			}
+
+			for range 10 {
+				response := e.POST("/api/authentication/multifactor").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"totp": "123456",
+					}).
+					Expect()
+
+				response.Status(http.StatusUnauthorized)
+				response.JSON().Path("$.error").String().IsEqual("Invalid TOTP code")
+			}
+
+			app.Clock.Add(10 * time.Minute)
+		}
+
+		{ // Login again in a fresh window
+			response := e.POST("/api/authentication/login").
+				WithJSON(map[string]any{
+					"email":    user.Login.Email,
+					"password": password,
+				}).
+				Expect()
+
+			response.Status(http.StatusPreconditionRequired)
+			token = AssertSetTokenCookie(t, response)
+		}
+
+		{ // This is the first attempt in this window, but the hourly limit is used up
+			response := e.POST("/api/authentication/multifactor").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"totp": totp.AtTime(app.Clock.Now()),
+				}).
+				Expect()
+
+			response.Status(http.StatusTooManyRequests)
+			response.JSON().Path("$.error").String().IsEqual("Too many failed attempts, please try again later")
+		}
+	})
+
 	t.Run("does not accept an api key", func(t *testing.T) {
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)

@@ -3,11 +3,10 @@ package cache
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net"
 	"strconv"
 	"time"
-
-	"log/slog"
 
 	"github.com/getsentry/sentry-go"
 	"github.com/monetr/monetr/server/certs"
@@ -339,6 +338,61 @@ func (r *valkeyCache) CompareAndSwap(ctx context.Context, key string, expected, 
 		recordOperation("compare_and_swap", "not_swapped", start)
 	}
 	return swapped == 1, nil
+}
+
+func (r *valkeyCache) Increment(
+	ctx context.Context,
+	key string,
+	ttl time.Duration,
+) (int64, error) {
+	if key == "" {
+		return 0, errors.WithStack(ErrBlankKey)
+	}
+
+	if ttl < time.Millisecond {
+		return 0, errors.Errorf("cannot increment counter with a ttl less than 1ms [%s]", ttl)
+	}
+
+	span := sentry.StartSpan(ctx, "cache.increment")
+	defer span.Finish()
+	span.Description = key
+	span.Status = sentry.SpanStatusOK
+	span.SetData("db.system", "redis")
+	span.SetData("cache.key", []string{key})
+	span.SetData("cache.ttl", int64(ttl.Seconds()))
+
+	start := time.Now()
+	// SET NX creates the counter with its expiry only if it is not there yet,
+	// then INCR bumps it. This is the same as add and then incr in memcached.
+	// Wrapping it in MULTI makes sure the key can't expire in between the two,
+	// otherwise INCR would create it again without an expiry.
+	results := r.client.DoMulti(
+		span.Context(),
+		r.client.B().Multi().Build(),
+		r.client.B().Set().Key(key).Value("0").Nx().PxMilliseconds(ttl.Milliseconds()).Build(),
+		r.client.B().Incr().Key(key).Build(),
+		r.client.B().Exec().Build(),
+	)
+	// EXEC is the last result and has the replies for SET and INCR in it.
+	exec, err := results[3].ToArray()
+	if err != nil {
+		span.SetData("cache.success", false)
+		span.Status = sentry.SpanStatusInternalError
+		recordOperation("increment", "error", start)
+		return 0, errors.Wrap(err, "failed to increment counter in cache")
+	}
+
+	count, err := exec[1].AsInt64()
+	if err != nil {
+		span.SetData("cache.success", false)
+		span.Status = sentry.SpanStatusInternalError
+		recordOperation("increment", "error", start)
+		return 0, errors.Wrap(err, "failed to increment counter in cache")
+	}
+
+	span.SetData("cache.success", true)
+	recordOperation("increment", "ok", start)
+	return count, nil
 }
 
 func (r *valkeyCache) Delete(ctx context.Context, key string) error {

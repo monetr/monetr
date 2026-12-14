@@ -199,3 +199,53 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 		assert.Greater(t, ttl, 10*time.Second, "the expiry should have been refreshed to the longer ttl")
 	})
 }
+
+func TestRedisCache_Increment(t *testing.T) {
+	t.Run("simple", func(t *testing.T) {
+		valkeyCache, miniRedis := NewTestCacheWithRedis(t)
+
+		result, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 1, result, "new counter should start at 1")
+
+		result, err = valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 2, result, "existing counter should go up by 1")
+
+		assert.Equal(t, time.Minute, miniRedis.TTL("test:counter"), "counter should have the ttl")
+	})
+
+	t.Run("keeps ttl", func(t *testing.T) {
+		valkeyCache, miniRedis := NewTestCacheWithRedis(t)
+
+		_, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+
+		miniRedis.FastForward(30 * time.Second)
+
+		result, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 2, result, "counter should not have expired yet")
+		assert.Equal(t, 30*time.Second, miniRedis.TTL("test:counter"), "second increment should not refresh the ttl")
+	})
+
+	t.Run("expires", func(t *testing.T) {
+		valkeyCache, miniRedis := NewTestCacheWithRedis(t)
+
+		_, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+
+		miniRedis.FastForward(time.Minute)
+
+		result, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 1, result, "counter should have expired and started over")
+	})
+
+	t.Run("blank key", func(t *testing.T) {
+		valkeyCache := NewTestCache(t)
+
+		_, err := valkeyCache.Increment(t.Context(), "", time.Minute)
+		assert.EqualError(t, err, "key is blank", "should be blank key error")
+	})
+}

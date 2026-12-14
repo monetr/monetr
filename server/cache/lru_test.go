@@ -463,6 +463,130 @@ func TestLruCache_CompareAndSwap(t *testing.T) {
 	})
 }
 
+func TestLruCache_Increment(t *testing.T) {
+	t.Run("simple", func(t *testing.T) {
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 128,
+		})
+
+		result, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 1, result, "new counter should start at 1")
+
+		result, err = memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 2, result, "existing counter should go up by 1")
+	})
+
+	t.Run("keeps ttl", func(t *testing.T) {
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 128,
+		})
+
+		result, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 1, result, "new counter should start at 1")
+
+		clock.Add(30 * time.Second)
+
+		result, err = memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 2, result, "counter should not have expired yet")
+
+		// This is 61 seconds after the first increment, if the second increment had
+		// refreshed the expiry then the counter would still be there.
+		clock.Add(31 * time.Second)
+
+		result, err = memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 1, result, "counter should have expired and started over")
+	})
+
+	t.Run("delete resets", func(t *testing.T) {
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 128,
+		})
+
+		_, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		_, err = memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+
+		assert.NoError(t, memoryCache.Delete(t.Context(), "test:counter"), "must delete counter")
+
+		result, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 1, result, "deleted counter should start over")
+	})
+
+	t.Run("not evicted", func(t *testing.T) {
+		// Filling up the regular cache must not push counters out, otherwise anyone
+		// could reset a counter by requesting a bunch of proof of work challenges.
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 2,
+		})
+
+		_, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+
+		assert.NoError(t, memoryCache.Set(t.Context(), "test:a", []byte("a")), "must set a")
+		assert.NoError(t, memoryCache.Set(t.Context(), "test:b", []byte("b")), "must set b")
+		assert.NoError(t, memoryCache.Set(t.Context(), "test:c", []byte("c")), "must set c")
+
+		result, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+		assert.NoError(t, err, "should be able to increment")
+		assert.EqualValues(t, 2, result, "counter should not have been evicted")
+	})
+
+	t.Run("concurrent", func(t *testing.T) {
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 128,
+		})
+
+		var mutex sync.Mutex
+		seen := map[int64]bool{}
+		var wg sync.WaitGroup
+		for range 100 {
+			wg.Go(func() {
+				result, err := memoryCache.Increment(t.Context(), "test:counter", time.Minute)
+				assert.NoError(t, err, "should be able to increment")
+				mutex.Lock()
+				seen[result] = true
+				mutex.Unlock()
+			})
+		}
+		wg.Wait()
+
+		assert.Len(t, seen, 100, "every increment should get its own value")
+		assert.True(t, seen[100], "last increment should have gotten 100")
+	})
+
+	t.Run("ttl too long", func(t *testing.T) {
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 128,
+		})
+
+		_, err := memoryCache.Increment(t.Context(), "test:counter", 2*time.Hour)
+		assert.EqualError(t, err, "cannot increment counter with a ttl longer than [1h0m0s]", "should reject a ttl the memory cache cant keep")
+	})
+
+	t.Run("blank key", func(t *testing.T) {
+		clock := clock.NewMock()
+		memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{
+			MaxKeys: 128,
+		})
+
+		_, err := memoryCache.Increment(t.Context(), "", time.Minute)
+		assert.EqualError(t, err, "key is blank", "should be blank key error")
+	})
+}
+
 func TestLruCache_Close(t *testing.T) {
 	clock := clock.NewMock()
 	memoryCache := cache.NewLRUCache(testutils.GetLog(t), clock, config.MemoryCache{

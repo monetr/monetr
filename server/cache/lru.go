@@ -21,11 +21,21 @@ type lruCacheEntry struct {
 	Expiration time.Time `json:"expiration"`
 }
 
+type lruCounter struct {
+	Count      int64
+	Expiration time.Time
+}
+
+const (
+	lruCounterMaxTTL = time.Hour
+)
+
 type lruCache struct {
-	log   *slog.Logger
-	cas   sync.RWMutex
-	clock clock.Clock
-	lru   *expirable.LRU[string, *lruCacheEntry]
+	log      *slog.Logger
+	cas      sync.RWMutex
+	clock    clock.Clock
+	lru      *expirable.LRU[string, *lruCacheEntry]
+	counters *expirable.LRU[string, lruCounter]
 }
 
 func NewLRUCache(
@@ -39,6 +49,12 @@ func NewLRUCache(
 		cas:   sync.RWMutex{},
 		// Basically gives us a max TTL of 1 hour regardless.
 		lru: expirable.NewLRU[string, *lruCacheEntry](conf.MaxKeys, nil, time.Hour),
+		// Counters are kept separate from everything else. Anyone can fill up the
+		// main LRU by requesting proof of work challenges, if counters lived there
+		// then that would push them out and reset them. Nothing can live longer
+		// than the max TTL here though, so if you need a counter with a longer
+		// window then bump the max TTL.
+		counters: expirable.NewLRU[string, lruCounter](conf.MaxKeys, nil, lruCounterMaxTTL),
 	}
 }
 
@@ -117,8 +133,59 @@ func (l *lruCache) Delete(ctx context.Context, key string) error {
 	l.cas.RLock()
 	defer l.cas.RUnlock()
 	l.lru.Remove(key)
+	l.counters.Remove(key)
 	recordOperation("delete", "ok", start)
 	return nil
+}
+
+// Increment implements [Cache].
+func (l *lruCache) Increment(
+	ctx context.Context,
+	key string,
+	ttl time.Duration,
+) (int64, error) {
+	if key == "" {
+		return 0, errors.WithStack(ErrBlankKey)
+	}
+
+	if ttl < time.Millisecond {
+		return 0, errors.Errorf("cannot increment counter with a ttl less than 1ms [%s]", ttl)
+	}
+
+	if ttl > lruCounterMaxTTL {
+		return 0, errors.Errorf("cannot increment counter with a ttl longer than [%s]", lruCounterMaxTTL)
+	}
+
+	span := sentry.StartSpan(ctx, "cache.increment")
+	defer span.Finish()
+	span.Description = key
+	span.Status = sentry.SpanStatusOK
+	span.SetData("db.system", "lru")
+	span.SetData("cache.key", []string{key})
+	span.SetData("cache.ttl", int64(ttl.Seconds()))
+	span.SetData("cache.success", true) // Can't fail
+
+	start := time.Now()
+	// Same as compare and swap, the read and the write need to happen together.
+	l.cas.Lock()
+	defer l.cas.Unlock()
+	counter, ok := l.counters.Get(key)
+
+	// If the counter is missing or has expired then start a new one, otherwise
+	// keep the expiry it already has.
+	if !ok || !counter.Expiration.After(l.clock.Now()) {
+		counter = lruCounter{
+			Count:      0,
+			Expiration: l.clock.Now().Add(ttl),
+		}
+	}
+
+	counter.Count++
+	l.counters.Add(key, counter)
+
+	recordOperation("increment", "ok", start)
+
+	return counter.Count, nil
 }
 
 // Get implements [Cache].
@@ -272,5 +339,6 @@ func (l *lruCache) SetTTL(
 
 func (l *lruCache) Close() error {
 	l.lru.Purge()
+	l.counters.Purge()
 	return nil
 }

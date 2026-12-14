@@ -62,7 +62,7 @@ var (
 	totpVerifications = promauto.NewCounterVec(prometheus.CounterOpts{
 		Namespace:   metrics.Namespace,
 		Name:        "totp_verifications",
-		Help:        "Number of TOTP codes checked during login, labeled by whether the code was valid or invalid.",
+		Help:        "Number of TOTP codes checked during login, labeled by whether the code was valid, invalid or rate_limited.",
 		ConstLabels: map[string]string{},
 	}, []string{
 		"result",
@@ -173,6 +173,7 @@ func init() {
 	for _, result := range []string{
 		"valid",
 		"invalid",
+		"rate_limited",
 	} {
 		totpVerifications.With(prometheus.Labels{
 			"result": result,
