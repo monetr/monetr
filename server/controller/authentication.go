@@ -16,6 +16,7 @@ import (
 	"github.com/monetr/monetr/server/repository"
 	"github.com/monetr/monetr/server/schemas"
 	"github.com/monetr/monetr/server/security"
+	"github.com/monetr/monetr/server/throttle"
 	"github.com/monetr/monetr/server/zoneinfo"
 	"github.com/pkg/errors"
 	"github.com/prometheus/client_golang/prometheus"
@@ -352,34 +353,6 @@ func (c *Controller) postLogin(ctx *echo.Context) error {
 	}
 }
 
-const (
-	multifactorAttemptWindow       = 10 * time.Minute
-	multifactorMaxAttempts         = 10
-	multifactorHourlyAttemptWindow = time.Hour
-	multifactorMaxHourlyAttempts   = 30
-)
-
-// MultifactorAttemptKeys will return the cache keys used to count TOTP attempts
-// for a login at the provided time. The first is for the short window and the
-// second is for the hour. The window is part of the key so the counts reset on
-// their own when the next window starts.
-func MultifactorAttemptKeys(
-	loginId models.ID[models.Login],
-	now time.Time,
-) (attemptsKey string, hourlyAttemptsKey string) {
-	attemptsKey = fmt.Sprintf(
-		"monetr:%s:totp:%d",
-		loginId,
-		now.Unix()/int64(multifactorAttemptWindow.Seconds()),
-	)
-	hourlyAttemptsKey = fmt.Sprintf(
-		"monetr:%s:totp:hour:%d",
-		loginId,
-		now.Unix()/int64(multifactorHourlyAttemptWindow.Seconds()),
-	)
-	return attemptsKey, hourlyAttemptsKey
-}
-
 func (c *Controller) postMultifactor(ctx *echo.Context) error {
 	c.scrubSentryBody(ctx)
 	var request struct {
@@ -394,43 +367,16 @@ func (c *Controller) postMultifactor(ctx *echo.Context) error {
 		return c.badRequest(ctx, "TOTP code is required")
 	}
 
-	// Count the attempt before we check the code. This way a bunch of requests
-	// sent at the same time can't all get checked before any of them are counted.
-	attemptsKey, hourlyAttemptsKey := MultifactorAttemptKeys(
+	err := throttle.ThrottleMultifactor(
+		c.getContext(ctx),
+		c.Cache,
 		c.mustGetLoginId(ctx),
 		c.Clock.Now(),
 	)
-	attempts, err := c.Cache.Increment(
-		c.getContext(ctx),
-		attemptsKey,
-		multifactorAttemptWindow,
-	)
-	if err != nil {
-		return c.wrapAndReturnError(
-			ctx,
-			err,
-			http.StatusInternalServerError,
-			"Failed to validate TOTP code",
-		)
-	}
-
-	hourlyAttempts, err := c.Cache.Increment(
-		c.getContext(ctx),
-		hourlyAttemptsKey,
-		multifactorHourlyAttemptWindow,
-	)
-	if err != nil {
-		return c.wrapAndReturnError(
-			ctx,
-			err,
-			http.StatusInternalServerError,
-			"Failed to validate TOTP code",
-		)
-	}
-
-	// If they are over the limit then don't even check the code, even a correct
-	// code is rejected until the window is over.
-	if attempts > multifactorMaxAttempts || hourlyAttempts > multifactorMaxHourlyAttempts {
+	switch errors.Cause(err) {
+	case throttle.ErrTooManyRequests:
+		// TODO Probably makes more sense to move this metric or rate limit metrics
+		// in general to the throttle package?
 		totpVerifications.With(prometheus.Labels{
 			"result": "rate_limited",
 		}).Inc()
@@ -438,6 +384,14 @@ func (c *Controller) postMultifactor(ctx *echo.Context) error {
 			ctx,
 			http.StatusTooManyRequests,
 			"Too many failed attempts, please try again later",
+		)
+	case nil:
+	default:
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to validate TOTP code",
 		)
 	}
 

@@ -7,11 +7,10 @@ import (
 	"github.com/benbjohnson/clock"
 	"github.com/monetr/monetr/server/cache"
 	"github.com/monetr/monetr/server/config"
-	"github.com/monetr/monetr/server/controller"
 	"github.com/monetr/monetr/server/database"
 	"github.com/monetr/monetr/server/logging"
 	"github.com/monetr/monetr/server/repository"
-	"github.com/pkg/errors"
+	"github.com/monetr/monetr/server/throttle"
 	"github.com/spf13/cobra"
 )
 
@@ -70,16 +69,13 @@ func adminLoginResetTOTPAttempts(parent *cobra.Command) {
 			}
 			defer dataCache.Close()
 
-			attemptsKey, hourlyAttemptsKey := controller.MultifactorAttemptKeys(
+			if err := throttle.ResetMultifactor(
+				ctx,
+				dataCache,
 				login.LoginId,
 				clock.Now(),
-			)
-			if err := dataCache.Delete(ctx, attemptsKey); err != nil {
-				return errors.Wrap(err, "failed to reset totp attempts")
-			}
-
-			if err := dataCache.Delete(ctx, hourlyAttemptsKey); err != nil {
-				return errors.Wrap(err, "failed to reset totp attempts")
+			); err != nil {
+				return err
 			}
 
 			fmt.Println("TOTP attempts have been reset for login:", login.LoginId, fmt.Sprintf("(%s)", login.Email))
