@@ -3,6 +3,7 @@ package controller
 import (
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/labstack/echo/v5"
 	"github.com/monetr/monetr/server/communication"
@@ -152,6 +153,19 @@ func (c *Controller) changePassword(ctx *echo.Context) error {
 			}
 		}
 
+		// Changing the password logs out every other session, so give the current
+		// session a new token that was issued after the change.
+		if err := c.setSessionsNotBefore(ctx, user.LoginId, c.Clock.Now()); err != nil {
+			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to change password")
+		}
+
+		token, err := c.ClientTokens.Create(14*24*time.Hour, c.mustGetClaims(ctx))
+		if err != nil {
+			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Could not generate token")
+		}
+
+		c.updateAuthenticationCookie(ctx, token)
+
 		return ctx.NoContent(http.StatusOK)
 	default:
 		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to change password")
@@ -205,6 +219,19 @@ func (c *Controller) postConfirmTOTP(ctx *echo.Context) error {
 			return c.badRequestError(ctx, err, "Failed to enable TOTP")
 		}
 	}
+
+	// Enabling MFA logs out every other session, so give the current session a
+	// new token that was issued after it was enabled.
+	if err := c.setSessionsNotBefore(ctx, me.LoginId, c.Clock.Now()); err != nil {
+		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to enable TOTP")
+	}
+
+	token, err := c.ClientTokens.Create(14*24*time.Hour, c.mustGetClaims(ctx))
+	if err != nil {
+		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Could not generate token")
+	}
+
+	c.updateAuthenticationCookie(ctx, token)
 
 	totpEnabled.Inc()
 

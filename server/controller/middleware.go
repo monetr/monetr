@@ -333,6 +333,20 @@ func (c *Controller) maybeTokenMiddleware(next echo.HandlerFunc) echo.HandlerFun
 				return nil
 			}
 
+			// If the password was changed or MFA was enabled after this token was
+			// issued then we don't honor it anymore. If we can't tell then let it
+			// through, the only way to get here is if the database is down and then
+			// pretty much every request will fail anyway.
+			notBefore, err := c.getSessionsNotBefore(ctx, models.ID[models.Login](claims.LoginId))
+			switch {
+			case err != nil:
+				log.WarnContext(c.getContext(ctx), "failed to check if token was revoked", "err", err)
+			case notBefore.After(claims.CreatedAt):
+				c.updateAuthenticationCookie(ctx, ClearAuthentication)
+				log.InfoContext(c.getContext(ctx), "token was issued before sessions were revoked")
+				return nil
+			}
+
 			// If we can pull the hub from the current context, then we want to try to
 			// set some of our user data on it so that way we can grab it later if
 			// there is an error.

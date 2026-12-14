@@ -24,10 +24,11 @@ import (
 
 const ClearAuthentication = ""
 
-// updateAuthenticationCookie is used to maintain the authentication credentials that the client uses to communicate
-// with the API. When this is called with a token that token will be returned to the client in the response as a
-// Set-Cookie header. If a blank token is provided then the cookie is updated to expire immediately and the value of the
-// cookie is set to blank.
+// updateAuthenticationCookie is used to maintain the authentication credentials
+// that the client uses to communicate with the API. When this is called with a
+// token that token will be returned to the client in the response as a
+// Set-Cookie header. If a blank token is provided then the cookie is updated to
+// expire immediately and the value of the cookie is set to blank.
 func (c *Controller) updateAuthenticationCookie(ctx *echo.Context, token string) {
 	sameSite := http.SameSiteDefaultMode
 	if c.Configuration.Server.Cookies.SameSiteStrict {
@@ -62,6 +63,50 @@ func (c *Controller) updateAuthenticationCookie(ctx *echo.Context, token string)
 		HttpOnly: true,
 		SameSite: sameSite,
 	})
+}
+
+// getSessionsNotBefore will return the time that a session token for the login
+// must have been issued after to still be honored. This gets bumped whenever
+// the login changes their password or enables MFA.
+func (c *Controller) getSessionsNotBefore(
+	ctx *echo.Context,
+	loginId models.ID[models.Login],
+) (time.Time, error) {
+	// If the cache fails then just fall back to the database.
+	key := fmt.Sprintf("monetr:%s:sessions:not_before", loginId)
+	var cached *time.Time
+	if err := c.Cache.GetEz(c.getContext(ctx), key, &cached); err == nil && cached != nil {
+		return *cached, nil
+	}
+
+	notBefore, err := c.mustGetUnauthenticatedRepository(ctx).GetLoginSessionsNotBefore(
+		c.getContext(ctx),
+		loginId,
+	)
+	if err != nil {
+		return time.Time{}, err
+	}
+
+	if err := c.setSessionsNotBefore(ctx, loginId, notBefore); err != nil {
+		c.getLog(ctx).WarnContext(c.getContext(ctx), "failed to cache sessions not before", "err", err)
+	}
+
+	return notBefore, nil
+}
+
+// setSessionsNotBefore will update the cache so that any session tokens issued
+// for the login before the provided time are no longer honored. The database
+// must be updated too, otherwise this will be lost when the cache expires.
+func (c *Controller) setSessionsNotBefore(
+	ctx *echo.Context,
+	loginId models.ID[models.Login],
+	notBefore time.Time,
+) error {
+	key := fmt.Sprintf("monetr:%s:sessions:not_before", loginId)
+	return errors.Wrap(
+		c.Cache.SetEzTTL(c.getContext(ctx), key, notBefore, time.Hour),
+		"failed to cache sessions not before",
+	)
 }
 
 // postChallenge issues a challenge for an unauthenticated auth endpoint, or
@@ -997,6 +1042,12 @@ func (c *Controller) resetPassword(ctx *echo.Context) error {
 				"Failed to send password changed notification",
 			)
 		}
+	}
+
+	// Do this last, if anything above fails then the password reset is rolled
+	// back and we don't want to have logged everyone out for nothing.
+	if err := c.setSessionsNotBefore(ctx, login.LoginId, c.Clock.Now()); err != nil {
+		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to reset password")
 	}
 
 	passwordResets.Inc()

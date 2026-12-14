@@ -17,13 +17,9 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var (
-	ErrEmailAlreadyExists = errors.New("a login with the same email already exists")
-)
+var ErrEmailAlreadyExists = errors.New("a login with the same email already exists")
 
-var (
-	_ UnauthenticatedRepository = &unauthenticatedRepo{}
-)
+var _ UnauthenticatedRepository = &unauthenticatedRepo{}
 
 type EmailVerification = bool
 
@@ -134,6 +130,38 @@ func (u *unauthenticatedRepo) GetLoginForEmail(ctx context.Context, emailAddress
 	}
 
 	return &login, nil
+}
+
+// GetLoginSessionsNotBefore will return the last time the login changed their
+// password or enabled MFA. Session tokens issued before this time should not be
+// honored anymore. If neither has ever happened then a zero time is returned.
+func (u *unauthenticatedRepo) GetLoginSessionsNotBefore(
+	ctx context.Context,
+	loginId ID[Login],
+) (time.Time, error) {
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+	span.SetData("loginId", loginId)
+
+	var notBefore *time.Time
+	err := u.txn.NewSelect().
+		Model(new(Login)).
+		ColumnExpr(`GREATEST("login"."password_reset_at", "login"."totp_enabled_at")`).
+		Where(`"login"."login_id" = ?`, loginId).
+		Limit(1).
+		Scan(span.Context(), &notBefore)
+	if err != nil {
+		span.Status = sentry.SpanStatusInternalError
+		return time.Time{}, errors.Wrap(err, "failed to retrieve login sessions not before")
+	}
+
+	span.Status = sentry.SpanStatusOK
+
+	if notBefore == nil {
+		return time.Time{}, nil
+	}
+
+	return *notBefore, nil
 }
 
 func (u *unauthenticatedRepo) GetApiKey(
