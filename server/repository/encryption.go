@@ -17,6 +17,10 @@ type EncryptionRepository interface {
 	CreateKeyEncryptionKey(ctx context.Context, key *models.KeyEncryptionKey) error
 	CreateRootKey(ctx context.Context, key *models.RootKey) error
 	CreateSecretboxKey(ctx context.Context, key *models.SecretboxKey) error
+	// DeleteAllKeys removes every secretbox key, KEK and root key. The foreign
+	// keys restrict deleting a KEK that anything still references, so this
+	// fails if any data is still encrypted with one of them.
+	DeleteAllKeys(ctx context.Context) error
 	GetKeyEncryptionKey(ctx context.Context) (*models.KeyEncryptionKey, error)
 	GetKeyEncryptionKeyById(ctx context.Context, id models.ID[models.KeyEncryptionKey]) (*models.KeyEncryptionKey, error)
 	GetRootKey(ctx context.Context) (*models.RootKey, error)
@@ -59,7 +63,8 @@ func (e *encryptionRepositoryBase) CreateKeyEncryptionKey(
 		return errors.Wrap(err, "failed to store key encryption key")
 	}
 
-	e.log.DebugContext(span.Context(), "stored key encryption key",
+	e.log.DebugContext(
+		span.Context(), "stored key encryption key",
 		"keyEncryptionKeyId", key.KeyEncryptionKeyId,
 		"rootKeyId", key.RootKeyId,
 	)
@@ -86,7 +91,8 @@ func (e *encryptionRepositoryBase) CreateRootKey(
 		return errors.Wrap(err, "failed to store root key")
 	}
 
-	e.log.DebugContext(span.Context(), "stored key root key",
+	e.log.DebugContext(
+		span.Context(), "stored key root key",
 		"rootKeyId", key.RootKeyId,
 		"fingerprint", key.Fingerprint,
 		"wrappers", myownsanity.Map(key.Wrappers, func(item models.RootKeyWrapper) map[string]any {
@@ -120,10 +126,38 @@ func (e *encryptionRepositoryBase) CreateSecretboxKey(
 		return errors.Wrap(err, "failed to store secretbox key")
 	}
 
-	e.log.DebugContext(span.Context(), "stored secretbox key",
+	e.log.DebugContext(
+		span.Context(), "stored secretbox key",
 		"secretboxKeyId", key.SecretboxKeyId,
 		"keyEncryptionKeyId", key.KeyEncryptionKeyId,
 	)
+
+	span.Status = sentry.SpanStatusOK
+
+	return nil
+}
+
+// DeleteAllKeys implements [EncryptionRepository].
+func (e *encryptionRepositoryBase) DeleteAllKeys(ctx context.Context) error {
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+
+	// Order matters, each of these is referenced by the one before it.
+	for _, model := range []any{
+		new(models.SecretboxKey),
+		new(models.KeyEncryptionKey),
+		new(models.RootKey),
+	} {
+		if _, err := e.db.NewDelete().
+			Model(model).
+			Where("TRUE").
+			Exec(span.Context()); err != nil {
+			span.Status = sentry.SpanStatusInternalError
+			return errors.Wrap(err, "failed to delete encryption keys")
+		}
+	}
+
+	e.log.DebugContext(span.Context(), "deleted all encryption keys")
 
 	span.Status = sentry.SpanStatusOK
 

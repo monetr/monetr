@@ -186,6 +186,7 @@ hostname
 href
 identityless
 idf
+init
 inlined
 integrations
 issueNumber
@@ -229,6 +230,8 @@ severable
 sexualized
 simplefin
 sqrt
+stderr
+stdout
 structs?
 submodule.*
 templating

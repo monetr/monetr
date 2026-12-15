@@ -54,7 +54,7 @@ directory.
 
 To get the compose file, first clone the monetr repository:
 
-```shell title="Clone monetr" copy
+```shell title="Clone monetr"
 git clone https://github.com/monetr/monetr.git
 cd monetr
 ```
@@ -97,7 +97,7 @@ behaviors.
 
 To run monetr, execute the following command in your terminal from the root directory of monetr's repository.
 
-```shell title="Start monetr" copy
+```shell title="Start monetr"
 docker compose up --wait
 ```
 
@@ -136,7 +136,7 @@ should be aware of.
 
 In your cloned monetr directory, run the following command to retrieve the latest changes.
 
-```shell title="Retrieve changes" copy
+```shell title="Retrieve changes"
 git pull --rebase
 ```
 
@@ -147,7 +147,7 @@ cause problems with the latest version of monetr. Make sure to resolve these con
 
 You'll need to stop the containers running before upgrading to make sure there are not conflicts.
 
-```shell title="Stop monetr" copy
+```shell title="Stop monetr"
 docker compose stop
 ```
 
@@ -155,7 +155,7 @@ docker compose stop
 
 Once the containers have stopped you can run the following command to update the monetr image:
 
-```shell title="Docker pull" copy
+```shell title="Docker pull"
 docker compose pull
 ```
 
@@ -163,7 +163,7 @@ docker compose pull
 
 Once the new images have been pulled onto your local machine you can restart the server via docker compose:
 
-```shell title="Docker start" copy
+```shell title="Docker start"
 docker compose up --wait
 ```
 
@@ -180,7 +180,7 @@ If you encounter issues while setting up or running monetr, here are some common
 If the containers fail to start or exit immediately:
 
 - Check the logs using:
-  ```shell copy
+  ```shell
   docker compose logs -f
   ```
 
@@ -224,7 +224,7 @@ If `http://localhost:4000` doesn’t load:
 
 Verify the containers are running using:
 
-```shell copy
+```shell
 docker compose ps
 ```
 
@@ -237,7 +237,7 @@ If monetr doesn't work correctly after an update:
 
 - Check for breaking changes in the [Release Notes](https://github.com/monetr/monetr/releases)
 - Run
-  ```shell copy
+  ```shell
   docker compose stop
   docker compose up -d
   ```
@@ -260,7 +260,7 @@ created a backup yourself somewhere.
 
 To uninstall monetr via Docker Compose you can run the following command:
 
-```shell copy
+```shell
 docker compose down --remove-orphans -v
 ```
 

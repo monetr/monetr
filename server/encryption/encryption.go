@@ -17,6 +17,7 @@ import (
 	"github.com/monetr/monetr/server/repository"
 	"github.com/pkg/errors"
 	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/driver/pgdriver"
 	"golang.org/x/crypto/chacha20poly1305"
 )
 
@@ -264,6 +265,50 @@ func CurrentSecretboxKey(
 
 	_, encoded, err := keyring.currentSecretboxKey(span.Context())
 	return encoded, err
+}
+
+// Reset removes every encryption key from the database so encryption can be
+// set up again. It's the way out when the secretbox key was lost before
+// anything was encrypted with it. If any data is still encrypted with one of
+// the keys the foreign keys stop the delete and nothing is removed. Returns
+// ErrEncryptionNotInitialized if there is nothing to reset.
+func Reset(
+	ctx context.Context,
+	log *slog.Logger,
+	clock clock.Clock,
+	db *bun.DB,
+) error {
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+
+	return db.RunInTx(span.Context(), nil, func(ctx context.Context, tx bun.Tx) error {
+		// Same lock as setup, so a server setting up encryption at the same time
+		// can't interleave with this.
+		if _, err := tx.ExecContext(
+			ctx,
+			"SELECT pg_advisory_xact_lock(?)",
+			encryptionSetupLockId,
+		); err != nil {
+			return errors.Wrap(err, "failed to acquire encryption setup lock")
+		}
+
+		repo := repository.NewEncryptionRepository(log, clock, tx)
+		if initialized, err := isEncryptionInitialized(ctx, repo); err != nil {
+			return err
+		} else if !initialized {
+			return ErrEncryptionNotInitialized
+		}
+
+		err := repo.DeleteAllKeys(ctx)
+		var pgErr pgdriver.Error
+		if errors.As(err, &pgErr) && pgErr.Field('C') == "23503" {
+			return errors.Errorf(
+				"cannot reset encryption, %s still has data encrypted with it",
+				pgErr.Field('t'),
+			)
+		}
+		return err
+	})
 }
 
 // isEncryptionInitialized reports whether setup has run. Setup creates every
