@@ -68,6 +68,21 @@ simpleFin:
     - bridge.simplefin.org
     # The beta bridge is where SimpleFIN's demo setup token points to.
     - beta-bridge.simplefin.org
+encryption:
+  # Used when no KMS is configured, MONETR_ENCRYPTION_KIND picks aws or openbao
+  # when one is.
+  secretbox:
+    path: /build/build/development/encryption/secret.key
+  aws:
+    region: us-east-1
+    accessKey: foo
+    secretKey: bar
+    keyId: alias/monetr
+    endpoint: http://kms:8080
+  openbao:
+    keyId: monetr
+    authMethod: token
+    endpoint: http://openbao:80
 keyManagement:
   aws:
     region: us-east-1
@@ -75,9 +90,6 @@ keyManagement:
     secretKey: bar
     keyId: alias/monetr
     endpoint: http://kms:8080
-  google:
-    credentialsJson: /etc/monetr/google-service-account.json
-    # Resource name must be specified using MONETR_KMS_RESOURCE_NAME
   openbao:
     keyId: monetr
     authMethod: token
@@ -98,6 +110,6 @@ storage:
     forcePathStyle: true
     useEnvCredentials: true # Use the AWS_ACCESS_KEY and AWS_SECRET_KEY env variables in development.
   filesystem:
-    basePath: /build/build/development/storage 
+    basePath: /build/build/development/storage
 stripe:
   freeTrialDays: 1 # For testing
