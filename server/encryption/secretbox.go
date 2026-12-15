@@ -46,6 +46,10 @@ func (s *secretboxWrapper) Matches(w models.RootKeyWrapper) bool {
 	return w.Kind == models.RootKeyKindSecretBox && w.Reference == s.fingerprint
 }
 
+func (*secretboxWrapper) Close(context.Context) error {
+	return nil
+}
+
 func (s *secretboxWrapper) Unwrap(_ context.Context, w models.RootKeyWrapper, aad []byte) ([]byte, error) {
 	return unseal(s.wrapKey, w.Data, aad)
 }
@@ -103,7 +107,8 @@ func readSecretboxKeyFile(log *slog.Logger, path string) (SecretboxKey, error) {
 		return SecretboxKey{}, errors.Errorf("secret key file %s is not a regular file", path)
 	}
 	if perm := info.Mode().Perm(); perm&0o077 != 0 {
-		log.Warn("secret key file is accessible by group or others, it should be 0600",
+		log.Warn(
+			"secret key file is accessible by group or others, it should be 0600",
 			"path", path,
 			"mode", perm.String(),
 		)

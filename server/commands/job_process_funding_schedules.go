@@ -37,6 +37,7 @@ func jobProcessFundingSchedules(parent *cobra.Command) {
 				nil,
 				nil,
 				nil,
+				nil,
 			)
 
 			queueName := queue.QueueNameFromJobFunction[any](funding_jobs.ProcessFundingSchedulesCron)

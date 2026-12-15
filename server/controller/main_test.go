@@ -97,7 +97,7 @@ type TestApp struct {
 	Configuration config.Configuration
 	Clock         *clock.Mock
 	Email         *mockgen.MockEmailCommunication
-	Encryption    *encryption.Keyring
+	Encryption    encryption.Encryption
 	Queue         *mockgen.MockEnqueuer
 	Storage       *mockgen.MockStorage
 	Tokens        security.ClientTokens
@@ -124,7 +124,7 @@ func newTestApplication(
 	t *testing.T,
 	configuration config.Configuration,
 	db *bun.DB,
-	keyring *encryption.Keyring,
+	keyring encryption.Encryption,
 ) (*TestApp, *httpexpect.Expect) {
 	mockController := gomock.NewController(t)
 	t.Cleanup(func() {

@@ -20,6 +20,9 @@ type rootKeyWrapper interface {
 	Wrap(ctx context.Context, rootKey, aad []byte) (models.RootKeyWrapper, error)
 	// Unwrap decrypts a root key from a wrapper this wrapper produced.
 	Unwrap(ctx context.Context, wrapper models.RootKeyWrapper, aad []byte) ([]byte, error)
+	// Close releases anything the wrapper holds open, like the OpenBao token
+	// refresh worker.
+	Close(ctx context.Context) error
 }
 
 func newRootKeyWrapper(
