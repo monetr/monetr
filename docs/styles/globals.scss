@@ -315,6 +315,13 @@
     color: var(--mtr-faint);
   }
 
+  /* rspress indents group items by depth but not section headers, so a header
+     nested inside a group sits under the group's rail. Line it up with the
+     items around it. */
+  .rp-sidebar-group__items > .rp-sidebar-section-header {
+    margin-left: 5 * variables.$size;
+  }
+
   .rp-sidebar-item {
     font-size: 3.375 * variables.$size;
     color: var(--mtr-muted);
@@ -348,6 +355,12 @@
 
     .rp-sidebar-item__left span {
       color: var(--mtr-text);
+    }
+
+    /* rspress marks active group items with its own 1px rail marker; the
+       border above already does that job. */
+    &.rp-sidebar-item--group-item .rp-sidebar-item__left::before {
+      content: none;
     }
   }
 
