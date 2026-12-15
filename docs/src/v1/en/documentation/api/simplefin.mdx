@@ -133,7 +133,7 @@ curl --request GET \
 
 Returns one connection.
 
-**In the app:** Not used by the app yet.
+**In the app:** The SimpleFIN account selection step of setup, checking that the connection is still `pending`.
 
 ```http
 GET /api/simplefin/link/:simpleFinLinkId
@@ -159,7 +159,7 @@ GET /api/simplefin/link/:simpleFinLinkId
 Claims a setup token and stores the access URL SimpleFIN gives back. Unlike Lunch Flow this does talk to SimpleFIN right
 away, because a setup token is only good for one claim.
 
-**In the app:** Not used by the app yet.
+**In the app:** The form where you paste your SimpleFIN setup token.
 
 ```http
 POST /api/simplefin/link
@@ -236,7 +236,7 @@ lets you make each day though, so don't call it in a loop.
 Whatever errors SimpleFIN sends back with the accounts get saved to the connection's `lastErrors`, replacing whatever
 was there before. A refresh never changes the connection's `status`, even when it fails.
 
-**In the app:** Not used by the app yet.
+**In the app:** Runs once when the account selection step of SimpleFIN setup loads.
 
 ```http
 POST /api/simplefin/link/:simpleFinLinkId/bank_accounts/refresh
@@ -267,7 +267,7 @@ own billing.
 
 Returns the accounts monetr found on a SimpleFIN connection, whether or not you've added them to your budget yet.
 
-**In the app:** Not used by the app yet.
+**In the app:** The list of accounts you tick during SimpleFIN setup.
 
 ```http
 GET /api/simplefin/link/:simpleFinLinkId/bank_accounts
@@ -324,7 +324,7 @@ along with the `linkId` of the monetr link, which flips this account's `status` 
 Forces a sync now instead of waiting for the scheduled one. Useful right after setup, or to bring a connection in
 `error` status back once you've sorted things out with your Bridge.
 
-**In the app:** Not used by the app yet.
+**In the app:** The sync now button on a SimpleFIN link, and the last step of SimpleFIN setup.
 
 ```http
 POST /api/simplefin/link/sync
@@ -367,7 +367,7 @@ Like the [transaction upload progress endpoint](./uploads#watch-an-uploads-progr
 despite being a `GET`. curl won't do anything useful with it.
 :::
 
-**In the app:** Not used by the app yet.
+**In the app:** The per-account progress shown on the last step of SimpleFIN setup.
 
 ```http
 GET /api/simplefin/link/sync/:linkId/progress
