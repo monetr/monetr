@@ -357,6 +357,75 @@ func TestStart(t *testing.T) {
 	})
 }
 
+func TestReset(t *testing.T) {
+	t.Run("nothing encrypted", func(t *testing.T) {
+		clock := clock.NewMock()
+		log := testutils.GetLog(t)
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+		fixtures.GivenIHaveEncryption(t, clock)
+
+		err := encryption.Reset(t.Context(), log, clock, db)
+		assert.NoError(t, err, "should reset encryption when nothing is encrypted")
+
+		for _, model := range []any{
+			new(models.SecretboxKey),
+			new(models.KeyEncryptionKey),
+			new(models.RootKey),
+		} {
+			count, err := db.NewSelect().Model(model).Count(t.Context())
+			assert.NoError(t, err, "must be able to count keys")
+			assert.Zero(t, count, "all keys should have been removed")
+		}
+
+		err = encryption.Initialize(
+			t.Context(),
+			log,
+			clock,
+			config.Encryption{
+				Kind: string(models.RootKeyKindSecretBox),
+			},
+			db,
+			func(context.Context, string) error {
+				return nil
+			},
+		)
+		assert.NoError(t, err, "should be able to set up encryption again after a reset")
+	})
+
+	t.Run("something encrypted", func(t *testing.T) {
+		clock := clock.NewMock()
+		log := testutils.GetLog(t)
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+		keyring := fixtures.GivenIHaveEncryption(t, clock)
+		login, _ := fixtures.GivenIHaveLogin(t, clock)
+		_, _, err := repository.NewSecurityRepository(db, clock, keyring).
+			SetupTOTP(t.Context(), login.LoginId)
+		require.NoError(t, err, "must be able to set up TOTP with encryption")
+
+		err = encryption.Reset(t.Context(), log, clock, db)
+		assert.EqualError(t, err, "cannot reset encryption, logins still has data encrypted with it")
+
+		for _, model := range []any{
+			new(models.SecretboxKey),
+			new(models.KeyEncryptionKey),
+			new(models.RootKey),
+		} {
+			count, err := db.NewSelect().Model(model).Count(t.Context())
+			assert.NoError(t, err, "must be able to count keys")
+			assert.EqualValues(t, 1, count, "no keys should have been removed")
+		}
+	})
+
+	t.Run("not initialized", func(t *testing.T) {
+		clock := clock.NewMock()
+		log := testutils.GetLog(t)
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+
+		err := encryption.Reset(t.Context(), log, clock, db)
+		assert.EqualError(t, err, "envelope encryption has not been set up")
+	})
+}
+
 func TestParseSecretboxKey(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		key := encryption.GenerateSecretboxKey()
