@@ -122,6 +122,7 @@ func jobSyncPlaid(parent *cobra.Command) {
 						nil,
 						nil,
 						nil,
+						nil,
 					)
 
 					if err := plaid_jobs.SyncPlaid(
@@ -146,6 +147,7 @@ func jobSyncPlaid(parent *cobra.Command) {
 						log,
 						configuration,
 						db,
+						nil,
 						nil,
 						nil,
 						nil,

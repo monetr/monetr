@@ -46,6 +46,10 @@ func newOpenBaoWrapper(
 	}, nil
 }
 
+func (o *openBaoWrapper) Close(ctx context.Context) error {
+	return o.bao.Close(ctx)
+}
+
 func (o *openBaoWrapper) Kind() models.RootKeyKind {
 	return models.RootKeyKindOpenBao
 }
@@ -70,7 +74,8 @@ func (o *openBaoWrapper) Wrap(
 		},
 	)
 	if err != nil {
-		o.log.ErrorContext(span.Context(),
+		o.log.ErrorContext(
+			span.Context(),
 			"failed to wrap root key using openbao",
 			"keyId", o.keyId,
 			"err", err,
@@ -98,7 +103,8 @@ func (o *openBaoWrapper) Unwrap(
 	if err != nil {
 		return nil, errors.Wrap(err, "KMS wrapper is not valid base32")
 	}
-	o.log.DebugContext(span.Context(),
+	o.log.DebugContext(
+		span.Context(),
 		"unwrapping root key using openbao",
 		"keyId", wrapper.Reference,
 	)
@@ -122,7 +128,8 @@ func (o *openBaoWrapper) Unwrap(
 		},
 	)
 	if err != nil {
-		o.log.ErrorContext(span.Context(),
+		o.log.ErrorContext(
+			span.Context(),
 			"failed to unwrap root key using openbao",
 			"keyId", wrapper.Reference,
 			"err", err,
@@ -158,7 +165,8 @@ func NewOpenBaoTransit(
 ) (*OpenBaoTransit, error) {
 	host, err := url.Parse(config.Endpoint)
 	if err != nil {
-		log.ErrorContext(ctx, "failed to parse openbao URL",
+		log.ErrorContext(
+			ctx, "failed to parse openbao URL",
 			"url", config.Endpoint,
 			"err", err,
 		)
@@ -185,7 +193,8 @@ func NewOpenBaoTransit(
 			err error,
 			_ time.Duration,
 		) {
-			logEntry := log.With(slog.Group("openbao",
+			logEntry := log.With(slog.Group(
+				"openbao",
 				"method", request.Method,
 				"url", request.URL.String(),
 			))
@@ -259,9 +268,11 @@ func (o *OpenBaoTransit) authenticationWorker() {
 			return
 		}
 
+		// Made before the goroutine starts so a Close right after construction
+		// always finds it and can stop the worker.
+		o.tokenCloser = make(chan chan error, 1)
 		go func() {
 			log.Debug("openbao token refresh worker has started, tokens will be refreshed before they expire")
-			o.tokenCloser = make(chan chan error, 1)
 
 			// Check to see if the token is going to expire every minute
 			frequency := 30 * time.Second
@@ -278,7 +289,8 @@ func (o *OpenBaoTransit) authenticationWorker() {
 							return o.authenticate(ctx)
 						}()
 						if err != nil {
-							log.Error("failed to refresh openbao token",
+							log.Error(
+								"failed to refresh openbao token",
 								"err", err,
 							)
 						}
@@ -314,7 +326,8 @@ func (o *OpenBaoTransit) authenticate(ctx context.Context) error {
 			},
 		)
 		if err != nil {
-			log.ErrorContext(ctx,
+			log.ErrorContext(
+				ctx,
 				"failed to authenticate to openbao",
 				"err", err,
 			)
@@ -326,7 +339,8 @@ func (o *OpenBaoTransit) authenticate(ctx context.Context) error {
 		o.client.SetToken(o.config.Token)
 		_, err := o.client.Auth().Token().LookupSelfWithContext(ctx)
 		if err != nil {
-			log.ErrorContext(ctx,
+			log.ErrorContext(
+				ctx,
 				"failed to authenticate to openbao",
 				"err", err,
 			)
@@ -350,13 +364,15 @@ func (o *OpenBaoTransit) authenticate(ctx context.Context) error {
 			tokenPath = o.config.TokenFile
 			fallthrough
 		default:
-			log.Log(ctx, logging.LevelTrace,
+			log.Log(
+				ctx, logging.LevelTrace,
 				"reading token from specified file",
 				"file", tokenPath,
 			)
 			data, err := os.ReadFile(tokenPath)
 			if err != nil {
-				log.ErrorContext(ctx,
+				log.ErrorContext(
+					ctx,
 					"failed to read token from specified file",
 					"file", tokenPath,
 					"err", err,
@@ -419,7 +435,8 @@ func (o *OpenBaoTransit) Write(
 	}
 
 	log := o.log.With("key", key, "action", "write")
-	log.Log(span.Context(), logging.LevelTrace,
+	log.Log(
+		span.Context(), logging.LevelTrace,
 		"handling secret with openbao",
 	)
 	secret, err := o.client.Logical().WriteWithContext(
@@ -428,7 +445,8 @@ func (o *OpenBaoTransit) Write(
 		value,
 	)
 	if err != nil {
-		log.ErrorContext(span.Context(),
+		log.ErrorContext(
+			span.Context(),
 			"failed to write secret to openbao",
 			"err", err,
 		)
@@ -443,7 +461,8 @@ func (o *OpenBaoTransit) Close(ctx context.Context) error {
 	if o.certificates != nil {
 		err = o.certificates.Stop()
 		if err != nil {
-			o.log.ErrorContext(ctx, "failed to close TLS worker",
+			o.log.ErrorContext(
+				ctx, "failed to close TLS worker",
 				"err", err,
 			)
 		}
@@ -455,7 +474,8 @@ func (o *OpenBaoTransit) Close(ctx context.Context) error {
 
 		err = <-promise
 		if err != nil {
-			o.log.ErrorContext(ctx, "failed to close token refresh worker",
+			o.log.ErrorContext(
+				ctx, "failed to close token refresh worker",
 				"err", err,
 			)
 		}

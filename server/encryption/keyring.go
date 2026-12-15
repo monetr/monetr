@@ -14,9 +14,7 @@ import (
 	"github.com/uptrace/bun"
 )
 
-var (
-	_ models.DataKeyWrapper = &Keyring{}
-)
+var _ models.DataKeyWrapper = &Keyring{}
 
 type Keyring struct {
 	lock     sync.RWMutex
@@ -47,6 +45,12 @@ func NewKeyring(
 		db:       db,
 		repo:     repository.NewEncryptionRepository(log, clock, db),
 	}, nil
+}
+
+// Close releases anything the configured root key wrapper holds open. The
+// keyring can't be used after this.
+func (k *Keyring) Close(ctx context.Context) error {
+	return k.wrapper.Close(ctx)
 }
 
 func (k *Keyring) cacheRootKey(id models.ID[models.RootKey], raw []byte) []byte {
@@ -173,7 +177,8 @@ func (k *Keyring) currentSecretboxKey(
 
 	encoded, err := row.Decrypt(span.Context(), k, aad)
 	if err != nil {
-		return nil, "", errors.Wrapf(err,
+		return nil, "", errors.Wrapf(
+			err,
 			"failed to decrypt the current secretbox key %s with the configured %s key",
 			row.SecretboxKeyId, k.wrapper.Kind(),
 		)
