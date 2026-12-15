@@ -220,6 +220,7 @@ recaptcha
 rrule
 schema-esque
 schemas
+secretbox
 self-hostable
 severable
 sexualized
