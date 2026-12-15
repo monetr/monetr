@@ -154,7 +154,7 @@ func TestEncrypted_Decrypt(t *testing.T) {
 		keys := NewTestDataKeyWrapper(t)
 		encrypted := Encrypted[LunchFlowLinkSecret]{
 			KeyEncryptionKeyId: keys.KeyEncryptionKeyId,
-			EncryptedData:      "not base32!",
+			EncryptedData:      "NOT BASE32!",
 		}
 
 		result, err := encrypted.Decrypt(t.Context(), keys, []byte("aad"))

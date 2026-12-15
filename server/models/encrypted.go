@@ -19,8 +19,10 @@ import (
 const encryptedFormatV1 byte = 0x01
 
 // EncryptionEncoding is how encrypted values, wrapped keys, and fingerprints
-// are stored as text: standard base32 without padding.
-var EncryptionEncoding = base32.StdEncoding.WithPadding(base32.NoPadding)
+// are stored as text: lowercase base32 without padding.
+var EncryptionEncoding = base32.
+	NewEncoding("abcdefghijklmnopqrstuvwxyz234567").
+	WithPadding(base32.NoPadding)
 
 // DataKeyWrapper wraps and unwraps DEKs with a KEK. The keyring implements it.
 // It is defined here so models doesn't import the encryption package, and so
