@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/base32"
+	"fmt"
 	"log/slog"
 	"slices"
 
@@ -33,13 +34,20 @@ const (
 // first time encryption setup across servers starting at the same time.
 const encryptionSetupLockId int64 = 20261117
 
-// ErrEncryptionNotInitialized is returned by Start when no keys exist yet and
-// setup wasn't requested.
-var ErrEncryptionNotInitialized = errors.New("envelope encryption has not been set up")
+var (
+	// ErrEncryptionNotInitialized is returned by Start when no keys exist yet and
+	// setup wasn't requested.
+	ErrEncryptionNotInitialized = errors.New("envelope encryption has not been set up")
 
-// ErrEncryptionAlreadyInitialized is returned by Initialize when keys already
-// exist.
-var ErrEncryptionAlreadyInitialized = errors.New("envelope encryption has already been set up")
+	// ErrEncryptionAlreadyInitialized is returned by Initialize when keys already
+	// exist.
+	ErrEncryptionAlreadyInitialized = errors.New("envelope encryption has already been set up")
+
+	// ErrEncryptionSetupFailed is returned by Start when it ran setup and setup
+	// failed. Nothing was committed, so a secretbox key delivered during it
+	// doesn't belong to any keys.
+	ErrEncryptionSetupFailed = errors.New("failed to set up envelope encryption")
+)
 
 var secretKeyEncoding = base32.
 	NewEncoding("abcdefghijklmnopqrstuvwxyz234567").
@@ -198,7 +206,11 @@ func Start(
 		// Already initialized means another server won the race between the check
 		// above and the setup lock. That's fine here, the keys exist either way.
 		if err != nil && !errors.Is(err, ErrEncryptionAlreadyInitialized) {
-			return nil, errors.Wrap(err, "failed to set up envelope encryption")
+			// fmt.Errorf instead of pkg/errors on purpose: this needs both the
+			// sentinel and the cause in the chain. serve checks for the sentinel to
+			// know it can remove the key file it wrote, and pkg/errors can only wrap
+			// one of the two.
+			return nil, fmt.Errorf("%w: %w", ErrEncryptionSetupFailed, err)
 		}
 	}
 
@@ -220,9 +232,9 @@ func Start(
 }
 
 // CurrentSecretboxKey decrypts the newest secretbox key with the configured key
-// and returns it encoded. Unlike Start it does not require the configured key to
-// be the current secretbox key, any key that still wraps the root key works. So
-// with a KMS it recovers the secretbox key, and with an old secretbox key it
+// and returns it encoded. Unlike Start it does not require the configured key
+// to be the current secretbox key, any key that still wraps the root key works.
+// So with a KMS it recovers the secretbox key, and with an old secretbox key it
 // returns the current one. Returns ErrEncryptionNotInitialized if encryption
 // has not been set up.
 func CurrentSecretboxKey(
