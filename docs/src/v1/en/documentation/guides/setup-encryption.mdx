@@ -122,7 +122,8 @@ both of them, or neither.
 ## Other setups
 
 If you aren't using the provided compose file, like running monetr on Kubernetes or directly on a server, you have two
-options for setting up encryption.
+options for setting up encryption. Every option used below is covered in more detail in the [Encryption
+Configuration](/documentation/configure/encryption) docs.
 
 ### Let monetr set it up on startup
 
@@ -189,7 +190,8 @@ generates a secretbox key in that case, but it also has the KMS protect its keys
 the KMS and you don't have to give it the secretbox key at all. If you ever need the secretbox key later, like if you
 are moving away from your KMS, `monetr encryption show-secret-key` can recover it through the KMS.
 
-The configuration for each KMS is covered in the [Encryption Configuration](/documentation/configure/encryption) docs.
+The configuration for each KMS is covered in the Encryption Configuration docs for [AWS
+KMS](/documentation/configure/encryption#aws-kms) and [OpenBao](/documentation/configure/encryption#openbao-transit).
 
 ## What gets encrypted
 
