@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useCallback } from 'react';
 import { CircleCheck, Copy, User } from 'lucide-react';
 
 import Badge from '@monetr/interface/components/Badge';
@@ -23,7 +23,24 @@ export default function SettingsOverview(): React.JSX.Element {
   // The clipboard API is only there on secure origins, so a self hosted monetr over plain http won't have it
   const canCopy = typeof navigator.clipboard?.writeText === 'function';
 
-  function copyAccountId() {
+  const copyLoginId = useCallback(() => {
+    navigator.clipboard
+      .writeText(me?.user?.loginId ?? '')
+      .then(() =>
+        enqueueSnackbar('Copied Login ID to the clipboard', {
+          variant: 'success',
+          disableWindowBlurListener: true,
+        }),
+      )
+      .catch(() =>
+        enqueueSnackbar('Failed to copy to the clipboard.', {
+          variant: 'error',
+          disableWindowBlurListener: true,
+        }),
+      );
+  }, [enqueueSnackbar, me?.user?.loginId]);
+
+  const copyAccountId = useCallback(() => {
     navigator.clipboard
       .writeText(me?.user?.accountId ?? '')
       .then(() =>
@@ -38,7 +55,7 @@ export default function SettingsOverview(): React.JSX.Element {
           disableWindowBlurListener: true,
         }),
       );
-  }
+  }, [enqueueSnackbar, me?.user?.accountId]);
 
   return (
     <Fragment>
@@ -59,6 +76,16 @@ export default function SettingsOverview(): React.JSX.Element {
                 <CircleCheck />
                 Verified
               </Badge>
+            )}
+          </SettingsRow>
+          <SettingsRow description='Your own Login ID, your unique identifier in monetr.' label='Login ID'>
+            <Typography component='code' size='sm'>
+              {me?.user?.loginId}
+            </Typography>
+            {canCopy && (
+              <Button aria-label='Copy Login ID' onClick={copyLoginId} variant='text'>
+                <Copy />
+              </Button>
             )}
           </SettingsRow>
         </SettingsSection>
