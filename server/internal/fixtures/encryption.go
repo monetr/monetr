@@ -16,7 +16,7 @@ import (
 // with encryptiontest.SecretboxKey and returns a keyring for it. Every test
 // database uses that same key, so this is safe to call on the shared database
 // from any number of tests and packages at once.
-func GivenIHaveEncryption(t *testing.T, clock clock.Clock) *encryption.Keyring {
+func GivenIHaveEncryption(t *testing.T, clock clock.Clock) encryption.Encryption {
 	db := testutils.GetPgDatabase(t)
 	log := testutils.GetLog(t)
 	configuration := config.Configuration{

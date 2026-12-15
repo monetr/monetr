@@ -52,6 +52,7 @@ func newTestProcessor(t *testing.T, clock clock.Clock, databaseOptions ...testut
 		nil, // storage
 		nil, // billing
 		nil, // email
+		nil, // encryption
 	)
 }
 
@@ -179,7 +180,7 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-noop", func(_ Context, _ []byte) error {
@@ -219,7 +220,7 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-failing", func(_ Context, _ []byte) error {
@@ -260,7 +261,7 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-exhausted", func(_ Context, _ []byte) error {
@@ -300,7 +301,7 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-panic", func(_ Context, _ []byte) error {
@@ -341,7 +342,7 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-backoff", func(_ Context, _ []byte) error {
@@ -382,7 +383,7 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-successive", func(_ Context, _ []byte) error {
@@ -436,7 +437,7 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		)
 
 		err := Register(t.Context(), processor, testNoopJob)
@@ -471,7 +472,7 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		)
 
 		err := Register(t.Context(), processor, testNoopJob)
@@ -505,7 +506,7 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "cron-a", func(_ Context, _ []byte) error {
@@ -545,7 +546,7 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		)
 
 		// Every second so the test doesn't wait long.
@@ -582,7 +583,7 @@ func TestPostgresProcessor_EnqueueAt(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-enqueue", func(_ Context, _ []byte) error {
@@ -614,7 +615,7 @@ func TestPostgresProcessor_EnqueueAt(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-priority", func(_ Context, _ []byte) error {
@@ -649,7 +650,7 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-bulk", func(_ Context, _ []byte) error {
@@ -692,7 +693,7 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-bulk-dupe", func(_ Context, _ []byte) error {
@@ -731,7 +732,7 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.BulkEnqueueAt(t.Context(), "test-bulk-empty", clock.Now(), []any{})
@@ -758,7 +759,7 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		)
 
 		err := Register(t.Context(), processor, testNoopJob)
@@ -807,7 +808,7 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-consume", func(_ Context, _ []byte) error {
@@ -847,7 +848,7 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-no-consume", func(_ Context, _ []byte) error {
@@ -887,7 +888,7 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-registered", func(_ Context, _ []byte) error {
@@ -925,7 +926,7 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-empty", func(_ Context, _ []byte) error {
@@ -951,7 +952,7 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-future", func(_ Context, _ []byte) error {
@@ -992,7 +993,7 @@ func TestPostgresProcessor_ConsumeCronMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		testutils.MustInsert(t, models.CronJob{
@@ -1023,7 +1024,7 @@ func TestPostgresProcessor_ConsumeCronMaybe(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		now := clock.Now()
@@ -1056,7 +1057,7 @@ func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.RegisterCron(t.Context(), "test-current", "0 0 * * * *", func(_ Context, _ []byte) error {
@@ -1104,7 +1105,7 @@ func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.RegisterCron(t.Context(), "test-new-cron", "0 0 * * * *", func(_ Context, _ []byte) error {
@@ -1135,7 +1136,7 @@ func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		// Register with the new schedule.
@@ -1179,7 +1180,7 @@ func TestPostgresProcessor_Close(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-slow", func(_ Context, _ []byte) error {
@@ -1236,7 +1237,7 @@ func TestPostgresProcessor_WakeNotification(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-wake-a", func(_ Context, _ []byte) error {
@@ -1285,7 +1286,7 @@ func TestPostgresProcessor_WakeNotification(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-txn-wake-a", func(_ Context, _ []byte) error {
@@ -1359,7 +1360,7 @@ func TestPostgresProcessor_WakeNotification(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		).(*postgresProcessor)
 
 		err := p.Register(t.Context(), "test-rollback-wake", func(_ Context, _ []byte) error {
@@ -1433,7 +1434,7 @@ func TestPostgresProcessor_ListenFailure(t *testing.T) {
 			log,
 			config.Configuration{},
 			db,
-			nil, nil, nil, nil, nil, nil,
+			nil, nil, nil, nil, nil, nil, nil,
 		)
 		require.NoError(t, Register(t.Context(), processor, testNoopJob))
 

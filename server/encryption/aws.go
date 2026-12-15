@@ -71,6 +71,10 @@ func newAWSWrapper(
 	}, nil
 }
 
+func (*awsWrapper) Close(context.Context) error {
+	return nil
+}
+
 func (a *awsWrapper) Kind() models.RootKeyKind {
 	return models.RootKeyKindAWS
 }

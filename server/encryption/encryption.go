@@ -21,6 +21,7 @@ import (
 
 type Encryption interface {
 	models.DataKeyWrapper
+	Close(ctx context.Context) error
 }
 
 const (
@@ -211,6 +212,7 @@ func Start(
 	// Building the keyring doesn't touch any keys, so prove the configured key
 	// works now instead of on the first encrypted read or write.
 	if err := keyring.verify(span.Context()); err != nil {
+		_ = keyring.Close(span.Context())
 		return nil, err
 	}
 
@@ -246,6 +248,7 @@ func CurrentSecretboxKey(
 	if err != nil {
 		return "", err
 	}
+	defer func() { _ = keyring.Close(span.Context()) }()
 
 	_, encoded, err := keyring.currentSecretboxKey(span.Context())
 	return encoded, err
@@ -363,6 +366,10 @@ func initialize(
 		return errors.New("encryption.kind is not configured")
 	default:
 		return errors.Errorf("unknown encryption.kind %q, must be secretbox, aws, or openbao", configuration.Kind)
+	}
+	if kms != nil {
+		// Only needed for setup, the keyring builds its own wrapper.
+		defer func() { _ = kms.Close(span.Context()) }()
 	}
 
 	// Default isolation (READ COMMITTED) on purpose. Each statement sees a fresh

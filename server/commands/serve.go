@@ -300,6 +300,13 @@ func ServeCommand(parent *cobra.Command) {
 			case err != nil:
 				return errors.Wrap(err, "failed to start encryption")
 			}
+			if keyring != nil {
+				defer func() {
+					if err := keyring.Close(context.Background()); err != nil {
+						log.Error("failed to close encryption keyring gracefully", "err", err)
+					}
+				}()
+			}
 
 			dataCache, err := cache.GetCache(
 				cmd.Context(),
