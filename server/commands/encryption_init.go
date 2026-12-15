@@ -3,6 +3,7 @@ package commands
 import (
 	"context"
 	"fmt"
+	"os"
 
 	"github.com/benbjohnson/clock"
 	"github.com/monetr/monetr/server/config"
@@ -56,7 +57,11 @@ func encryptionInit(parent *cobra.Command) {
 			}
 			defer db.Close()
 
-			return encryption.Initialize(
+			// If this is empty then the file already exists or basically it wasnt
+			// created by the code below. So we'd only want to delete it if we
+			// actually did something in the init function here.
+			var keyFile string
+			err = encryption.Initialize(
 				cmd.Context(),
 				log,
 				clock,
@@ -70,6 +75,7 @@ func encryptionInit(parent *cobra.Command) {
 						); err != nil {
 							return errors.Wrapf(err, "failed to write secretbox key to path: %q", arguments.SecretFile)
 						}
+						keyFile = arguments.SecretFile
 						log.InfoContext(
 							ctx,
 							"secretbox key has been written to disk",
@@ -89,6 +95,14 @@ func encryptionInit(parent *cobra.Command) {
 					return nil
 				},
 			)
+			// Initialize only fails when nothing was committed, so a key file written
+			// during it doesn't belong to any keys. Remove it so init can be retried.
+			if err != nil && keyFile != "" {
+				if err := os.Remove(keyFile); err != nil {
+					log.Error("failed to remove secretbox key file after encryption setup failed", "path", keyFile, "err", err)
+				}
+			}
+			return err
 		},
 	}
 

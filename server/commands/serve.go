@@ -239,6 +239,9 @@ func ServeCommand(parent *cobra.Command) {
 				// code registers it in the client wrapper itself
 			)
 
+			// Set once serve writes a secretbox key file during setup, so it can be
+			// removed if setup fails.
+			var keyFile string
 			keyring, err := encryption.Start(
 				cmd.Context(),
 				log,
@@ -261,6 +264,7 @@ func ServeCommand(parent *cobra.Command) {
 							); err != nil {
 								return errors.Wrapf(err, "failed to write secretbox key to path: %q", *path)
 							}
+							keyFile = *path
 							log.InfoContext(
 								ctx,
 								"encryption initialized and secret has been written to disk",
@@ -298,6 +302,14 @@ func ServeCommand(parent *cobra.Command) {
 					"documentation", "https://monetr.app/documentation/guides/setup-encryption",
 				)
 			case err != nil:
+				// Setup failing means nothing was committed, so the key file written
+				// for it doesn't belong to any keys. Remove it, otherwise the next
+				// start refuses to overwrite it and can never set up encryption.
+				if keyFile != "" && errors.Is(err, encryption.ErrEncryptionSetupFailed) {
+					if err := os.Remove(keyFile); err != nil {
+						log.Error("failed to remove secretbox key file after encryption setup failed", "path", keyFile, "err", err)
+					}
+				}
 				return errors.Wrap(err, "failed to start encryption")
 			}
 			if keyring != nil {
