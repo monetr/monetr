@@ -126,6 +126,9 @@ services:
       air_wd: /build
       DISABLE_GO_RELOAD: "@DISABLE_GO_RELOAD@"
       CLOUD_MAGIC: "@CLOUD_MAGIC@"
+      MONETR_PG_ADDRESS: "postgres"
+      MONETR_PG_DATABASE: "postgres"
+      MONETR_PG_USERNAME: "postgres"
       MONETR_SERVER_EXTERNAL_URL: "@LOCAL_PROTOCOL@://my.@MONETR_LOCAL_DOMAIN@"
       # By default we want to use the AWS KMS provider as that is what we have built into the local env. But iuf the
       # developer specifies a different KMS provider we want to use that instead.

@@ -34,6 +34,12 @@ func newOpenBaoWrapper(
 	log *slog.Logger,
 	config config.OpenBaoTransit,
 ) (*openBaoWrapper, error) {
+	// Without a key the transit path is just transit/encrypt/, which OpenBao
+	// answers with an unhelpful 404.
+	if config.KeyID == "" {
+		return nil, errors.New("encryption.openbao.keyID is required")
+	}
+
 	client, err := NewOpenBaoTransit(ctx, log, config)
 	if err != nil {
 		return nil, err
