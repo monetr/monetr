@@ -6,6 +6,7 @@ import { useLocation } from 'wouter';
 import { Button } from '@monetr/interface/components/Button';
 import MModal, { type MModalRef } from '@monetr/interface/components/MModal';
 import Typography from '@monetr/interface/components/Typography';
+import { useBankAccountsForLink } from '@monetr/interface/hooks/useBankAccountsForLink';
 import { useRemoveLink } from '@monetr/interface/hooks/useRemoveLink';
 import type Link from '@monetr/interface/models/Link';
 import { useSnackbar } from '@monetr/notify';
@@ -21,6 +22,7 @@ function RemoveLinkModal(props: RemoveLinkModalProps): React.JSX.Element {
   const ref = useRef<MModalRef>(null);
   const { enqueueSnackbar } = useSnackbar();
   const [submitting, setSubmitting] = useState(false);
+  const accounts = useBankAccountsForLink(props.link.linkId);
   const removeLink = useRemoveLink();
   const [, navigate] = useLocation();
 
@@ -49,8 +51,23 @@ function RemoveLinkModal(props: RemoveLinkModalProps): React.JSX.Element {
             Remove {props.link.getName()}?
           </Typography>
           <Typography size='lg' weight='medium'>
-            Are you sure you want to remove your {props.link.getName()} data?
+            Removing {props.link.getName()} will delete all accounts on this link.
           </Typography>
+          {accounts.isSuccess &&
+            (accounts.data.length ? (
+              <ul>
+                {accounts.data.map(account => (
+                  <li key={account.bankAccountId}>
+                    {account.name}
+                    {account.mask && ` (•••• ${account.mask})`}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Typography>This link has no accounts.</Typography>
+            ))}
+          {accounts.isPending && <Typography>Loading affected accounts…</Typography>}
+          {accounts.isError && <Typography>Unable to load affected accounts.</Typography>}
           <Typography size='lg'>
             All expenses, goals and transactions related to this will be deleted. This cannot be undone.
           </Typography>
@@ -59,7 +76,7 @@ function RemoveLinkModal(props: RemoveLinkModalProps): React.JSX.Element {
           <Button disabled={submitting} onClick={modal.remove} variant='secondary'>
             Cancel
           </Button>
-          <Button disabled={submitting} onClick={submit} type='submit' variant='destructive'>
+          <Button disabled={submitting || !accounts.isSuccess} onClick={submit} type='submit' variant='destructive'>
             Remove
           </Button>
         </div>
