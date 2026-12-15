@@ -240,6 +240,9 @@ func TestChangePassword(t *testing.T) {
 
 		MustSendPasswordChangedEmail(t, app, 1, user.Login.Email)
 
+		app.Clock.Add(time.Minute)
+
+		var newToken string
 		{ // Change the user's password.
 			response := e.PUT(`/api/users/security/password`).
 				WithCookie(TestCookieName, token).
@@ -251,15 +254,21 @@ func TestChangePassword(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.Body().IsEmpty()
+			newToken = response.Cookie(TestCookieName).Value().Raw()
+			assert.NotEqual(t, token, newToken, "should get a new token after changing the password")
 		}
 
-		// This is just here to make sure that the current token still works after
-		// changing the password. If this test ever fails at this point then that
-		// means the behavior has changed and tokens become invalidated upon
-		// changing a password.
-		{
+		{ // The old token was issued before the password changed.
 			response := e.GET(`/api/users/me`).
 				WithCookie(TestCookieName, token).
+				Expect()
+
+			response.Status(http.StatusUnauthorized)
+		}
+
+		{ // But the token we got back from changing the password still works.
+			response := e.GET(`/api/users/me`).
+				WithCookie(TestCookieName, newToken).
 				Expect()
 
 			response.Status(http.StatusOK)

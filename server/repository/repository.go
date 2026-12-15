@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/benbjohnson/clock"
 	"github.com/monetr/monetr/server/crumbs"
@@ -370,6 +371,7 @@ type UnauthenticatedRepository interface {
 	CreateUser(ctx context.Context, user *User) error
 	GetLinksForItem(ctx context.Context, itemId string) (*Link, error)
 	GetLoginForEmail(ctx context.Context, emailAddress string) (*Login, error)
+	GetLoginSessionsNotBefore(ctx context.Context, loginId ID[Login]) (time.Time, error)
 	ResetPassword(ctx context.Context, loginId ID[Login], hashedPassword string) error
 	SetEmailVerified(ctx context.Context, emailAddress string) error
 	UseBetaCode(ctx context.Context, betaId ID[Beta], usedBy ID[User]) error
@@ -403,9 +405,7 @@ func NewUnauthenticatedRepository(
 	}
 }
 
-var (
-	_ Repository = &repositoryBase{}
-)
+var _ Repository = &repositoryBase{}
 
 func (r *repositoryBase) UserId() ID[User] {
 	return r.userId

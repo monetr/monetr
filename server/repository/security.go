@@ -78,9 +78,7 @@ type SecurityRepository interface {
 	EnableTOTP(ctx context.Context, loginId ID[Login], code string) error
 }
 
-var (
-	_ SecurityRepository = &baseSecurityRepository{}
-)
+var _ SecurityRepository = &baseSecurityRepository{}
 
 type baseSecurityRepository struct {
 	db    bun.IDB
@@ -155,6 +153,7 @@ func (b *baseSecurityRepository) ChangePassword(ctx context.Context, loginId ID[
 	_, err = b.db.NewUpdate().
 		Model(&login).
 		Set(`"crypt" = ?`, newPasswordHash).
+		Set(`"password_reset_at" = ?`, b.clock.Now()).
 		Where(`"login_id" = ?`, loginId).
 		Returning("*").
 		Exec(span.Context())
