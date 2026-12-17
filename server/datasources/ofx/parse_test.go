@@ -124,13 +124,14 @@ func TestParse(t *testing.T) {
 
 	t.Run("deeply nested garbage", func(t *testing.T) {
 		// This used to take about an hour of CPU to fail, it should fail right
-		// away now.
+		// away now. If it regresses the timeout cuts it off and the error will be
+		// the context error instead of the depth error.
+		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		defer cancel()
 		data := bytes.Repeat([]byte("<A>"), (6*1024*1024)/3)
-		start := time.Now()
-		result, err := ParseFile(t.Context(), bytes.NewReader(data))
-		assert.Error(t, err, "should not be able to parse a file that is just nested tags")
+		result, err := ParseFile(ctx, bytes.NewReader(data))
+		assert.EqualError(t, err, "failed to parse: OFX data is nested too deep, more than [64] levels at index [64]")
 		assert.Nil(t, result, "result should be nil")
-		assert.Less(t, time.Since(start), 5*time.Second, "should fail fast")
 	})
 
 	t.Run("cancelled context", func(t *testing.T) {
