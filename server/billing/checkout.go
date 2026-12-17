@@ -225,6 +225,12 @@ func (b *baseBilling) AfterCheckout(
 		return false, errors.New("stripe customer ID mismatch")
 	}
 
+	// Checkout sessions that were never finished (or expired) don't have a
+	// subscription yet, so there is nothing to activate.
+	if checkoutSession.Subscription == nil {
+		return false, nil
+	}
+
 	log = log.With(
 		slog.Group("stripe",
 			"checkoutSessionId", checkoutSessionId,

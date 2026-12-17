@@ -69,6 +69,57 @@ func TestGetAfterCheckout(t *testing.T) {
 		}
 	})
 
+	t.Run("checkout not completed", func(t *testing.T) {
+		// Someone hitting the after checkout endpoint with their own checkout
+		// session before paying for it used to panic on the nil subscription.
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		stripeMock := mock_stripe.NewMockStripeHelper(t)
+
+		stripeMock.MockStripeCreateCustomerSuccess(t)
+		stripeMock.MockNewCheckoutSession(t)
+		stripeMock.MockGetCheckoutSession(t)
+		stripeMock.MockGetSubscription(t)
+
+		conf := NewTestApplicationConfig(t)
+		conf.Stripe.Enabled = true
+		conf.Stripe.APIKey = gofakeit.UUID()
+		conf.Stripe.FreeTrialDays = -1
+		conf.Stripe.InitialPlan = &config.Plan{
+			StripePriceId: mock_stripe.FakeStripePriceId(t),
+		}
+
+		_, e := NewTestApplicationWithConfig(t, conf)
+
+		token := GivenIHaveToken(t, e)
+
+		var checkoutSessionId string
+		{ // Create a checkout session
+			result := e.POST("/api/billing/create_checkout").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"priceId":    nil,
+					"cancelPath": nil,
+				}).
+				Expect()
+
+			result.Status(http.StatusOK)
+			checkoutSessionId = result.JSON().Path("$.sessionId").String().Raw()
+		}
+
+		{ // Don't complete the checkout session, just come back from it.
+			result := e.GET("/api/billing/checkout/{checkoutSessionId}").
+				WithPath("checkoutSessionId", checkoutSessionId).
+				WithCookie(TestCookieName, token).
+				Expect()
+
+			result.Status(http.StatusOK)
+			result.JSON().Path("$.isActive").Boolean().IsFalse()
+			result.JSON().Path("$.nextUrl").String().IsEqual("/account/subscribe")
+		}
+	})
+
 	t.Run("will show active", func(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
