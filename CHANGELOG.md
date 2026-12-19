@@ -1,5 +1,55 @@
 # Changelog
 
+## [1.23.0](https://github.com/monetr/monetr/compare/v1.22.5...v1.23.0) (2026-12-19)
+
+
+### Features
+
+* **ui:** list affected accounts before removing a link ([#3871](https://github.com/monetr/monetr/issues/3871)) ([c78a7ba](https://github.com/monetr/monetr/commit/c78a7bad56a1fca54b67a848b4766399076971de))
+* **ui:** Show login ID on the overview settings page ([e66803d](https://github.com/monetr/monetr/commit/e66803d1f1b80b8da48e401a9c26ba83aed56372))
+
+
+### Bug Fixes
+
+* **api:** Discard unknown columns ([fe67736](https://github.com/monetr/monetr/commit/fe677366242d291f7d105d49b226a4f14323c26c))
+* **api:** Fixing AWS environment variables ([3dfc07d](https://github.com/monetr/monetr/commit/3dfc07d472371a72d28ea40dc7fa8845d9e245a8))
+* **api:** Fixing panic from billing api ([061365c](https://github.com/monetr/monetr/commit/061365c589bcfed0d262572359381bf26ca5e8eb))
+* **api:** Invalidate sessions on MFA or password change ([#3877](https://github.com/monetr/monetr/issues/3877)) ([aff281c](https://github.com/monetr/monetr/commit/aff281c847e7bca3253c8b3ca38ea6b59f7e144e))
+* **docs:** Fixing sidebar styles ([b8748fb](https://github.com/monetr/monetr/commit/b8748fbff6fe1cc33f803f74c40bfda0b98b229c))
+
+
+### Miscellaneous
+
+* Fixing bad test ([a65d460](https://github.com/monetr/monetr/commit/a65d4606ac90afeccdc9fcc6b0c59c62cdd5842b))
+
+
+### Refactor
+
+* **api:** Improving rate limiting code ([1f3c96c](https://github.com/monetr/monetr/commit/1f3c96c4c06c969856e5586357ee4cd3115dfd57))
+
+
+### Documentation
+
+* Updating outdated simplefin docs ([8b9890e](https://github.com/monetr/monetr/commit/8b9890e8fff3777921e93a878c335e012db1d48d))
+
+
+### Dependencies
+
+* **api:** update golang.org/x ([#3885](https://github.com/monetr/monetr/issues/3885)) ([36da63c](https://github.com/monetr/monetr/commit/36da63c9a8f346528d01e665d5146d18f55f34f6))
+* **api:** update module github.com/brianvoe/gofakeit/v7 to v7.18.12 ([#3879](https://github.com/monetr/monetr/issues/3879)) ([7e682c8](https://github.com/monetr/monetr/commit/7e682c86f67fa7c65700022a49f3bd5e3a7309b0))
+* **renovate:** update dependency @biomejs/biome to v2.6.10 ([#3874](https://github.com/monetr/monetr/issues/3874)) ([543f23c](https://github.com/monetr/monetr/commit/543f23caaea677f10395b25cc64764873dd393cd))
+* **ui:** update dependency @rsbuild/plugin-sass to v2.1.0 ([#3865](https://github.com/monetr/monetr/issues/3865)) ([0a03a24](https://github.com/monetr/monetr/commit/0a03a245080c95d807e57b38f12382f2c32f4f6f))
+* **ui:** update dependency @tanstack/react-query to v5.108.6 ([#3875](https://github.com/monetr/monetr/issues/3875)) ([4e86602](https://github.com/monetr/monetr/commit/4e8660289f40aa7238a1e9f40cfcab1d57bd3c44))
+* **ui:** update dependency @tanstack/react-query to v5.108.7 ([#3881](https://github.com/monetr/monetr/issues/3881)) ([85c6dd4](https://github.com/monetr/monetr/commit/85c6dd439ae10543773842aa7146d0af9ca00f30))
+* **ui:** update dependency @testing-library/user-event to v14.6.14 ([#3866](https://github.com/monetr/monetr/issues/3866)) ([5315094](https://github.com/monetr/monetr/commit/531509480ecef67f7a6bb7a6b035cdb6cb8f5f40))
+* **ui:** update dependency juice to v12.2.8 ([#3864](https://github.com/monetr/monetr/issues/3864)) ([eb8d7f7](https://github.com/monetr/monetr/commit/eb8d7f74d49d35b15393898f43cdf2c4202d12af))
+* **ui:** update dependency satori to v0.64.3 ([#3860](https://github.com/monetr/monetr/issues/3860)) ([7b6cf93](https://github.com/monetr/monetr/commit/7b6cf9341d7ea8bcf471494047e6a4fbe6f1cd41))
+* **ui:** update fontsource monorepo to v5.3.1 ([#3878](https://github.com/monetr/monetr/issues/3878)) ([2fedbc5](https://github.com/monetr/monetr/commit/2fedbc51ab3535299bd8e6ee786c56965e97a890))
+* **ui:** update radix-ui-primitives monorepo ([#3882](https://github.com/monetr/monetr/issues/3882)) ([53fd235](https://github.com/monetr/monetr/commit/53fd235a9e2acdd776f343645c6ebeffde2c676f))
+* **ui:** update rspress to v2.1.6 ([#3868](https://github.com/monetr/monetr/issues/3868)) ([db3d3b2](https://github.com/monetr/monetr/commit/db3d3b23dafd229957048d2570a2ab2eb4b7f078))
+* **ui:** update sass to v1.109.0 ([#3886](https://github.com/monetr/monetr/issues/3886)) ([602ed56](https://github.com/monetr/monetr/commit/602ed569f68616eaddbc1d6e38d2662c7bbfbf3d))
+* **ui:** update sentry-javascript monorepo to v11.24.0 ([#3863](https://github.com/monetr/monetr/issues/3863)) ([0d71ed2](https://github.com/monetr/monetr/commit/0d71ed226d319a6a1eeba597cd1d7af1f396c5ad))
+
 ## [1.22.5](https://github.com/monetr/monetr/compare/v1.22.4...v1.22.5) (2026-12-14)
 
 
