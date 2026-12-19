@@ -21,7 +21,10 @@ type AWSKMSConfig struct {
 	Region    string
 	AccessKey string
 	SecretKey string
-	Endpoint  *string
+	// SessionToken is only needed when the access key and secret key are
+	// temporary credentials.
+	SessionToken string
+	Endpoint     *string
 }
 
 type AWSKMS struct {
@@ -33,7 +36,8 @@ type AWSKMS struct {
 func NewAWSKMS(ctx context.Context, config AWSKMSConfig) (KeyManagement, error) {
 	var configOptions []func(*awsconfig.LoadOptions) error
 
-	configOptions = append(configOptions,
+	configOptions = append(
+		configOptions,
 		awsconfig.WithLogger(logging.NewAWSLogger(config.Log)),
 		awsconfig.WithClientLogMode(aws.LogRetries|aws.LogDeprecatedUsage|aws.LogSigning),
 	)
@@ -44,7 +48,11 @@ func NewAWSKMS(ctx context.Context, config AWSKMSConfig) (KeyManagement, error) 
 
 	if config.AccessKey != "" {
 		configOptions = append(configOptions, awsconfig.WithCredentialsProvider(
-			credentials.NewStaticCredentialsProvider(config.AccessKey, config.SecretKey, ""),
+			credentials.NewStaticCredentialsProvider(
+				config.AccessKey,
+				config.SecretKey,
+				config.SessionToken,
+			),
 		))
 	}
 

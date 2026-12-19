@@ -20,6 +20,9 @@ type AWSKMS struct {
 	Endpoint  *string `yaml:"endpoint"`
 	Region    string  `yaml:"region"`
 	SecretKey string  `yaml:"secretKey"`
+	// SessionToken is only needed when the access key and secret key are
+	// temporary credentials.
+	SessionToken string `yaml:"sessionToken"`
 
 	KeyID string `yaml:"keyID"`
 }

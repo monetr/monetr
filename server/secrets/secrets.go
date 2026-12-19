@@ -2,10 +2,9 @@ package secrets
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 	"time"
-
-	"log/slog"
 
 	"github.com/getsentry/sentry-go"
 	"github.com/monetr/monetr/server/config"
@@ -32,12 +31,13 @@ func GetKMS(
 		kmsConfig := configuration.KeyManagement.AWS
 		log.Log(context.Background(), logging.LevelTrace, "using AWS KMS", "keyId", kmsConfig.KeyID)
 		kms, err = NewAWSKMS(ctx, AWSKMSConfig{
-			Log:       log,
-			KeyID:     kmsConfig.KeyID,
-			Region:    kmsConfig.Region,
-			AccessKey: kmsConfig.AccessKey,
-			SecretKey: kmsConfig.SecretKey,
-			Endpoint:  kmsConfig.Endpoint,
+			Log:          log,
+			KeyID:        kmsConfig.KeyID,
+			Region:       kmsConfig.Region,
+			AccessKey:    kmsConfig.AccessKey,
+			SecretKey:    kmsConfig.SecretKey,
+			SessionToken: kmsConfig.SessionToken,
+			Endpoint:     kmsConfig.Endpoint,
 		})
 	case "vault":
 		vaultConfig := configuration.KeyManagement.Vault

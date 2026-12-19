@@ -488,7 +488,10 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("Logging.Format", "MONETR_LOG_FORMAT")
 	v.MustBindEnv("KeyManagement.Provider", "MONETR_KMS_PROVIDER")
 	v.MustBindEnv("KeyManagement.AWS.AccessKey", "AWS_ACCESS_KEY_ID")
-	v.MustBindEnv("KeyManagement.AWS.SecretKey", "AWS_ACCESS_KEY")
+	// AWS_SECRET_ACCESS_KEY is the standard name. AWS_ACCESS_KEY is what this was
+	// bound to before, kept as a fallback so existing deployments keep working.
+	v.MustBindEnv("KeyManagement.AWS.SecretKey", "AWS_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY")
+	v.MustBindEnv("KeyManagement.AWS.SessionToken", "AWS_SESSION_TOKEN")
 	v.MustBindEnv("KeyManagement.OpenBao.AuthMethod", "MONETR_OPENBAO_AUTH_METHOD")
 	v.MustBindEnv("KeyManagement.OpenBao.Token", "MONETR_OPENBAO_TOKEN")
 	v.MustBindEnv("KeyManagement.OpenBao.Endpoint", "MONETR_OPENBAO_ENDPOINT")
