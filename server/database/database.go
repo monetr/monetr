@@ -3,12 +3,11 @@ package database
 import (
 	"context"
 	"database/sql"
+	"log/slog"
 	"net"
 	"runtime"
 	"strconv"
 	"time"
-
-	"log/slog"
 
 	"github.com/monetr/monetr/server/certs"
 	"github.com/monetr/monetr/server/config"
@@ -66,7 +65,9 @@ func GetDatabase(
 		// The certificates are watched for the lifetime of the process, new
 		// connections will pick up rotated certificates without swapping the TLS
 		// config.
-		certificates.Start()
+		if err := certificates.Start(); err != nil {
+			return nil, err
+		}
 
 		options = append(options, pgdriver.WithTLSConfig(certificates.ClientConfig()))
 	}
@@ -79,8 +80,11 @@ func GetDatabase(
 	sqldb.SetConnMaxIdleTime(5 * time.Minute)
 	sqldb.SetConnMaxLifetime(9 * time.Minute)
 
-	db := bun.NewDB(sqldb, pgdialect.New())
-	db.AddQueryHook(logging.NewPostgresHooks(log))
+	// If a migration adds a column while an older version of monetr is still
+	// running then bun would fail to scan any RETURNING * on that table. This way
+	// the columns we don't know about are just ignored.
+	db := bun.NewDB(sqldb, pgdialect.New(), bun.WithDiscardUnknownColumns())
+	db = db.WithQueryHook(logging.NewPostgresHooks(log))
 
 	if err := db.PingContext(context.Background()); err != nil {
 		return db, errors.Wrap(err, "failed to ping postgresql")
