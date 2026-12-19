@@ -314,6 +314,42 @@ func TestPostLunchFlowLink(t *testing.T) {
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
 		response.JSON().Path("$.problems.apiKey").String().IsEqual("must be a string")
 	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		app, e := NewTestApplication(t)
+		token := GivenIHaveToken(t, e)
+
+		var lunchFlowLinkId ID[LunchFlowLink]
+		{ // Create the Lunch Flow link
+			response := e.POST("/api/lunch_flow/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":         "US Bank",
+					"lunchFlowURL": "https://www.lunchflow.app/api/v1",
+					"apiKey":       "foobar",
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			lunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			assert.NotZero(t, lunchFlowLinkId, "must be able to extract the Lunch Flow link ID")
+		}
+
+		var link LunchFlowLink
+		err := testutils.GetPgDatabase(t).NewSelect().
+			Model(&link).
+			Where(`"lunch_flow_link"."lunch_flow_link_id" = ?`, lunchFlowLinkId).
+			Scan(t.Context())
+		assert.NoError(t, err, "must be able to read the Lunch Flow link")
+		assert.NotZero(t, link.SecretId, "should still store the api key in the secrets table")
+		assert.True(t, link.IsEncrypted(), "should store the encrypted api key on the link")
+
+		aad, err := EncryptionAAD(&link)
+		assert.NoError(t, err, "must be able to build the link AAD")
+		result, err := link.Decrypt(t.Context(), app.Encryption, aad)
+		assert.NoError(t, err, "should decrypt the api key")
+		assert.Equal(t, "foobar", result.APIKey, "decrypted api key should match the one provided")
+	})
 }
 
 func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {

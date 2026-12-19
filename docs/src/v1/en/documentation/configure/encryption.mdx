@@ -1,0 +1,168 @@
+---
+title: "Encryption Configuration"
+description: Configure how your self hosted monetr instance encrypts sensitive data at rest using a secretbox key, AWS KMS, or OpenBao.
+---
+
+import { Cards } from '@monetr/docs/components/Cards';
+import { BookOpen, Lock } from 'lucide-react';
+
+# Encryption
+
+monetr encrypts sensitive data like Plaid access tokens, Lunch Flow API keys, SimpleFIN access URLs and TOTP secrets
+before storing them in PostgreSQL. This page covers every option for configuring that encryption. If you are setting it
+up for the first time, start with the [Set Up Encryption](/documentation/guides/setup-encryption) guide instead, it
+walks through the whole process.
+
+An outline of the encryption configuration:
+
+```yaml title="config.yaml"
+encryption:
+  kind: "<secretbox|aws|openbao>" # Defaults to secretbox
+  secretbox: { ... } # Where monetr reads the secretbox key from, used when `kind: secretbox`
+  aws: { ... }       # AWS KMS configuration, only used when `kind: aws`
+  openbao: { ... }   # OpenBao Transit configuration, only used when `kind: openbao`
+```
+
+The `kind` decides how monetr unlocks its keys when it starts:
+
+- `secretbox`: monetr is given the secretbox key directly, either as a file or as a value in the config. This is the
+  default and doesn't need anything else running.
+- `aws`: monetr asks AWS KMS to unlock its keys, the secretbox key isn't needed to start.
+- `openbao`: monetr asks OpenBao's Transit engine to unlock its keys, the secretbox key isn't needed to start.
+
+A secretbox key is generated when encryption is set up no matter which kind you pick. With a KMS it is stored in the
+database encrypted, and you can recover it at any time with `monetr encryption show-secret-key`.
+
+:::warning
+Pick your `kind` before you set up encryption. When encryption is set up with `aws` or `openbao`, monetr's keys are
+protected by both the KMS and the secretbox key. So you can move from a KMS to `secretbox` later by recovering the
+secretbox key first. Going the other way, from `secretbox` to a KMS after encryption is already set up, isn't supported
+yet.
+:::
+
+:::info
+**Note**: This replaces the [Key Management](/documentation/configure/kms) configuration. For now, keep your existing
+`keyManagement` configuration as it is. Secrets that were stored before encryption was set up still use it.
+:::
+
+## Secretbox
+
+Secretbox is the default and is what the provided Docker Compose file uses. monetr reads the secretbox key on startup
+from either a file or from the config directly.
+
+```yaml title="config.yaml"
+encryption:
+  kind: secretbox
+  secretbox:
+    path: /etc/monetr/encryption/secret.key
+```
+
+| **Name** | **Type** | **Default** | **Description**                                                                                                                                                                                                                                                       |
+| ---      | ---      | ---         | ---                                                                                                                                                                                                                                                                   |
+| `path`   | String   |             | Path to a file containing the secretbox key. When monetr is started with `--init-encryption` and encryption isn't set up yet, the generated key is written to this path. The file must not exist yet in that case, monetr will never overwrite an existing key file. |
+| `secret` | String   |             | The secretbox key itself, the `monetr_sbk_...` value. Useful if your secrets are provided as environment variables, like from a Kubernetes secret.                                                                                                                  |
+
+Only one of `path` or `secret` can be set, monetr will not start if both are. One of them is required once encryption is
+set up. The secretbox key must be the one monetr generated for the database it is connected to, a key from somewhere
+else will be rejected even if it is in the right format.
+
+monetr will log a warning on startup if the key file can be read by anyone other than its owner. Key files written by
+monetr are created with `0600` permissions.
+
+## AWS KMS
+
+monetr can use [AWS KMS](https://aws.amazon.com/kms/) to protect its keys. The KMS key must be a symmetric encryption
+key, and monetr needs `kms:DescribeKey`, `kms:Encrypt` and `kms:Decrypt` permissions for it.
+
+```yaml title="config.yaml"
+encryption:
+  kind: aws
+  aws:
+    region: "us-east-1"
+    accessKey: "..."
+    secretKey: "..."
+    keyID: "alias/monetr"
+    endpoint: "..." # Only used in development, but can still be specified if you want.
+```
+
+| **Name**    | **Type** | **Default** | **Description**                                                                                                                                                                                       |
+| ---         | ---      | ---         | ---                                                                                                                                                                                                   |
+| `region`    | String   |             | The AWS region to use for the client. May be required depending on your configuration.                                                                                                                |
+| `accessKey` | String   |             | The Access Key that monetr should use to access the AWS KMS API. If this is not provided monetr uses the default AWS credential chain, like environment variables or an IAM role.                     |
+| `secretKey` | String   |             | The Secret Key that monetr should use to access the AWS KMS API.                                                                                                                                      |
+| `keyID`     | String   |             | The KMS key to use. This can be a key ID, a key ARN, or an alias. Don't change this once encryption is set up, monetr will not be able to start if the configured key isn't the one its keys were protected with. |
+| `endpoint`  | String   | `null`      | The AWS KMS API endpoint, this is intended to be used only for local development environments.                                                                                                       |
+
+If you use an alias for `keyID`, monetr resolves it to the key it points to when it starts. Pointing the alias at a
+different key later has the same effect as changing `keyID`.
+
+## OpenBao Transit
+
+[OpenBao](https://openbao.org/) is a self-hostable option for protecting monetr's keys. monetr uses OpenBao's
+[Transit](https://openbao.org/docs/secrets/transit/) secrets engine, which it expects to be mounted at `transit/`.
+
+When running inside Kubernetes, monetr can use the `kubernetes` authentication method to access OpenBao. When this is
+configured, monetr will automatically renew its OpenBao credentials a few moments before they expire. Other
+authentication methods may require a non-expiring token such as the root token.
+
+```yaml title="config.yaml"
+encryption:
+  kind: openbao
+  openbao:
+    keyID: monetr
+    authMethod: kubernetes
+    role: monetr
+    endpoint: https://your-openbao-server.local:8200
+    tlsCertificatePath: /etc/monetr/openbao/tls.crt
+    tlsKeyPath: /etc/monetr/openbao/tls.key
+    tlsCAPath: /etc/monetr/openbao/ca.crt
+    insecureSkipVerify: false
+```
+
+| **Name**             | **Type** | **Default** | **Description**                                                                                                                                                                                                                 |
+| ---                  | ---      | ---         | ---                                                                                                                                                                                                                             |
+| `keyID`              | String   |             | Name of the Transit key to use. Don't change this once encryption is set up, monetr will not be able to start if the configured key isn't the one its keys were protected with. Rotating the key's version inside OpenBao is fine. |
+| `authMethod`         | String   |             | Valid values are:<br/>- `token`: Use a hardcoded token to authenticate OpenBao.<br/>- `kubernetes`: Use the container's Kubernetes Service Account Token.<br/>- `userpass`: Provide a username and password.                      |
+| `token`              | String   |             | When using token authentication, you can provide the raw token here.                                                                                                                                                            |
+| `tokenFile`          | String   |             | When using `kubernetes` authentication, a path to the service account token. Defaults to the standard Kubernetes service account token path.                                                                                   |
+| `username`           | String   |             | If you are using `userpass` authentication, then this field and the `password` field must be specified.                                                                                                                         |
+| `password`           | String   |             | If you are using `userpass` authentication, then this field and the `username` field must be specified.                                                                                                                         |
+| `role`               | String   |             | Role in OpenBao that monetr should authenticate for, decides what permissions monetr has.                                                                                                                                       |
+| `endpoint`           | String   |             | The URL that OpenBao API requests should be made to, should be the complete URL including protocol (https), as well as port if non-standard and path if the API is on a sub-route.                                                |
+| `tlsCertificatePath` | String   |             | Path to the TLS certificate file, used if OpenBao is being hosted with a self signed certificate.                                                                                                                               |
+| `tlsKeyPath`         | String   |             | Path to the TLS key file, used if OpenBao is being hosted with a self signed certificate.                                                                                                                                       |
+| `tlsCAPath`          | String   |             | Path to the Certificate Authority file, used if OpenBao is being hosted with a self signed certificate.                                                                                                                         |
+| `insecureSkipVerify` | Boolean  | `false`     | When `true`, monetr will not verify the TLS certificate of the OpenBao server, **less secure**.                                                                                                                                 |
+| `timeout`            | Duration | `15s`       | How long monetr will wait for a request to OpenBao before giving up.                                                                                                                                                            |
+| `idleConnTimeout`    | Duration | `15s`       | How long an idle connection to OpenBao is kept open before it is closed.                                                                                                                                                        |
+
+## Environment Variables
+
+| **Variable**                         | **Config**                        |
+| ---                                  | ---                               |
+| `MONETR_ENCRYPTION_KIND`             | `encryption.kind`                 |
+| `MONETR_ENCRYPTION_SECRETBOX_PATH`   | `encryption.secretbox.path`       |
+| `MONETR_ENCRYPTION_SECRETBOX_SECRET` | `encryption.secretbox.secret`     |
+| `AWS_ACCESS_KEY_ID`                  | `encryption.aws.accessKey`        |
+| `AWS_SECRET_ACCESS_KEY`              | `encryption.aws.secretKey`        |
+| `MONETR_OPENBAO_AUTH_METHOD`         | `encryption.openbao.authMethod`   |
+| `MONETR_OPENBAO_TOKEN`               | `encryption.openbao.token`        |
+| `MONETR_OPENBAO_ENDPOINT`            | `encryption.openbao.endpoint`     |
+
+The AWS and OpenBao variables are shared with the [Key Management](/documentation/configure/kms) configuration, so if
+you already set them for that they will be used here too.
+
+## Related Topics
+
+<Cards.Card
+  icon={<BookOpen />}
+  title="Set Up Encryption"
+  description="Initialize encryption on your instance and back up the key it generates."
+  href="/documentation/guides/setup-encryption"
+/>
+<Cards.Card
+  icon={<Lock />}
+  title="Key Management"
+  description="The older key management configuration that encryption replaces."
+  href="/documentation/configure/kms"
+/>

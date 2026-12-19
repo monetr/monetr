@@ -303,6 +303,40 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 		log.InfoContext(c.getContext(ctx), "access token for link has not changed")
 	}
 
+	// Keep the encrypted copy in sync with the secrets table. This also stores
+	// an encrypted copy for links created before encryption was set up.
+	if c.Encryption != nil {
+		var encrypted Encrypted[PlaidLinkSecret]
+		aad, err := EncryptionAAD(link.PlaidLink)
+		if err != nil {
+			return c.internalError(ctx, err)
+		}
+		if err := encrypted.Encrypt(
+			c.getContext(ctx),
+			c.Encryption,
+			aad,
+			PlaidLinkSecret{
+				AccessToken: result.AccessToken,
+			},
+		); err != nil {
+			return c.internalError(ctx, err)
+		}
+		if err := repo.UpdatePlaidLinkSecret(
+			c.getContext(ctx),
+			link.PlaidLink.PlaidLinkId,
+			&encrypted,
+		); err != nil {
+			return c.wrapPgError(ctx, err, "failed to update link secret")
+		}
+	} else {
+		c.getLog(ctx).
+			WarnContext(
+				c.getContext(ctx),
+				"encryption is not enabled, this will be required in a future update",
+				"documentation", "https://monetr.app/documentation/guides/setup-encryption",
+			)
+	}
+
 	link.PlaidLink.Status = PlaidLinkStatusSetup
 	link.PlaidLink.ErrorCode = nil
 	if err = repo.UpdatePlaidLink(c.getContext(ctx), link.PlaidLink); err != nil {
@@ -464,6 +498,8 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 	}
 
 	plaidLink := PlaidLink{
+		PlaidLinkId:     NewID[PlaidLink](),
+		AccountId:       repo.AccountId(),
 		PlaidId:         result.ItemId,
 		SecretId:        secret.SecretId,
 		Products:        consts.PlaidProductStrings(),
@@ -472,6 +508,35 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		InstitutionId:   callbackRequest.InstitutionId,
 		InstitutionName: callbackRequest.InstitutionName,
 	}
+
+	// If encryption is enabled then encrypt the access token using the new method
+	// too
+	if c.Encryption != nil {
+		var encrypted Encrypted[PlaidLinkSecret]
+		aad, err := EncryptionAAD(&plaidLink)
+		if err != nil {
+			return c.internalError(ctx, err)
+		}
+		if err := encrypted.Encrypt(
+			c.getContext(ctx),
+			c.Encryption,
+			aad,
+			PlaidLinkSecret{
+				AccessToken: result.AccessToken,
+			},
+		); err != nil {
+			return c.internalError(ctx, err)
+		}
+		plaidLink.Encrypted = &encrypted
+	} else {
+		c.getLog(ctx).
+			WarnContext(
+				c.getContext(ctx),
+				"encryption is not enabled, this will be required in a future update",
+				"documentation", "https://monetr.app/documentation/guides/setup-encryption",
+			)
+	}
+
 	if err = repo.CreatePlaidLink(c.getContext(ctx), &plaidLink); err != nil {
 		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create Plaid link")
 	}

@@ -6,12 +6,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
 	"sync"
 	"testing"
-
-	"log/slog"
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/monetr/monetr/server/internal/myownsanity"
@@ -24,9 +23,7 @@ import (
 	"github.com/uptrace/bun/driver/pgdriver"
 )
 
-var (
-	_ bun.QueryHook = &queryHook{}
-)
+var _ bun.QueryHook = &queryHook{}
 
 type queryHook struct {
 	log *slog.Logger
@@ -166,9 +163,14 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 			switch option {
 			case IsolatedDatabase:
 				log.DebugContext(context.Background(), "creating isolated database for test")
-				databaseName := fmt.Sprintf("%x", sha256.Sum256([]byte(t.Name())))
+				// go test runs packages in parallel and each test binary runs in its
+				// package's directory, include that so the same test name in two
+				// packages doesn't get the same database.
+				packageDirectory, err := os.Getwd()
+				require.NoError(t, err, "must be able to get the test package directory")
+				databaseName := fmt.Sprintf("%x", sha256.Sum256([]byte(packageDirectory+"/"+t.Name())))
 
-				_, err := db.Exec(fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName))
+				_, err = db.Exec(fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName))
 				require.NoError(t, err, "must be able to drop an isolated database if it exists")
 
 				_, err = db.Exec(fmt.Sprintf(`CREATE DATABASE %q;`, databaseName))

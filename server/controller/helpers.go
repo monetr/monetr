@@ -172,13 +172,22 @@ func (*Controller) mustGetDatabase(ctx *echo.Context) bun.IDB {
 // that can interact with more security sensitive parts of the data layer. This
 // interface is not specific to a single tenant. If the interface cannot be
 // created due then this method will panic.
-func (c *Controller) mustGetSecurityRepository(ctx *echo.Context) repository.SecurityRepository {
+func (c *Controller) mustGetSecurityRepository(
+	ctx *echo.Context,
+) repository.SecurityRepository {
 	db, ok := ctx.Get(databaseContextKey).(bun.IDB)
 	if !ok {
 		panic("failed to retrieve database object from controller context")
 	}
 
-	return repository.NewSecurityRepository(db, c.Clock)
+	// c.Encryption is a pointer, only pass it when it is set so the repository
+	// gets a nil interface instead of an interface holding a nil keyring.
+	var keys DataKeyWrapper
+	if c.Encryption != nil {
+		keys = c.Encryption
+	}
+
+	return repository.NewSecurityRepository(db, c.Clock, keys)
 }
 
 func (c *Controller) getUnauthenticatedRepository(ctx *echo.Context) (repository.UnauthenticatedRepository, error) {

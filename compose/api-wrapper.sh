@@ -53,4 +53,4 @@ pkill monetr;
 pkill dlv;
 
 # Execute the command with the new environment variables.
-dlv exec --continue --api-version 2 --accept-multiclient --listen=:2345 --headless=true --api-version=2 /home/monetr/bin/monetr -- -c $PWD/compose/monetr.yaml serve --migrate=true;
+dlv exec --continue --api-version 2 --accept-multiclient --listen=:2345 --headless=true --api-version=2 /home/monetr/bin/monetr -- -c $PWD/compose/monetr.yaml serve --init-encryption --migrate=true;

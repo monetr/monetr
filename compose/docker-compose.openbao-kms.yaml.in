@@ -48,6 +48,10 @@ services:
     environment:
       # If openbao is the KMS provider then these settings will be used
       MONETR_OPENBAO_TOKEN: "@VAULT_ROOT_TOKEN@"
+      # Used for the new encryption stuff
+      MONETR_ENCRYPTION_KIND: "openbao"
+      MONETR_OPENBAO_AUTH_METHOD: "token"
+      MONETR_OPENBAO_ENDPOINT: "http://openbao:80"
     depends_on:
       openbao:
         condition: service_started
