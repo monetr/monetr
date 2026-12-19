@@ -211,8 +211,12 @@ failed to start encryption: failed to read secret key file: stat /etc/monetr/enc
 ```
 
 Then encryption has been set up for your database but monetr can't find the secretbox key. Usually this means the volume
-the key was on was removed or isn't mounted anymore. Put the key you backed up back at the configured path (or provide
-it with `MONETR_ENCRYPTION_SECRETBOX_SECRET`) and start monetr again.
+the key was on was removed or isn't mounted anymore. Put the key you backed up back at the configured path and start
+monetr again.
+
+If you would rather provide the key with `MONETR_ENCRYPTION_SECRETBOX_SECRET` than put the file back, remove the path
+setting first. The provided `docker-compose.yaml` sets `MONETR_ENCRYPTION_SECRETBOX_PATH`, and monetr will not start if
+both the path and the secret are set.
 
 If the key is there but monetr says it is the wrong key, double check that the key you provided is the one that was
 generated for this database. A key from a different monetr instance will not work.

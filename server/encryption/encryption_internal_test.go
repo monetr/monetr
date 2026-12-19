@@ -1,12 +1,120 @@
 package encryption
 
 import (
+	"context"
 	"testing"
 
+	"github.com/benbjohnson/clock"
+	"github.com/monetr/monetr/server/config"
+	"github.com/monetr/monetr/server/internal/testutils"
 	"github.com/monetr/monetr/server/models"
+	"github.com/monetr/monetr/server/repository"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/chacha20poly1305"
 )
+
+func TestUnwrapRootKey(t *testing.T) {
+	t.Run("secretbox", func(t *testing.T) {
+		clock := clock.NewMock()
+		log := testutils.GetLog(t)
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+
+		secret := GenerateSecretboxKey()
+		err := initialize(
+			t.Context(),
+			log,
+			clock,
+			config.Encryption{
+				Kind: string(models.RootKeyKindSecretBox),
+			},
+			db,
+			secret,
+			func(context.Context, string) error {
+				return nil
+			},
+		)
+		require.NoError(t, err, "must be able to set up encryption")
+
+		repo := repository.NewEncryptionRepository(log, clock, db)
+		rootKey, err := repo.GetRootKey(t.Context())
+		require.NoError(t, err, "must be able to read the root key")
+
+		wrapper, err := newSecretboxWrapper(secret)
+		require.NoError(t, err, "must be able to create the secretbox wrapper")
+
+		result, err := unwrapRootKey(t.Context(), db, wrapper, rootKey)
+		assert.NoError(t, err, "should unwrap the root key")
+		assert.Equal(t, rootKey.Fingerprint, models.RootKeyFingerprint(result), "should be the root key that was set up")
+
+		// A wrapped root key is tied to its own ID. If the row is copied to a new
+		// ID then the copy should not open.
+		copied := *rootKey
+		copied.RootKeyId = models.NewID[models.RootKey]()
+		result, err = unwrapRootKey(t.Context(), db, wrapper, &copied)
+		assert.EqualError(
+			t,
+			err,
+			"failed to unwrap root key "+string(copied.RootKeyId)+
+				": failed to unwrap key, wrong key or tampered data",
+		)
+		assert.Nil(t, result, "should not return a root key")
+	})
+
+	t.Run("aws", func(t *testing.T) {
+		clock := clock.NewMock()
+		log := testutils.GetLog(t)
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+
+		endpoint := GivenIHaveAWSKMS(t)
+		configuration := config.Encryption{
+			Kind: string(models.RootKeyKindAWS),
+			AWS: config.AWSKMS{
+				Region:    "us-east-1",
+				AccessKey: "AKIAMONETR",
+				SecretKey: "secret",
+				KeyID:     "alias/monetr",
+				Endpoint:  &endpoint,
+			},
+		}
+		err := initialize(
+			t.Context(),
+			log,
+			clock,
+			configuration,
+			db,
+			GenerateSecretboxKey(),
+			func(context.Context, string) error {
+				return nil
+			},
+		)
+		require.NoError(t, err, "must be able to set up encryption")
+
+		repo := repository.NewEncryptionRepository(log, clock, db)
+		rootKey, err := repo.GetRootKey(t.Context())
+		require.NoError(t, err, "must be able to read the root key")
+
+		wrapper, err := newAWSWrapper(t.Context(), log, configuration.AWS)
+		require.NoError(t, err, "must be able to create the aws wrapper")
+
+		result, err := unwrapRootKey(t.Context(), db, wrapper, rootKey)
+		assert.NoError(t, err, "should unwrap the root key using the KMS alone")
+		assert.Equal(t, rootKey.Fingerprint, models.RootKeyFingerprint(result), "should be the root key that was set up")
+
+		// Same as above, but this time it is the KMS that should refuse it.
+		copied := *rootKey
+		copied.RootKeyId = models.NewID[models.RootKey]()
+		result, err = unwrapRootKey(t.Context(), db, wrapper, &copied)
+		assert.EqualError(
+			t,
+			err,
+			"failed to unwrap root key "+string(copied.RootKeyId)+
+				": KMS failed to unwrap root key: operation error KMS: Decrypt, "+
+				"https response error StatusCode: 400, RequestID: , InvalidCiphertextException: ",
+		)
+		assert.Nil(t, result, "should not return a root key")
+	})
+}
 
 func TestUnseal(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
