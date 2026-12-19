@@ -88,8 +88,9 @@ encryption:
 | **Name**    | **Type** | **Default** | **Description**                                                                                                                                                                                       |
 | ---         | ---      | ---         | ---                                                                                                                                                                                                   |
 | `region`    | String   |             | The AWS region to use for the client. May be required depending on your configuration.                                                                                                                |
-| `accessKey` | String   |             | The Access Key that monetr should use to access the AWS KMS API. If this is not provided monetr uses the default AWS credential chain, like environment variables or an IAM role.                     |
+| `accessKey` | String   |             | The Access Key that monetr should use to access the AWS KMS API. If this is not provided monetr uses the default AWS credential chain, like an IAM role.                                              |
 | `secretKey` | String   |             | The Secret Key that monetr should use to access the AWS KMS API.                                                                                                                                      |
+| `sessionToken` | String   |             | The session token that goes with the access key and secret key. Only needed when they are temporary credentials.                                                                                      |
 | `keyID`     | String   |             | The KMS key to use. This can be a key ID, a key ARN, or an alias. Don't change this once encryption is set up, monetr will not be able to start if the configured key isn't the one its keys were protected with. |
 | `endpoint`  | String   | `null`      | The AWS KMS API endpoint, this is intended to be used only for local development environments.                                                                                                       |
 
@@ -145,6 +146,7 @@ encryption:
 | `MONETR_ENCRYPTION_SECRETBOX_SECRET` | `encryption.secretbox.secret`     |
 | `AWS_ACCESS_KEY_ID`                  | `encryption.aws.accessKey`        |
 | `AWS_SECRET_ACCESS_KEY`              | `encryption.aws.secretKey`        |
+| `AWS_SESSION_TOKEN`                  | `encryption.aws.sessionToken`     |
 | `MONETR_OPENBAO_AUTH_METHOD`         | `encryption.openbao.authMethod`   |
 | `MONETR_OPENBAO_TOKEN`               | `encryption.openbao.token`        |
 | `MONETR_OPENBAO_ENDPOINT`            | `encryption.openbao.endpoint`     |

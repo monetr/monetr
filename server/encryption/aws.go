@@ -41,7 +41,11 @@ func newAWSWrapper(
 
 	if config.AccessKey != "" {
 		configOptions = append(configOptions, awsconfig.WithCredentialsProvider(
-			credentials.NewStaticCredentialsProvider(config.AccessKey, config.SecretKey, ""),
+			credentials.NewStaticCredentialsProvider(
+				config.AccessKey,
+				config.SecretKey,
+				config.SessionToken,
+			),
 		))
 	}
 
