@@ -14,6 +14,12 @@ import (
 	"github.com/pkg/errors"
 )
 
+type LateSpending struct {
+	SpendingId        ID[Spending] `json:"spendingId"`
+	DueDate           time.Time    `json:"dueDate"`
+	TransactionAmount int64        `json:"transactionAmount"`
+}
+
 type SpendingEvent struct {
 	Date               time.Time      `json:"date"`
 	TransactionAmount  int64          `json:"transactionAmount"`
@@ -28,6 +34,7 @@ var (
 )
 
 type SpendingInstructions interface {
+	GetLateSpending(start time.Time, timezone *time.Location) *LateSpending
 	GetNextNSpendingEventsAfter(ctx context.Context, n int, input time.Time, timezone *time.Location) ([]SpendingEvent, error)
 	GetSpendingEventsBetween(ctx context.Context, start, end time.Time, timezone *time.Location) ([]SpendingEvent, error)
 	GetNextInflowEventAfter(ctx context.Context, input time.Time, timezone *time.Location) (*SpendingEvent, error)
@@ -52,6 +59,19 @@ func NewSpendingInstructions(log *slog.Logger, spending Spending, fundingInstruc
 	}
 
 	return instructions
+}
+
+func (s *spendingInstructionBase) GetLateSpending(start time.Time, timezone *time.Location) *LateSpending {
+	if !s.spending.GetIsLate(timezone, start) {
+		return nil
+	}
+
+	rule := s.spending.RuleSet.InTimezone(timezone)
+	return &LateSpending{
+		SpendingId:        s.spending.SpendingId,
+		DueDate:           rule.Before(start, false),
+		TransactionAmount: s.spending.TargetAmount,
+	}
 }
 
 func (s *spendingInstructionBase) GetSpendingEventsBetween(

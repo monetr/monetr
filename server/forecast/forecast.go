@@ -24,11 +24,12 @@ type Event struct {
 }
 
 type Forecast struct {
-	StartingTime    time.Time `json:"startingTime"`
-	EndingTime      time.Time `json:"endingTime"`
-	StartingBalance int64     `json:"startingBalance"`
-	EndingBalance   int64     `json:"endingBalance"`
-	Events          []Event   `json:"events"`
+	StartingTime    time.Time      `json:"startingTime"`
+	EndingTime      time.Time      `json:"endingTime"`
+	StartingBalance int64          `json:"startingBalance"`
+	EndingBalance   int64          `json:"endingBalance"`
+	Events          []Event        `json:"events"`
+	LateSpending    []LateSpending `json:"lateSpending"`
 }
 
 type Forecaster interface {
@@ -121,6 +122,7 @@ func (f *forecasterBase) GetForecast(
 		StartingBalance: f.currentBalance,
 		EndingBalance:   0,
 		Events:          make([]Event, 0),
+		LateSpending:    make([]LateSpending, 0),
 	}
 
 	// Gather all of our spending events
@@ -132,7 +134,20 @@ func (f *forecasterBase) GetForecast(
 			return forecast, err
 		}
 		events = append(events, result...)
+
+		// The starting allocation already reserves this amount. Keep it out of the timeline.
+		if late := spending.GetLateSpending(start, timezone); late != nil {
+			late.DueDate = late.DueDate.UTC()
+			forecast.LateSpending = append(forecast.LateSpending, *late)
+		}
 	}
+	sort.Slice(forecast.LateSpending, func(i, j int) bool {
+		a, b := forecast.LateSpending[i], forecast.LateSpending[j]
+		if a.DueDate.Equal(b.DueDate) {
+			return a.SpendingId < b.SpendingId
+		}
+		return a.DueDate.Before(b.DueDate)
+	})
 
 	groups := myownsanity.GroupBy(
 		events,

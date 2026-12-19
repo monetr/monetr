@@ -3,7 +3,6 @@ package forecast
 import (
 	"context"
 	"encoding/json"
-	"strings"
 	"testing"
 	"time"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/util"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestForecasterBase_GetForecast(t *testing.T) {
@@ -173,6 +173,7 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 		result, err := forecaster.GetForecast(ctx, now, end, timezone)
 		assert.NoError(t, err, "should not return an error")
 		expected := Forecast{
+			LateSpending:    []LateSpending{},
 			StartingTime:    now,
 			EndingTime:      end,
 			StartingBalance: 0,
@@ -296,12 +297,16 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 		result, err := forecaster.GetForecast(ctx, now, end, timezone)
 		assert.NoError(t, err, "should not return an error")
 		assert.NotNil(t, result, "just make sure something is returned, this is to make sure we dont timeout")
-		pretty, err := json.MarshalIndent(result, "", "  ")
-		assert.NoError(t, err, "must be able to convert the forecast into a pretty json")
-		resultingJson := strings.TrimSpace(string(pretty))
-		expectedJson := strings.TrimSpace(string(testutils.Must(t, forecastingFixtureData.ReadFile, "fixtures/elliots-result-20230705.json")))
-		// fmt.Println(string(resultingJson))
-		assert.Equal(t, expectedJson, resultingJson, "the result should match the saved fixture")
+		fixture := testutils.Must(t, forecastingFixtureData.ReadFile, "fixtures/elliots-result-20230705.json")
+		var expected map[string]json.RawMessage
+		testutils.MustUnmarshalJSON(t, fixture, &expected)
+		// The saved fixture predates lateSpending and has no payment history.
+		expected["lateSpending"] = json.RawMessage(`[]`)
+		expectedJSON, err := json.Marshal(expected)
+		require.NoError(t, err)
+		actualJSON, err := json.Marshal(result)
+		require.NoError(t, err)
+		assert.JSONEq(t, string(expectedJSON), string(actualJSON))
 	})
 
 	t.Run("with a completed goal", func(t *testing.T) {
@@ -342,6 +347,7 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 		result, err := forecaster.GetForecast(ctx, now, end, timezone)
 		assert.NoError(t, err, "should not return an error")
 		expected := Forecast{
+			LateSpending:    []LateSpending{},
 			StartingTime:    now,
 			EndingTime:      end,
 			StartingBalance: 0,
@@ -382,5 +388,104 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 			},
 		}
 		assert.Equal(t, expected, result, "forecast should not have any contributions to the goal")
+	})
+}
+
+func TestForecasterBase_LateSpending(t *testing.T) {
+	timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
+	date := func(month time.Month, day int) time.Time {
+		return time.Date(2022, month, day, 0, 0, 0, 0, timezone)
+	}
+	start := date(time.October, 6).UTC()
+	funding := []models.FundingSchedule{{
+		RuleSet:        testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1"),
+		NextRecurrence: date(time.October, 15),
+	}}
+	september := date(time.September, 1)
+	rent := models.Spending{
+		SpendingId:     "spnd_2",
+		SpendingType:   models.SpendingTypeExpense,
+		TargetAmount:   100000,
+		CurrentAmount:  100000,
+		NextRecurrence: date(time.October, 1),
+		LastSpentFrom:  &september,
+		RuleSet:        testutils.NewRuleSet(t, 2022, 1, 1, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1"),
+	}
+	forecast := func(t *testing.T, end time.Time, items ...models.Spending) Forecast {
+		t.Helper()
+		f := NewForecaster(testutils.GetLog(t), items, funding)
+		result, err := f.GetForecast(t.Context(), start, end.UTC(), timezone)
+		require.NoError(t, err)
+		return result
+	}
+
+	t.Run("late rent is reserved once and stays out of the timeline", func(t *testing.T) {
+		result := forecast(t, date(time.November, 2), rent)
+		assert.Equal(t, []LateSpending{{
+			SpendingId:        rent.SpendingId,
+			DueDate:           date(time.October, 1).UTC(),
+			TransactionAmount: rent.TargetAmount,
+		}}, result.LateSpending)
+		assert.EqualValues(t, 100000, result.StartingBalance)
+		require.Len(t, result.Events, 3)
+		for i, day := range []int{15, 31} {
+			event := result.Events[i]
+			assert.Equal(t, date(time.October, day).UTC(), event.Date)
+			assert.EqualValues(t, 50000, event.Contribution)
+			assert.EqualValues(t, 0, event.Transaction)
+			require.Len(t, event.Spending, 1)
+			assert.EqualValues(t, (i+1)*50000, event.Spending[0].RollingAllocation)
+			assert.EqualValues(t, 100000+(i+1)*50000, event.Balance)
+		}
+		november := result.Events[2]
+		assert.Equal(t, date(time.November, 1).UTC(), november.Date)
+		assert.EqualValues(t, 100000, november.Transaction)
+		require.Len(t, november.Spending, 1)
+		assert.Zero(t, november.Spending[0].RollingAllocation)
+		assert.EqualValues(t, 100000, result.EndingBalance)
+	})
+
+	t.Run("only active expenses with an unpaid occurrence qualify", func(t *testing.T) {
+		paid, early, paused, goal, unknown := rent, rent, rent, rent, rent
+		october := date(time.October, 1)
+		septemberEnd := date(time.September, 30)
+		paid.LastSpentFrom = &october
+		early.LastSpentFrom = &septemberEnd
+		paused.IsPaused = true
+		goal.SpendingType = models.SpendingTypeGoal
+		goal.RuleSet = nil
+		unknown.LastSpentFrom = nil
+		for name, item := range map[string]models.Spending{
+			"paid":       paid,
+			"paid early": early,
+			"paused":     paused,
+			"goal":       goal,
+			"no history": unknown,
+		} {
+			t.Run(name, func(t *testing.T) {
+				result := forecast(t, date(time.October, 7), item)
+				assert.Equal(t, []LateSpending{}, result.LateSpending)
+			})
+		}
+	})
+
+	t.Run("short forecast lists overdue expenses in UTC by date then ID", func(t *testing.T) {
+		later, sameDay := rent, rent
+		later.SpendingId = "spnd_1"
+		later.NextRecurrence = date(time.October, 3)
+		later.RuleSet = testutils.NewRuleSet(t, 2022, 1, 3, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=3")
+		sameDay.SpendingId = "spnd_3"
+		sameDay.TargetAmount = 5000
+		result := forecast(t, date(time.October, 7), later, sameDay, rent)
+		assert.Empty(t, result.Events)
+		data, err := json.Marshal(result)
+		require.NoError(t, err)
+		var fields map[string]json.RawMessage
+		testutils.MustUnmarshalJSON(t, data, &fields)
+		assert.JSONEq(t, `[
+			{"spendingId":"spnd_2","dueDate":"2022-10-01T05:00:00Z","transactionAmount":100000},
+			{"spendingId":"spnd_3","dueDate":"2022-10-01T05:00:00Z","transactionAmount":5000},
+			{"spendingId":"spnd_1","dueDate":"2022-10-03T05:00:00Z","transactionAmount":100000}
+		]`, string(fields["lateSpending"]))
 	})
 }
