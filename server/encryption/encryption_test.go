@@ -312,6 +312,65 @@ func TestStart(t *testing.T) {
 		assert.Nil(t, keyring, "should not return a keyring")
 	})
 
+	t.Run("wrong root key fingerprint", func(t *testing.T) {
+		clock := clock.NewMock()
+		log := testutils.GetLog(t)
+		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+
+		var secret string
+		err := encryption.Initialize(
+			t.Context(),
+			log,
+			clock,
+			config.Encryption{
+				Kind: string(models.RootKeyKindSecretBox),
+			},
+			db,
+			func(_ context.Context, delivered string) error {
+				secret = delivered
+				return nil
+			},
+		)
+		assert.NoError(t, err, "must be able to initialize encryption")
+
+		repo := repository.NewEncryptionRepository(log, clock, db)
+		rootKey, err := repo.GetRootKey(t.Context())
+		require.NoError(t, err, "must be able to read the root key")
+		secretboxKey, err := repo.GetSecretboxKey(t.Context())
+		require.NoError(t, err, "must be able to read the secretbox key")
+
+		_, err = db.NewUpdate().
+			Model(rootKey).
+			Set(`"fingerprint" = ?`, "not the fingerprint").
+			WherePK().
+			Exec(t.Context())
+		assert.NoError(t, err, "must be able to change the stored fingerprint")
+
+		keyring, err := encryption.Start(
+			t.Context(),
+			log,
+			clock,
+			config.Configuration{
+				Encryption: config.Encryption{
+					Kind: string(models.RootKeyKindSecretBox),
+					Secretbox: config.Secretbox{
+						Secret: &secret,
+					},
+				},
+			},
+			db,
+			encryption.Bootstrap{},
+		)
+		assert.EqualError(
+			t,
+			err,
+			"failed to decrypt the current secretbox key "+string(secretboxKey.SecretboxKeyId)+
+				" with the configured secretbox key: failed to unwrap data key: root key "+
+				string(rootKey.RootKeyId)+" does not match its fingerprint",
+		)
+		assert.Nil(t, keyring, "should not return a keyring")
+	})
+
 	t.Run("key file with newline", func(t *testing.T) {
 		// Most editors and echo add a trailing newline, the key should still load.
 		clock := clock.NewMock()

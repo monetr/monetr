@@ -321,7 +321,13 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 		); err != nil {
 			return c.internalError(ctx, err)
 		}
-		link.PlaidLink.Encrypted = &encrypted
+		if err := repo.UpdatePlaidLinkSecret(
+			c.getContext(ctx),
+			link.PlaidLink.PlaidLinkId,
+			&encrypted,
+		); err != nil {
+			return c.wrapPgError(ctx, err, "failed to update link secret")
+		}
 	} else {
 		c.getLog(ctx).
 			WarnContext(
