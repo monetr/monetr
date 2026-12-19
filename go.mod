@@ -1,6 +1,6 @@
 module github.com/monetr/monetr
 
-go 1.27.4
+go 1.27.5
 
 require (
 	aidanwoods.dev/go-paseto v1.6.0
