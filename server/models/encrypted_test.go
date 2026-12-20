@@ -9,6 +9,8 @@ import (
 )
 
 func TestEncrypted_Encrypt(t *testing.T) {
+	t.Parallel()
+
 	keys := NewTestDataKeyWrapper(t)
 	link := LunchFlowLink{
 		LunchFlowLinkId: NewID[LunchFlowLink](),
@@ -39,7 +41,11 @@ func TestEncrypted_Encrypt(t *testing.T) {
 }
 
 func TestEncrypted_Decrypt(t *testing.T) {
+	t.Parallel()
+
 	t.Run("not encrypted", func(t *testing.T) {
+		t.Parallel()
+
 		keys := NewTestDataKeyWrapper(t)
 		var encrypted *Encrypted[LunchFlowLinkSecret]
 
@@ -49,6 +55,8 @@ func TestEncrypted_Decrypt(t *testing.T) {
 	})
 
 	t.Run("wrong aad", func(t *testing.T) {
+		t.Parallel()
+
 		// The AAD binds an encrypted value to its row, so a value copied onto
 		// another row must not decrypt there.
 		keys := NewTestDataKeyWrapper(t)
@@ -82,6 +90,8 @@ func TestEncrypted_Decrypt(t *testing.T) {
 	})
 
 	t.Run("tampered", func(t *testing.T) {
+		t.Parallel()
+
 		keys := NewTestDataKeyWrapper(t)
 		var encrypted Encrypted[LunchFlowLinkSecret]
 		err := encrypted.Encrypt(
@@ -106,6 +116,8 @@ func TestEncrypted_Decrypt(t *testing.T) {
 	})
 
 	t.Run("truncated", func(t *testing.T) {
+		t.Parallel()
+
 		keys := NewTestDataKeyWrapper(t)
 		var encrypted Encrypted[LunchFlowLinkSecret]
 		err := encrypted.Encrypt(
@@ -128,6 +140,8 @@ func TestEncrypted_Decrypt(t *testing.T) {
 	})
 
 	t.Run("unsupported format", func(t *testing.T) {
+		t.Parallel()
+
 		keys := NewTestDataKeyWrapper(t)
 		var encrypted Encrypted[LunchFlowLinkSecret]
 		err := encrypted.Encrypt(
@@ -151,6 +165,8 @@ func TestEncrypted_Decrypt(t *testing.T) {
 	})
 
 	t.Run("invalid base32", func(t *testing.T) {
+		t.Parallel()
+
 		keys := NewTestDataKeyWrapper(t)
 		encrypted := Encrypted[LunchFlowLinkSecret]{
 			KeyEncryptionKeyId: keys.KeyEncryptionKeyId,
@@ -164,7 +180,11 @@ func TestEncrypted_Decrypt(t *testing.T) {
 }
 
 func TestEncryptionAAD(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		link := LunchFlowLink{
 			LunchFlowLinkId: NewID[LunchFlowLink](),
 			AccountId:       NewID[Account](),
@@ -178,6 +198,8 @@ func TestEncryptionAAD(t *testing.T) {
 	})
 
 	t.Run("missing primary key", func(t *testing.T) {
+		t.Parallel()
+
 		link := LunchFlowLink{
 			LunchFlowLinkId: NewID[LunchFlowLink](),
 		}

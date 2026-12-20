@@ -619,6 +619,8 @@ func TestSetupTOTP(t *testing.T) {
 	t.Run("without encryption", func(t *testing.T) {
 		// Installs that haven't set up encryption yet must still be able to set up
 		// TOTP, with the secret only in the plaintext column.
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, currentPassword)
@@ -648,6 +650,8 @@ func TestSetupTOTP(t *testing.T) {
 	})
 
 	t.Run("with encryption", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithEncryption(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, currentPassword)

@@ -22,7 +22,11 @@ import (
 )
 
 func TestInitialize(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -64,6 +68,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("already initialized", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -88,6 +94,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("deliver fails", func(t *testing.T) {
+		t.Parallel()
+
 		// Delivery runs inside the setup transaction, if the secret can't be
 		// given to the user then none of the keys can be committed.
 		clock := clock.NewMock()
@@ -129,6 +137,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("concurrent", func(t *testing.T) {
+		t.Parallel()
+
 		// Multiple servers can start with --init-encryption at the same time, the
 		// setup lock makes sure only one of them actually sets up encryption.
 		clock := clock.NewMock()
@@ -173,6 +183,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("secret and path both set", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -203,7 +215,11 @@ func TestInitialize(t *testing.T) {
 }
 
 func TestStart(t *testing.T) {
+	t.Parallel()
+
 	t.Run("not initialized", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -225,6 +241,8 @@ func TestStart(t *testing.T) {
 	})
 
 	t.Run("initialize with path", func(t *testing.T) {
+		t.Parallel()
+
 		// This is what serve --init-encryption does with secretbox, the secret is
 		// written to the configured path and then loaded back from it.
 		clock := clock.NewMock()
@@ -274,6 +292,8 @@ func TestStart(t *testing.T) {
 	})
 
 	t.Run("wrong secret", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -313,6 +333,8 @@ func TestStart(t *testing.T) {
 	})
 
 	t.Run("wrong root key fingerprint", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -372,6 +394,8 @@ func TestStart(t *testing.T) {
 	})
 
 	t.Run("key file with newline", func(t *testing.T) {
+		t.Parallel()
+
 		// Most editors and echo add a trailing newline, the key should still load.
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
@@ -417,7 +441,11 @@ func TestStart(t *testing.T) {
 }
 
 func TestReset(t *testing.T) {
+	t.Parallel()
+
 	t.Run("nothing encrypted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -452,6 +480,8 @@ func TestReset(t *testing.T) {
 	})
 
 	t.Run("something encrypted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -476,6 +506,8 @@ func TestReset(t *testing.T) {
 	})
 
 	t.Run("not initialized", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -486,7 +518,11 @@ func TestReset(t *testing.T) {
 }
 
 func TestParseSecretboxKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		key := encryption.GenerateSecretboxKey()
 
 		result, err := encryption.ParseSecretboxKey(key.Encode())
@@ -495,12 +531,16 @@ func TestParseSecretboxKey(t *testing.T) {
 	})
 
 	t.Run("bad prefix", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := encryption.ParseSecretboxKey("abcdefg")
 		assert.EqualError(t, err, "secret key must start with monetr_sbk_")
 		assert.Zero(t, result, "should not return a key")
 	})
 
 	t.Run("wrong length", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := encryption.ParseSecretboxKey("monetr_sbk_aaaa")
 		assert.EqualError(t, err, "secret key must be 32 bytes, got 2")
 		assert.Zero(t, result, "should not return a key")
@@ -508,6 +548,8 @@ func TestParseSecretboxKey(t *testing.T) {
 }
 
 func TestSecretboxKey_String(t *testing.T) {
+	t.Parallel()
+
 	// A secretbox key passed to a logger or fmt by mistake must not print the
 	// key itself.
 	key := encryption.GenerateSecretboxKey()
@@ -516,7 +558,11 @@ func TestSecretboxKey_String(t *testing.T) {
 }
 
 func TestWriteSecretboxKeyFile(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		path := filepath.Join(t.TempDir(), "encryption", "secret.key")
 		secret := encryption.GenerateSecretboxKey().Encode()
 
@@ -533,6 +579,8 @@ func TestWriteSecretboxKeyFile(t *testing.T) {
 	})
 
 	t.Run("already exists", func(t *testing.T) {
+		t.Parallel()
+
 		path := filepath.Join(t.TempDir(), "secret.key")
 		original := encryption.GenerateSecretboxKey().Encode()
 		require.NoError(t, encryption.WriteSecretboxKeyFile(path, original), "must be able to write the first secret")

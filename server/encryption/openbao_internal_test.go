@@ -11,7 +11,11 @@ import (
 )
 
 func TestOpenBaoWrapper_Unwrap(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		wrapper, err := newOpenBaoWrapper(
 			t.Context(),
@@ -39,6 +43,8 @@ func TestOpenBaoWrapper_Unwrap(t *testing.T) {
 	})
 
 	t.Run("wrong aad", func(t *testing.T) {
+		t.Parallel()
+
 		// The AAD is the root key row the wrapper belongs to, a wrapper moved onto
 		// another root key should not open.
 		log := testutils.GetLog(t)
