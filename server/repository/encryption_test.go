@@ -63,7 +63,11 @@ func givenIHaveASecretboxKey(
 }
 
 func TestEncryptionRepository_CreateRootKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("stores the root key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -81,6 +85,8 @@ func TestEncryptionRepository_CreateRootKey(t *testing.T) {
 	})
 
 	t.Run("duplicate fingerprint", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -98,7 +104,11 @@ func TestEncryptionRepository_CreateRootKey(t *testing.T) {
 }
 
 func TestEncryptionRepository_CreateKeyEncryptionKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("stores the key encryption key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -117,6 +127,8 @@ func TestEncryptionRepository_CreateKeyEncryptionKey(t *testing.T) {
 	})
 
 	t.Run("root key does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -133,7 +145,11 @@ func TestEncryptionRepository_CreateKeyEncryptionKey(t *testing.T) {
 }
 
 func TestEncryptionRepository_CreateSecretboxKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("stores the secretbox key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -154,6 +170,8 @@ func TestEncryptionRepository_CreateSecretboxKey(t *testing.T) {
 	})
 
 	t.Run("key encryption key does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -172,6 +190,8 @@ func TestEncryptionRepository_CreateSecretboxKey(t *testing.T) {
 	})
 
 	t.Run("not encrypted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -187,7 +207,11 @@ func TestEncryptionRepository_CreateSecretboxKey(t *testing.T) {
 }
 
 func TestEncryptionRepository_GetRootKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns the highest root key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -202,6 +226,8 @@ func TestEncryptionRepository_GetRootKey(t *testing.T) {
 	})
 
 	t.Run("no root keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -214,7 +240,11 @@ func TestEncryptionRepository_GetRootKey(t *testing.T) {
 }
 
 func TestEncryptionRepository_GetRootKeyById(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns the requested root key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -232,6 +262,8 @@ func TestEncryptionRepository_GetRootKeyById(t *testing.T) {
 	})
 
 	t.Run("does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -246,7 +278,11 @@ func TestEncryptionRepository_GetRootKeyById(t *testing.T) {
 }
 
 func TestEncryptionRepository_GetKeyEncryptionKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns the highest key encryption key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -262,6 +298,8 @@ func TestEncryptionRepository_GetKeyEncryptionKey(t *testing.T) {
 	})
 
 	t.Run("no key encryption keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -274,7 +312,11 @@ func TestEncryptionRepository_GetKeyEncryptionKey(t *testing.T) {
 }
 
 func TestEncryptionRepository_GetKeyEncryptionKeyById(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns the requested key encryption key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -293,6 +335,8 @@ func TestEncryptionRepository_GetKeyEncryptionKeyById(t *testing.T) {
 	})
 
 	t.Run("does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -308,7 +352,11 @@ func TestEncryptionRepository_GetKeyEncryptionKeyById(t *testing.T) {
 }
 
 func TestEncryptionRepository_GetSecretboxKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns the highest secretbox key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -325,6 +373,8 @@ func TestEncryptionRepository_GetSecretboxKey(t *testing.T) {
 	})
 
 	t.Run("no secretbox keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)

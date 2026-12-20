@@ -14,7 +14,11 @@ import (
 )
 
 func TestInitialize(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		// Keys set up with the test key have to open the same way as keys set up
 		// by encryption.Initialize, otherwise tests stop exercising the real
 		// encryption path.
@@ -70,6 +74,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("twice", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -86,6 +92,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("after encryption initialize", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -109,6 +117,8 @@ func TestInitialize(t *testing.T) {
 	})
 
 	t.Run("before encryption initialize", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)

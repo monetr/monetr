@@ -13,7 +13,11 @@ import (
 )
 
 func TestKeyring_UnwrapDataKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("key encryption key copied", func(t *testing.T) {
+		t.Parallel()
+
 		// A wrapped KEK is tied to its own ID. If the row is copied to a new ID
 		// then the copy should not open, and neither should anything that is
 		// pointed at it.

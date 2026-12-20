@@ -16,6 +16,8 @@ import (
 
 func TestUnwrapRootKey(t *testing.T) {
 	t.Run("secretbox", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
@@ -117,7 +119,11 @@ func TestUnwrapRootKey(t *testing.T) {
 }
 
 func TestUnseal(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		key := []byte("0123456789abcdef0123456789abcdef")
 		aad := []byte("aad://root_keys?root_key_id=rtk_original")
 		expected := []byte("fedcba9876543210fedcba9876543210")
@@ -131,6 +137,8 @@ func TestUnseal(t *testing.T) {
 	})
 
 	t.Run("wrong key", func(t *testing.T) {
+		t.Parallel()
+
 		key := []byte("0123456789abcdef0123456789abcdef")
 		aad := []byte("aad://root_keys?root_key_id=rtk_original")
 
@@ -143,6 +151,8 @@ func TestUnseal(t *testing.T) {
 	})
 
 	t.Run("wrong aad", func(t *testing.T) {
+		t.Parallel()
+
 		// The AAD is the row the key belongs to, a sealed key moved onto another
 		// row should not open even with the right key.
 		key := []byte("0123456789abcdef0123456789abcdef")
@@ -164,6 +174,8 @@ func TestUnseal(t *testing.T) {
 	})
 
 	t.Run("tampered", func(t *testing.T) {
+		t.Parallel()
+
 		key := []byte("0123456789abcdef0123456789abcdef")
 		aad := []byte("aad://root_keys?root_key_id=rtk_original")
 
@@ -180,6 +192,8 @@ func TestUnseal(t *testing.T) {
 	})
 
 	t.Run("truncated", func(t *testing.T) {
+		t.Parallel()
+
 		key := []byte("0123456789abcdef0123456789abcdef")
 		aad := []byte("aad://root_keys?root_key_id=rtk_original")
 
@@ -198,7 +212,11 @@ func TestUnseal(t *testing.T) {
 }
 
 func TestUnsealDataKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		kek := []byte("0123456789abcdef0123456789abcdef")
 		kekId := models.ID[models.KeyEncryptionKey]("kek_original")
 		expected := []byte("fedcba9876543210fedcba9876543210")
@@ -212,6 +230,8 @@ func TestUnsealDataKey(t *testing.T) {
 	})
 
 	t.Run("wrong key", func(t *testing.T) {
+		t.Parallel()
+
 		kekId := models.ID[models.KeyEncryptionKey]("kek_original")
 
 		wrapped, err := sealDataKey(
@@ -231,6 +251,8 @@ func TestUnsealDataKey(t *testing.T) {
 	})
 
 	t.Run("wrong key encryption key id", func(t *testing.T) {
+		t.Parallel()
+
 		// The KEK ID is the AAD for a wrapped data key. If the row is relabeled to
 		// point at another KEK then it should not open, even when the raw key is
 		// the same.
@@ -253,6 +275,8 @@ func TestUnsealDataKey(t *testing.T) {
 	})
 
 	t.Run("tampered", func(t *testing.T) {
+		t.Parallel()
+
 		kek := []byte("0123456789abcdef0123456789abcdef")
 		kekId := models.ID[models.KeyEncryptionKey]("kek_original")
 
@@ -266,6 +290,8 @@ func TestUnsealDataKey(t *testing.T) {
 	})
 
 	t.Run("truncated", func(t *testing.T) {
+		t.Parallel()
+
 		kek := []byte("0123456789abcdef0123456789abcdef")
 		kekId := models.ID[models.KeyEncryptionKey]("kek_original")
 
