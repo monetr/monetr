@@ -110,11 +110,17 @@ type TestApp struct {
 type TestAppInterfaces struct{}
 
 // NewTestApplicationWithConfig builds a test application on the shared
-// database with encryption set up using encryptiontest.SecretboxKey.
+// database without encryption, the same as an install that hasn't set
+// encryption up yet.
 func NewTestApplicationWithConfig(t *testing.T, configuration config.Configuration) (*TestApp, *httpexpect.Expect) {
-	db := testutils.GetPgDatabase(t)
+	return newTestApplication(t, configuration, testutils.GetPgDatabase(t), nil)
+}
+
+// NewTestApplicationWithEncryption builds a test application on the shared
+// database with encryption set up using encryptiontest.SecretboxKey.
+func NewTestApplicationWithEncryption(t *testing.T) (*TestApp, *httpexpect.Expect) {
 	keyring := fixtures.GivenIHaveEncryption(t, clock.NewMock())
-	return newTestApplication(t, configuration, db, keyring)
+	return newTestApplication(t, NewTestApplicationConfig(t), testutils.GetPgDatabase(t), keyring)
 }
 
 // NewTestApplicationWithBadDatabase builds a test application whose database

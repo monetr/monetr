@@ -48,11 +48,81 @@ func TestPostTokenCallback(t *testing.T) {
 		response.JSON().Path("$.error").String().IsEqual("could not retrieve details for any accounts")
 	})
 
-	t.Run("with encryption", func(t *testing.T) {
+	t.Run("without encryption", func(t *testing.T) {
+		// Installs that haven't set up encryption yet must still be able to link,
+		// with the access token only in the secrets table.
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
 		app, e := NewTestApplication(t)
+		token := GivenIHaveToken(t, e)
+
+		publicToken := mock_plaid.MockExchangePublicToken(t)
+		mock_plaid.MockGetAccounts(t, []*plaid.AccountBase{
+			mock_plaid.BankAccountFixture(t),
+		})
+
+		app.Queue.EXPECT().
+			WithTransaction(
+				gomock.Any(),
+			).
+			Return(app.Queue)
+		app.Queue.EXPECT().
+			EnqueueAt(
+				gomock.Any(),
+				mockqueue.EqQueue(plaid_jobs.SyncPlaid),
+				gomock.Any(),
+				gomock.Any(),
+			).
+			MaxTimes(1).
+			Return(nil)
+
+		var linkId models.ID[models.Link]
+		{ // Create the Plaid link
+			response := e.POST("/api/plaid/link/token/callback").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"publicToken":     publicToken,
+					"institutionId":   "123",
+					"institutionName": gofakeit.Company(),
+					"accountIds": []string{
+						gofakeit.UUID(),
+					},
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			linkId = models.ID[models.Link](response.JSON().Path("$.linkId").String().Raw())
+			assert.NotZero(t, linkId, "must be able to extract the link ID")
+		}
+
+		db := testutils.GetPgDatabase(t)
+		var link models.Link
+		err := db.NewSelect().
+			Model(&link).
+			Relation("PlaidLink").
+			Where(`"link"."link_id" = ?`, linkId).
+			Scan(t.Context())
+		require.NoError(t, err, "must be able to read the Plaid link")
+		require.NotNil(t, link.PlaidLink, "must have a Plaid link")
+		assert.False(t, link.PlaidLink.IsEncrypted(), "should not store an encrypted access token without encryption")
+
+		secret, err := repository.NewSecretsRepository(
+			testutils.GetLog(t),
+			app.Clock,
+			db,
+			secrets.NewPlaintextKMS(),
+			link.AccountId,
+		).Read(t.Context(), link.PlaidLink.SecretId)
+		require.NoError(t, err, "must be able to read the access token from the secrets table")
+		assert.NotEmpty(t, secret.Value, "access token should be stored in the secrets table")
+	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		app, e := NewTestApplicationWithEncryption(t)
 		token := GivenIHaveToken(t, e)
 
 		publicToken := mock_plaid.MockExchangePublicToken(t)
@@ -130,7 +200,7 @@ func TestUpdatePlaidTokenCallback(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
-		app, e := NewTestApplication(t)
+		app, e := NewTestApplicationWithEncryption(t)
 		token := GivenIHaveToken(t, e)
 
 		// Every exchange of this public token returns a new access token, so the
