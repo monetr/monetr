@@ -83,19 +83,19 @@
                           (sort-by
                            (comp str key)
                            (group-by tags-for (go-packages shard shards)))]
-                      (vec (concat ["go" "test"
-                                    "-json"
-                                    "-race"
-                                    "-count=1"
-                                    "-parallel" (str parallel)
-                                    "-cover" "-coverpkg=github.com/monetr/monetr/server/..."
-                                    (str "-coverprofile=" results-dir "/coverage" (when tags (str "-" tags)) ".txt")]
-                                   (when tags ["-tags" tags])
-                                   (when name-filter ["-run" name-filter])
-                                   packages)))
-        rstest-command (vec (concat ["pnpm" "exec" "rstest" "run" "--passWithNoTests" "--coverage.enabled"]
-                                    (when rstest-filter ["-t" rstest-filter])
-                                    (when shard ["--shard" (str shard "/" shards)])))
+                      (concat ["go" "test"
+                               "-json"
+                               "-race"
+                               "-count=1"
+                               "-parallel" (str parallel)
+                               "-cover" "-coverpkg=github.com/monetr/monetr/server/..."
+                               (str "-coverprofile=" results-dir "/coverage" (when tags (str "-" tags)) ".txt")]
+                              (when tags ["-tags" tags])
+                              (when name-filter ["-run" name-filter])
+                              packages))
+        rstest-command (concat ["pnpm" "exec" "rstest" "run" "--passWithNoTests" "--coverage.enabled"]
+                               (when rstest-filter ["-t" rstest-filter])
+                               (when shard ["--shard" (str shard "/" shards)]))
         ;; The reporter in interface/test2json.reporter.ts writes the Go events
         ;; piped into rstest's stdin out alongside its own. Having a single writer
         ;; means large events from either side can never get split and interleaved
