@@ -45,18 +45,40 @@ yet, see [below](#i-lost-the-key-before-anything-was-encrypted).
 ## Docker Compose
 
 If you are running monetr using the [Docker Compose](/documentation/install/docker) setup then this is pretty painless.
-The provided `docker-compose.yaml` sets encryption up for you on startup and writes the key to the same volume that
-monetr already stores its certificates in.
+The provided `docker-compose.yaml` already points the secretbox key at the same volume that monetr stores its
+certificates in. It does not set encryption up on startup yet, you need to turn that on yourself with the
+`--init-encryption` flag.
+
+This will be enabled by default in an upcoming update.
 
 <Steps>
 
 ### Update your compose file
 
-If you set up monetr from the repository, pulling the latest changes will get you the updated compose file:
+If you set up monetr from the repository, pull the latest changes to get the updated compose file:
 
 ```shell title="Retrieve changes"
 git pull --rebase
 ```
+
+Then uncomment the `--init-encryption` flag in the monetr service's `command`:
+
+```yaml title="docker-compose.yaml"
+services:
+  monetr:
+    # ...
+    command:
+      - serve
+      - --migrate
+      - --generate-certificates
+      # If encryption is not already set up then set it up now.
+      - --init-encryption # [!code highlight]
+```
+
+:::warning
+Only enable `--init-encryption` once the monetr `image` in your compose file is a version that supports encryption.
+Older versions don't recognize the flag and will fail to start.
+:::
 
 If you are maintaining your own compose file instead, add the `--init-encryption` flag and the two encryption
 environment variables to your monetr service:
@@ -97,6 +119,9 @@ should see this in the logs:
 ```text
 encryption initialized and secret has been written to disk
 ```
+
+If you don't see that message, check that the `--init-encryption` line is no longer commented out. Without it monetr
+starts normally but logs a warning that encryption is not set up.
 
 It is safe to leave `--init-encryption` in your compose file. Once encryption is set up, monetr skips this step and
 loads the key from the path.
