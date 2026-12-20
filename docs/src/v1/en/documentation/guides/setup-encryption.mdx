@@ -16,10 +16,15 @@ Up until now that was handled by the [Key Management](/documentation/configure/k
 because setting up a KMS is a lot to ask of someone who just wants to budget. monetr now has encryption built in that
 works with nothing more than a key file, and this guide walks through setting it up.
 
-:::info
-**Note**: If you don't do anything, nothing breaks today. monetr will keep working the way it always has and will log a
-warning on startup that encryption isn't set up. However, a future release will require encryption to be set up for
-monetr to start, so it is worth doing this sooner rather than later.
+:::warning
+**Key Management is deprecated.** The [Key Management](/documentation/configure/kms) configuration is being replaced by
+[Encryption](/documentation/configure/encryption). Keep your existing `keyManagement` configuration in place for now,
+secrets stored before encryption was set up still use it, but new setups should only configure encryption.
+
+**Encryption will be required.** Storing secrets in plaintext is no longer an option going forward. If you don't do
+anything, nothing breaks today: monetr keeps working the way it always has and logs a warning on startup that encryption
+isn't set up. In a near future release monetr will not start until encryption is set up, so do this sooner rather than
+later.
 :::
 
 ## How it works
