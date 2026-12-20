@@ -8,6 +8,15 @@ import { ShoppingCart, Link2 } from 'lucide-react';
 
 # Encryption (Key Management)
 
+:::warning
+**Key Management is deprecated** and is being replaced by [Encryption](/documentation/configure/encryption). Follow the
+[Set Up Encryption](/documentation/guides/setup-encryption) guide to set it up. Keep your existing `keyManagement`
+configuration in place for now, secrets stored before encryption was set up still use it.
+
+Storing secrets in plaintext is no longer an option going forward. In a near future release monetr will not start until
+encryption is set up, regardless of which provider is configured here.
+:::
+
 monetr supports encrypting secrets before they are stored in PostgreSQL. Other data may support encryption in the future
 but at the moment only Plaid credentials are encrypted.
 
@@ -29,7 +38,8 @@ management configuration.
 ## Plaintext
 
 When `plaintext` is specified as the provider, monetr will not encrypt any secrets and all items in the `secrets` table
-will be stored in plain text. This is fine for self hosted deployments or development environments.
+will be stored in plain text. This is deprecated along with the rest of Key Management, set up
+[Encryption](/documentation/guides/setup-encryption) instead.
 
 ## AWS KMS Configuration
 

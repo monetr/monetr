@@ -13,6 +13,13 @@ monetr. This provider is being deprecated in an upcoming release and it is recom
 guide will cover migrating from any provider you currently have configured to the OpenBao KMS provider.
 
 :::warning
+Key Management as a whole is deprecated and is being replaced by [Encryption](/documentation/configure/encryption),
+which will be required in a near future release. This guide only moves secrets that are already stored with Key
+Management. If you haven't yet, follow the [Set Up Encryption](/documentation/guides/setup-encryption) guide, and if you
+want monetr to use a KMS, configure it there instead.
+:::
+
+:::warning
 It is always recommended to make a backup of monetr's data before performing a migration like this. While this migration
 should be non-destructive up until the final steps, it is always possible that the dry run succeeds and the actual
 migration may fail. While monetr does try to perform the migration atomically such that there is no data loss even in
