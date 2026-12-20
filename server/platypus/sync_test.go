@@ -19,6 +19,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaidSync(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		clock := clock.New()

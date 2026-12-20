@@ -19,6 +19,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostSimpleFinLink(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()
@@ -326,6 +327,7 @@ func TestPostSimpleFinLink(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestGetSimpleFinLinks(t *testing.T) {
 	t.Run("can list simplefin links", func(t *testing.T) {
 		httpmock.Activate()
@@ -511,6 +513,7 @@ func TestGetSimpleFinLinks(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()

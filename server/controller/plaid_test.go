@@ -16,6 +16,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostTokenCallback(t *testing.T) {
 	t.Run("cant retrieve accounts", func(t *testing.T) {
 		httpmock.Activate()
@@ -44,6 +45,7 @@ func TestPostTokenCallback(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPutUpdatePlaidLink(t *testing.T) {
 	t.Run("successful with account select enabled", func(t *testing.T) {
 		httpmock.Activate()

@@ -25,6 +25,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSyncLunchFlow(t *testing.T) {
 	t.Run("lunch flow not enabled", func(t *testing.T) {
 		ctrl := gomock.NewController(t)

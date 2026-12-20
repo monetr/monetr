@@ -12,6 +12,7 @@ import (
 	"github.com/stripe/stripe-go/v81"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestStripeBase_GetProductsById(t *testing.T) {
 	t.Run("mock success", func(t *testing.T) {
 		httpmock.Activate()
@@ -60,6 +61,7 @@ func TestStripeBase_GetProductsById(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestStripeBase_GetCheckoutSession(t *testing.T) {
 	t.Run("mock success", func(t *testing.T) {
 		httpmock.Activate()

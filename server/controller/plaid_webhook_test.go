@@ -23,6 +23,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaidWebhook(t *testing.T) {
 	t.Run("not found when not enabled", func(t *testing.T) {
 		config := NewTestApplicationConfig(t)

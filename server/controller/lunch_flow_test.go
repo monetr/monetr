@@ -350,6 +350,7 @@ func TestPostLunchFlowLink(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()

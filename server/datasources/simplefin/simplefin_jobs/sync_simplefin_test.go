@@ -28,6 +28,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSyncSimpleFin(t *testing.T) {
 	t.Run("simplefin not enabled", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
@@ -1294,6 +1295,7 @@ func TestSyncSimpleFinCron(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSyncSimpleFinTransactions(t *testing.T) {
 	// 2026-10-15 03:00 UTC is still 2026-10-14 in Chicago, so the dates in these
 	// tests only line up if the account's timezone is actually used.

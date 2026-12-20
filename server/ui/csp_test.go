@@ -71,6 +71,7 @@ func TestBuildPolicies(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // resetCSPCache resets the package level cspPolicyFunc
 func TestApplyContentSecurityPolicy(t *testing.T) {
 	t.Run("sentry csp endpoint configured emits all reporting headers", func(t *testing.T) {
 		resetCSPCache()

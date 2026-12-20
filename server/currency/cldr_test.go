@@ -23,6 +23,8 @@ func TestSupplementalCurrencyParsing(t *testing.T) {
 
 // Not parallel, this adds a currency to the package level fractionalDigits map
 // which every other currency test reads.
+//
+//nolint:paralleltest // writes the package level fractionalDigits map
 func TestGetCurrencyWithoutCLDRNames(t *testing.T) {
 	t.Run("falls back to the code", func(t *testing.T) {
 		// Every real currency has a name in en, so fake one that CLDR knows

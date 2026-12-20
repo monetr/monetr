@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestClaimSetupToken(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()
@@ -171,6 +172,7 @@ func TestNewSimpleFinClient(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSimpleFinClient_GetAccounts(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()
@@ -340,6 +342,7 @@ func TestSimpleFinClient_GetAccounts(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSimpleFinClient_Redirects(t *testing.T) {
 	t.Run("redirects are blocked", func(t *testing.T) {
 		httpmock.Activate()

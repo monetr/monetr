@@ -17,6 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostBankAccount(t *testing.T) {
 	t.Run("create a bank account for a manual link", func(t *testing.T) {
 		_, e := NewTestApplication(t)
@@ -2535,6 +2536,7 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestDeleteBankAccount(t *testing.T) {
 	t.Run("delete manual account", func(t *testing.T) {
 		app, e := NewTestApplication(t)

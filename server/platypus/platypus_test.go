@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaid_CreateLinkToken(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		clock := clock.New()

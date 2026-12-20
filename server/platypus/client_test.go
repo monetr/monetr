@@ -18,6 +18,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaidClient_GetAccount(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		clock := clock.New()
@@ -72,6 +73,7 @@ func TestPlaidClient_GetAccount(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaidClient_GetAccountsRaw(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		clock := clock.New()
@@ -128,6 +130,7 @@ func TestPlaidClient_GetAccountsRaw(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaidClient_GetAllTransactions(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		clock := clock.New()
@@ -194,6 +197,7 @@ func TestPlaidClient_GetAllTransactions(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaidClient_UpdateItem(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		clock := clock.New()

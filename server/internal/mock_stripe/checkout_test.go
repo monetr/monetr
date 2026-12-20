@@ -10,6 +10,7 @@ import (
 	"github.com/stripe/stripe-go/v81"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestMockStripeGetCompletedCheckoutSession(t *testing.T) {
 	t.Run("valid id", func(t *testing.T) {
 		httpmock.Activate()

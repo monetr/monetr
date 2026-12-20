@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestNewHttpMockJsonResponder(t *testing.T) {
 	httpmock.Activate()
 	defer httpmock.DeactivateAndReset()

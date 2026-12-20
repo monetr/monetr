@@ -19,6 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestNewInMemoryWebhookVerification(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		httpmock.Activate()

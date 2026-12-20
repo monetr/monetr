@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestLunchFlowClient_GetAccounts(t *testing.T) {
 	t.Run("happy path, retrieve a few accounts", func(t *testing.T) {
 		httpmock.Activate()
@@ -95,6 +96,7 @@ func TestLunchFlowClient_GetAccounts(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestLunchFlowClient_Redirects(t *testing.T) {
 	t.Run("allows redirect under configured API URL", func(t *testing.T) {
 		httpmock.Activate()
@@ -327,6 +329,7 @@ func TestLunchFlowClient_Constructor(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestLunchFlowClient_GetBalance(t *testing.T) {
 	t.Run("happy path read balance", func(t *testing.T) {
 		httpmock.Activate()

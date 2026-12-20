@@ -19,6 +19,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostLink(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		_, e := NewTestApplication(t)
@@ -1240,6 +1241,7 @@ func TestPatchLink(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestDeleteLink(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		httpmock.Activate()
