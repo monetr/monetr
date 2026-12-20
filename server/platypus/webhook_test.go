@@ -41,6 +41,9 @@ func TestNewInMemoryWebhookVerification(t *testing.T) {
 		})
 
 		webhookVerification := NewInMemoryWebhookVerification(log, plaid, time.Second*1)
+		t.Cleanup(func() {
+			assert.NoError(t, webhookVerification.Close(), "must close webhook verification")
+		})
 
 		verify, err := webhookVerification.GetVerificationKey(t.Context(), kid)
 		assert.NoError(t, err, "must get verification")
@@ -68,6 +71,9 @@ func TestNewInMemoryWebhookVerification(t *testing.T) {
 		})
 
 		webhookVerification := NewInMemoryWebhookVerification(log, plaid, time.Second*1)
+		t.Cleanup(func() {
+			assert.NoError(t, webhookVerification.Close(), "must close webhook verification")
+		})
 
 		verify, err := webhookVerification.GetVerificationKey(t.Context(), kid)
 		assert.EqualError(t, err, "failed to retrieve webhook verification key from Plaid: plaid API call failed with [API_ERROR - INTERNAL_SERVER_ERROR]")

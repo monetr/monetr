@@ -91,12 +91,14 @@ func GetPgOptions(_ *testing.T) []pgdriver.Option {
 	port := myownsanity.CoalesceStrings(
 		os.Getenv("MONETR_PG_PORT"),
 		os.Getenv("POSTGRES_PORT"),
+		os.Getenv("PGPORT"),
 		"5432",
 	)
 
 	host := myownsanity.CoalesceStrings(
 		os.Getenv("MONETR_PG_ADDRESS"),
 		os.Getenv("POSTGRES_HOST"),
+		os.Getenv("PGHOST"),
 		"localhost",
 	)
 
