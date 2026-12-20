@@ -126,7 +126,7 @@ run = "bb scripts/sourcemaps.clj"
 
 [tasks."gen:fourier"]
 description = "Regenerate fourier_twiddles_amd64.s"
-run = "bb scripts/generate_fourier.clj"
+run = "bb scripts/fourier.clj generate"
 
 [tasks."gen:mocks"]
 description = "Regenerate the mockgen mocks"
@@ -162,7 +162,7 @@ run = "gotestsum --format testname --junitfile build/tests/junit.xml --raw-comma
 
 [tasks."test:fourier"]
 description = "Check fourier_twiddles_amd64.s still matches what gen/main.go produces"
-run = "bb scripts/check_fourier.clj"
+run = "bb scripts/fourier.clj check"
 
 [tasks."test:spelling"]
 description = "Spell check the documentation"

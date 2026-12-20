@@ -4,7 +4,8 @@
    [babashka.fs :as fs]
    [babashka.process :refer [shell]]
    [cheshire.core :as json]
-   [clojure.string :as str]))
+   [clojure.string :as str]
+   [util]))
 
 ;; Everything here is configured through environment variables so the same
 ;; settings reach the tasks that container:sign and container:verify depend on:
@@ -33,34 +34,22 @@
    ["org.opencontainers.image.licenses"    "FSL-1.1-MIT"]
    ["org.opencontainers.image.description" "monetr's budgeting application"]])
 
-(defn env [k]
-  (not-empty (System/getenv k)))
-
-(defn output-of [& args]
-  (->> args
-       (apply shell {:out :string})
-       :out
-       str/trim))
-
 (defn registries []
-  (if-let [registry (env "CONTAINER_REGISTRY")]
+  (if-let [registry (util/env "CONTAINER_REGISTRY")]
     (str/split registry #"\s*,\s*")
     ["ghcr.io/monetr/monetr"
      "docker.io/monetr/monetr"
      "quay.io/monetr/monetr"]))
 
-(defn release-version []
-  (or (env "RELEASE_VERSION") (output-of "git describe --tag --dirty")))
-
 (defn build!
   "Builds the image for every platform with buildx, and pushes it to every
   registry when push? is true."
   [push?]
-  (let [release (release-version)
-        revision (or (env "RELEASE_REVISION") (output-of "git rev-parse HEAD"))
+  (let [release (util/release-version)
+        revision (util/release-revision)
         ;; Container tags don't have the leading v.
         tags (cond-> [(str/replace release #"^v" "")]
-               (not= "false" (env "CONTAINER_TAG_LATEST")) (conj "latest"))
+               (not= "false" (util/env "CONTAINER_TAG_LATEST")) (conj "latest"))
         metadata (conj annotations ["org.opencontainers.image.version" release]
                        ["org.opencontainers.image.revision" revision])]
     (fs/create-dirs "build")
@@ -68,11 +57,10 @@
            (concat ["docker" "buildx" "build"]
                    (when push? ["--push"])
                    ["-f" "Dockerfile"
-                    "--platform"      (or (env "CONTAINER_PLATFORMS") "linux/amd64,linux/arm64")
-                    "--build-arg"     "GOFLAGS=-tags=icons,simple_icons"
+                    "--platform"      (or (util/env "CONTAINER_PLATFORMS") "linux/amd64,linux/arm64")
                     "--build-arg"     (str "RELEASE=" release)
                     "--build-arg"     (str "REVISION=" revision)
-                    "--build-arg"     (str "BUILD_HOST=" (output-of "uname -n"))
+                    "--build-arg"     (str "BUILD_HOST=" (util/output-of "uname -n"))
                     "--metadata-file" (if push? push-metadata-file build-metadata-file)]
                    (mapcat (fn [[k v]] ["--label" (str "index:" k "=" v)]) metadata)
                    (mapcat (fn [[k v]] ["--annotation" (str "index:" k "=" v)]) metadata)
@@ -86,14 +74,14 @@
   (get (json/parse-string (slurp push-metadata-file)) "containerimage.digest"))
 
 (defn tlog-upload? []
-  (not= "false" (env "SIGN_TLOG_UPLOAD")))
+  (not= "false" (util/env "SIGN_TLOG_UPLOAD")))
 
 (defn sign! []
   (let [digest (pushed-digest)]
     ;; Later steps can read the digest from this file, or in GitHub Actions as
     ;; steps.<id>.outputs.digest.
     (spit digest-file digest)
-    (when-let [output (env "GITHUB_OUTPUT")]
+    (when-let [output (util/env "GITHUB_OUTPUT")]
       (spit output (str "digest=" digest "\n") :append true))
     ;; cosign v3 turns --use-signing-config on by default, and that mode rejects
     ;; --tlog-upload=false. To keep PR builds out of the public Rekor
@@ -107,7 +95,7 @@
       (println "cosign sign" (str registry "@" digest))
       (apply shell
              (concat ["cosign" "sign" "--yes"]
-                     (when (= "true" (env "SIGN_RECURSIVE")) ["--recursive"])
+                     (when (= "true" (util/env "SIGN_RECURSIVE")) ["--recursive"])
                      (when-not (tlog-upload?) ["--signing-config" signing-config-file])
                      [(str registry "@" digest)])))))
 
@@ -117,16 +105,14 @@
       (println "cosign verify" (str registry "@" digest))
       (apply shell
              (concat ["cosign" "verify"
-                      "--certificate-identity-regexp" (or (env "SIGN_CERT_IDENTITY_REGEX") "^https://github.com/monetr/monetr/")
-                      "--certificate-oidc-issuer"     (or (env "SIGN_OIDC_ISSUER") "https://token.actions.githubusercontent.com")]
+                      "--certificate-identity-regexp" (or (util/env "SIGN_CERT_IDENTITY_REGEX") "^https://github.com/monetr/monetr/")
+                      "--certificate-oidc-issuer"     (or (util/env "SIGN_OIDC_ISSUER") "https://token.actions.githubusercontent.com")]
                      (when-not (tlog-upload?) ["--insecure-ignore-tlog"])
                      [(str registry "@" digest)])))))
 
-(try
-  (case (first *command-line-args*)
+(util/main!
+ #(case (first *command-line-args*)
     "build"  (build! false)
     "push"   (build! true)
     "sign"   (sign!)
-    "verify" (verify!))
-  (catch clojure.lang.ExceptionInfo e
-    (System/exit (or (:exit (ex-data e)) (throw e)))))
+    "verify" (verify!)))
