@@ -12,7 +12,11 @@ import (
 )
 
 func TestParseLevel(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		tests := []struct {
 			name     string
 			input    string
@@ -40,7 +44,11 @@ func TestParseLevel(t *testing.T) {
 }
 
 func TestContextHandler(t *testing.T) {
+	t.Parallel()
+
 	t.Run("injects context fields into log record", func(t *testing.T) {
+		t.Parallel()
+
 		var buf bytes.Buffer
 		inner := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: LevelTrace})
 		logger := slog.New(NewContextHandler(inner))
@@ -59,6 +67,8 @@ func TestContextHandler(t *testing.T) {
 	})
 
 	t.Run("empty context produces no extra fields", func(t *testing.T) {
+		t.Parallel()
+
 		var buf bytes.Buffer
 		inner := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: LevelTrace})
 		logger := slog.New(NewContextHandler(inner))
@@ -77,6 +87,8 @@ func TestContextHandler(t *testing.T) {
 	})
 
 	t.Run("pre-attached attrs are preserved alongside context fields", func(t *testing.T) {
+		t.Parallel()
+
 		var buf bytes.Buffer
 		inner := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: LevelTrace})
 		logger := slog.New(NewContextHandler(inner)).With("service", "test-service")

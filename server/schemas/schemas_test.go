@@ -10,7 +10,11 @@ import (
 )
 
 func TestParse(t *testing.T) {
+	t.Parallel()
+
 	t.Run("null body", func(t *testing.T) {
+		t.Parallel()
+
 		// A null body must not skip validation, the login schema requires an email
 		// and password so this would otherwise come back as an empty request.
 		result, err := schemas.Parse[schemas.LoginRequest](

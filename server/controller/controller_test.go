@@ -6,6 +6,8 @@ import (
 )
 
 func TestGetHealth(t *testing.T) {
+	t.Parallel()
+
 	_, e := NewTestApplication(t)
 	response := e.GET("/api/health").Expect()
 

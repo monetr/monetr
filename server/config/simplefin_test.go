@@ -8,7 +8,11 @@ import (
 )
 
 func TestSimpleFin_ValidateConfig(t *testing.T) {
+	t.Parallel()
+
 	t.Run("disabled is a no-op", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: false,
 			AllowedHosts: []string{
@@ -19,6 +23,8 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("no allowed hosts is a no-op", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: true,
 		}
@@ -26,6 +32,8 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("valid hosts are accepted", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: true,
 			AllowedHosts: []string{
@@ -38,6 +46,8 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("host with a scheme is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: true,
 			AllowedHosts: []string{
@@ -48,6 +58,8 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("host with a path is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: true,
 			AllowedHosts: []string{
@@ -58,6 +70,8 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("empty host is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: true,
 			AllowedHosts: []string{
@@ -68,6 +82,8 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 	})
 
 	t.Run("invalid port is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			Enabled: true,
 			AllowedHosts: []string{
@@ -79,7 +95,11 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 }
 
 func TestSimpleFin_IsAllowedUrl(t *testing.T) {
+	t.Parallel()
+
 	t.Run("allowed host", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			AllowedHosts: []string{
 				"bridge.simplefin.org",
@@ -90,6 +110,8 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 	})
 
 	t.Run("wrong host is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			AllowedHosts: []string{
 				"bridge.simplefin.org",
@@ -102,6 +124,8 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 	})
 
 	t.Run("http is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			AllowedHosts: []string{
 				"bridge.simplefin.org",
@@ -111,6 +135,8 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 	})
 
 	t.Run("port mismatch is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			AllowedHosts: []string{
 				"bridge.simplefin.org",
@@ -120,6 +146,8 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 	})
 
 	t.Run("host is case insensitive", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{
 			AllowedHosts: []string{
 				"bridge.simplefin.org",
@@ -129,6 +157,8 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 	})
 
 	t.Run("empty list rejects everything", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := config.SimpleFin{}
 		assert.False(t, configuration.IsAllowedUrl("https://bridge.simplefin.org/simplefin"))
 	})

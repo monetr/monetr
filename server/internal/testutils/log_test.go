@@ -7,6 +7,8 @@ import (
 )
 
 func TestGetLog(t *testing.T) {
+	t.Parallel()
+
 	originalLog := GetLog(t)
 	assert.NotNil(t, originalLog, "logging object must not be nil")
 

@@ -20,6 +20,8 @@ func makeNamedFields(pattern string, n int) []table.FieldRef {
 }
 
 func TestIDSpec_Validate(t *testing.T) {
+	t.Parallel()
+
 	// An IDSpec must have a recognized Kind (native or hashed) and at least one
 	// FieldRef. Each FieldRef inside Fields is validated against the same column
 	// set attached to the context; invalid children surface via validation.Each

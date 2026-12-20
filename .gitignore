@@ -1,7 +1,6 @@
 *.log
 .pnpm-store
 .react-email
-.cmakepreset
 bin
 coverage
 libexec
@@ -46,4 +45,8 @@ docs/developing/api/swagger.*
 .licenses
 .pnpm-store
 
-CMakeUserPresets.json
+mise.local.toml
+mise.local.lock
+.clj-kondo/.cache
+.lsp/.cache
+.clj-kondo/

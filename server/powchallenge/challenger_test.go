@@ -103,6 +103,8 @@ func (compareAndSwapErrorCache) CompareAndSwap(_ context.Context, _ string, _, _
 }
 
 func TestChallenger_IssueAndVerify(t *testing.T) {
+	t.Parallel()
+
 	purposes := []struct {
 		name    string
 		purpose powchallenge.Purpose
@@ -115,6 +117,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 
 	for _, p := range purposes {
 		t.Run("happy path "+p.name, func(t *testing.T) {
+			t.Parallel()
+
 			challenger, _ := newTestChallenger(t, testDifficulty)
 			ctx := t.Context()
 
@@ -132,6 +136,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	}
 
 	t.Run("cannot use a register challenge for login", func(t *testing.T) {
+		t.Parallel()
+
 		// A challenge is bound to a single purpose. Even though this is a perfectly
 		// valid register challenge, it should not be accepted on the login
 		// endpoint.
@@ -147,6 +153,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("an expired challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, clk := newTestChallenger(t, testDifficulty)
 		ctx := t.Context()
 
@@ -163,6 +171,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a challenge cannot be used twice", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, _ := newTestChallenger(t, testDifficulty)
 		ctx := t.Context()
 
@@ -178,6 +188,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a tampered signature is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, _ := newTestChallenger(t, testDifficulty)
 		ctx := t.Context()
 
@@ -196,6 +208,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a tampered purpose is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		// Changing the purpose byte without re-signing should break the HMAC.
 		challenger, _ := newTestChallenger(t, testDifficulty)
 		ctx := t.Context()
@@ -214,6 +228,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a stale low difficulty challenge is rejected after a policy bump", func(t *testing.T) {
+		t.Parallel()
+
 		// Simulate raising the difficulty: a token issued at difficulty 4 should be
 		// rejected once the policy is 8, even though the token is otherwise valid.
 		// The two challengers share the same secret and cache so the only thing
@@ -235,6 +251,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a solution with too few zero bits is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, _ := newTestChallenger(t, 12)
 		ctx := t.Context()
 
@@ -256,6 +274,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a corrupted token is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, _ := newTestChallenger(t, testDifficulty)
 
 		// The spaces and exclamation points are not in the base32 alphabet, so this
@@ -265,6 +285,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a token of the wrong length is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, _ := newTestChallenger(t, testDifficulty)
 
 		// Valid base32, but nowhere near the right number of bytes.
@@ -274,6 +296,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("a redis error fails closed", func(t *testing.T) {
+		t.Parallel()
+
 		clk := newTestClock()
 		secret := powchallenge.DeriveSecret([]byte("test-seed-for-proof-of-work"))
 		ctx := t.Context()
@@ -299,6 +323,8 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 	})
 
 	t.Run("an unknown purpose cannot be issued", func(t *testing.T) {
+		t.Parallel()
+
 		challenger, _ := newTestChallenger(t, testDifficulty)
 
 		_, err := challenger.Issue(t.Context(), powchallenge.Purpose(99))
@@ -307,7 +333,11 @@ func TestChallenger_IssueAndVerify(t *testing.T) {
 }
 
 func TestDeriveSecret(t *testing.T) {
+	t.Parallel()
+
 	t.Run("is deterministic for the same seed", func(t *testing.T) {
+		t.Parallel()
+
 		seed := []byte("the same seed every single time")
 		first := powchallenge.DeriveSecret(seed)
 		second := powchallenge.DeriveSecret(seed)
@@ -316,6 +346,8 @@ func TestDeriveSecret(t *testing.T) {
 	})
 
 	t.Run("different seeds derive different secrets", func(t *testing.T) {
+		t.Parallel()
+
 		first := powchallenge.DeriveSecret([]byte("seed one"))
 		second := powchallenge.DeriveSecret([]byte("seed two"))
 		assert.NotEqual(t, first, second, "different seeds must derive different secrets")
@@ -329,6 +361,8 @@ func TestDeriveSecret(t *testing.T) {
 // spec. The minimal-nonce contract matters: both this solver and the frontend
 // solver start at 0 and return the first nonce that works.
 func TestGenerateFrontendVectors(t *testing.T) {
+	t.Parallel()
+
 	vectors := []struct {
 		challenge  string
 		difficulty int

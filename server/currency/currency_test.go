@@ -9,7 +9,11 @@ import (
 )
 
 func TestParseFloatToAmount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple float to amount", func(t *testing.T) {
+		t.Parallel()
+
 		// From https://github.com/monetr/monetr/issues/2594 to make sure there is
 		// no regression going forward.
 		input := 575.67
@@ -19,18 +23,24 @@ func TestParseFloatToAmount(t *testing.T) {
 	})
 
 	t.Run("negative float", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.ParseFloatToAmount(-12.34, "USD")
 		assert.NoError(t, err, "should not return an error")
 		assert.EqualValues(t, -1234, result, "should return an exact int64")
 	})
 
 	t.Run("float32", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.ParseFloatToAmount(float32(0.1), "USD")
 		assert.NoError(t, err, "should not return an error")
 		assert.EqualValues(t, 10, result, "should return an exact int64")
 	})
 
 	t.Run("big float without an exponent", func(t *testing.T) {
+		t.Parallel()
+
 		// fmt.Sprint would have given us 1e+07 here
 		result, err := currency.ParseFloatToAmount(10000000.0, "USD")
 		assert.NoError(t, err, "should not return an error")
@@ -38,12 +48,16 @@ func TestParseFloatToAmount(t *testing.T) {
 	})
 
 	t.Run("JPY float", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.ParseFloatToAmount(1234.0, "JPY")
 		assert.NoError(t, err, "should not return an error")
 		assert.EqualValues(t, 1234, result, "should return an exact int64")
 	})
 
 	t.Run("unsupported currency", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.ParseFloatToAmount(1.0, "DEM")
 		assert.EqualError(t, err, "failed to get currency information [DEM]: currency not supported")
 		assert.Zero(t, result)
@@ -51,6 +65,8 @@ func TestParseFloatToAmount(t *testing.T) {
 }
 
 func TestParseCurrency(t *testing.T) {
+	t.Parallel()
+
 	mustGetCurrency := func(t *testing.T, locale, code string) currency.Currency {
 		result, err := currency.GetCurrency(locale, code)
 		assert.NoError(t, err, "should be able to get the currency")
@@ -130,6 +146,8 @@ func TestParseCurrency(t *testing.T) {
 	})
 
 	t.Run("blank separators use the defaults", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := currency.ParseCurrency("1,234.56", currency.Currency{
 			Code:             "USD",
 			FractionalDigits: 2,

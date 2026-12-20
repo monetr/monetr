@@ -203,6 +203,7 @@ middleware
 migrate-kms
 minio
 miniredis
+mise
 mkcert
 monetr.*
 ngrok
@@ -230,6 +231,7 @@ templating
 tf-idf
 tokenization
 tokenized
+toolchain
 umbrelOS
 unarchive
 unbudgeted

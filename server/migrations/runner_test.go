@@ -9,7 +9,11 @@ import (
 )
 
 func TestParseMigrationFilename(t *testing.T) {
+	t.Parallel()
+
 	t.Run("valid", func(t *testing.T) {
+		t.Parallel()
+
 		cases := []struct {
 			name string
 			file string
@@ -73,6 +77,8 @@ func TestParseMigrationFilename(t *testing.T) {
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+
 				got, err := parseMigrationFilename(tc.file)
 				require.NoError(t, err)
 				assert.Equal(t, tc.want, got)
@@ -81,6 +87,8 @@ func TestParseMigrationFilename(t *testing.T) {
 	})
 
 	t.Run("invalid", func(t *testing.T) {
+		t.Parallel()
+
 		bad := []string{
 			"notamigration.sql",
 			"foo_bar.up.sql",      // no leading digits
@@ -92,6 +100,8 @@ func TestParseMigrationFilename(t *testing.T) {
 		}
 		for _, name := range bad {
 			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
 				_, err := parseMigrationFilename(name)
 				assert.Error(t, err)
 			})
@@ -100,6 +110,8 @@ func TestParseMigrationFilename(t *testing.T) {
 }
 
 func TestDiscoverMigrations_SortsAscending(t *testing.T) {
+	t.Parallel()
+
 	fsys := fstest.MapFS{
 		"2024010100_Third.tx.up.sql":  &fstest.MapFile{Data: []byte("SELECT 1;")},
 		"2021041100_First.up.sql":     &fstest.MapFile{Data: []byte("SELECT 1;")},
@@ -115,6 +127,8 @@ func TestDiscoverMigrations_SortsAscending(t *testing.T) {
 }
 
 func TestDiscoverMigrations_DuplicateUpVersionFails(t *testing.T) {
+	t.Parallel()
+
 	fsys := fstest.MapFS{
 		"2024010100_First.tx.up.sql":  &fstest.MapFile{Data: []byte("SELECT 1;")},
 		"2024010100_Second.tx.up.sql": &fstest.MapFile{Data: []byte("SELECT 1;")},
@@ -125,6 +139,8 @@ func TestDiscoverMigrations_DuplicateUpVersionFails(t *testing.T) {
 }
 
 func TestDiscoverMigrations_BadFilenameFails(t *testing.T) {
+	t.Parallel()
+
 	fsys := fstest.MapFS{
 		"2024010100_OK.tx.up.sql": &fstest.MapFile{Data: []byte("SELECT 1;")},
 		"junk.txt":                &fstest.MapFile{Data: []byte("nope")},
@@ -135,6 +151,8 @@ func TestDiscoverMigrations_BadFilenameFails(t *testing.T) {
 }
 
 func TestDiscoverMigrations_AllowsUpWithoutDown(t *testing.T) {
+	t.Parallel()
+
 	fsys := fstest.MapFS{
 		"2024010100_NoReverse.tx.up.sql": &fstest.MapFile{Data: []byte("SELECT 1;")},
 	}
@@ -144,6 +162,8 @@ func TestDiscoverMigrations_AllowsUpWithoutDown(t *testing.T) {
 }
 
 func TestDiscoverMigrations_RealEmbed(t *testing.T) {
+	t.Parallel()
+
 	ups, err := discoverMigrations(pgMigrations)
 	require.NoError(t, err)
 

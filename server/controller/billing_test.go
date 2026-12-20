@@ -348,7 +348,11 @@ func TestGetBillingPortal(t *testing.T) {
 // endpoints can be authenticated with an API key. They are token only, so a
 // valid API key must be rejected with a 401.
 func TestBillingEndpointsRejectApiKeys(t *testing.T) {
+	t.Parallel()
+
 	t.Run("create checkout", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -360,6 +364,8 @@ func TestBillingEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("get after checkout", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -372,6 +378,8 @@ func TestBillingEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("get billing portal", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)

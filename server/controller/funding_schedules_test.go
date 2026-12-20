@@ -14,7 +14,11 @@ import (
 )
 
 func TestPostFundingSchedules(t *testing.T) {
+	t.Parallel()
+
 	t.Run("create a basic funding schedule", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -39,6 +43,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("create a funding schedule with an explicit null description", func(t *testing.T) {
+		t.Parallel()
+
 		// The UI sends description as an explicit null when there isnt one, so make
 		// sure the validation accepts that and does not require us to wrap the
 		// description rule in a OneOf(Nil, ...) just to allow it.
@@ -63,6 +69,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("name is too long", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -85,6 +93,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("description is too long", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -107,6 +117,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("create a funding schedule with excluded weekends", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -132,6 +144,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("create a funding schedule that respects the provided next occurrence", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -165,6 +179,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cannot create a duplicate name", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -206,6 +222,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("requires a name", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -226,6 +244,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("rejects a ruleset more often than daily", func(t *testing.T) {
+		t.Parallel()
+
 		// rrule-go walks every occurrence from DTSTART, so a secondly rule from 1900
 		// would pin a CPU calculating the next occurrence.
 		app, e := NewTestApplication(t)
@@ -249,6 +269,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("requires a valid bank account Id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -267,6 +289,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("invalid json", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -284,6 +308,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cant create funding schedule for someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank models.BankAccount
@@ -315,6 +341,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("rejects auto create transaction without an estimated deposit", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -337,6 +365,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("rejects auto create transaction on plaid link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
@@ -360,6 +390,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("creates funding schedule with auto create transaction enabled", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -384,6 +416,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("create a funding schedule with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -411,6 +445,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cannot create a funding schedule with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -427,6 +463,8 @@ func TestPostFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cant set recurring transaction", func(t *testing.T) {
+		t.Parallel()
+
 		// Funding schedules are linked to a recurring transaction by patching the
 		// recurring transaction, not by creating the funding schedule with its Id.
 		app, e := NewTestApplication(t)
@@ -454,7 +492,11 @@ func TestPostFundingSchedules(t *testing.T) {
 }
 
 func TestPatchFundingSchedule(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -487,6 +529,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("updates a spending object", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -572,6 +616,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("update spending with exclude weekends", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -652,6 +698,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("updating next recurrence resets the original", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -694,6 +742,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("cannot update bank account ID or other invalid field", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -718,6 +768,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("invalid ruleset", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -742,6 +794,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects a null name", func(t *testing.T) {
+		t.Parallel()
+
 		// Name is not a nullable field on a funding schedule. The key is optional
 		// in a patch so it can be left out entirely, but if the client DOES send it
 		// then an explicit null should be rejected by the Required rule instead of
@@ -770,6 +824,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects an empty name", func(t *testing.T) {
+		t.Parallel()
+
 		// An empty string is not the same as the key being absent. The length rule
 		// inside Name skips empty values, so without the Required rule an empty
 		// name would slip through and blank out the funding schedule name. This
@@ -798,6 +854,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects a null ruleset", func(t *testing.T) {
+		t.Parallel()
+
 		// The ruleset key is optional on a patch, but a funding schedule cannot
 		// exist without one. So if the client sends the key it cannot be null,
 		// otherwise we would end up wiping the rule on the schedule.
@@ -825,6 +883,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects a blank ruleset", func(t *testing.T) {
+		t.Parallel()
+
 		// Same idea as the null case but with an empty string. The Ruleset rule
 		// skips empty values so without the Required rule a blank ruleset would
 		// slip through and clear the schedule's rule.
@@ -852,6 +912,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects a null next recurrence", func(t *testing.T) {
+		t.Parallel()
+
 		// nextRecurrence is optional on a patch since we can derive it, but if the
 		// client provides the key it cannot be null. Otherwise we would blank out
 		// the next recurrence and the merge would silently ignore it.
@@ -879,6 +941,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("cant patch someone elses funding schedule", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank models.BankAccount
@@ -912,6 +976,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects auto create transaction without an estimated deposit via patch", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -935,6 +1001,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("rejects auto create transaction on plaid link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -959,6 +1027,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("can toggle auto create transaction on manual link via patch", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -984,6 +1054,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("can patch a funding schedule with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Hack to fix the mock clock thing for now.
 		app.Clock.Add(time.Since(app.Clock.Now()))
@@ -1019,6 +1091,8 @@ func TestPatchFundingSchedule(t *testing.T) {
 	})
 
 	t.Run("cannot patch a funding schedule with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1035,7 +1109,11 @@ func TestPatchFundingSchedule(t *testing.T) {
 }
 
 func TestDeleteFundingSchedules(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1054,6 +1132,8 @@ func TestDeleteFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("funding schedule is in use", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1123,6 +1203,8 @@ func TestDeleteFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("invalid funding schedule Id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1140,6 +1222,8 @@ func TestDeleteFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("funding schedule does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1157,6 +1241,8 @@ func TestDeleteFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cant delete someone elses funding schedule", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank models.BankAccount
@@ -1187,6 +1273,8 @@ func TestDeleteFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("can delete a funding schedule with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1208,6 +1296,8 @@ func TestDeleteFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cannot delete a funding schedule with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1221,7 +1311,11 @@ func TestDeleteFundingSchedules(t *testing.T) {
 }
 
 func TestGetFundingSchedulesByID(t *testing.T) {
+	t.Parallel()
+
 	t.Run("should be able to retrieve an owned schedule by ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1260,6 +1354,8 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 	})
 
 	t.Run("cannot read someone else's funding schedule", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		var bankAccountId models.ID[models.BankAccount]
@@ -1325,6 +1421,8 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 	})
 
 	t.Run("can retrieve a schedule by ID with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1366,6 +1464,8 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 	})
 
 	t.Run("cannot retrieve a schedule by ID with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1379,7 +1479,11 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 }
 
 func TestGetFundingSchedules(t *testing.T) {
+	t.Parallel()
+
 	t.Run("can list schedules with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
@@ -1402,6 +1506,8 @@ func TestGetFundingSchedules(t *testing.T) {
 	})
 
 	t.Run("cannot list schedules with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules").

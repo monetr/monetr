@@ -91,12 +91,14 @@ func GetPgOptions(_ *testing.T) []pgdriver.Option {
 	port := myownsanity.CoalesceStrings(
 		os.Getenv("MONETR_PG_PORT"),
 		os.Getenv("POSTGRES_PORT"),
+		os.Getenv("PGPORT"),
 		"5432",
 	)
 
 	host := myownsanity.CoalesceStrings(
 		os.Getenv("MONETR_PG_ADDRESS"),
 		os.Getenv("POSTGRES_HOST"),
+		os.Getenv("PGHOST"),
 		"localhost",
 	)
 
@@ -116,8 +118,15 @@ func GetPgOptions(_ *testing.T) []pgdriver.Option {
 }
 
 // connectBun opens a bun database handle for the provided pgdriver options.
+// Each test gets its own pool, so pools are kept small to keep the total number
+// of connections near the number of tests running at once, instead of letting
+// every pool grow and exhaust max_connections. Two open connections leaves room
+// for things like the queue that need a second one while a transaction is
+// held, connections are opened lazily so most tests only ever use one.
 func connectBun(options ...pgdriver.Option) *bun.DB {
 	sqldb := sql.OpenDB(pgdriver.NewConnector(options...))
+	sqldb.SetMaxOpenConns(2)
+	sqldb.SetMaxIdleConns(1)
 	return bun.NewDB(sqldb, pgdialect.New())
 }
 

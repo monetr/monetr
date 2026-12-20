@@ -8,7 +8,11 @@ import (
 )
 
 func TestTokenizeName(t *testing.T) {
+	t.Parallel()
+
 	t.Run("long name no merchant", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName:         "WHEN I WORK INC:1233303024 57:COURANT,ELLIOT; 798080132284EPJ. Merchant name: WHEN I WORK INC",
 			OriginalMerchantName: "",
@@ -21,6 +25,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("debit card", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "POS Debit - 1234 - GOOGLE *YOUTUBEPRE G.CO/HELPPAY#CA",
 		}
@@ -32,6 +38,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("google cloud", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "Pos Debit 5988 cloud 5zbb G.co/helppay#",
 			MerchantName: "Cloud 5zbb",
@@ -44,6 +52,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("ach privacy", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "ACH Debit - Pwp Croix Valle Privacycom 2111508",
 		}
@@ -55,6 +65,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("from manual import", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "ACH Debit - Pwp  Obsidian.md  Privacycom 2111508",
 		}
@@ -66,6 +78,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("from manual import two", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "POS DEBIT-DC    5988 PWP*OBSIDIAN.MD 844-7718229 NY null",
 		}
@@ -77,6 +91,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("dominos", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "ACH Debit - Pwp  Domino's 19  Privacycom 2111508",
 		}
@@ -88,6 +104,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("pet supplies", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "POS DEBIT-DC    5988 CHUCK&DONS FOREST LAKE FOREST LAKE null US",
 		}
@@ -99,6 +117,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("market", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "POS DEBIT-DC    5988 BRINKS MARKET CHISAGO CITY MN US",
 		}
@@ -110,6 +130,8 @@ func TestTokenizeName(t *testing.T) {
 	})
 
 	t.Run("toast pos", func(t *testing.T) {
+		t.Parallel()
+
 		txn := models.Transaction{
 			OriginalName: "POS DEBIT-DC    5988 TST* CARIBOU COFFE NORTH BRANCH MN",
 		}

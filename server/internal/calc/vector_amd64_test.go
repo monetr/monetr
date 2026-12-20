@@ -12,11 +12,15 @@ import (
 )
 
 func TestNormalizeVector64_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 128)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -37,6 +41,8 @@ func TestNormalizeVector64_AVX(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 1024)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -58,11 +64,15 @@ func TestNormalizeVector64_AVX(t *testing.T) {
 }
 
 func TestNormalizeVector64_AVX_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 128)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -83,6 +93,8 @@ func TestNormalizeVector64_AVX_FMA(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 1024)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -104,11 +116,15 @@ func TestNormalizeVector64_AVX_FMA(t *testing.T) {
 }
 
 func TestNormalizeVector64_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !cpu.X86.HasAVX512F {
 		t.Skip("host does not support AVX512")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 128)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -129,6 +145,8 @@ func TestNormalizeVector64_AVX512(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 1024)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -150,11 +168,15 @@ func TestNormalizeVector64_AVX512(t *testing.T) {
 }
 
 func TestNormalizeVector64_AVX512_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512FMA() {
 		t.Skip("host does not support AVX512 and FMA")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 128)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -175,6 +197,8 @@ func TestNormalizeVector64_AVX512_FMA(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float64, 1024)
 		for i := range base {
 			base[i] = rand.Float64()
@@ -196,11 +220,15 @@ func TestNormalizeVector64_AVX512_FMA(t *testing.T) {
 }
 
 func TestNormalizeVector32_AVX(t *testing.T) {
+	t.Parallel()
+
 	if !cpu.X86.HasAVX {
 		t.Skip("host does not support AVX")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 128)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -221,6 +249,8 @@ func TestNormalizeVector32_AVX(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 1024)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -242,11 +272,15 @@ func TestNormalizeVector32_AVX(t *testing.T) {
 }
 
 func TestNormalizeVector32_AVX_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 128)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -267,6 +301,8 @@ func TestNormalizeVector32_AVX_FMA(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 1024)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -288,11 +324,15 @@ func TestNormalizeVector32_AVX_FMA(t *testing.T) {
 }
 
 func TestNormalizeVector32_AVX512(t *testing.T) {
+	t.Parallel()
+
 	if !cpu.X86.HasAVX512F {
 		t.Skip("host does not support AVX512")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 128)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -313,6 +353,8 @@ func TestNormalizeVector32_AVX512(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 1024)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -334,11 +376,15 @@ func TestNormalizeVector32_AVX512(t *testing.T) {
 }
 
 func TestNormalizeVector32_AVX512_FMA(t *testing.T) {
+	t.Parallel()
+
 	if !HasAVX512FMA() {
 		t.Skip("host does not support AVX512 and FMA")
 	}
 
 	t.Run("random-128", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 128)
 		for i := range base {
 			base[i] = rand.Float32()
@@ -359,6 +405,8 @@ func TestNormalizeVector32_AVX512_FMA(t *testing.T) {
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
+		t.Parallel()
+
 		base := make([]float32, 1024)
 		for i := range base {
 			base[i] = rand.Float32()

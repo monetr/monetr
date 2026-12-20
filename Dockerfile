@@ -1,21 +1,11 @@
-FROM --platform=$BUILDPLATFORM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS node
+FROM --platform=$BUILDPLATFORM ghcr.io/jdx/mise:2026.12.8@sha256:bf80a64c1609b73ef4818612a81dc2d5190f60eaf659ea5358d8f836e36ad5ef AS mise
 
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS base_builder
+FROM --platform=$BUILDPLATFORM debian:13-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS base_builder
 WORKDIR /monetr
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-      # renovate: datasource=deb depName=build-essential versioning=deb
-      build-essential=12.12 \
       # renovate: datasource=deb depName=ca-certificates versioning=deb
       ca-certificates=20250419+deb13u1 \
-      # renovate: datasource=deb depName=cmake versioning=deb
-      cmake=3.31.6-2 \
-      # gcc-x86-64-linux-gnu \ # Add these back to support arm64 hosts compiling amd64
-      # libc6-dev-amd64-cross \
-      # renovate: datasource=deb depName=gcc-aarch64-linux-gnu versioning=deb
-      gcc-aarch64-linux-gnu=4:14.2.0-1 \
-      # renovate: datasource=deb depName=libc6-dev-arm64-cross versioning=deb
-      libc6-dev-arm64-cross=2.41-11cross1 \
       # renovate: datasource=deb depName=git versioning=deb
       git=1:2.47.3-0+deb13u1 \
       # Node links against libatomic on arm64.
@@ -26,15 +16,17 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Node comes out of the official image rather than apt so that we can pin an
-# exact version, Debian trixie only ever ships Node 20 and cmake/FindPnpm.cmake
-# already had to work around that. The upstream image verified the nodejs.org
-# tarball against the Node release GPG keys and its SHA256 before unpacking it,
-# so we inherit that. Same approach as compose/monetr-frontend.Dockerfile.
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
-COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
-    ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+# The toolchain (Go, Node, pnpm and babashka) comes from mise at the same
+# versions as everywhere else, verified against mise.lock. It's installed before
+# the rest of the source is copied in so this layer stays cached until a
+# version changes.
+COPY --from=mise /usr/local/bin/mise /usr/local/bin/mise
+ENV MISE_DATA_DIR=/mise \
+    MISE_CACHE_DIR=/mise/cache \
+    MISE_TRUSTED_CONFIG_PATHS=/monetr \
+    MISE_YES=1
+COPY mise.toml mise.lock go.mod package.json /monetr/
+RUN mise install --locked
 
 RUN git config --global --add safe.directory /monetr
 
@@ -47,10 +39,13 @@ ARG BUILD_HOST
 ARG TARGETOS
 ARG TARGETARCH
 
-ARG GOFLAGS
-ENV GOFLAGS=$GOFLAGS
 COPY . /monetr
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} make release -B MONETR_BUILD_TYPE=container
+RUN GOOS=${TARGETOS} \
+    GOARCH=${TARGETARCH} \
+    RELEASE_VERSION=${RELEASE} \
+    RELEASE_REVISION=${REVISION} \
+    MONETR_BUILD_TYPE=container \
+    mise run build
 
 FROM debian:13-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
 RUN apt-get update && \

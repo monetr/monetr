@@ -18,7 +18,11 @@ import (
 )
 
 func TestProcessSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("fix stale spending", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -83,6 +87,8 @@ func TestProcessSpending(t *testing.T) {
 	})
 
 	t.Run("auto creates transaction for stale expense on manual link", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -169,6 +175,8 @@ func TestProcessSpending(t *testing.T) {
 	})
 
 	t.Run("does not auto create transaction on non-manual link", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -248,6 +256,8 @@ func TestProcessSpending(t *testing.T) {
 	})
 
 	t.Run("does not auto create transaction for goal", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -326,6 +336,8 @@ func TestProcessSpending(t *testing.T) {
 	})
 
 	t.Run("does not touch past due goal", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -411,6 +423,8 @@ func TestProcessSpending(t *testing.T) {
 	})
 
 	t.Run("does not auto create transaction when flag is off", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -491,6 +505,8 @@ func TestProcessSpending(t *testing.T) {
 }
 
 func TestProcessSpendingCron(t *testing.T) {
+	t.Parallel()
+
 	givenStaleSpending := func(
 		t *testing.T,
 		clock *clock.Mock,
@@ -527,6 +543,8 @@ func TestProcessSpendingCron(t *testing.T) {
 	}
 
 	t.Run("no stale spending", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

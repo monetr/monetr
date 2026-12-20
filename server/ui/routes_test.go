@@ -15,7 +15,11 @@ import (
 )
 
 func TestIndexRedirect(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		filesystem := fstest.MapFS{
 			"static/index.html": &fstest.MapFile{
 				Data: []byte("<html></html>"),
@@ -38,6 +42,8 @@ func TestIndexRedirect(t *testing.T) {
 	})
 
 	t.Run("protocol relative path", func(t *testing.T) {
+		t.Parallel()
+
 		// This test is here to make sure index.html can't be used as an open
 		// redirect to some other site.
 		filesystem := fstest.MapFS{

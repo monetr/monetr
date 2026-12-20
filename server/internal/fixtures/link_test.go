@@ -8,6 +8,8 @@ import (
 )
 
 func TestGivenIHaveAPlaidLink(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	user, _ := GivenIHaveABasicAccount(t, clock)
 
@@ -20,6 +22,8 @@ func TestGivenIHaveAPlaidLink(t *testing.T) {
 }
 
 func TestGivenIHaveAManualLink(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	user, _ := GivenIHaveABasicAccount(t, clock)
 

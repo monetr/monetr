@@ -11,6 +11,8 @@ import (
 )
 
 func TestPlaidRepositoryBase_GetLink(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	db := testutils.GetPgDatabase(t)
 
@@ -36,6 +38,8 @@ func TestPlaidRepositoryBase_GetLink(t *testing.T) {
 }
 
 func TestPlaidRepositoryBase_GetLinkByItemId(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	db := testutils.GetPgDatabase(t)
 

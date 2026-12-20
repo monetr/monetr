@@ -9,7 +9,11 @@ import (
 )
 
 func TestSlogAttrsFromContext(t *testing.T) {
+	t.Parallel()
+
 	t.Run("extracts known keys from context", func(t *testing.T) {
+		t.Parallel()
+
 		ctx := context.WithValue(t.Context(), AccountID, uint64(5678))
 
 		attrs := SlogAttrsFromContext(ctx)
@@ -18,6 +22,8 @@ func TestSlogAttrsFromContext(t *testing.T) {
 	})
 
 	t.Run("extracts multiple keys", func(t *testing.T) {
+		t.Parallel()
+
 		ctx := context.WithValue(t.Context(), AccountID, uint64(5678))
 		ctx = context.WithValue(ctx, UserID, uint64(9876))
 
@@ -33,6 +39,8 @@ func TestSlogAttrsFromContext(t *testing.T) {
 	})
 
 	t.Run("empty context produces no attrs", func(t *testing.T) {
+		t.Parallel()
+
 		attrs := SlogAttrsFromContext(t.Context())
 		assert.Empty(t, attrs)
 	})

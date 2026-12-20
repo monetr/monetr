@@ -8,7 +8,11 @@ import (
 )
 
 func TestGetFiles(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The files endpoint lives on the billedKeyOrToken route group so it accepts
 		// an API key. It only requires authentication (plus an active subscription,
 		// which passes because billing is disabled in the test config) and lists the
@@ -28,6 +32,8 @@ func TestGetFiles(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A syntactically plausible but non-existent API key must be rejected before
 		// the handler runs.
 		_, e := NewTestApplication(t)

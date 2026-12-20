@@ -15,7 +15,11 @@ import (
 )
 
 func TestCleanupJobsJob_Run(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no jobs to cleanup", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -33,6 +37,8 @@ func TestCleanupJobsJob_Run(t *testing.T) {
 	})
 
 	t.Run("removes old jobs", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -64,6 +70,8 @@ func TestCleanupJobsJob_Run(t *testing.T) {
 	})
 
 	t.Run("will not remove a pending job with future priority", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -97,6 +105,8 @@ func TestCleanupJobsJob_Run(t *testing.T) {
 	})
 
 	t.Run("removes old pending job with past priority", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()

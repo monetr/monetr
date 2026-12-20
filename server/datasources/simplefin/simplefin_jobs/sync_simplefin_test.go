@@ -1148,7 +1148,11 @@ func TestSyncSimpleFin(t *testing.T) {
 }
 
 func TestSyncSimpleFinCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no links to sync", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1188,6 +1192,8 @@ func TestSyncSimpleFinCron(t *testing.T) {
 	})
 
 	t.Run("enqueues one job per link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -1243,6 +1249,8 @@ func TestSyncSimpleFinCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

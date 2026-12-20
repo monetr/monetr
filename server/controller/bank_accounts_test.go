@@ -1286,7 +1286,11 @@ func TestPostBankAccount(t *testing.T) {
 }
 
 func TestPatchBankAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path patch a manual link bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1351,6 +1355,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account cannot patch the status", func(t *testing.T) {
+		t.Parallel()
+
 		// The manual patch schema deliberately leaves status out, monetr owns it.
 		// So even though balances and the account type can be changed, status is a
 		// key the schema does not expect and the request should be rejected before
@@ -1381,6 +1387,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects a negative limit balance", func(t *testing.T) {
+		t.Parallel()
+
 		// The limit balance is a one of null or a non negative integer just like on
 		// the create path, so a negative value should be rejected.
 		app, e := NewTestApplication(t)
@@ -1409,6 +1417,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects an invalid account type", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1435,6 +1445,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account can clear the mask", func(t *testing.T) {
+		t.Parallel()
+
 		// The mask field on the manual patch schema is a one of null or a real
 		// mask, so a client should be able to explicitly null it out and actually
 		// have it cleared. This used to silently leave the existing mask in place
@@ -1486,6 +1498,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account can set a balance back to zero", func(t *testing.T) {
+		t.Parallel()
+
 		// Balances are non-nullable integers where zero is a totally valid value.
 		// We set a balance to a non-zero number and then back to zero to prove the
 		// zero actually persists. This is the case the old UpdateNotZero behavior
@@ -1539,6 +1553,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("empty patch is a no-op", func(t *testing.T) {
+		t.Parallel()
+
 		// An empty patch body should be accepted and change nothing. Every field is
 		// optional so there is nothing to validate, and the merge has nothing to
 		// apply.
@@ -1572,6 +1588,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects a null name", func(t *testing.T) {
+		t.Parallel()
+
 		// Name is not a nullable field, so even though the key is optional an
 		// explicit null should be rejected by the Required rule rather than
 		// sneaking through validation and being silently ignored by the merge.
@@ -1601,6 +1619,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects an empty name", func(t *testing.T) {
+		t.Parallel()
+
 		// An empty string is not the same as the key being absent. The length rule
 		// inside Name skips empty values, so without the Required rule an empty
 		// name would slip through and blank out the account name. This proves it
@@ -1631,6 +1651,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects an empty currency", func(t *testing.T) {
+		t.Parallel()
+
 		// Same empty string concern as the name. The currency format rules skip
 		// empty values, so the Required rule is what stops an empty currency from
 		// sneaking through.
@@ -1660,6 +1682,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects a null balance", func(t *testing.T) {
+		t.Parallel()
+
 		// Same idea as the null name, the balances are not nullable so an explicit
 		// null should be rejected.
 		app, e := NewTestApplication(t)
@@ -1688,6 +1712,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects an invalid mask", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1716,6 +1742,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects an invalid currency", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1743,6 +1771,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects an unsupported currency", func(t *testing.T) {
+		t.Parallel()
+
 		// A currency that is the right shape (three upper case letters) but is not
 		// a currency the server actually knows about should trip the supported list
 		// rule. This is the same case the put endpoint covers.
@@ -1772,6 +1802,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("manual bank account rejects a name that is too long", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -1803,6 +1835,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("plaid bank account can only patch the name", func(t *testing.T) {
+		t.Parallel()
+
 		// A non-manual (Plaid) bank account uses the much more restrictive patch
 		// schema that only allows the name to be changed. Plaid owns everything
 		// else so the client should not be able to touch it.
@@ -1836,6 +1870,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("plaid bank account cannot patch mask currency or balances", func(t *testing.T) {
+		t.Parallel()
+
 		// This is the whole reason there are two patch schemas. A Plaid bank
 		// account is not allowed to change its mask, currency, or balances, so
 		// those keys should come back as unexpected.
@@ -1893,6 +1929,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("happy path patch a lunch flow bank account", func(t *testing.T) {
+		t.Parallel()
+
 		// A lunch flow account is synced externally so monetr owns the balances,
 		// but the user still picks the name, mask, currency, and type for it. It
 		// gets its own patch schema (not the manual one and not the bare Plaid one)
@@ -1941,6 +1979,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("lunch flow bank account cannot patch balances", func(t *testing.T) {
+		t.Parallel()
+
 		// The whole point of the dedicated lunch flow schema is that balances are
 		// synced externally, so the client must not be able to touch them. These
 		// keys are not part of the schema so they should come back as unexpected.
@@ -1988,6 +2028,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("lunch flow bank account can patch the account type", func(t *testing.T) {
+		t.Parallel()
+
 		// Lunch Flow doesn't give us the account type, every account starts as a
 		// checking account. So the user needs to be able to fix it.
 		app, e := NewTestApplication(t)
@@ -2042,6 +2084,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("simplefin bank account can patch the account type", func(t *testing.T) {
+		t.Parallel()
+
 		// SimpleFIN doesn't give us the account type either, so the user needs to
 		// be able to fix it like with Lunch Flow.
 		app, e := NewTestApplication(t)
@@ -2092,6 +2136,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("lunch flow bank account can clear the mask", func(t *testing.T) {
+		t.Parallel()
+
 		// The mask field on the lunch flow patch schema is a one of null or a real
 		// mask, just like the manual schema, so a client should be able to
 		// explicitly null it out and actually have it cleared.
@@ -2140,6 +2186,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("lunch flow bank account rejects an invalid currency", func(t *testing.T) {
+		t.Parallel()
+
 		// The currency goes through the same CurrencyCode rule as the manual
 		// schema, so a lower case value trips the upper case rule and an
 		// unsupported value trips the supported list rule.
@@ -2185,6 +2233,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("lunch flow bank account rejects a null name", func(t *testing.T) {
+		t.Parallel()
+
 		// Name is not nullable on the lunch flow schema either, so even though the
 		// key is optional an explicit null should be rejected by the Required rule.
 		app, e := NewTestApplication(t)
@@ -2213,6 +2263,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("invalid bank account Id", func(t *testing.T) {
+		t.Parallel()
+
 		// A value that is not even shaped like a bank account Id should be rejected
 		// before we hit the repository at all.
 		_, e := NewTestApplication(t)
@@ -2231,6 +2283,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("cant patch someone elses bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2261,6 +2315,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("undelete a manual bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2313,6 +2369,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("undelete a lunch flow bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2349,6 +2407,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("undelete a plaid bank account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -2390,6 +2450,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("cant set deleted at", func(t *testing.T) {
+		t.Parallel()
+
 		// Deleting has to go through the DELETE endpoint, the patch can only clear
 		// the deleted at.
 		app, e := NewTestApplication(t)
@@ -2418,6 +2480,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Patching a bank account is part of the key or token route group, so an
 		// API key that belongs to the account should be able to do it. This clones
 		// the manual patch happy path but authenticates the patch call with the
@@ -2455,6 +2519,8 @@ func TestPatchBankAccount(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A bogus API key must be rejected by the auth middleware before we ever
 		// look up the bank account, so the patch call comes back unauthorized.
 		_, e := NewTestApplication(t)
@@ -2943,7 +3009,11 @@ func TestDeleteBankAccount(t *testing.T) {
 }
 
 func TestGetBankAccounts(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Listing bank accounts is part of the key or token route group, so an API
 		// key that belongs to the account should be able to read the list. This
 		// seeds a bank account and then reads it back authenticating with the key
@@ -2967,6 +3037,8 @@ func TestGetBankAccounts(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A bogus API key must be rejected by the auth middleware, so the list
 		// call comes back unauthorized.
 		_, e := NewTestApplication(t)
@@ -2978,7 +3050,11 @@ func TestGetBankAccounts(t *testing.T) {
 }
 
 func TestGetBankAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Reading a single bank account is part of the key or token route group,
 		// so an API key that belongs to the account should be able to read it.
 		app, e := NewTestApplication(t)
@@ -3000,6 +3076,8 @@ func TestGetBankAccount(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A bogus API key must be rejected by the auth middleware before we ever
 		// look up the bank account, so the read comes back unauthorized.
 		_, e := NewTestApplication(t)
@@ -3012,7 +3090,11 @@ func TestGetBankAccount(t *testing.T) {
 }
 
 func TestGetBankAccountBalances(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// Reading balances is part of the key or token route group, so an API key
 		// that belongs to the account should be able to read them. We seed some
 		// transactions so the balances are meaningful and then read them back
@@ -3038,6 +3120,8 @@ func TestGetBankAccountBalances(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A bogus API key must be rejected by the auth middleware before we ever
 		// look up the bank account, so the balances read comes back unauthorized.
 		_, e := NewTestApplication(t)

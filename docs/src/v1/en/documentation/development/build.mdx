@@ -1,47 +1,26 @@
 ---
 title: "Building monetr from Source"
-description: "Build monetr from source with CMake. Covers the Node, Go and other tools you need installed first."
+description: "Build monetr from source with mise. Covers the tools you need installed first."
 ---
 # Build
 
-Building monetr locally using CMake.
+Building monetr locally using mise.
 
 ## General Requirements
 
-- Node (`>= 24.22.3`)
-- Go (`>= 1.27.4`)
+- [mise](https://mise.jdx.dev/getting-started.html) (`>= 2026.12.8`)
 - git (`>= 2.0.0`)
-- CMake (`>= 3.23.0`)
-- GNUMake (`>= 4.0`)
-- gcc (`>= 12`)
 
-monetr will also create some binaries within the CMake binary directory, these binaries may be created by `gem`, `npm`
-or `go install`. These will not be installed on the host system itself, and are automatically removed when the source
-directory is cleaned.
+Run `mise install` in the project directory to install Go, Node, pnpm and the other tools the build uses, at the versions
+the project pins.
 
 ## Building monetr
 
-To build monetr you can simply run the following make command. This will run the CMake configuration and build steps
-necessary to produce a binary at `$PWD/build/monetr` (`$PWD/build/monetr.exe` on Windows).
+To build monetr you can simply run the following command. This builds the user interface and the email templates,
+downloads the data monetr embeds, and produces a binary at `$PWD/build/monetr`.
 
 ```shell title="Shell"
-make monetr
+mise run build
 ```
 
-### Release Build
-
-In order to produce a release build of monetr the following flag must be added.
-
-```shell title="Shell"
-# Specify the release preset manually
-make monetr CMAKE_PRESET=release
-
-# Or you can simply run
-make release
-```
-
-:::info
-In CI/CD, all builds are performed in release mode.
-:::
-
-
+Steps whose inputs haven't changed are skipped, `mise run --force build` rebuilds everything.

@@ -12,7 +12,11 @@ import (
 )
 
 func TestPeekHeader(t *testing.T) {
+	t.Parallel()
+
 	t.Run("comma-delimited bank export", func(t *testing.T) {
+		t.Parallel()
+
 		input := "Date,Description,Amount,Balance\n" +
 			"2026-01-15,COFFEE SHOP,-4.50,1234.56\n" +
 			"2026-01-16,GAS STATION,-45.00,1189.56\n"
@@ -28,6 +32,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("pipe-delimited export", func(t *testing.T) {
+		t.Parallel()
+
 		input := "Date|Description|Amount\n" +
 			"2026-01-15|GROCERY|-42.10\n" +
 			"2026-01-16|RESTAURANT|-23.45\n"
@@ -43,6 +49,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("tab-delimited export", func(t *testing.T) {
+		t.Parallel()
+
 		input := "Date\tDescription\tAmount\tCategory\n" +
 			"2026-01-15\tUTIL\t-99.00\tBills\n" +
 			"2026-01-16\tPAYCHECK\t2000.00\tIncome\n"
@@ -58,6 +66,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("headers with leading whitespace are trimmed", func(t *testing.T) {
+		t.Parallel()
+
 		input := "Date, Description, Amount\n" +
 			"2026-01-15, COFFEE, -4.50\n"
 
@@ -72,6 +82,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("quoted fields containing commas", func(t *testing.T) {
+		t.Parallel()
+
 		input := "Date,Description,Amount,Balance\n" +
 			"2026-01-15,\"PAYROLL, INC\",\"1,234.56\",\"10,000.00\"\n"
 
@@ -86,6 +98,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("input smaller than peek size", func(t *testing.T) {
+		t.Parallel()
+
 		// bufio.Reader.Peek returns io.EOF for inputs shorter than the 1000-byte
 		// peek window. The function tolerates EOF as long as the available preview
 		// parses into a valid header row.
@@ -102,6 +116,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("input larger than peek size", func(t *testing.T) {
+		t.Parallel()
+
 		// Build a CSV whose body exceeds the 1000-byte peek window so we exercise
 		// the non-EOF peek path and prove the returned reader yields the full
 		// original payload, not just the peeked prefix. This is the load-bearing
@@ -125,6 +141,8 @@ func TestPeekHeader(t *testing.T) {
 	})
 
 	t.Run("invalid cases", func(t *testing.T) {
+		t.Parallel()
+
 		// Invalid inputs: fewer than 3 columns under every candidate delimiter, or
 		// data that does not parse as CSV at all. Each case must produce an error and
 		// nil outputs.
@@ -142,6 +160,8 @@ func TestPeekHeader(t *testing.T) {
 		for _, tc := range invalidCases {
 			tc := tc
 			t.Run("invalid/"+tc.name, func(t *testing.T) {
+				t.Parallel()
+
 				delimeter, headers, reader, err := csv.PeekHeader(bytes.NewReader([]byte(tc.input)))
 				assert.Equal(t, ',', delimeter)
 				assert.Error(t, err, "must reject %q as non-CSV", tc.name)

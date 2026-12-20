@@ -27,18 +27,18 @@ You can build our documentation site locally using the following command, it req
 site in the `$PWD/docs/doc_build` directory.
 
 ```shell title="Shell"
-make docs
+mise run build:docs
 ```
 
 ### Editing Locally
 
 If you want to work on the documentation in real time locally you can run the following command:
 
-<Tabs values={["GNUMake", "pnpm"]}>
+<Tabs values={["mise", "pnpm"]}>
     <Tab>
         ```shell title="Shell"
         # Will install any dependencies and prepare the local development environment for docs
-        make develop-docs
+        mise run dev:docs
         ```
     </Tab>
     <Tab>

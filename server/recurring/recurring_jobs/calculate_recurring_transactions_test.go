@@ -188,7 +188,11 @@ func readTransactions(
 }
 
 func TestCalculateRecurringTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -225,6 +229,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("running again", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -257,6 +263,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("keeps linked expense", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -305,6 +313,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("direction no longer recurs", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -367,6 +377,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("invalid timezone", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -396,6 +408,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("cluster without transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -415,6 +429,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("bank account without clusters", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -432,6 +448,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("every cluster", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -467,6 +485,8 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 	})
 
 	t.Run("enqueues auto assign", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC))
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)

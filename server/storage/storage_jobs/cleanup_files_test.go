@@ -17,7 +17,11 @@ import (
 )
 
 func TestCleanupFilesCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("no expired files", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -51,6 +55,8 @@ func TestCleanupFilesCron(t *testing.T) {
 	})
 
 	t.Run("enqueues expired files for removal", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -103,6 +109,8 @@ func TestCleanupFilesCron(t *testing.T) {
 	})
 
 	t.Run("does not enqueue files that have not expired", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -150,6 +158,8 @@ func TestCleanupFilesCron(t *testing.T) {
 	})
 
 	t.Run("does not enqueue already reconciled files", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -198,6 +208,8 @@ func TestCleanupFilesCron(t *testing.T) {
 	})
 
 	t.Run("enqueues only expired unreconciled files", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -275,6 +287,8 @@ func TestCleanupFilesCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

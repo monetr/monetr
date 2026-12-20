@@ -10,6 +10,8 @@ import (
 )
 
 func TestDummyPasswordHash(t *testing.T) {
+	t.Parallel()
+
 	// If the dummy hash is cheaper or more expensive than real hashes then a
 	// login for a missing email is distinguishable by timing again.
 	cost, err := bcrypt.Cost(dummyPasswordHash)

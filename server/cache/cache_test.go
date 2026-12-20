@@ -65,7 +65,11 @@ func issueTestCertificate(
 }
 
 func TestNewValkeyCache(t *testing.T) {
+	t.Parallel()
+
 	t.Run("mutual tls", func(t *testing.T) {
+		t.Parallel()
+
 		authority, authorityKey, authorityPEM, _ := issueTestCertificate(t, nil, nil)
 		_, _, serverCertPEM, serverKeyPEM := issueTestCertificate(t, authority, authorityKey)
 		_, _, clientCertPEM, clientKeyPEM := issueTestCertificate(t, authority, authorityKey)

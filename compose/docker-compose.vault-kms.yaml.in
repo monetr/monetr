@@ -22,7 +22,7 @@ services:
       VAULT_DISABLE_MLOCK: "true"
       VAULT_DEV_ROOT_TOKEN_ID: "@VAULT_ROOT_TOKEN@"
     volumes:
-      - "@CMAKE_BINARY_DIR@/development/vault:/data"
+      - "@BUILD_DIR@/development/vault:/data"
   vault-bootstrap:
     image: hashicorp/vault:1.21.4
     restart: no

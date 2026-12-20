@@ -15,6 +15,8 @@ import (
 )
 
 func TestRepositoryBase_GetMe(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	log := testutils.GetLog(t)
 	db := testutils.GetPgDatabase(t)
@@ -37,7 +39,11 @@ func TestRepositoryBase_GetMe(t *testing.T) {
 }
 
 func TestRepositoryBase_GetAccountOwner(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -120,6 +126,8 @@ func TestRepositoryBase_GetAccountOwner(t *testing.T) {
 	})
 
 	t.Run("missing owner", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -170,7 +178,11 @@ func TestRepositoryBase_GetAccountOwner(t *testing.T) {
 }
 
 func TestRepositoryBase_GetUserById(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -193,6 +205,8 @@ func TestRepositoryBase_GetUserById(t *testing.T) {
 	})
 
 	t.Run("user does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -217,6 +231,8 @@ func TestRepositoryBase_GetUserById(t *testing.T) {
 	})
 
 	t.Run("is scoped to the account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -240,6 +256,8 @@ func TestRepositoryBase_GetUserById(t *testing.T) {
 	})
 
 	t.Run("retrieves another user in the same account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -274,6 +292,8 @@ func TestRepositoryBase_GetUserById(t *testing.T) {
 	})
 
 	t.Run("does not return the session user for a bogus id", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -298,6 +318,8 @@ func TestRepositoryBase_GetUserById(t *testing.T) {
 	})
 
 	t.Run("includes login and account relations", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

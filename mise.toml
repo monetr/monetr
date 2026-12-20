@@ -1,0 +1,278 @@
+min_version = "2026.12.8"
+
+[settings]
+lockfile = true
+# go comes from go.mod and pnpm from packageManager in package.json. Renovate
+# bumps those files on its own, so they stay out of mise.lock or every bump
+# would leave the lockfile stale.
+idiomatic_version_file_enable_tools = ["go", "pnpm"]
+lockfile_idiomatic_version_files = false
+
+[env]
+# Fail when the Go on PATH doesn't match go.mod instead of quietly downloading
+# a different toolchain.
+GOTOOLCHAIN = "local"
+
+[tools]
+node = "24.22.3"
+gotestsum = "1.13.0"
+babashka = "1.13.231"
+# monetr's forks, used for the local TLS certificate and /etc/hosts entries.
+"github:monetr/mkcert" = "1.4.6"
+"github:monetr/hostess" = "0.6.0"
+
+[tasks."deps:node"]
+description = "Install node modules"
+run = [
+  "pnpm install --frozen-lockfile --ignore-scripts",
+  # pnpm leaves this alone when there is nothing to install, touching it keeps
+  # the install from running again on every task that depends on it.
+  "touch node_modules/.modules.yaml",
+]
+sources = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "docs/package.json",
+  "emails/package.json",
+  "interface/package.json",
+]
+outputs = ["node_modules/.modules.yaml"]
+
+[tasks.build]
+description = "Build the monetr binary into build/monetr"
+depends = ["build:ui", "build:email", "gen:sourcemaps", "gen:cldr", "gen:icons"]
+usage = '''
+flag "--no-simple-icons" help="Don't embed simple-icons into the binary"
+flag "--nosimd" help="Build without SIMD support"
+'''
+run = "bb scripts/build.clj"
+
+[tasks."build:ui"]
+description = "Build the interface into server/ui/static"
+depends = ["deps:node"]
+env = { BABEL_DISABLE_CACHE = "1" }
+sources = [
+  "interface/src/**/*",
+  "!interface/src/**/*.spec.*",
+  "interface/public/*",
+  "interface/*.json",
+  "interface/*.config.*",
+  "interface/pluginPWA.ts",
+]
+outputs = ["server/ui/static/index.html"]
+run = [
+  # Output files are hashed, so whatever the last build left behind is cleared
+  # out first.
+  "git clean -f -X server/ui/static",
+  # The release and revision end up in the Sentry config, CI passes the release
+  # in and otherwise they come from git.
+  "RELEASE_VERSION=${RELEASE_VERSION:-$(git describe --tag --dirty)} RELEASE_REVISION=${RELEASE_REVISION:-$(git rev-parse HEAD)} pnpm --dir interface exec rsbuild build --mode production",
+  "mkdir -p server/ui/static/assets/resources",
+]
+
+[tasks."build:email"]
+description = "Build the email templates into server/communication/email_templates"
+depends = ["deps:node"]
+env = { EMAIL_OUT_DIR = "{{ config_root }}/server/communication/email_templates" }
+sources = ["emails/src/**/*", "emails/rsbuild.config.ts"]
+outputs = ["server/communication/email_templates/*.html"]
+run = "pnpm --dir emails exec rsbuild build"
+
+[tasks."build:docs"]
+description = "Build the documentation site into build/docs/out"
+depends = ["deps:node"]
+sources = [
+  "docs/src/**/*",
+  "docs/public/**/*",
+  "docs/theme/**/*",
+  "docs/components/**/*",
+  "docs/plugins/**/*",
+  "docs/styles/**/*",
+  "docs/*.json",
+  "docs/*.config.*",
+]
+outputs = ["build/docs/out/index.html"]
+run = [
+  "GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD) OUTPUT_DIR={{ config_root }}/build/docs/out pnpm --dir docs exec rspress build",
+  # GitHub pages skips underscore prefixed directories without this.
+  "touch build/docs/out/.nojekyll",
+]
+
+[tasks.gen]
+description = "Run every gen task"
+depends = ["gen:cldr", "gen:icons", "gen:sourcemaps", "gen:fourier", "gen:mocks"]
+
+[tasks."gen:cldr"]
+description = "Download the CLDR currency data that the server embeds"
+sources = ["scripts/cldr.clj", "server/currency/internal/cldrgen/*.go"]
+outputs = [
+  "server/currency/sources/currencyData.json",
+  "server/currency/sources/likelySubtags.json",
+  "server/currency/sources/currencyNames.json",
+]
+run = "bb scripts/cldr.clj"
+
+[tasks."gen:icons"]
+description = "Download the simple-icons that the server embeds"
+sources = ["scripts/simple_icons.clj"]
+outputs = ["server/icons/sources/simple-icons/package.json"]
+run = "bb scripts/simple_icons.clj"
+
+[tasks."gen:sourcemaps"]
+description = "Copy the server's source into the binary for Sentry stack traces"
+sources = ["server/**/*.go", "server/**/*.s", "!server/**/*_test.go", "!server/internal/source/embed/**"]
+run = "bb scripts/sourcemaps.clj"
+
+[tasks."gen:fourier"]
+description = "Regenerate fourier_twiddles_amd64.s"
+run = "bb scripts/fourier.clj generate"
+
+[tasks."gen:mocks"]
+description = "Regenerate the mockgen mocks"
+depends = ["gen:cldr"]
+run = "go generate -run mockgen ./server/..."
+
+[tasks.typecheck]
+description = "Type check the interface, email templates and documentation"
+depends = ["deps:node"]
+run = [{ parallel = [
+  "pnpm --dir interface exec tsc --noEmit --pretty",
+  "pnpm --dir emails exec tsc --noEmit --pretty",
+  "pnpm --dir docs exec tsc --noEmit --pretty",
+] }]
+
+[tasks.lint]
+description = "Format Go code, lint the frontend with biome and check go.mod is tidy"
+depends = ["deps:node"]
+usage = 'flag "--all" help="Lint every file, not just the ones changed since linting was introduced"'
+run = "bb scripts/lint.clj"
+
+[tasks.test]
+description = "Run the Go and interface tests together through gotestsum"
+depends = ["db:migrate", "deps:node"]
+usage = '''
+flag "--filter <regex>" help="Only run tests whose name matches, Go's -run rules apply to both sides, see scripts/run_tests.clj"
+flag "--shard <shard>" help="Only run shard i of n, written as i/n, for splitting the tests between CI jobs"
+flag "--parallel <n>" default="4" help="How many t.Parallel() tests go test runs at once within each package"
+'''
+# gotestsum only colors its output when it is writing to a terminal.
+raw = true
+# On GitHub Actions gotestsum swaps testname for its github-actions format,
+# which prints every test's output in a collapsed group even when it passes.
+# Hiding GITHUB_ACTIONS keeps testname, which only prints output for failures,
+# and since that also turns off its CI color detection, color is forced back on
+# there.
+run = "env -u GITHUB_ACTIONS gotestsum ${GITHUB_ACTIONS:+--no-color=false} --format testname --junitfile build/tests/junit.xml --raw-command -- bb scripts/run_tests.clj"
+
+[tasks."test:fourier"]
+description = "Check fourier_twiddles_amd64.s still matches what gen/main.go produces"
+run = "bb scripts/fourier.clj check"
+
+[tasks."test:spelling"]
+description = "Spell check the documentation"
+depends = ["deps:node"]
+dir = "docs"
+run = "pnpm exec spellchecker -l en-US -d ../.github/dictionary.txt -p spell indefinite-article repeated-words syntax-mentions syntax-urls frontmatter --frontmatter-keys description -f 'src/**/*.md*'"
+
+[tasks."db:migrate"]
+description = "Run the database migrations against the database in MONETR_PG_*"
+depends = ["gen:cldr"]
+# The cgo resolver on macOS sometimes can't even resolve localhost, the pure Go
+# one can.
+env = { GODEBUG = "{% if os() == 'macos' %}netdns=go{% endif %}" }
+run = "go run ./server/cmd database migrate"
+
+[tasks."db:new-migration"]
+description = "Create a new PostgreSQL migration and open it in $EDITOR"
+usage = 'arg "<name>" help="Migration name, only letters, numbers and underscores, e.g. AddWidgets"'
+raw = true
+run = "bb scripts/new_migration.clj"
+
+[tasks.dev]
+description = "Start the local development environment with docker compose"
+depends = ["deps:node", "gen:cldr", "gen:icons", "build:email"]
+raw = true
+run = "bb scripts/dev.clj up"
+
+[tasks."dev:down"]
+description = "Shut down the local development environment and delete its data"
+run = "bb scripts/dev.clj down"
+
+[tasks."dev:logs"]
+description = "Follow the logs of the local development environment"
+usage = '''
+arg "[container]" help="Only show the logs for this service"
+flag "--no-follow" help="Print the logs and exit instead of following them"
+'''
+raw = true
+run = "bb scripts/dev.clj logs"
+
+[tasks."dev:restart"]
+description = "Restart the local development environment, or one service in it"
+usage = 'arg "[container]" help="Only restart this service"'
+run = "bb scripts/dev.clj restart"
+
+[tasks."dev:shell"]
+description = "Open a shell in one of the local development services"
+usage = 'arg "<container>" help="The service to open a shell in"'
+raw = true
+run = "bb scripts/dev.clj shell"
+
+[tasks."dev:sql"]
+description = "Open a psql shell in the local development database"
+raw = true
+run = "bb scripts/dev.clj sql"
+
+[tasks."dev:valkey"]
+description = "Open a valkey-cli shell in the local development cache"
+raw = true
+run = "bb scripts/dev.clj valkey"
+
+[tasks."dev:lite"]
+description = "Run only the frontend against a remote API, MONETR_DEVELOPMENT_LITE_TARGET picks the API (default my.monetr.dev)"
+depends = ["deps:node"]
+dir = "interface"
+raw = true
+run = "BABEL_DISABLE_CACHE=1 MONETR_DEVELOPMENT_LITE=true MONETR_DEVELOPMENT_LITE_TARGET=${MONETR_DEVELOPMENT_LITE_TARGET:-my.monetr.dev} pnpm exec rsbuild dev"
+
+[tasks."dev:docs"]
+description = "Run the documentation dev server"
+depends = ["deps:node"]
+dir = "docs"
+raw = true
+run = "GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD) pnpm exec rspress dev"
+
+[tasks."dev:email"]
+description = "Run the email template dev server"
+depends = ["deps:node"]
+dir = "emails"
+raw = true
+run = "pnpm exec rsbuild dev"
+
+[tasks."container:build"]
+description = "Build the container image, see scripts/container.clj for the settings"
+run = "bb scripts/container.clj build"
+
+[tasks."container:push"]
+description = "Build the container image and push it"
+run = "bb scripts/container.clj push"
+
+[tasks."container:sign"]
+description = "Build, push and sign the container image with cosign"
+depends = ["container:push"]
+run = "bb scripts/container.clj sign"
+
+[tasks."container:verify"]
+description = "Build, push, sign and then verify the container image signatures"
+depends = ["container:sign"]
+run = "bb scripts/container.clj verify"
+
+[tasks.images]
+description = "Regenerate the favicon from images/logo.png, needs ImageMagick"
+run = "bb scripts/images.clj"
+
+[tasks.clean]
+description = "Shut down the development environment and delete everything generated"
+depends = ["dev:down"]
+run = "git clean -f -d -X -- build node_modules docs/node_modules emails/node_modules interface/node_modules server/ui/static server/icons/sources server/currency/sources server/internal/source/embed server/communication/email_templates"

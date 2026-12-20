@@ -11,7 +11,11 @@ import (
 )
 
 func TestHandleStripeWebhook(t *testing.T) {
+	t.Parallel()
+
 	t.Run("not found when stripe is not enabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Stripe.Enabled = false
 		config.Stripe.WebhooksEnabled = true
@@ -27,6 +31,8 @@ func TestHandleStripeWebhook(t *testing.T) {
 	})
 
 	t.Run("not found when stripe webhooks are not enabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Stripe.Enabled = true
 		config.Stripe.APIKey = gofakeit.UUID()
@@ -43,6 +49,8 @@ func TestHandleStripeWebhook(t *testing.T) {
 	})
 
 	t.Run("bad request when stripe signature is missing", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Stripe.Enabled = true
 		config.Stripe.APIKey = gofakeit.UUID()
@@ -59,6 +67,8 @@ func TestHandleStripeWebhook(t *testing.T) {
 	})
 
 	t.Run("successful webhook with a small body", func(t *testing.T) {
+		t.Parallel()
+
 		webhookSecret := "whsec_" + gofakeit.UUID()
 
 		config := NewTestApplicationConfig(t)
@@ -85,6 +95,8 @@ func TestHandleStripeWebhook(t *testing.T) {
 	})
 
 	t.Run("rejects body larger than the read limit", func(t *testing.T) {
+		t.Parallel()
+
 		webhookSecret := "whsec_" + gofakeit.UUID()
 
 		config := NewTestApplicationConfig(t)

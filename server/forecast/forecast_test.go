@@ -14,7 +14,11 @@ import (
 )
 
 func TestForecasterBase_GetForecast(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		timezone := testutils.Must(t, time.LoadLocation, "America/Chicago")
 		fundingRule := testutils.NewRuleSet(t, 2022, 9, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		spendingRuleOne := testutils.NewRuleSet(t, 2022, 10, 8, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=8")
@@ -91,6 +95,8 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 	})
 
 	t.Run("dont timeout", func(t *testing.T) {
+		t.Parallel()
+
 		// This is part of: https://github.com/monetr/monetr/issues/1243
 		// This test previously proved that a timeout bug existed, but now proves that one does not; at least not the one
 		// that was originally causing the problem.
@@ -131,6 +137,8 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 	})
 
 	t.Run("midnight goofiness", func(t *testing.T) {
+		t.Parallel()
+
 		// This test was part of a bugfix. Previously there was an issue where when we would adjust times to midnight of
 		// that day. We would sometimes return a timestamp that was actually the next day. This happened when the timezone
 		// we were working in was behind UTC, but the timestamp itself was such that UTC was the next day. This caused the
@@ -270,6 +278,8 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 	})
 
 	t.Run("with elliot fixtures 20230705", func(t *testing.T) {
+		t.Parallel()
+
 		funding := make([]models.FundingSchedule, 0)
 		spending := make([]models.Spending, 0)
 
@@ -305,6 +315,8 @@ func TestForecasterBase_GetForecast(t *testing.T) {
 	})
 
 	t.Run("with a completed goal", func(t *testing.T) {
+		t.Parallel()
+
 		// This test is part of a bug report: https://github.com/monetr/monetr/issues/1561
 		// It proves that when a goal is completed more contributions will not be made to it. The bug showed that if the
 		// goal's target date was in the future and the balance of the goal was less than the target (not taking into

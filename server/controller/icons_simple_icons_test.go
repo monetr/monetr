@@ -10,7 +10,11 @@ import (
 )
 
 func TestSearchIcon(t *testing.T) {
+	t.Parallel()
+
 	t.Run("get amazon icon", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -26,6 +30,8 @@ func TestSearchIcon(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -45,6 +51,8 @@ func TestSearchIcon(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// A well formed but unknown API key must be rejected.

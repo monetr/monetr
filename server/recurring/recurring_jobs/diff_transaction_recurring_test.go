@@ -14,7 +14,11 @@ import (
 )
 
 func TestDiffTransactionRecurring(t *testing.T) {
+	t.Parallel()
+
 	t.Run("both empty", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
 		diff := DiffTransactionRecurring(
 			t.Context(),
@@ -31,6 +35,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("no existing all new", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		results := []recurring.RecurringTransactionResult{
 			{
@@ -96,6 +102,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("existing direction keeps id", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		createdAt := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
@@ -157,6 +165,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("direction no longer recurs", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
 			{
@@ -190,6 +200,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("direction missing from results", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
 			{
@@ -251,6 +263,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("ended after a missed occurrence", func(t *testing.T) {
+		t.Parallel()
+
 		// The last charge was in March, so April 20th was expected and it is now
 		// well past that.
 		now := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
@@ -301,6 +315,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("account timezone", func(t *testing.T) {
+		t.Parallel()
+
 		// Tokyo is ahead of UTC, so midnight on the 8th in Tokyo is still the 7th
 		// in UTC. If the rule were evaluated in UTC then every occurrence would be
 		// a day late and the last transaction would look like it was missed.
@@ -348,6 +364,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("twice a month window type", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
 		results := []recurring.RecurringTransactionResult{
 			{
@@ -401,6 +419,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("duplicate members", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		results := []recurring.RecurringTransactionResult{
 			{
@@ -456,6 +476,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("members point at new recurring", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		transactions := []models.Transaction{
 			{
@@ -513,6 +535,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("only changed members", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
 			{
@@ -601,6 +625,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("members are cleared", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
 			{
@@ -651,6 +677,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("both directions recur", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
 			{
@@ -776,6 +804,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("not ended within slack", func(t *testing.T) {
+		t.Parallel()
+
 		// The last charge was March 20th, so April 20th was expected. Monthly gets
 		// 15 days of slack, so it isn't ended until after May 5th.
 		results := []recurring.RecurringTransactionResult{
@@ -840,6 +870,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("first and last by date", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		results := []recurring.RecurringTransactionResult{
 			{
@@ -891,6 +923,8 @@ func TestDiffTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("deleted ids are sorted", func(t *testing.T) {
+		t.Parallel()
+
 		now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
 		existing := []models.TransactionRecurring{
 			{
@@ -929,7 +963,11 @@ func TestDiffTransactionRecurring(t *testing.T) {
 }
 
 func TestWindowType(t *testing.T) {
+	t.Parallel()
+
 	t.Run("weekly", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 7,
@@ -944,6 +982,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("every two weeks", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 14,
@@ -958,6 +998,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("1st and the 15th", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 15,
@@ -972,6 +1014,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("15th and the last day", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 15,
@@ -986,6 +1030,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("monthly", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 30,
@@ -1000,6 +1046,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("every two months", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 60,
@@ -1014,6 +1062,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("quarterly", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 90,
@@ -1028,6 +1078,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("yearly", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 365,
@@ -1042,6 +1094,8 @@ func TestWindowType(t *testing.T) {
 	})
 
 	t.Run("unknown frequency", func(t *testing.T) {
+		t.Parallel()
+
 		result := recurring.RecurringTransactionResult{
 			Best: &recurring.Frequency{
 				Frequency: 45,

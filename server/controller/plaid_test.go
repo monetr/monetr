@@ -154,7 +154,11 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 }
 
 func TestPostSyncPlaidManually(t *testing.T) {
+	t.Parallel()
+
 	t.Run("successful with account select enabled", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -191,6 +195,8 @@ func TestPostSyncPlaidManually(t *testing.T) {
 	})
 
 	t.Run("fails on subsequent attempt", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -241,6 +247,8 @@ func TestPostSyncPlaidManually(t *testing.T) {
 	})
 
 	t.Run("failed to enqueue job", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -278,6 +286,8 @@ func TestPostSyncPlaidManually(t *testing.T) {
 	})
 
 	t.Run("invalid link ID", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -295,6 +305,8 @@ func TestPostSyncPlaidManually(t *testing.T) {
 	})
 
 	t.Run("manual link", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -328,7 +340,11 @@ func TestPostSyncPlaidManually(t *testing.T) {
 // because allowing API keys to drive Plaid would create a spam vector against
 // Plaid. Each endpoint must reject a valid API key with a 401.
 func TestPlaidEndpointsRejectApiKeys(t *testing.T) {
+	t.Parallel()
+
 	t.Run("update plaid link", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -341,6 +357,8 @@ func TestPlaidEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("update plaid token callback", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -352,6 +370,8 @@ func TestPlaidEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("new plaid token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -363,6 +383,8 @@ func TestPlaidEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("plaid token callback", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -374,6 +396,8 @@ func TestPlaidEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("wait for plaid", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -386,6 +410,8 @@ func TestPlaidEndpointsRejectApiKeys(t *testing.T) {
 	})
 
 	t.Run("plaid link sync", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)

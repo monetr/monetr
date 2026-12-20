@@ -1,6 +1,8 @@
 import { withRsbuildConfig } from '@rstest/adapter-rsbuild';
 import { defineConfig } from '@rstest/core';
 
+import { test2JsonReporters } from './test2json.reporter';
+
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,11 +32,12 @@ export default defineConfig({
   // Override adapter default of 'happy-dom' — must use jsdom because billing.spec.tsx relies on jsdom's internal
   // symbol-based window.location
   testEnvironment: 'jsdom',
-  // Cap workers to match the PROCESSORS 4 contract set on the `interface` ctest entry. Without this, rstest defaults
-  // to os.cpus().length and oversubscribes the CPU on local 8-core dev boxes where ctest only allocated 4 slots.
+  // Cap workers, without this rstest defaults to os.cpus().length and oversubscribes the CPU when it runs alongside the
+  // other test suites.
   pool: {
     maxWorkers: 4,
   },
+  reporters: test2JsonReporters(path.resolve(dirname, '..')),
   globals: true,
   setupFiles: ['./src/setupTests.ts'],
   include: ['src/**/*.spec.{ts,tsx}'],

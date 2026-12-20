@@ -13,6 +13,8 @@ import (
 )
 
 func TestLoadCertificatesPermissions(t *testing.T) {
+	t.Parallel()
+
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX file modes are not meaningful on Windows")
 	}

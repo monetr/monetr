@@ -217,7 +217,11 @@ func TestMe(t *testing.T) {
 }
 
 func TestChangePassword(t *testing.T) {
+	t.Parallel()
+
 	t.Run("successful", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		conf.Email.Enabled = true
 		app, e := NewTestApplicationWithConfig(t, conf)
@@ -300,6 +304,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("email disabled", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		conf.Email.Enabled = false
 		app, e := NewTestApplicationWithConfig(t, conf)
@@ -349,6 +355,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("wrong password", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		wrongCurrentPassword := gofakeit.Lexify("????????")
@@ -409,6 +417,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("bad new password", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		newPassword := gofakeit.Lexify("????")
@@ -444,6 +454,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("current and new passwords match", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -478,6 +490,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("bad json body", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -509,6 +523,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("token for a non-existent user", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		token, err := app.Tokens.Create(
@@ -543,6 +559,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("bad token", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		MustSendPasswordChangedEmail(t, app, 0)
@@ -559,6 +577,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("no token", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 
 		MustSendPasswordChangedEmail(t, app, 0)
@@ -574,6 +594,8 @@ func TestChangePassword(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -592,7 +614,11 @@ func TestChangePassword(t *testing.T) {
 }
 
 func TestSetupTOTP(t *testing.T) {
+	t.Parallel()
+
 	t.Run("setup twice", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -647,6 +673,8 @@ func TestSetupTOTP(t *testing.T) {
 	})
 
 	t.Run("already setup", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -677,6 +705,8 @@ func TestSetupTOTP(t *testing.T) {
 	})
 
 	t.Run("no token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.POST(`/api/users/security/totp/setup`).
 			Expect()
@@ -685,6 +715,8 @@ func TestSetupTOTP(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -699,7 +731,11 @@ func TestSetupTOTP(t *testing.T) {
 }
 
 func TestConfirmTOTP(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -770,6 +806,8 @@ func TestConfirmTOTP(t *testing.T) {
 	})
 
 	t.Run("cant confirm twice", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -838,6 +876,8 @@ func TestConfirmTOTP(t *testing.T) {
 	})
 
 	t.Run("no token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.POST(`/api/users/security/totp/confirm`).
 			WithJSON(map[string]any{
@@ -849,6 +889,8 @@ func TestConfirmTOTP(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -866,7 +908,11 @@ func TestConfirmTOTP(t *testing.T) {
 }
 
 func TestGetUserById(t *testing.T) {
+	t.Parallel()
+
 	t.Run("authenticated", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -916,6 +962,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("another user in the same account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -957,6 +1005,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("user does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -972,6 +1022,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("invalid user id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -985,6 +1037,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("bad token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET(`/api/users/{userId}`).
@@ -996,6 +1050,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("no token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET(`/api/users/{userId}`).
@@ -1006,6 +1062,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -1020,6 +1078,8 @@ func TestGetUserById(t *testing.T) {
 	})
 
 	t.Run("authenticated pending MFA", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		// Then configure the login fixture with TOTP.
@@ -1053,7 +1113,11 @@ func TestGetUserById(t *testing.T) {
 }
 
 func TestPatchUser(t *testing.T) {
+	t.Parallel()
+
 	t.Run("update link order", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1088,6 +1152,8 @@ func TestPatchUser(t *testing.T) {
 	})
 
 	t.Run("duplicate link ids", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1106,6 +1172,8 @@ func TestPatchUser(t *testing.T) {
 	})
 
 	t.Run("invalid link id", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1123,6 +1191,8 @@ func TestPatchUser(t *testing.T) {
 	})
 
 	t.Run("cant update other fields", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
@@ -1140,6 +1210,8 @@ func TestPatchUser(t *testing.T) {
 	})
 
 	t.Run("another user in the same account", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -1167,6 +1239,8 @@ func TestPatchUser(t *testing.T) {
 	})
 
 	t.Run("invalid user id", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -1183,6 +1257,8 @@ func TestPatchUser(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)

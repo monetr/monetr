@@ -17,7 +17,11 @@ import (
 )
 
 func TestRemoveFileJob_Run(t *testing.T) {
+	t.Parallel()
+
 	t.Run("remove file from storage", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -80,6 +84,8 @@ func TestRemoveFileJob_Run(t *testing.T) {
 	})
 
 	t.Run("non-existant file", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -125,6 +131,8 @@ func TestRemoveFileJob_Run(t *testing.T) {
 	})
 
 	t.Run("storage error rolls back so file can be retried", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

@@ -36,6 +36,8 @@ var requestLinePattern = regexp.MustCompile(`^(GET|POST|PUT|PATCH|DELETE|HEAD|OP
 //
 // Internal endpoints still have to appear, they just get a terse entry.
 func TestApiDocumentationCoverage(t *testing.T) {
+	t.Parallel()
+
 	registered := registeredRoutes(t)
 	documented := documentedRoutes(t)
 

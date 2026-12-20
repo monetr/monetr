@@ -8,6 +8,8 @@ import (
 )
 
 func TestBalanceSpec_Validate(t *testing.T) {
+	t.Parallel()
+
 	// BalanceSpec uses a two-branch JoinErrorMaybe structure:
 	//   Branch 1 (Kind is none or sum): Fields must be empty.
 	//   Branch 2 (Kind is field):       Fields must contain exactly one valid

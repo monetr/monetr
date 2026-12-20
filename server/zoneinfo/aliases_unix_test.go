@@ -11,7 +11,11 @@ import (
 )
 
 func TestParseAliasesFromFile(t *testing.T) {
+	t.Parallel()
+
 	t.Run("will parse a host file", func(t *testing.T) {
+		t.Parallel()
+
 		path := "/usr/share/zoneinfo/tzdata.zi"
 		_, err := os.Stat("/usr/share/zoneinfo/tzdata.zi")
 		if os.IsNotExist(err) {

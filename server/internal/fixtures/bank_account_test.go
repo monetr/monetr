@@ -9,6 +9,8 @@ import (
 )
 
 func TestGivenIHaveABankAccount(t *testing.T) {
+	t.Parallel()
+
 	clock := clock.NewMock()
 	user, _ := GivenIHaveABasicAccount(t, clock)
 	link := GivenIHaveAPlaidLink(t, clock, user)

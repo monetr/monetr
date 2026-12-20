@@ -7,6 +7,8 @@ import (
 )
 
 func TestGetPgDatabaseTxn(t *testing.T) {
+	t.Parallel()
+
 	txn := GetPgDatabaseTxn(t)
 	assert.NotNil(t, txn, "txn must not be nil")
 	var one int
@@ -16,6 +18,8 @@ func TestGetPgDatabaseTxn(t *testing.T) {
 }
 
 func TestGetPgDatabase(t *testing.T) {
+	t.Parallel()
+
 	originalDb := GetPgDatabase(t)
 	assert.NotNil(t, originalDb, "database must not be nil")
 

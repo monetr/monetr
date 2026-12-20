@@ -11,6 +11,8 @@ import (
 )
 
 func TestParentOf(t *testing.T) {
+	t.Parallel()
+
 	// Just enough of the dataset to hit each of the rules
 	locales := map[string]map[string]currencyLocaleData{
 		"und":     {},
@@ -73,6 +75,8 @@ func TestParentOf(t *testing.T) {
 }
 
 func TestRun(t *testing.T) {
+	t.Parallel()
+
 	writeJSON := func(t *testing.T, path string, value any) {
 		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		data, err := json.Marshal(value)
@@ -213,12 +217,18 @@ func TestRun(t *testing.T) {
 }
 
 func TestRunMissingData(t *testing.T) {
+	t.Parallel()
+
 	t.Run("missing checkout", func(t *testing.T) {
+		t.Parallel()
+
 		err := run(filepath.Join(t.TempDir(), "nope"), filepath.Join(t.TempDir(), "out.json"))
 		assert.Error(t, err)
 	})
 
 	t.Run("bad json", func(t *testing.T) {
+		t.Parallel()
+
 		root := t.TempDir()
 		path := filepath.Join(root, "cldr-json/cldr-core/supplemental/currencyData.json")
 		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))

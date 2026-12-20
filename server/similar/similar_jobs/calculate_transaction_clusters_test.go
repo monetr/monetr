@@ -61,7 +61,11 @@ func givenIHaveMonthlyTransactions(
 }
 
 func TestCalculateTransactionClusters(t *testing.T) {
+	t.Parallel()
+
 	t.Run("enqueues recurring calculation", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -124,6 +128,8 @@ func TestCalculateTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("no clusters", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

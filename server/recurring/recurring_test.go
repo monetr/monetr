@@ -16,7 +16,11 @@ import (
 )
 
 func TestRecurringDetection(t *testing.T) {
+	t.Parallel()
+
 	t.Run("amazon sample data", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2023, 12, 1, 9, 0, 0, 0, time.UTC))
 		data := GetFixtures(t, "amazon_sample_data_1.json")
@@ -31,6 +35,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("freshbooks sample data", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2022, 3, 1, 9, 0, 0, 0, time.UTC))
 		data := GetFixtures(t, "monetr_freshbooks_data_1.json")
@@ -49,6 +55,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("larger sample data", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		clock.Set(time.Date(2023, 12, 1, 9, 0, 0, 0, time.UTC))
 		// First build out several transaction clusters
@@ -113,6 +121,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("yearly renewal", func(t *testing.T) {
+		t.Parallel()
+
 		// Three renewals on the same day every year, like a yearly subscription.
 		transactions := []models.Transaction{
 			{
@@ -142,6 +152,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("visits roughly a year apart are not yearly", func(t *testing.T) {
+		t.Parallel()
+
 		// Three visits to the same place. The longer gap is 446 days, which a loose
 		// tolerance would accept as about a year, but the gaps are 446 and 273 days
 		// and that is nothing like a yearly charge.
@@ -171,6 +183,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("debits and credits", func(t *testing.T) {
+		t.Parallel()
+
 		central, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load the timezone")
 
@@ -269,6 +283,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("one direction skipped", func(t *testing.T) {
+		t.Parallel()
+
 		// A monthly charge with a single refund mixed in, there aren't enough
 		// credits to detect anything so there is only a result for the debits.
 		transactions := []models.Transaction{
@@ -308,6 +324,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("not enough transactions", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -332,6 +350,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("zero amounts", func(t *testing.T) {
+		t.Parallel()
+
 		// Transactions with no amount have no direction, so these three don't count
 		// towards either one.
 		transactions := []models.Transaction{
@@ -358,6 +378,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("monthly from a rule", func(t *testing.T) {
+		t.Parallel()
+
 		central, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load the timezone")
 
@@ -397,6 +419,8 @@ func TestRecurringDetection(t *testing.T) {
 	})
 
 	t.Run("every other week from a rule", func(t *testing.T) {
+		t.Parallel()
+
 		central, err := time.LoadLocation("America/Chicago")
 		require.NoError(t, err, "must be able to load the timezone")
 

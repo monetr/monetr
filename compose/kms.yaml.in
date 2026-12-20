@@ -1,6 +1,6 @@
 # vim: set ft=yaml
-# This file is templated by cmake/development.cmake, the key ID and backing key
-# are randomly generated once per build directory.
+# This file is templated by scripts/dev.clj, the key ID and backing key are
+# randomly generated once per build directory.
 Keys:
   Symmetric:
     Aes:

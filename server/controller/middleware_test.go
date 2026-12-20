@@ -93,6 +93,8 @@ func givenIHaveABankAccountAndToken(t *testing.T, app *TestApp, e *httpexpect.Ex
 // captured, so an upload that fails inside the handler is used to force an
 // error to be reported after authentication has already happened.
 func TestAuthenticationBreadcrumbs(t *testing.T) {
+	t.Parallel()
+
 	// failTheUpload makes the file storage reject the upload, which makes the
 	// handler report an error to sentry and return a 500.
 	failTheUpload := func(app *TestApp) {
