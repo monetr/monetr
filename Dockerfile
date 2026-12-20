@@ -4,16 +4,8 @@ FROM --platform=$BUILDPLATFORM debian:13-slim@sha256:a29215f6a35e51e22adffa17f89
 WORKDIR /monetr
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-      # renovate: datasource=deb depName=build-essential versioning=deb
-      build-essential=12.12 \
       # renovate: datasource=deb depName=ca-certificates versioning=deb
       ca-certificates=20250419+deb13u1 \
-      # gcc-x86-64-linux-gnu \ # Add these back to support arm64 hosts compiling amd64
-      # libc6-dev-amd64-cross \
-      # renovate: datasource=deb depName=gcc-aarch64-linux-gnu versioning=deb
-      gcc-aarch64-linux-gnu=4:14.2.0-1 \
-      # renovate: datasource=deb depName=libc6-dev-arm64-cross versioning=deb
-      libc6-dev-arm64-cross=2.41-11cross1 \
       # renovate: datasource=deb depName=git versioning=deb
       git=1:2.47.3-0+deb13u1 \
       # Node links against libatomic on arm64.

@@ -30,7 +30,7 @@ monetr does require a few tools to be installed locally in order to develop or b
 
 - [mise](https://mise.jdx.dev/getting-started.html) (`>= 2026.12.8`)
 - git (`>= 2.0.0`)
-- gcc (`>= 12`)
+- gcc (`>= 12`), only on Linux, the tests run with Go's race detector which needs it there
 
 mise installs the rest of the toolchain (Go, Node, pnpm and the other tools) at the exact versions the project pins. Once
 mise is installed and [activated in your shell](https://mise.jdx.dev/getting-started.html), run the following from the
