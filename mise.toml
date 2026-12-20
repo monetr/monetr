@@ -99,6 +99,10 @@ run = [
   "touch build/docs/out/.nojekyll",
 ]
 
+[tasks.gen]
+description = "Run every gen task"
+depends = ["gen:cldr", "gen:icons", "gen:sourcemaps", "gen:fourier", "gen:mocks"]
+
 [tasks."gen:cldr"]
 description = "Download the CLDR currency data that the server embeds"
 sources = ["scripts/cldr.clj", "server/currency/internal/cldrgen/*.go"]
