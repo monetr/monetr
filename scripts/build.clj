@@ -10,7 +10,10 @@
   (not-empty (System/getenv k)))
 
 (defn output-of [& args]
-  (str/trim (:out (apply shell {:out :string} args))))
+  (->> args
+       (apply shell {:out :string})
+       :out
+       str/trim))
 
 (defn release-version
   "The version embedded in the binary, CI passes this in for releases and
@@ -27,16 +30,20 @@
                         (= "Linux" (output-of "uname -s"))
                         (not (#{"aarch64" "arm64"} host-arch)))
       tags (cond-> ["icons"]
-             (not= "true" (env "usage_no_simple_icons")) (conj "simple_icons")
-             (= "true" (env "usage_nosimd")) (conj "nosimd"))
+             (not= "true" (env "usage_no_simple_icons"))
+             (conj "simple_icons")
+
+             (= "true" (env "usage_nosimd"))
+             (conj "nosimd"))
       ldflags (cond-> ["-s" "-w"
                        "-X" (str "main.buildHost=" (or (env "BUILD_HOST") (output-of "uname -n")))
-                       "-X" (str "main.release=" (release-version))
-                       "-X" (str "main.revision=" (or (env "RELEASE_REVISION") (output-of "git rev-parse HEAD")))
+                       "-X" (str "main.release="   (release-version))
+                       "-X" (str "main.revision="  (or (env "RELEASE_REVISION") (output-of "git rev-parse HEAD")))
                        "-X" (str "main.buildTime=" (.truncatedTo (Instant/now) ChronoUnit/SECONDS))]
                 ;; Build type label embedded in the binary, the Dockerfile sets
                 ;; this to "container".
-                (env "MONETR_BUILD_TYPE") (conj "-X" (str "main.buildType=" (env "MONETR_BUILD_TYPE"))))
+                (env "MONETR_BUILD_TYPE")
+                (conj "-X" (str "main.buildType=" (env "MONETR_BUILD_TYPE"))))
       go-env (cond-> {"CGO_ENABLED" "1" "GOARCH" arch}
                cross-arm64? (assoc "CC" "aarch64-linux-gnu-gcc"))]
   (println "Building monetr with tags" (str/join "," tags) "for" arch)

@@ -8,9 +8,9 @@
    [java.security SecureRandom]
    [java.util UUID]))
 
-(def source-dir (str (fs/cwd)))
-(def build-dir (str source-dir "/build"))
-(def output-dir (str build-dir "/development"))
+(def source-dir           (str (fs/cwd)))
+(def build-dir            (str source-dir "/build"))
+(def output-dir           (str build-dir "/development"))
 (def development-env-file (str (fs/home) "/.monetr/development.env"))
 
 (defn read-env-file

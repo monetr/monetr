@@ -19,4 +19,4 @@
           :extra-env {"GOARCH" "amd64" "GOAMD64" "v1"}}
          "go generate ./fourier.go")
   (catch clojure.lang.ExceptionInfo e
-    (System/exit (or (:exit (ex-data e)) (throw e)))))
+    (System/exit (or (-> e (ex-data) :exit) (throw e)))))

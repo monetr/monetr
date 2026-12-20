@@ -37,7 +37,10 @@
   (not-empty (System/getenv k)))
 
 (defn output-of [& args]
-  (str/trim (:out (apply shell {:out :string} args))))
+  (->> args
+       (apply shell {:out :string})
+       :out
+       str/trim))
 
 (defn registries []
   (if-let [registry (env "CONTAINER_REGISTRY")]
