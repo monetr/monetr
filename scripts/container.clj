@@ -21,16 +21,16 @@
 ;;                       Sigstore Rekor transparency log.
 
 (def build-metadata-file "build/docker-build-manifest.json")
-(def push-metadata-file "build/docker-container-push-manifest.json")
-(def digest-file "build/docker-container-push.digest")
+(def push-metadata-file  "build/docker-container-push-manifest.json")
+(def digest-file         "build/docker-container-push.digest")
 (def signing-config-file "build/cosign-signing-config-no-tlog.json")
 
 (def annotations
-  [["org.opencontainers.image.url" "https://monetr.app"]
-   ["org.opencontainers.image.source" "https://github.com/monetr/monetr"]
-   ["org.opencontainers.image.authors" "elliot.courant@monetr.app"]
-   ["org.opencontainers.image.vendor" "monetr"]
-   ["org.opencontainers.image.licenses" "FSL-1.1-MIT"]
+  [["org.opencontainers.image.url"         "https://monetr.app"]
+   ["org.opencontainers.image.source"      "https://github.com/monetr/monetr"]
+   ["org.opencontainers.image.authors"     "elliot.courant@monetr.app"]
+   ["org.opencontainers.image.vendor"      "monetr"]
+   ["org.opencontainers.image.licenses"    "FSL-1.1-MIT"]
    ["org.opencontainers.image.description" "monetr's budgeting application"]])
 
 (defn env [k]
@@ -42,7 +42,9 @@
 (defn registries []
   (if-let [registry (env "CONTAINER_REGISTRY")]
     (str/split registry #"\s*,\s*")
-    ["ghcr.io/monetr/monetr" "docker.io/monetr/monetr" "quay.io/monetr/monetr"]))
+    ["ghcr.io/monetr/monetr"
+     "docker.io/monetr/monetr"
+     "quay.io/monetr/monetr"]))
 
 (defn release-version []
   (or (env "RELEASE_VERSION") (output-of "git describe --tag --dirty")))
@@ -63,11 +65,11 @@
            (concat ["docker" "buildx" "build"]
                    (when push? ["--push"])
                    ["-f" "Dockerfile"
-                    "--platform" (or (env "CONTAINER_PLATFORMS") "linux/amd64,linux/arm64")
-                    "--build-arg" "GOFLAGS=-tags=icons,simple_icons"
-                    "--build-arg" (str "RELEASE=" release)
-                    "--build-arg" (str "REVISION=" revision)
-                    "--build-arg" (str "BUILD_HOST=" (output-of "uname -n"))
+                    "--platform"      (or (env "CONTAINER_PLATFORMS") "linux/amd64,linux/arm64")
+                    "--build-arg"     "GOFLAGS=-tags=icons,simple_icons"
+                    "--build-arg"     (str "RELEASE=" release)
+                    "--build-arg"     (str "REVISION=" revision)
+                    "--build-arg"     (str "BUILD_HOST=" (output-of "uname -n"))
                     "--metadata-file" (if push? push-metadata-file build-metadata-file)]
                    (mapcat (fn [[k v]] ["--label" (str "index:" k "=" v)]) metadata)
                    (mapcat (fn [[k v]] ["--annotation" (str "index:" k "=" v)]) metadata)
@@ -90,8 +92,8 @@
     (spit digest-file digest)
     (when-let [output (env "GITHUB_OUTPUT")]
       (spit output (str "digest=" digest "\n") :append true))
-    ;; cosign v3 turns --use-signing-config on by default, and that mode
-    ;; rejects --tlog-upload=false. To keep PR builds out of the public Rekor
+    ;; cosign v3 turns --use-signing-config on by default, and that mode rejects
+    ;; --tlog-upload=false. To keep PR builds out of the public Rekor
     ;; transparency log cosign gets a signing config built from the default
     ;; Sigstore services with the Rekor and timestamp authority entries
     ;; stripped, matching what --tlog-upload=false used to do.
@@ -113,15 +115,15 @@
       (apply shell
              (concat ["cosign" "verify"
                       "--certificate-identity-regexp" (or (env "SIGN_CERT_IDENTITY_REGEX") "^https://github.com/monetr/monetr/")
-                      "--certificate-oidc-issuer" (or (env "SIGN_OIDC_ISSUER") "https://token.actions.githubusercontent.com")]
+                      "--certificate-oidc-issuer"     (or (env "SIGN_OIDC_ISSUER") "https://token.actions.githubusercontent.com")]
                      (when-not (tlog-upload?) ["--insecure-ignore-tlog"])
                      [(str registry "@" digest)])))))
 
 (try
   (case (first *command-line-args*)
-    "build" (build! false)
-    "push" (build! true)
-    "sign" (sign!)
+    "build"  (build! false)
+    "push"   (build! true)
+    "sign"   (sign!)
     "verify" (verify!))
   (catch clojure.lang.ExceptionInfo e
     (System/exit (or (:exit (ex-data e)) (throw e)))))

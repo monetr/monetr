@@ -71,12 +71,20 @@
       ;; escape codes as is. The cgo resolver on macOS sometimes can't even
       ;; resolve localhost, the pure Go one can.
       go-env (cond-> {"NO_COLOR" "1"}
-               (= "Mac OS X" (System/getProperty "os.name")) (assoc "GODEBUG" "netdns=go"))
+               (= "Mac OS X" (System/getProperty "os.name"))
+               (assoc "GODEBUG" "netdns=go"))
       ;; go test takes one set of build tags, so each set gets its own run and
       ;; its own coverage profile. A shard can end up with no Go packages when
       ;; there are more shards than packages, then there are no runs at all.
-      go-commands (for [[tags packages] (sort-by (comp str key) (group-by tags-for (go-packages shard shards)))]
-                    (vec (concat ["go" "test" "-json" "-race" "-count=1" "-parallel" (str parallel)
+      go-commands (for [[tags packages]
+                        (sort-by
+                         (comp str key)
+                         (group-by tags-for (go-packages shard shards)))]
+                    (vec (concat ["go" "test"
+                                  "-json"
+                                  "-race"
+                                  "-count=1"
+                                  "-parallel" (str parallel)
                                   "-cover" "-coverpkg=github.com/monetr/monetr/server/..."
                                   (str "-coverprofile=" results-dir "/coverage" (when tags (str "-" tags)) ".txt")]
                                  (when tags ["-tags" tags])
@@ -87,9 +95,9 @@
                                   (when shard ["--shard" (str shard "/" shards)])))
       ;; The reporter in interface/test2json.reporter.ts writes the Go events
       ;; piped into rstest's stdin out alongside its own. Having a single writer
-      ;; means large events from either side can never get split and
-      ;; interleaved mid-line. The Go runs happen one after the other so their
-      ;; events don't get mixed together on the way in either.
+      ;; means large events from either side can never get split and interleaved
+      ;; mid-line. The Go runs happen one after the other so their events don't
+      ;; get mixed together on the way in either.
       rstest-options {:dir       "interface"
                       :err       :inherit
                       :extra-env {"NO_COLOR"                "1"
