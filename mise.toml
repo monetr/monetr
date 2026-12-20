@@ -158,7 +158,12 @@ flag "--parallel <n>" default="4" help="How many t.Parallel() tests go test runs
 '''
 # gotestsum only colors its output when it is writing to a terminal.
 raw = true
-run = "gotestsum --format testname --junitfile build/tests/junit.xml --raw-command -- bb scripts/run_tests.clj"
+# On GitHub Actions gotestsum swaps testname for its github-actions format,
+# which prints every test's output in a collapsed group even when it passes.
+# Hiding GITHUB_ACTIONS keeps testname, which only prints output for failures,
+# and since that also turns off its CI color detection, color is forced back on
+# there.
+run = "env -u GITHUB_ACTIONS gotestsum ${GITHUB_ACTIONS:+--no-color=false} --format testname --junitfile build/tests/junit.xml --raw-command -- bb scripts/run_tests.clj"
 
 [tasks."test:fourier"]
 description = "Check fourier_twiddles_amd64.s still matches what gen/main.go produces"
