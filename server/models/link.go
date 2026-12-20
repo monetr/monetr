@@ -25,7 +25,7 @@ type Link struct {
 	BankAccountOrder []ID[BankAccount]  `json:"bankAccountOrder" bun:"bank_account_order,array,nullzero"`
 	CreatedAt        time.Time          `json:"createdAt" bun:"created_at,notnull,nullzero"`
 	CreatedBy        ID[User]           `json:"createdBy" bun:"created_by,notnull,nullzero"`
-	CreatedByUser    *User              `json:"-,omitempty" bun:"rel:belongs-to,join:created_by=user_id"`
+	CreatedByUser    *User              `json:"-" bun:"rel:belongs-to,join:created_by=user_id"`
 	UpdatedAt        time.Time          `json:"updatedAt" bun:"updated_at,notnull,nullzero"`
 	DeletedAt        *time.Time         `json:"deletedAt" bun:"deleted_at"`
 }

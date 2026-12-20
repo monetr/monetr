@@ -657,7 +657,7 @@ func (p *postgresProcessor) hydrateCronJobTable() error {
 			// should it instead just remove all of the cron jobs?
 			result, err := txn.NewDelete().
 				Model(new(models.CronJob)).
-				Where(`"queue" NOT IN (?)`, bun.In(p.cronJobQueues)).
+				Where(`"queue" NOT IN (?)`, bun.List(p.cronJobQueues)).
 				Exec(ctx)
 			if err != nil {
 				return errors.Wrap(err, "failed to clean up old cron jobs")
@@ -949,7 +949,7 @@ func (p *postgresProcessor) consumeJobMaybe() (*models.Job, error) {
 				// Only get jobs that have a priority that is now or in the past.
 				Where(`"priority" <= ?`, p.clock.Now().Unix()).
 				// Only consume jobs we recognize.
-				Where(`"queue" IN (?)`, bun.In(p.queues)).
+				Where(`"queue" IN (?)`, bun.List(p.queues)).
 				Order(`job_id ASC`).
 				For(`UPDATE SKIP LOCKED`).
 				Limit(1),

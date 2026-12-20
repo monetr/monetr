@@ -29,8 +29,6 @@ SOFTWARE.
 package source
 
 import (
-	"sync"
-
 	"github.com/getsentry/sentry-go"
 )
 
@@ -39,9 +37,8 @@ import (
 // ================================
 
 type ContextifyFramesIntegration struct {
-	sr              sourceReader
-	contextLines    int
-	cachedLocations sync.Map
+	sr           sourceReader
+	contextLines int
 }
 
 func (*ContextifyFramesIntegration) Name() string {

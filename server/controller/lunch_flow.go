@@ -191,6 +191,15 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 						balance.Amount.String(),
 						balanceCurrency,
 					)
+					if err != nil {
+						log.WarnContext(
+							c.getContext(ctx),
+							"failed to parse account balance, will default to 0",
+							"err",
+							err,
+						)
+						currentBalance = 0
+					}
 				}
 			}
 

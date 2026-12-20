@@ -199,7 +199,7 @@ func (f *forecasterBase) GetForecast(
 	})
 
 	for i, event := range forecast.Events {
-		var previousBalance int64 = 0
+		var previousBalance int64
 		if i == 0 {
 			previousBalance = forecast.StartingBalance
 		} else {

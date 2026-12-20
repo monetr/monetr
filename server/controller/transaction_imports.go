@@ -2,8 +2,6 @@ package controller
 
 import (
 	"net/http"
-	"path"
-	"strings"
 
 	"github.com/labstack/echo/v5"
 	"github.com/monetr/monetr/server/datasources/csv"
@@ -24,8 +22,6 @@ func (c *Controller) postTransactionImport(ctx *echo.Context) error {
 	if err != nil || bankAccountId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
-
-	log := c.getLog(ctx)
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 	transactionImport := TransactionImport{
@@ -53,14 +49,6 @@ func (c *Controller) postTransactionImport(ctx *echo.Context) error {
 		if header.Size <= 0 {
 			return c.badRequest(ctx, "uploaded file must not be empty")
 		}
-
-		contentType := header.Header.Get("Content-Type")
-		extension := strings.ToLower(path.Ext(header.Filename))
-		log = log.With(
-			"contentType", contentType,
-			"fileName", header.Filename,
-			"extension", extension,
-		)
 
 		// TODO We only support CSV here, so we need to be able to attempt to parse
 		// the file before we store it.

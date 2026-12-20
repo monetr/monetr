@@ -137,7 +137,7 @@ func (c *UIController) RegisterRoutes(app *echo.Echo) {
 			return ctx.NoContent(http.StatusInternalServerError)
 		}
 
-		contentType := "text/plain"
+		var contentType string
 		switch strings.ToLower(path.Ext(requestedPath)) {
 		case ".json", "json":
 			contentType = "application/json"

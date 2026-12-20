@@ -387,7 +387,7 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 	} else {
 		// Otherwise we can simply look at how much we need vs how much we already
 		// have.
-		amountNeeded := myownsanity.Max(0, perSpendingAmount-balance)
+		amountNeeded := max(0, perSpendingAmount-balance)
 		// And how many times we will have a funding event before our due date. But
 		// we add one second to the input time because `input` might be the exact
 		// same timestamp of a contribution that is today per se. By adding one

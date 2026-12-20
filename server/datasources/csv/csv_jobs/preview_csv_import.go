@@ -29,7 +29,6 @@ type previewCSVImport struct {
 	bankAccount          *models.BankAccount
 	transactionImport    *models.TransactionImport
 	file                 *models.File
-	currency             string
 	rows                 []table.Row
 	existingTransactions map[string]models.Transaction
 }

@@ -28,13 +28,13 @@ var (
 		validation.Key(
 			"lunchFlowURL",
 			validation.Required.Error("Lunch Flow API URL is required to setup a Lunch Flow link"),
-			validation.IsString,
+			is.String,
 			LunchFlowAPIURL(),
 		).Required(Require),
 		validation.Key(
 			"apiKey",
 			validation.Required.Error("Lunch Flow API Key must be provided to setup a Lunch Flow link"),
-			validation.IsString,
+			is.String,
 			validation.Length(1, 100).Error("Lunch Flow API Key must be between 1 and 100 characters"),
 			is.UTFLetterNumeric,
 		).Required(validators.Require),

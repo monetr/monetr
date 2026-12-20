@@ -67,7 +67,7 @@ func GivenIHaveNTransactions(t *testing.T, clock clock.Clock, bankAccount BankAc
 		name, company := GivenIHaveATransactionName(t, clock)
 		amount := int64(gofakeit.Number(100, 10000))
 
-		var source TransactionSource = TransactionSourceUpload
+		var source = TransactionSourceUpload
 		var plaidTransaction *PlaidTransaction
 		if plaidBankAccount := bankAccount.PlaidBankAccount; plaidBankAccount != nil {
 			plaidTransaction = &PlaidTransaction{

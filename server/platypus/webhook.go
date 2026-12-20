@@ -7,7 +7,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"log/slog"
-	"math/big"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -146,10 +145,20 @@ func (m *memoryWebhookVerification) GetVerificationKey(ctx context.Context, keyI
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to decode y coordinate for webhook verification key")
 	}
-	pubKey := &ecdsa.PublicKey{
-		Curve: elliptic.P256(),
-		X:     new(big.Int).SetBytes(xBytes),
-		Y:     new(big.Int).SetBytes(yBytes),
+	if len(xBytes) > 32 || len(yBytes) > 32 {
+		return nil, errors.New(
+			"webhook verification key coordinates are too long for P-256",
+		)
+	}
+	// An uncompressed point is 0x04 followed by x and y, each left padded to 32
+	// bytes.
+	point := make([]byte, 65)
+	point[0] = 4
+	copy(point[33-len(xBytes):33], xBytes)
+	copy(point[65-len(yBytes):], yBytes)
+	pubKey, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), point)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to parse webhook verification key")
 	}
 
 	jwk, err := jwkset.NewJWKFromKey(pubKey, jwkset.JWKOptions{

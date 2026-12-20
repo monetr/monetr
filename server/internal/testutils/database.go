@@ -164,7 +164,7 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 
 	log := GetLog(t)
 
-	db.AddQueryHook(&queryHook{
+	db = db.WithQueryHook(&queryHook{
 		log: log,
 	})
 
@@ -184,8 +184,7 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 				require.NoError(t, err, "must be able to create the isolated database")
 
 				isolatedOptions := append(GetPgOptions(t), pgdriver.WithDatabase(databaseName))
-				databaseToReturn = connectBun(isolatedOptions...)
-				databaseToReturn.AddQueryHook(&queryHook{
+				databaseToReturn = connectBun(isolatedOptions...).WithQueryHook(&queryHook{
 					log: log,
 				})
 

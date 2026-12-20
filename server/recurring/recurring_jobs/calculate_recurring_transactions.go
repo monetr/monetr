@@ -104,10 +104,7 @@ func CalculateRecurringTransactions(
 			ctx,
 			ctx.Enqueuer(),
 			MatchRecurringTransactionsToSpending,
-			MatchRecurringTransactionsToSpendingArguments{
-				AccountId:     args.AccountId,
-				BankAccountId: args.BankAccountId,
-			},
+			MatchRecurringTransactionsToSpendingArguments(args),
 		); err != nil {
 			return errors.Wrap(err, "failed to enqueue matching recurring transactions to spending")
 		}

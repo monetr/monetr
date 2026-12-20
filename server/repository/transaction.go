@@ -62,8 +62,8 @@ func (r *repositoryBase) GetTransactionsByPlaidId(
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"bank_account"."link_id" = ?`, linkId).
 		WhereGroup(" AND ", func(q *bun.SelectQuery) *bun.SelectQuery {
-			q = q.Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.In(plaidTransactionIds)).
-				WhereOr(`"pending_plaid_transaction"."plaid_id" IN (?)`, bun.In(plaidTransactionIds))
+			q = q.Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.List(plaidTransactionIds)).
+				WhereOr(`"pending_plaid_transaction"."plaid_id" IN (?)`, bun.List(plaidTransactionIds))
 			return q
 		}).
 		Scan(span.Context())
@@ -107,7 +107,7 @@ func (r *repositoryBase) GetTransactionsByLunchFlowId(
 		Relation("LunchFlowTransaction").
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"transaction"."bank_account_id" = ?`, bankAccountId).
-		Where(`"lunch_flow_transaction"."lunch_flow_id" IN (?)`, bun.In(lunchFlowIds)).
+		Where(`"lunch_flow_transaction"."lunch_flow_id" IN (?)`, bun.List(lunchFlowIds)).
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
@@ -182,7 +182,7 @@ func (r *repositoryBase) GetTransactonsByUploadIdentifier(
 		Model(&items).
 		Where(`"account_id" = ?`, r.AccountId()).
 		Where(`"bank_account_id" = ?`, bankAccountId).
-		Where(`"upload_identifier" IN (?)`, bun.In(uploadIdentifiers)).
+		Where(`"upload_identifier" IN (?)`, bun.List(uploadIdentifiers)).
 		Scan(span.Context())
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to retireve transactions by their upload identifier")
@@ -563,7 +563,7 @@ func (r *repositoryBase) GetTransactionsByPlaidTransactionId(
 		JoinOn(`"plaid_transaction"."plaid_transaction_id" IN ("transaction"."plaid_transaction_id", "transaction"."pending_plaid_transaction_id") AND "plaid_transaction"."account_id" = "transaction"."account_id"`).
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"bank_account"."link_id" = ?`, linkId).
-		Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.In(plaidTransactionIds)).
+		Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.List(plaidTransactionIds)).
 		DistinctOn(`"transaction"."transaction_id"`).
 		Scan(span.Context())
 	if err != nil {

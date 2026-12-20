@@ -26,8 +26,11 @@ func MockGetWebhookVerificationKey(t *testing.T, clk clock.Clock, kid string, pu
 			require.NoError(t, json.NewDecoder(request.Body).Decode(&requestBody), "must decode request")
 			require.Equal(t, kid, requestBody.KeyID, "key ID in request must match expected kid")
 
-			x := base64.RawURLEncoding.EncodeToString(publicKey.X.Bytes())
-			y := base64.RawURLEncoding.EncodeToString(publicKey.Y.Bytes())
+			// Uncompressed point, 0x04 followed by the 32 byte x and y.
+			point, err := publicKey.Bytes()
+			require.NoError(t, err, "must encode public key")
+			x := base64.RawURLEncoding.EncodeToString(point[1:33])
+			y := base64.RawURLEncoding.EncodeToString(point[33:])
 
 			return &plaid.WebhookVerificationKeyGetResponse{
 				Key: &plaid.JwkPublicKey{

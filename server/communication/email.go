@@ -114,14 +114,6 @@ func (*emailCommunicationBase) getTemplates(name string) (html *htmlTemplate.Tem
 	return html, text
 }
 
-type messagePayload struct {
-	From        string
-	To          string
-	Subject     string
-	HTMLContent string
-	TextContent string
-}
-
 func (e *emailCommunicationBase) sendMessage(ctx context.Context, payload *mail.Msg) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()

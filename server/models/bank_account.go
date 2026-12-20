@@ -59,7 +59,7 @@ type BankAccount struct {
 	AccountId              ID[Account]               `json:"-" bun:"account_id,notnull,pk"`
 	Account                *Account                  `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
 	LinkId                 ID[Link]                  `json:"linkId" bun:"link_id,notnull,nullzero"`
-	Link                   *Link                     `json:"-,omitempty" bun:"rel:belongs-to,join:link_id=link_id,join:account_id=account_id"`
+	Link                   *Link                     `json:"-" bun:"rel:belongs-to,join:link_id=link_id,join:account_id=account_id"`
 	PlaidBankAccountId     *ID[PlaidBankAccount]     `json:"-" bun:"plaid_bank_account_id"`
 	PlaidBankAccount       *PlaidBankAccount         `json:"plaidBankAccount,omitempty" bun:"rel:belongs-to,join:plaid_bank_account_id=plaid_bank_account_id,join:account_id=account_id"`
 	LunchFlowBankAccountId *ID[LunchFlowBankAccount] `json:"lunchFlowBankAccountId" bun:"lunch_flow_bank_account_id"`

@@ -6,7 +6,6 @@ import (
 	"log/slog"
 
 	"github.com/labstack/echo/v5"
-	"github.com/monetr/monetr/server/internal/myownsanity"
 	. "github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/schemas"
 	"github.com/monetr/monetr/server/util"
@@ -494,7 +493,7 @@ func (c *Controller) getSpendingTransactions(ctx *echo.Context) error {
 	}
 
 	// Only let a maximum of 100 transactions be requested at a time.
-	limit = myownsanity.Min(100, limit)
+	limit = min(100, limit)
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 

@@ -28,7 +28,7 @@ func TestGetFiles(t *testing.T) {
 		response.Status(http.StatusOK)
 		// The repository always returns a non-nil slice, so the body is a JSON array
 		// (empty for a brand new account).
-		response.JSON().Array().Empty()
+		response.JSON().Array().IsEmpty()
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
