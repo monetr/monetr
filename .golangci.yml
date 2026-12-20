@@ -1,0 +1,21 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - paralleltest
+    - tparallel
+  settings:
+    paralleltest:
+      # Only top level tests have to call t.Parallel(), tparallel then makes
+      # sure the subtests of a parallel test are parallel too. A test that has
+      # to stay serial, like one that calls httpmock.Activate(), keeps all of
+      # its subtests serial with a single nolint on the test itself.
+      ignore-missing-subtests: true
+
+formatters:
+  enable:
+    - golines
+  settings:
+    golines:
+      max-len: 80
