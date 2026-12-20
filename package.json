@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@12.25.1",
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "typescript": "7.0.2"
   },
   "scripts": {
