@@ -16,7 +16,11 @@ import (
 )
 
 func TestPasetoClientTokens(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 
@@ -46,6 +50,8 @@ func TestPasetoClientTokens(t *testing.T) {
 	})
 
 	t.Run("token expires", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 
@@ -73,6 +79,8 @@ func TestPasetoClientTokens(t *testing.T) {
 	})
 
 	t.Run("different keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 
@@ -173,7 +181,11 @@ func TestPasetoClientTokens(t *testing.T) {
 }
 
 func TestClaimsRequiredScope(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 

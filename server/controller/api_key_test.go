@@ -72,7 +72,11 @@ func GivenIHaveAnApiKey(t *testing.T, e *httpexpect.Expect, token string) (apiKe
 }
 
 func TestPostApiKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("proof of work disabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -89,6 +93,8 @@ func TestPostApiKey(t *testing.T) {
 	})
 
 	t.Run("rejects a challenge when proof of work is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -108,6 +114,8 @@ func TestPostApiKey(t *testing.T) {
 	})
 
 	t.Run("proof of work required when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, powEnabledConfig(t))
 		token := givenIHaveTokenWithProofOfWork(t, e)
 
@@ -123,6 +131,8 @@ func TestPostApiKey(t *testing.T) {
 	})
 
 	t.Run("proof of work accepted when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, powEnabledConfig(t))
 		token := givenIHaveTokenWithProofOfWork(t, e)
 
@@ -140,6 +150,8 @@ func TestPostApiKey(t *testing.T) {
 	})
 
 	t.Run("rejects a challenge issued for another purpose", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, powEnabledConfig(t))
 		token := givenIHaveTokenWithProofOfWork(t, e)
 
@@ -159,6 +171,8 @@ func TestPostApiKey(t *testing.T) {
 	})
 
 	t.Run("rejects a replayed challenge", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, powEnabledConfig(t))
 		token := givenIHaveTokenWithProofOfWork(t, e)
 
@@ -187,6 +201,8 @@ func TestPostApiKey(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -204,7 +220,11 @@ func TestPostApiKey(t *testing.T) {
 }
 
 func TestGetApiKeys(t *testing.T) {
+	t.Parallel()
+
 	t.Run("lists the account's api keys", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		GivenIHaveAnApiKey(t, e, token)
@@ -217,6 +237,8 @@ func TestGetApiKeys(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -231,7 +253,11 @@ func TestGetApiKeys(t *testing.T) {
 }
 
 func TestDeleteApiKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("proof of work disabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 
@@ -253,6 +279,8 @@ func TestDeleteApiKey(t *testing.T) {
 	})
 
 	t.Run("proof of work required when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, powEnabledConfig(t))
 		token := givenIHaveTokenWithProofOfWork(t, e)
 		keyId := createApiKeyWithProofOfWork(t, e, token)
@@ -266,6 +294,8 @@ func TestDeleteApiKey(t *testing.T) {
 	})
 
 	t.Run("proof of work accepted when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, powEnabledConfig(t))
 		token := givenIHaveTokenWithProofOfWork(t, e)
 		keyId := createApiKeyWithProofOfWork(t, e, token)
@@ -283,6 +313,8 @@ func TestDeleteApiKey(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -298,7 +330,11 @@ func TestDeleteApiKey(t *testing.T) {
 }
 
 func TestApiKeyAuthentication(t *testing.T) {
+	t.Parallel()
+
 	t.Run("a key that does not exist is unauthorized", func(t *testing.T) {
+		t.Parallel()
+
 		// A well formed key Id that simply is not in the database is a definitively
 		// bad credential, the client should be told so.
 		_, e := NewTestApplication(t)
@@ -313,6 +349,8 @@ func TestApiKeyAuthentication(t *testing.T) {
 	})
 
 	t.Run("a database failure is not an authentication failure", func(t *testing.T) {
+		t.Parallel()
+
 		// If the database is unreachable then we cannot know whether the credentials
 		// are any good. Returning a 401 here would blame the client for our outage,
 		// and would make a real key look like it had been revoked. The request must

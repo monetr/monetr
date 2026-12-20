@@ -8,7 +8,11 @@ import (
 )
 
 func TestLeftJoin(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		type User struct {
 			ID        int
 			AccountID int

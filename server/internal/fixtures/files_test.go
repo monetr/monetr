@@ -8,7 +8,11 @@ import (
 )
 
 func TestLoadFile(t *testing.T) {
+	t.Parallel()
+
 	t.Run("valid fixture file", func(t *testing.T) {
+		t.Parallel()
+
 		data := fixtures.LoadFile(t, "sample-part-one.ofx")
 		assert.NotEmpty(t, data, "must be able to read sample part one ofx file")
 

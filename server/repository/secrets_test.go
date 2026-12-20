@@ -17,7 +17,11 @@ import (
 )
 
 func TestSecretsRepository_Store(t *testing.T) {
+	t.Parallel()
+
 	t.Run("account does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -33,6 +37,8 @@ func TestSecretsRepository_Store(t *testing.T) {
 	})
 
 	t.Run("first write", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -57,6 +63,8 @@ func TestSecretsRepository_Store(t *testing.T) {
 	})
 
 	t.Run("first write with kms", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -113,6 +121,8 @@ func TestSecretsRepository_Store(t *testing.T) {
 	})
 
 	t.Run("handle change", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

@@ -7,6 +7,8 @@ import (
 )
 
 func TestBankAccountFixture(t *testing.T) {
+	t.Parallel()
+
 	account := BankAccountFixture(t)
 	assert.NotEmpty(t, account, "account must not be empty")
 	assert.NotEmpty(t, account.GetAccountID(), "bank account ID must not be empty")

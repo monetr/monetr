@@ -270,7 +270,11 @@ func TestLunchFlowClient_Redirects(t *testing.T) {
 }
 
 func TestLunchFlowClient_Constructor(t *testing.T) {
+	t.Parallel()
+
 	t.Run("rejects URL that is not in the allowlist", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 
 		client, err := lunch_flow.NewLunchFlowClient(
@@ -287,6 +291,8 @@ func TestLunchFlowClient_Constructor(t *testing.T) {
 	})
 
 	t.Run("rejects when allowlist is empty", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 
 		client, err := lunch_flow.NewLunchFlowClient(
@@ -303,6 +309,8 @@ func TestLunchFlowClient_Constructor(t *testing.T) {
 	})
 
 	t.Run("accepts URL that matches an allowlist entry", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 
 		client, err := lunch_flow.NewLunchFlowClient(

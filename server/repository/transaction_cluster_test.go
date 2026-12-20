@@ -14,7 +14,11 @@ import (
 )
 
 func TestRepositoryBase_GetTransactionClusterIds(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -55,6 +59,8 @@ func TestRepositoryBase_GetTransactionClusterIds(t *testing.T) {
 	})
 
 	t.Run("no clusters", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -82,6 +88,8 @@ func TestRepositoryBase_GetTransactionClusterIds(t *testing.T) {
 	})
 
 	t.Run("cant read other accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -111,7 +119,11 @@ func TestRepositoryBase_GetTransactionClusterIds(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionClusters(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -154,6 +166,8 @@ func TestRepositoryBase_GetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("limit and offset", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -202,6 +216,8 @@ func TestRepositoryBase_GetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("scoped to bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -255,6 +271,8 @@ func TestRepositoryBase_GetTransactionClusters(t *testing.T) {
 	})
 
 	t.Run("scoped to account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

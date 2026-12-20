@@ -9,6 +9,8 @@ import (
 )
 
 func TestPostedSpec_Validate(t *testing.T) {
+	t.Parallel()
+
 	// PostedSpec requires exactly one FieldRef (valid against the column set in
 	// context). Posted is optional; when set it must contain printable
 	// characters only (per [validators.PrintableUnicode], so umlauts and the

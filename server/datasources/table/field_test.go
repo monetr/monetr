@@ -9,6 +9,8 @@ import (
 )
 
 func TestFieldRef_Validate(t *testing.T) {
+	t.Parallel()
+
 	// A FieldRef must reference exactly one of: a named column (via Name, and
 	// the name must appear in the columns attached to the context), or a derived
 	// value (via DerivedKind restricted to the known constants). Setting both or

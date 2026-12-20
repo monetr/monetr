@@ -17,7 +17,11 @@ import (
 )
 
 func TestDeactivateLinksCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("plaid link is not old", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -64,6 +68,8 @@ func TestDeactivateLinksCron(t *testing.T) {
 	})
 
 	t.Run("deactivate after 90 days", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -115,6 +121,8 @@ func TestDeactivateLinksCron(t *testing.T) {
 	})
 
 	t.Run("dont do anything if billing is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -161,6 +169,8 @@ func TestDeactivateLinksCron(t *testing.T) {
 	})
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

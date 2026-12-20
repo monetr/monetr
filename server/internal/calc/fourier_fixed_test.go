@@ -42,6 +42,8 @@ func randomSeries(seed int64) []complex128 {
 }
 
 func TestFastFourierTransformFixedGo(t *testing.T) {
+	t.Parallel()
+
 	series := randomSeries(99)
 	expected := FastFourierTransformSlow(series)
 
@@ -56,7 +58,11 @@ func TestFastFourierTransformFixedGo(t *testing.T) {
 // TestFastFourierTransformExported covers the dispatch in init() and the length
 // guard, which the other tests skip by calling the implementations directly.
 func TestFastFourierTransformExported(t *testing.T) {
+	t.Parallel()
+
 	t.Run("transforms through whichever implementation init picked", func(t *testing.T) {
+		t.Parallel()
+
 		series := randomSeries(5)
 		expected := FastFourierTransformSlow(series)
 
@@ -69,6 +75,8 @@ func TestFastFourierTransformExported(t *testing.T) {
 	})
 
 	t.Run("does not modify the input", func(t *testing.T) {
+		t.Parallel()
+
 		series := randomSeries(6)
 		original := make([]complex128, FourierSize)
 		copy(original, series)
@@ -79,6 +87,8 @@ func TestFastFourierTransformExported(t *testing.T) {
 	})
 
 	t.Run("panics on the wrong length", func(t *testing.T) {
+		t.Parallel()
+
 		// The assembly trusts the slice length, so a bad length here would mean
 		// out of bounds writes.
 		for _, length := range []int{0, 1, FourierSize - 1, FourierSize + 1, FourierSize * 2} {
@@ -93,7 +103,11 @@ func TestFastFourierTransformExported(t *testing.T) {
 }
 
 func TestInverseFastFourierTransformFixedGo(t *testing.T) {
+	t.Parallel()
+
 	t.Run("matches the recursive implementation", func(t *testing.T) {
+		t.Parallel()
+
 		spectrum := randomSeries(99)
 		expected := InverseFastFourierTransformSlow(spectrum)
 
@@ -106,6 +120,8 @@ func TestInverseFastFourierTransformFixedGo(t *testing.T) {
 	})
 
 	t.Run("undoes the forward transform", func(t *testing.T) {
+		t.Parallel()
+
 		series := randomSeries(98)
 
 		spectrum := make([]complex128, FourierSize)
@@ -123,7 +139,11 @@ func TestInverseFastFourierTransformFixedGo(t *testing.T) {
 // TestInverseFastFourierTransformExported is TestFastFourierTransformExported
 // for the inverse transform.
 func TestInverseFastFourierTransformExported(t *testing.T) {
+	t.Parallel()
+
 	t.Run("transforms through whichever implementation init picked", func(t *testing.T) {
+		t.Parallel()
+
 		spectrum := randomSeries(5)
 		expected := InverseFastFourierTransformSlow(spectrum)
 
@@ -136,6 +156,8 @@ func TestInverseFastFourierTransformExported(t *testing.T) {
 	})
 
 	t.Run("undoes FastFourierTransform", func(t *testing.T) {
+		t.Parallel()
+
 		series := randomSeries(4)
 
 		actual := InverseFastFourierTransform(FastFourierTransform(series))
@@ -146,6 +168,8 @@ func TestInverseFastFourierTransformExported(t *testing.T) {
 	})
 
 	t.Run("does not modify the input", func(t *testing.T) {
+		t.Parallel()
+
 		spectrum := randomSeries(6)
 		original := make([]complex128, FourierSize)
 		copy(original, spectrum)
@@ -156,6 +180,8 @@ func TestInverseFastFourierTransformExported(t *testing.T) {
 	})
 
 	t.Run("panics on the wrong length", func(t *testing.T) {
+		t.Parallel()
+
 		for _, length := range []int{0, 1, FourierSize - 1, FourierSize + 1, FourierSize * 2} {
 			assert.Panicsf(t, func() {
 				InverseFastFourierTransform(make([]complex128, length))
@@ -170,12 +196,16 @@ func TestInverseFastFourierTransformExported(t *testing.T) {
 // TestFastFourierTransformStaysInBounds pads both buffers with a sentinel value
 // and makes sure the transform never writes outside of them.
 func TestFastFourierTransformStaysInBounds(t *testing.T) {
+	t.Parallel()
+
 	assertTransformStaysInBounds(t, fastFourierTransform)
 }
 
 // TestInverseFastFourierTransformStaysInBounds is the same check for the
 // inverse transform.
 func TestInverseFastFourierTransformStaysInBounds(t *testing.T) {
+	t.Parallel()
+
 	assertTransformStaysInBounds(t, inverseFastFourierTransform)
 }
 

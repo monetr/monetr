@@ -14,7 +14,11 @@ import (
 )
 
 func TestRepositoryBase_GetTransactionsByPlaidTransactionId(t *testing.T) {
+	t.Parallel()
+
 	t.Run("non-pending", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -88,6 +92,8 @@ func TestRepositoryBase_GetTransactionsByPlaidTransactionId(t *testing.T) {
 	})
 
 	t.Run("with pending", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -213,7 +219,11 @@ func TestRepositoryBase_GetTransactionsByPlaidTransactionId(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionsByLunchFlowId(t *testing.T) {
+	t.Parallel()
+
 	t.Run("does not return transactions from another bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -280,7 +290,11 @@ func TestRepositoryBase_GetTransactionsByLunchFlowId(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionsBySimpleFinId(t *testing.T) {
+	t.Parallel()
+
 	t.Run("empty input", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -307,6 +321,8 @@ func TestRepositoryBase_GetTransactionsBySimpleFinId(t *testing.T) {
 	})
 
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -385,6 +401,8 @@ func TestRepositoryBase_GetTransactionsBySimpleFinId(t *testing.T) {
 	})
 
 	t.Run("includes deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -440,6 +458,8 @@ func TestRepositoryBase_GetTransactionsBySimpleFinId(t *testing.T) {
 	})
 
 	t.Run("does not return transactions from another bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

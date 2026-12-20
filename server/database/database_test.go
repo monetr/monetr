@@ -13,7 +13,11 @@ import (
 )
 
 func TestGetDatabase(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		options := pgdriver.NewConnector(testutils.GetPgOptions(t)...).Config()
 		log := testutils.GetLog(t)
 

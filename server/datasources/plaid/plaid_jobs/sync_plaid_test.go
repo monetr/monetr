@@ -25,7 +25,11 @@ import (
 )
 
 func TestSyncPlaidJob_Run(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -246,6 +250,8 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 	})
 
 	t.Run("recovers from mutation-during-pagination", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -448,6 +454,8 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 	})
 
 	t.Run("gives up after repeated mutation-during-pagination errors", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -550,6 +558,8 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 	})
 
 	t.Run("recovery preserves transactions from prior successful sync", func(t *testing.T) {
+		t.Parallel()
+
 		// End-to-end reproduction of the user-reported scenario:
 		//   1. An initial sync runs successfully, persists transactions, and stores
 		//      a cursor in plaid_syncs.
@@ -858,6 +868,8 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 	})
 
 	t.Run("dont't trample custom name", func(t *testing.T) {
+		t.Parallel()
+
 		// Reproduction of the user-reported scenario from
 		// https://github.com/monetr/monetr/issues/3167:
 		//   1. An initial sync persists a pending transaction with whatever Name
@@ -1162,7 +1174,11 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 }
 
 func TestSyncPlaidCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()

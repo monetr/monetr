@@ -43,7 +43,11 @@ func GivenIHaveAnApiKey(
 }
 
 func TestRepositoryBase_CreateApiKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -64,7 +68,11 @@ func TestRepositoryBase_CreateApiKey(t *testing.T) {
 }
 
 func TestRepositoryBase_GetApiKeys(t *testing.T) {
+	t.Parallel()
+
 	t.Run("returns the account's keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -82,6 +90,8 @@ func TestRepositoryBase_GetApiKeys(t *testing.T) {
 	})
 
 	t.Run("excludes revoked keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -99,6 +109,8 @@ func TestRepositoryBase_GetApiKeys(t *testing.T) {
 	})
 
 	t.Run("is scoped to the account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		userOne, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		userTwo, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -114,7 +126,11 @@ func TestRepositoryBase_GetApiKeys(t *testing.T) {
 }
 
 func TestRepositoryBase_GetApiKeyById(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -134,6 +150,8 @@ func TestRepositoryBase_GetApiKeyById(t *testing.T) {
 	})
 
 	t.Run("returns revoked keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -152,6 +170,8 @@ func TestRepositoryBase_GetApiKeyById(t *testing.T) {
 	})
 
 	t.Run("cannot read another account's key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		userOne, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		userTwo, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -167,7 +187,11 @@ func TestRepositoryBase_GetApiKeyById(t *testing.T) {
 }
 
 func TestRepositoryBase_DeleteApiKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -182,6 +206,8 @@ func TestRepositoryBase_DeleteApiKey(t *testing.T) {
 	})
 
 	t.Run("cannot revoke a key twice", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -199,6 +225,8 @@ func TestRepositoryBase_DeleteApiKey(t *testing.T) {
 	})
 
 	t.Run("cannot revoke another account's key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		userOne, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		userTwo, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -220,7 +248,11 @@ func TestRepositoryBase_DeleteApiKey(t *testing.T) {
 }
 
 func TestUnauthenticatedRepo_GetApiKey(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -242,6 +274,8 @@ func TestUnauthenticatedRepo_GetApiKey(t *testing.T) {
 	})
 
 	t.Run("excludes revoked keys", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		repo := GetTestRepositoryForUser(t, clock, user)
@@ -257,6 +291,8 @@ func TestUnauthenticatedRepo_GetApiKey(t *testing.T) {
 	})
 
 	t.Run("unknown key", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		unauthenticated := GetTestUnauthenticatedRepository(t, clock)
 

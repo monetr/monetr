@@ -56,7 +56,11 @@ func newTestProcessor(t *testing.T, clock clock.Clock, databaseOptions ...testut
 }
 
 func TestPostgresProcessor_Register(t *testing.T) {
+	t.Parallel()
+
 	t.Run("can register a job", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock)
 
@@ -65,6 +69,8 @@ func TestPostgresProcessor_Register(t *testing.T) {
 	})
 
 	t.Run("cannot register the same job twice", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock)
 
@@ -76,6 +82,8 @@ func TestPostgresProcessor_Register(t *testing.T) {
 	})
 
 	t.Run("can register a cron job", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock)
 
@@ -84,6 +92,8 @@ func TestPostgresProcessor_Register(t *testing.T) {
 	})
 
 	t.Run("cannot register the same cron job twice", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock)
 
@@ -95,6 +105,8 @@ func TestPostgresProcessor_Register(t *testing.T) {
 	})
 
 	t.Run("cannot register a job after the processor has started", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock, testutils.IsolatedDatabase)
 
@@ -111,7 +123,11 @@ func TestPostgresProcessor_Register(t *testing.T) {
 }
 
 func TestPostgresProcessor_Start(t *testing.T) {
+	t.Parallel()
+
 	t.Run("cannot start with no jobs registered", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock)
 
@@ -120,6 +136,8 @@ func TestPostgresProcessor_Start(t *testing.T) {
 	})
 
 	t.Run("cannot start a processor that is already running", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock, testutils.IsolatedDatabase)
 
@@ -135,6 +153,8 @@ func TestPostgresProcessor_Start(t *testing.T) {
 	})
 
 	t.Run("cannot close a processor that has not been started", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		processor := newTestProcessor(t, clock)
 
@@ -144,7 +164,11 @@ func TestPostgresProcessor_Start(t *testing.T) {
 }
 
 func TestPostgresProcessor_ExecuteJob(t *testing.T) {
+	t.Parallel()
+
 	t.Run("successful job is marked as completed", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -183,6 +207,8 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 	})
 
 	t.Run("failing job is rescheduled for retry", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -222,6 +248,8 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 	})
 
 	t.Run("job with no remaining attempts is marked as failed", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -260,6 +288,8 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 	})
 
 	t.Run("panicking job is marked as failed without retry", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -299,6 +329,8 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 	})
 
 	t.Run("retry backoff increases priority correctly", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -338,6 +370,8 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 	})
 
 	t.Run("successive retries increment attempt each time", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -387,7 +421,11 @@ func TestPostgresProcessor_ExecuteJob(t *testing.T) {
 }
 
 func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
+	t.Parallel()
+
 	t.Run("job is executed and marked as completed", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -421,6 +459,8 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 	})
 
 	t.Run("duplicate enqueue within the same second is silently dropped", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -453,6 +493,8 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 	})
 
 	t.Run("different queues with same timestamp and args are not deduplicated", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -491,6 +533,8 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 	})
 
 	t.Run("cron job fires and is executed", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -523,7 +567,11 @@ func TestPostgresProcessor_EnqueueAndExecute(t *testing.T) {
 }
 
 func TestPostgresProcessor_EnqueueAt(t *testing.T) {
+	t.Parallel()
+
 	t.Run("enqueue sets initial attempt to 1", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -554,6 +602,8 @@ func TestPostgresProcessor_EnqueueAt(t *testing.T) {
 	})
 
 	t.Run("enqueue sets priority to the unix timestamp of the at parameter", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -584,7 +634,11 @@ func TestPostgresProcessor_EnqueueAt(t *testing.T) {
 }
 
 func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
+	t.Parallel()
+
 	t.Run("enqueues each argument as its own job", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -626,6 +680,8 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 	})
 
 	t.Run("skips duplicates without dropping the rest of the batch", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -663,6 +719,8 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 	})
 
 	t.Run("empty arguments do nothing", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -688,6 +746,8 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 	})
 
 	t.Run("doesnt wait for ticker", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -732,7 +792,11 @@ func TestPostgresProcessor_BulkEnqueueAt(t *testing.T) {
 }
 
 func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
+	t.Parallel()
+
 	t.Run("consumes pending job with past priority", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -771,6 +835,8 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 	})
 
 	t.Run("does not consume a job already in processing status", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -809,6 +875,8 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 	})
 
 	t.Run("does not consume a job for an unregistered queue", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -845,6 +913,8 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 	})
 
 	t.Run("returns nil when no jobs exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -869,6 +939,8 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 	})
 
 	t.Run("does not consume a job with future priority", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -905,7 +977,11 @@ func TestPostgresProcessor_ConsumeJobMaybe(t *testing.T) {
 }
 
 func TestPostgresProcessor_ConsumeCronMaybe(t *testing.T) {
+	t.Parallel()
+
 	t.Run("consumes a cron job whose next_run_at is in the past", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -935,6 +1011,8 @@ func TestPostgresProcessor_ConsumeCronMaybe(t *testing.T) {
 	})
 
 	t.Run("does not consume a cron job whose next_run_at is in the future", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -963,7 +1041,11 @@ func TestPostgresProcessor_ConsumeCronMaybe(t *testing.T) {
 }
 
 func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
+	t.Parallel()
+
 	t.Run("removes cron jobs that are no longer registered", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1010,6 +1092,8 @@ func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
 	})
 
 	t.Run("inserts new cron jobs for newly registered queues", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1039,6 +1123,8 @@ func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
 	})
 
 	t.Run("updates schedule when cron expression changes", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1076,7 +1162,11 @@ func TestPostgresProcessor_HydrateCronJobTable(t *testing.T) {
 }
 
 func TestPostgresProcessor_Close(t *testing.T) {
+	t.Parallel()
+
 	t.Run("graceful shutdown completes in-flight job before returning", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1126,7 +1216,11 @@ func TestPostgresProcessor_Close(t *testing.T) {
 }
 
 func TestPostgresProcessor_WakeNotification(t *testing.T) {
+	t.Parallel()
+
 	t.Run("each enqueue outside a transaction sends a wake notification", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1174,6 +1268,8 @@ func TestPostgresProcessor_WakeNotification(t *testing.T) {
 	})
 
 	t.Run("multiple enqueues inside a transaction send only one wake notification", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1246,6 +1342,8 @@ func TestPostgresProcessor_WakeNotification(t *testing.T) {
 	})
 
 	t.Run("rolled back transaction does not send a wake notification", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.New()
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		log := testutils.GetLog(t)
@@ -1299,7 +1397,11 @@ func TestPostgresProcessor_WakeNotification(t *testing.T) {
 }
 
 func TestPostgresProcessor_ListenFailure(t *testing.T) {
+	t.Parallel()
+
 	t.Run("recovers notifications after the initial LISTEN fails", func(t *testing.T) {
+		t.Parallel()
+
 		// Create and migrate an isolated database, then connect to it ourselves so
 		// that we control the dialer.
 		isolated := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)

@@ -21,7 +21,11 @@ var groupItems = []groupItem{
 }
 
 func TestGroupByV(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.GroupByV(
 			groupItems,
 			func(item groupItem) string { return item.Key },
@@ -35,6 +39,8 @@ func TestGroupByV(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.GroupByV(
 			[]groupItem{},
 			func(item groupItem) string { return item.Key },
@@ -45,7 +51,11 @@ func TestGroupByV(t *testing.T) {
 }
 
 func TestGroupByMap(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.GroupByMap(
 			groupItems,
 			func(item groupItem) string { return item.Key },
@@ -58,6 +68,8 @@ func TestGroupByMap(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.GroupByMap(
 			[]groupItem{},
 			func(item groupItem) string { return item.Key },
@@ -67,7 +79,11 @@ func TestGroupByMap(t *testing.T) {
 }
 
 func TestGroupByMapV(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.GroupByMapV(
 			groupItems,
 			func(item groupItem) string { return item.Key },
@@ -81,6 +97,8 @@ func TestGroupByMapV(t *testing.T) {
 	})
 
 	t.Run("empty", func(t *testing.T) {
+		t.Parallel()
+
 		result := myownsanity.GroupByMapV(
 			[]groupItem{},
 			func(item groupItem) string { return item.Key },

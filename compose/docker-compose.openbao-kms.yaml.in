@@ -24,7 +24,7 @@ services:
       VAULT_DISABLE_MLOCK: "true"
       VAULT_DEV_ROOT_TOKEN_ID: "@VAULT_ROOT_TOKEN@"
     volumes:
-      - "@CMAKE_BINARY_DIR@/development/openbao:/data"
+      - "@BUILD_DIR@/development/openbao:/data"
   openbao-bootstrap:
     image: ghcr.io/openbao/openbao:2.5.3
     restart: no

@@ -117,7 +117,11 @@ func validRegisterBody(t *testing.T) map[string]any {
 }
 
 func TestLogin(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		email, password := GivenIHaveLogin(t, e)
 
@@ -133,6 +137,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("subpath cookie", func(t *testing.T) {
+		t.Parallel()
+
 		configuration := NewTestApplicationConfig(t)
 		configuration.Server.ExternalURL = "http://homelab.local/monetr"
 		_, e := NewTestApplicationWithConfig(t, configuration)
@@ -159,6 +165,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("cannot login without TOTP when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		// When a login has TOTP enabled and they attempt to login, they will get a
 		// precondition required return status, but we will provide a cookie that is
 		// short lived in order to allow them to provide their TOTP or other
@@ -182,6 +190,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("bad cookie name", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		conf.Server.Cookies.Name = ""
 		app, e := NewTestApplicationWithConfig(t, conf)
@@ -204,6 +214,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("no users", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Creating the login fixture directly prevents it from also creating a user and an account.
 		login, password := fixtures.GivenIHaveLogin(t, app.Clock)
@@ -221,6 +233,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("multiple users not implemented", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		// Creating the login fixture directly prevents it from also creating a user and an account.
 		login, password := fixtures.GivenIHaveLogin(t, app.Clock)
@@ -241,6 +255,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("invalid email", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/authentication/login").
@@ -257,6 +273,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("invalid email weird parser", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/authentication/login").
@@ -273,6 +291,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("password to short", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/authentication/login").
@@ -289,6 +309,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("trialing login", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Stripe.Enabled = true
 		// Force the trial to be expired immediately.
@@ -310,6 +332,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("inactive subscription", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Stripe.Enabled = true
 		// Force the trial to be expired immediately.
@@ -331,6 +355,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("bad password", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/authentication/login").
@@ -346,6 +372,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("malformed json", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.POST("/api/authentication/login").
@@ -360,6 +388,8 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("with unverified email", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Email.Enabled = true
 		config.Email.Verification.Enabled = true
@@ -385,7 +415,11 @@ func TestLogin(t *testing.T) {
 }
 
 func TestLogout(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		email, password := GivenIHaveLogin(t, e)
 
@@ -417,6 +451,8 @@ func TestLogout(t *testing.T) {
 	})
 
 	t.Run("no cookie", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/authentication/logout").
@@ -428,7 +464,11 @@ func TestLogout(t *testing.T) {
 }
 
 func TestMultifactor(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple multifactor", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		totp := fixtures.GivenIHaveTOTPForLogin(t, app.Clock, user.Login)
@@ -490,6 +530,8 @@ func TestMultifactor(t *testing.T) {
 	})
 
 	t.Run("multifactor token should expire", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		fixtures.GivenIHaveTOTPForLogin(t, app.Clock, user.Login)
@@ -533,6 +575,8 @@ func TestMultifactor(t *testing.T) {
 	})
 
 	t.Run("login doesnt have MFA enabled", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		email, password := GivenIHaveLogin(t, e)
 
@@ -586,6 +630,8 @@ func TestMultifactor(t *testing.T) {
 	})
 
 	t.Run("mfa is wrong by time", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		totp := fixtures.GivenIHaveTOTPForLogin(t, app.Clock, user.Login)
@@ -647,6 +693,8 @@ func TestMultifactor(t *testing.T) {
 	})
 
 	t.Run("mfa is valid within a small margin of error", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		totp := fixtures.GivenIHaveTOTPForLogin(t, app.Clock, user.Login)
@@ -868,6 +916,8 @@ func TestMultifactor(t *testing.T) {
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -1331,6 +1381,8 @@ func TestRegister(t *testing.T) {
 }
 
 func TestVerifyEmail(t *testing.T) {
+	t.Parallel()
+
 	config := NewTestApplicationConfig(t)
 	config.Email.Enabled = true
 	config.Email.Verification.Enabled = true
@@ -1605,6 +1657,8 @@ func TestVerifyEmail(t *testing.T) {
 }
 
 func TestResendVerificationEmail(t *testing.T) {
+	t.Parallel()
+
 	config := NewTestApplicationConfig(t)
 	config.Email.Enabled = true
 	config.Email.Verification.Enabled = true
@@ -1712,6 +1766,8 @@ func TestResendVerificationEmail(t *testing.T) {
 }
 
 func TestSendForgotPassword(t *testing.T) {
+	t.Parallel()
+
 	conf := NewTestApplicationConfig(t)
 	conf.Email.Enabled = true
 	conf.Email.ForgotPassword.Enabled = true
@@ -1884,6 +1940,8 @@ func TestSendForgotPassword(t *testing.T) {
 }
 
 func TestResetPassword(t *testing.T) {
+	t.Parallel()
+
 	conf := NewTestApplicationConfig(t)
 	conf.Email.Enabled = true
 	conf.Email.ForgotPassword.Enabled = true
@@ -2226,7 +2284,11 @@ func TestResetPassword(t *testing.T) {
 }
 
 func TestPostProofOfWorkChallenge(t *testing.T) {
+	t.Parallel()
+
 	t.Run("issues a challenge for each purpose", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2245,6 +2307,8 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 	})
 
 	t.Run("rejects an unknown purpose", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2261,6 +2325,8 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 	})
 
 	t.Run("rejects a missing purpose", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2274,6 +2340,8 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 	})
 
 	t.Run("rejects a blank purpose", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2289,6 +2357,8 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 	})
 
 	t.Run("rejects a purpose with the wrong casing", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2308,6 +2378,8 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 	})
 
 	t.Run("returns not found when proof of work is disabled", func(t *testing.T) {
+		t.Parallel()
+
 		// The default test config has proof of work disabled, so the endpoint
 		// should behave as if it does not exist.
 		_, e := NewTestApplication(t)
@@ -2322,7 +2394,11 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 }
 
 func TestPostRegister_ProofOfWork(t *testing.T) {
+	t.Parallel()
+
 	t.Run("proof of work disabled does not require a challenge", func(t *testing.T) {
+		t.Parallel()
+
 		// With proof of work disabled (the default) a registration with no
 		// challenge at all should still go through.
 		_, e := NewTestApplication(t)
@@ -2334,6 +2410,8 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a missing challenge is rejected when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2345,6 +2423,8 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("an insufficient solution is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2363,6 +2443,8 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a valid challenge passes through", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2378,6 +2460,8 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a replayed challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2406,6 +2490,8 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("an expired challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2425,6 +2511,8 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a challenge for another purpose is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2443,7 +2531,11 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 }
 
 func TestPostLogin_ProofOfWork(t *testing.T) {
+	t.Parallel()
+
 	t.Run("proof of work disabled does not require a challenge", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -2458,6 +2550,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a missing challenge is rejected when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2478,6 +2572,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("an insufficient solution is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2496,6 +2592,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a valid challenge passes through", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2514,6 +2612,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a replayed challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2547,6 +2647,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("an expired challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2567,6 +2669,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a challenge for another purpose is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := powEnabledConfig(t)
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -2587,6 +2691,8 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 }
 
 func TestPostForgotPassword_ProofOfWork(t *testing.T) {
+	t.Parallel()
+
 	// Forgot password is gated on the email subsystem being enabled, so these
 	// tests turn it on. We use a non-existent email everywhere so that, once proof
 	// of work passes, the endpoint returns a 200 without actually sending anything
@@ -2722,6 +2828,8 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 }
 
 func TestPostResendVerification_ProofOfWork(t *testing.T) {
+	t.Parallel()
+
 	// Resend verification only exists when email verification is enabled. We use a
 	// non-existent email so that, once proof of work passes, the endpoint returns
 	// a 200 without sending anything (it never leaks whether an email exists).

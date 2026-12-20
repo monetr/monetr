@@ -13,7 +13,11 @@ import (
 )
 
 func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
+	t.Parallel()
+
 	t.Run("monetr mercury dataset", func(t *testing.T) {
+		t.Parallel()
+
 		fixtureJson := fixtures.LoadFile(t, "monetr_sample_data_1.json")
 		var data []models.Transaction
 		require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
@@ -37,6 +41,8 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 	})
 
 	t.Run("name word missing from the centroid", func(t *testing.T) {
+		t.Parallel()
+
 		// The payroll deposits are a minority of the cluster, but payroll ranks
 		// highest so it is the only word in the name. The centroid is one of the
 		// plain deposits which doesn't have payroll in it, so the original word for
@@ -123,6 +129,8 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 	})
 
 	t.Run("amazon dataset", func(t *testing.T) {
+		t.Parallel()
+
 		fixtureJson := fixtures.LoadFile(t, "amazon_sample_data_1.json")
 		var data []models.Transaction
 		require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")

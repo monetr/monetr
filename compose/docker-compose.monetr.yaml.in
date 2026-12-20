@@ -50,7 +50,7 @@ services:
     user: root
     restart: unless-stopped
     ports:
-      - "@HAPROXY_PORT@:@HAPROXY_PORT@"
+      - "443:443"
     volumes:
       - "@HAPROXY_CONFIG_FILE@:/usr/local/etc/haproxy/haproxy.cfg"
       - "@LOCAL_CERTIFICATE_DIR@:/usr/local/etc/haproxy/tls"
@@ -65,7 +65,7 @@ services:
     restart: no
     build:
       context: .
-      dockerfile: "@CMAKE_SOURCE_DIR@/compose/monetr-frontend.Dockerfile"
+      dockerfile: "@SOURCE_DIR@/compose/monetr-frontend.Dockerfile"
   ui:
     # The UI will be run inside a container as well. However if you are having trouble getting it to work make sure you
     # do `pnpm install` before doing docker compose up.
@@ -73,7 +73,7 @@ services:
     image: monetr-ui:local
     pull_policy: never
     user: "${UID:-1000}:${GID:-1000}"
-    working_dir: "@CMAKE_SOURCE_DIR@/interface"
+    working_dir: "@SOURCE_DIR@/interface"
     restart: always
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:3000" ]
@@ -89,10 +89,9 @@ services:
       NODE_OPTIONS: --openssl-legacy-provider # Fixes a weird issue when trying to include SVGs.
       IS_COMPOSE: "true" # Makes it so that the WebPack progress bar is disabled.
       MONETR_UI_DOMAIN_NAME: "@MONETR_LOCAL_DOMAIN@"
-      CLOUD_MAGIC: "@CLOUD_MAGIC@"
       MONETR_SENTRY_DSN: "${MONETR_SENTRY_DSN:-@MONETR_SENTRY_DSN@}"
     volumes:
-      - "@CMAKE_SOURCE_DIR@:@CMAKE_SOURCE_DIR@"
+      - "@SOURCE_DIR@:@SOURCE_DIR@"
     command:
       - "pnpm"
       - "start"
@@ -106,7 +105,7 @@ services:
     user: "${UID:-0}:${GID:-0}"
     build:
       context: .
-      dockerfile: "@CMAKE_SOURCE_DIR@/compose/monetr-backend.Dockerfile"
+      dockerfile: "@SOURCE_DIR@/compose/monetr-backend.Dockerfile"
   monetr:
     tty: true # Makes color output work nicely.
     image: monetr-backend:local
@@ -125,7 +124,6 @@ services:
       GID: "${GID:-0}"
       air_wd: /build
       DISABLE_GO_RELOAD: "@DISABLE_GO_RELOAD@"
-      CLOUD_MAGIC: "@CLOUD_MAGIC@"
       MONETR_SERVER_EXTERNAL_URL: "@LOCAL_PROTOCOL@://my.@MONETR_LOCAL_DOMAIN@"
       # By default we want to use the AWS KMS provider as that is what we have built into the local env. But iuf the
       # developer specifies a different KMS provider we want to use that instead.
@@ -164,7 +162,7 @@ services:
       - 2345:2345
     volumes:
       - goData:/go/pkg/mod
-      - "@CMAKE_SOURCE_DIR@:/build"
+      - "@SOURCE_DIR@:/build"
     depends_on:
       mail:
         condition: service_started

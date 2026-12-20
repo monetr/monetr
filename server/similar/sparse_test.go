@@ -28,8 +28,12 @@ func documentsForFixture(t testing.TB, name string) []Document {
 // TestSparseVectorMatchesDense makes sure the sparse form of each document is a
 // faithful copy of the dense vector it was derived from.
 func TestSparseVectorMatchesDense(t *testing.T) {
+	t.Parallel()
+
 	for _, name := range []string{"monetr_sample_data_1.json", "amazon_sample_data_1.json"} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			documents := documentsForFixture(t, name)
 			require.NotEmpty(t, documents, "must have produced documents to compare")
 
@@ -70,8 +74,12 @@ func TestSparseVectorMatchesDense(t *testing.T) {
 // about the epsilon threshold that EuclideanDistance32 would have, because that
 // comparison is the only decision getNeighbors actually makes.
 func TestSparseDistanceAgreesWithDense(t *testing.T) {
+	t.Parallel()
+
 	for _, name := range []string{"monetr_sample_data_1.json", "amazon_sample_data_1.json"} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			documents := documentsForFixture(t, name)
 			require.NotEmpty(t, documents, "must have produced documents to compare")
 

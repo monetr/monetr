@@ -19,13 +19,19 @@ func cronHello(_ Context) error {
 }
 
 func TestJobSignature(t *testing.T) {
+	t.Parallel()
+
 	t.Run("same args and timestamp produce same signature", func(t *testing.T) {
+		t.Parallel()
+
 		ts := time.Now()
 		args := []byte(`{"foo":"bar"}`)
 		assert.Equal(t, jobSignature(ts, args), jobSignature(ts, args))
 	})
 
 	t.Run("different args produce different signatures", func(t *testing.T) {
+		t.Parallel()
+
 		ts := time.Now()
 		assert.NotEqual(t,
 			jobSignature(ts, []byte(`{"a":1}`)),
@@ -34,6 +40,8 @@ func TestJobSignature(t *testing.T) {
 	})
 
 	t.Run("different timestamps produce different signatures", func(t *testing.T) {
+		t.Parallel()
+
 		args := []byte(`{"foo":"bar"}`)
 		t1 := time.Now().Truncate(time.Second)
 		t2 := t1.Add(time.Second)
@@ -41,6 +49,8 @@ func TestJobSignature(t *testing.T) {
 	})
 
 	t.Run("timestamp is truncated to the second", func(t *testing.T) {
+		t.Parallel()
+
 		args := []byte(`{"foo":"bar"}`)
 		base := time.Now().Truncate(time.Second)
 		// Two timestamps within the same second must produce the same signature
@@ -52,7 +62,11 @@ func TestJobSignature(t *testing.T) {
 }
 
 func TestQueueNameFromJobFunction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("anonymous function", func(t *testing.T) {
+		t.Parallel()
+
 		type Args struct {
 		}
 		queueName := QueueNameFromJobFunction[Args](
@@ -64,6 +78,8 @@ func TestQueueNameFromJobFunction(t *testing.T) {
 	})
 
 	t.Run("variable function", func(t *testing.T) {
+		t.Parallel()
+
 		type Args struct {
 		}
 		jobFunction := JobFunction[Args](func(_ Context, _ Args) error {
@@ -74,11 +90,15 @@ func TestQueueNameFromJobFunction(t *testing.T) {
 	})
 
 	t.Run("regular function", func(t *testing.T) {
+		t.Parallel()
+
 		queueName := QueueNameFromJobFunction[map[string]any](helloWorld)
 		assert.Equal(t, "queue-helloWorld", queueName)
 	})
 
 	t.Run("regular cron function", func(t *testing.T) {
+		t.Parallel()
+
 		queueName := QueueNameFromJobFunction[any](cronHello)
 		assert.Equal(t, "queue-cronHello", queueName)
 	})

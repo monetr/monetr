@@ -9,7 +9,11 @@ import (
 )
 
 func TestIsPlaidErrorCode(t *testing.T) {
+	t.Parallel()
+
 	t.Run("matches wrapped PlatypusError", func(t *testing.T) {
+		t.Parallel()
+
 		err := errors.Wrap(
 			&PlatypusError{PlaidError: plaid.PlaidError{
 				ErrorType:    "TRANSACTIONS_ERROR",
@@ -26,6 +30,8 @@ func TestIsPlaidErrorCode(t *testing.T) {
 	})
 
 	t.Run("does not match non-plaid error", func(t *testing.T) {
+		t.Parallel()
+
 		err := errors.Wrap(errors.New("boom"), "something went wrong")
 		assert.False(
 			t,
@@ -35,6 +41,8 @@ func TestIsPlaidErrorCode(t *testing.T) {
 	})
 
 	t.Run("does not match different code", func(t *testing.T) {
+		t.Parallel()
+
 		err := errors.Wrap(
 			&PlatypusError{PlaidError: plaid.PlaidError{
 				ErrorType:    "ITEM_ERROR",
@@ -51,6 +59,8 @@ func TestIsPlaidErrorCode(t *testing.T) {
 	})
 
 	t.Run("nil error returns false", func(t *testing.T) {
+		t.Parallel()
+
 		assert.False(
 			t,
 			IsPlaidErrorCode(nil, ErrorCodeTransactionsSyncMutationDuringPagination),

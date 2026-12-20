@@ -23,15 +23,14 @@ jobs:
         run: |
           git config --global --add safe.directory ${PWD}
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - id: go-cache-paths
-        name: Install pnpm and configure cache
+        name: Configure cache paths
         run: |
-          npm install -g pnpm
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
           echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
           echo "GOMODCACHE=$(go env GOMODCACHE)" >> $GITHUB_ENV
@@ -62,7 +61,7 @@ jobs:
 
       - name: Build
         run: |
-          make monetr
+          mise run build
 
   test:
     name: Test
@@ -96,15 +95,14 @@ jobs:
         run: |
           git config --global --add safe.directory ${PWD}
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - id: go-cache-paths
-        name: Install pnpm and configure cache
+        name: Configure cache paths
         run: |
-          npm install -g pnpm
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
           echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
           echo "GOMODCACHE=$(go env GOMODCACHE)" >> $GITHUB_ENV
@@ -147,7 +145,7 @@ jobs:
 
       - name: Test
         run: |
-          make test SHARDS=8 SHARD=${{ matrix.shard }}
+          mise run test --shard ${{ matrix.shard }}/8
 
       - name: Upload Coverage
         if: always()
@@ -155,7 +153,7 @@ jobs:
         with:
           name: coverage-shard-${{ matrix.shard }}
           path: |
-            ${{ github.workspace }}/build/tests/**/*.coverage.txt
+            ${{ github.workspace }}/build/tests/coverage.txt
             ${{ github.workspace }}/build/tests/interface/coverage/lcov.info
           retention-days: 1
           overwrite: true
@@ -165,9 +163,41 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results-shard-${{ matrix.shard }}
-          path: ${{ github.workspace }}/build/junit-${{ matrix.shard }}.xml
+          path: ${{ github.workspace }}/build/tests/junit.xml
           retention-days: 1
           overwrite: true
+
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.8
+
+      - name: Configure cache paths
+        run: |
+          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
+      - name: pnpm Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Check
+        run: |
+          mise run test:spelling ::: test:fourier ::: typecheck
 
   coverage:
     name: Coverage
@@ -228,15 +258,14 @@ jobs:
         run: |
           git config --global --add safe.directory ${PWD}
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - id: go-cache-paths
-        name: Install pnpm and configure cache
+        name: Configure cache paths
         run: |
-          npm install -g pnpm
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
           echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
           echo "GOMODCACHE=$(go env GOMODCACHE)" >> $GITHUB_ENV
@@ -267,7 +296,8 @@ jobs:
 
       - name: Lint
         run: |
-          make lint
+          mise run lint
+          mise lock --check
 
   container:
     name: Container
@@ -282,10 +312,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - name: Set up QEMU
         uses: step-security/setup-qemu-action@d21542abd2ae44772cf2276e75ee4ec531d598b6 # v4.4.0
@@ -294,7 +324,7 @@ jobs:
       - name: Build monetr container
         run: |
           git config --global --add safe.directory ${PWD}
-          make container
+          mise run container:build
 
   local_dev:
     name: Local Development
@@ -313,15 +343,14 @@ jobs:
         run: |
           git config --global --add safe.directory ${PWD}
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - id: go-cache-paths
-        name: Install pnpm and configure cache
+        name: Configure cache paths
         run: |
-          npm install -g pnpm
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
           echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
           echo "GOMODCACHE=$(go env GOMODCACHE)" >> $GITHUB_ENV
@@ -355,10 +384,10 @@ jobs:
       - name: Setup local development environment
         timeout-minutes: 10
         run: |
-          make develop || (make logs && exit 1)
+          mise run dev || (mise run dev:logs --no-follow && exit 1)
           curl -k -v https://my.monetr.local
           curl -k -v https://my.monetr.local/api/health
-          make shutdown
+          mise run dev:down
 
   docs:
     name: Documentation
@@ -377,13 +406,13 @@ jobs:
         run: |
           git config --global --add safe.directory ${PWD}
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - name: Build
-        run: make docs
+        run: mise run build:docs
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         name: Upload Documentation As Artifact

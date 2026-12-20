@@ -11,7 +11,11 @@ import (
 )
 
 func TestDiffClusterMembers(t *testing.T) {
+	t.Parallel()
+
 	t.Run("both empty", func(t *testing.T) {
+		t.Parallel()
+
 		diff := DiffClusterMembers(context.Background(), nil, nil, "acct_test", "bac_test")
 		assert.Empty(t, diff.UpsertClusters)
 		assert.Empty(t, diff.DeleteClusterIds)
@@ -21,6 +25,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("no existing all new", func(t *testing.T) {
+		t.Parallel()
+
 		newClusters := []models.TransactionCluster{
 			{
 				TransactionClusterId: "tcl_new1",
@@ -42,6 +48,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("existing but no new clusters", func(t *testing.T) {
+		t.Parallel()
+
 		existing := []models.Transaction{
 			{
 				TransactionId:        "txn_1",
@@ -74,6 +82,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("perfect match same membership", func(t *testing.T) {
+		t.Parallel()
+
 		existing := []models.Transaction{
 			{
 				TransactionId:        "txn_1",
@@ -118,6 +128,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("cluster gains a new member", func(t *testing.T) {
+		t.Parallel()
+
 		existing := []models.Transaction{
 			{
 				TransactionId:        "txn_1",
@@ -151,6 +163,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("cluster loses a member", func(t *testing.T) {
+		t.Parallel()
+
 		existing := []models.Transaction{
 			{
 				TransactionId:        "txn_1",
@@ -191,6 +205,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("two clusters merge into one", func(t *testing.T) {
+		t.Parallel()
+
 		existing := []models.Transaction{
 			{
 				TransactionId:        "txn_1",
@@ -250,6 +266,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("one cluster splits into two", func(t *testing.T) {
+		t.Parallel()
+
 		existing := []models.Transaction{
 			{
 				TransactionId:        "txn_1",
@@ -306,6 +324,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("below similarity threshold treated as new", func(t *testing.T) {
+		t.Parallel()
+
 		// 100 member cluster with only 1 shared transaction. Jaccard ends up at
 		// ~0.0099 which is way below the 0.1 threshold, so it shouldn't match.
 		existingTxns := make([]models.Transaction, 100)
@@ -342,6 +362,8 @@ func TestDiffClusterMembers(t *testing.T) {
 	})
 
 	t.Run("member fields populated correctly", func(t *testing.T) {
+		t.Parallel()
+
 		newClusters := []models.TransactionCluster{
 			{
 				TransactionClusterId: "tcl_new",

@@ -7,6 +7,8 @@ import (
 )
 
 func TestSliceContains(t *testing.T) {
+	t.Parallel()
+
 	data := []string{
 		"Item #1",
 		"Item #2",
@@ -17,6 +19,8 @@ func TestSliceContains(t *testing.T) {
 }
 
 func TestStringPEqual(t *testing.T) {
+	t.Parallel()
+
 	{
 		a, b := "a", "b"
 		assert.False(t, StringPEqual(&a, &b), "should not be equal")

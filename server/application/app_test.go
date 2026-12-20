@@ -18,6 +18,8 @@ import (
 )
 
 func TestNewApp(t *testing.T) {
+	t.Parallel()
+
 	log := testutils.GetLog(t)
 	conf := config.Configuration{
 		AllowSignUp: true,
@@ -102,7 +104,11 @@ func newTestApplication(t *testing.T, configuration config.Configuration) *httpe
 }
 
 func TestNewAppHSTSHeader(t *testing.T) {
+	t.Parallel()
+
 	t.Run("sets HSTS for HTTPS external URL", func(t *testing.T) {
+		t.Parallel()
+
 		e := newTestApplication(t, config.Configuration{
 			Server: config.Server{
 				ExternalURL: "https://monetr.local",
@@ -115,6 +121,8 @@ func TestNewAppHSTSHeader(t *testing.T) {
 	})
 
 	t.Run("omits HSTS for HTTP external URL", func(t *testing.T) {
+		t.Parallel()
+
 		e := newTestApplication(t, config.Configuration{
 			Server: config.Server{
 				ExternalURL: "http://monetr.local",
@@ -128,6 +136,8 @@ func TestNewAppHSTSHeader(t *testing.T) {
 }
 
 func TestNewAppServerTimeouts(t *testing.T) {
+	t.Parallel()
+
 	// echo v5 no longer exposes the http.Server, the timeouts now get applied via
 	// ConfigureServer in StartConfig.BeforeServeFunc so we assert against that.
 	server := &http.Server{}

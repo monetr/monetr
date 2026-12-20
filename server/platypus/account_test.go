@@ -9,7 +9,11 @@ import (
 )
 
 func TestNewPlaidBankAccountBalances(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		var available, current, limit float64
 		available = 101.34
 		current = 110.25
@@ -35,6 +39,8 @@ func TestNewPlaidBankAccountBalances(t *testing.T) {
 	})
 
 	t.Run("missing value", func(t *testing.T) {
+		t.Parallel()
+
 		plaidBalances := &plaid.AccountBalance{
 			Available:              nil,
 			Current:                nil,
@@ -54,7 +60,11 @@ func TestNewPlaidBankAccountBalances(t *testing.T) {
 }
 
 func TestNewPlaidBankAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		subType := plaid.AccountSubtypeChecking
 		plaidBank := &plaid.AccountBase{
 			AccountID:    gofakeit.UUID(),

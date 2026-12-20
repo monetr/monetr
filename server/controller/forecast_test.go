@@ -13,7 +13,11 @@ import (
 )
 
 func TestGetForecast(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The forecast endpoint lives on the billedKeyOrToken route group so it
 		// accepts an API key. It needs a bank account belonging to the authenticated
 		// account. We seed the account and bank account via fixtures, log in as that
@@ -37,6 +41,8 @@ func TestGetForecast(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A syntactically plausible but non-existent API key must be rejected before
 		// the handler runs, so the bank account path value is irrelevant here.
 		_, e := NewTestApplication(t)
@@ -50,7 +56,11 @@ func TestGetForecast(t *testing.T) {
 }
 
 func TestPostForecastNewSpending(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The new spending forecast endpoint lives on the billedKeyOrToken route
 		// group so it accepts an API key. It needs a bank account and a real funding
 		// schedule (the forecaster panics if a spending object references a funding
@@ -83,6 +93,8 @@ func TestPostForecastNewSpending(t *testing.T) {
 	})
 
 	t.Run("rejects a recurrence rule more often than daily", func(t *testing.T) {
+		t.Parallel()
+
 		// rrule-go walks every occurrence from DTSTART, so a secondly rule from 1900
 		// would pin a CPU forecasting it.
 		app, e := NewTestApplication(t)
@@ -110,6 +122,8 @@ func TestPostForecastNewSpending(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A syntactically plausible but non-existent API key must be rejected before
 		// the handler runs.
 		_, e := NewTestApplication(t)
@@ -129,7 +143,11 @@ func TestPostForecastNewSpending(t *testing.T) {
 }
 
 func TestPostForecastNextFunding(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// The next funding forecast endpoint lives on the billedKeyOrToken route
 		// group so it accepts an API key. It looks the funding schedule up in the
 		// database, so it must actually exist. We seed a bank account and funding
@@ -155,6 +173,8 @@ func TestPostForecastNextFunding(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		// A syntactically plausible but non-existent API key must be rejected before
 		// the handler runs.
 		_, e := NewTestApplication(t)
@@ -171,7 +191,11 @@ func TestPostForecastNextFunding(t *testing.T) {
 }
 
 func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -214,6 +238,8 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("funding schedule created today", func(t *testing.T) {
+		t.Parallel()
+
 		// Someone who just signed up won't have a funding schedule that started in
 		// the past, their first payday is still coming up. But they have still been
 		// paid before, so the funding schedule should be treated like it has always
@@ -248,6 +274,8 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("funding schedule without an interval", func(t *testing.T) {
+		t.Parallel()
+
 		// INTERVAL is optional and means 1, but rrule-go leaves it as 0 in the
 		// original options. DTSTART has to be carried back here because the fixture
 		// starts it after the last charge, so a 0 would never move it.
@@ -277,6 +305,8 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("funding schedule that never occurs", func(t *testing.T) {
+		t.Parallel()
+
 		// There is no 31st of February, so there is never a contribution before the
 		// last charge no matter how far back DTSTART goes.
 		app, e := NewTestApplication(t)
@@ -311,6 +341,8 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("recurring paycheck", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -336,6 +368,8 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("missing recurring transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -358,6 +392,8 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 	})
 
 	t.Run("cant use someone elses recurring transaction", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)

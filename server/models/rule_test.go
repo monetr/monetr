@@ -9,7 +9,11 @@ import (
 )
 
 func TestRuleSet_MarshalJSON(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		set, err := NewRuleSet("DTSTART:20230831T050000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
 		assert.NoError(t, err, "should not have an error parsing the rule set string")
 		assert.NotNil(t, set, "returned rule set should not be nil")
@@ -34,7 +38,11 @@ func TestRuleSet_MarshalJSON(t *testing.T) {
 }
 
 func TestRuleSet_UnmarshalJSON(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		var data struct {
 			RuleSet       *RuleSet `json:"ruleSet"`
 			NewLineSample string   `json:"newlineSample"`
@@ -62,7 +70,11 @@ func TestRuleSet_UnmarshalJSON(t *testing.T) {
 }
 
 func TestRuleSet_DaylightSavingsTime(t *testing.T) {
+	t.Parallel()
+
 	t.Run("2024 daylight savings time transition", func(t *testing.T) {
+		t.Parallel()
+
 		ruleString := "DTSTART:20230401T050000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1"
 		rule, err := NewRuleSet(ruleString)
 		assert.NoError(t, err, "must be able to parse the rule")

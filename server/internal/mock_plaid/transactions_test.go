@@ -8,7 +8,11 @@ import (
 )
 
 func TestGenerateTransactions(t *testing.T) {
+	t.Parallel()
+
 	t.Run("2 days", func(t *testing.T) {
+		t.Parallel()
+
 		numberOfTransactions := 600
 		bankAccounts := []string{
 			"1234",
@@ -23,6 +27,8 @@ func TestGenerateTransactions(t *testing.T) {
 	})
 
 	t.Run("30 days", func(t *testing.T) {
+		t.Parallel()
+
 		numberOfTransactions := 3000
 		bankAccounts := []string{
 			"1234",

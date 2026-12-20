@@ -9,6 +9,8 @@ import (
 )
 
 func TestSupplementalCurrencyParsing(t *testing.T) {
+	t.Parallel()
+
 	currencyData, err := cldrDataset.Open("sources/currencyData.json")
 	if err != nil {
 		fmt.Printf("Failed to load CLDR supplemental currency data: %+v\n", err)
@@ -19,6 +21,8 @@ func TestSupplementalCurrencyParsing(t *testing.T) {
 	assert.NoError(t, err)
 }
 
+// Not parallel, this adds a currency to the package level fractionalDigits map
+// which every other currency test reads.
 func TestGetCurrencyWithoutCLDRNames(t *testing.T) {
 	t.Run("falls back to the code", func(t *testing.T) {
 		// Every real currency has a name in en, so fake one that CLDR knows

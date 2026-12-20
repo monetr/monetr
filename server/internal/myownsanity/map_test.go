@@ -10,7 +10,11 @@ import (
 )
 
 func TestMapErr(t *testing.T) {
+	t.Parallel()
+
 	t.Run("maps every item", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := myownsanity.MapErr([]int{1, 2, 3}, func(arg int) (string, error) {
 			return strconv.Itoa(arg), nil
 		})
@@ -19,6 +23,8 @@ func TestMapErr(t *testing.T) {
 	})
 
 	t.Run("stops on the first error", func(t *testing.T) {
+		t.Parallel()
+
 		calls := 0
 		result, err := myownsanity.MapErr([]int{1, 2, 3}, func(arg int) (string, error) {
 			calls++
@@ -33,6 +39,8 @@ func TestMapErr(t *testing.T) {
 	})
 
 	t.Run("empty input", func(t *testing.T) {
+		t.Parallel()
+
 		result, err := myownsanity.MapErr([]int{}, func(arg int) (string, error) {
 			return strconv.Itoa(arg), nil
 		})

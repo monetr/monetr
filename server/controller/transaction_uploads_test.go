@@ -18,7 +18,11 @@ import (
 )
 
 func TestPostTransactionUpload(t *testing.T) {
+	t.Parallel()
+
 	t.Run("upload OFX file success", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -81,6 +85,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("fails to upload a malformed body", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -121,6 +127,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("upload camt.053 to the wrong endpoint", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -164,6 +172,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("file name too long", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -206,6 +216,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("storage disabled", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Storage.Enabled = false
 		app, e := NewTestApplicationWithConfig(t, config)
@@ -251,6 +263,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("storage failure", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -301,6 +315,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var bank BankAccount
@@ -366,6 +382,8 @@ func TestPostTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// The authentication middleware rejects the unknown key before the handler
@@ -382,7 +400,11 @@ func TestPostTransactionUpload(t *testing.T) {
 }
 
 func TestGetTransactionUpload(t *testing.T) {
+	t.Parallel()
+
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var upload TransactionUpload
@@ -428,6 +450,8 @@ func TestGetTransactionUpload(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/upload/{transactionUploadId}").
@@ -441,6 +465,8 @@ func TestGetTransactionUpload(t *testing.T) {
 }
 
 func TestGetTransactionUploadProgress(t *testing.T) {
+	t.Parallel()
+
 	// The progress endpoint upgrades the request to a websocket connection. A
 	// successful upgrade responds with 101 Switching Protocols rather than a 2xx
 	// status, so the valid case asserts the handshake succeeds and a message is
@@ -448,6 +474,8 @@ func TestGetTransactionUploadProgress(t *testing.T) {
 	// is rejected with a 401 by the authentication middleware before the handshake
 	// ever happens.
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		var token string
 		var upload TransactionUpload
@@ -503,6 +531,8 @@ func TestGetTransactionUploadProgress(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// A plain request with an unknown key is rejected with a 401 before any

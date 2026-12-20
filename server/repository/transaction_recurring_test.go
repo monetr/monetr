@@ -94,7 +94,11 @@ func givenIHaveAnExpense(
 }
 
 func TestRepositoryBase_GetTransactionRecurringById(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -126,6 +130,8 @@ func TestRepositoryBase_GetTransactionRecurringById(t *testing.T) {
 	})
 
 	t.Run("includes the linked spending", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -166,6 +172,8 @@ func TestRepositoryBase_GetTransactionRecurringById(t *testing.T) {
 	})
 
 	t.Run("does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -186,6 +194,8 @@ func TestRepositoryBase_GetTransactionRecurringById(t *testing.T) {
 	})
 
 	t.Run("wrong bank account", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -214,6 +224,8 @@ func TestRepositoryBase_GetTransactionRecurringById(t *testing.T) {
 	})
 
 	t.Run("cant read other accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -251,7 +263,11 @@ func TestRepositoryBase_GetTransactionRecurringById(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -295,6 +311,8 @@ func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
 	})
 
 	t.Run("no recurring transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -315,6 +333,8 @@ func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
 	})
 
 	t.Run("pagination", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -347,6 +367,8 @@ func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
 	})
 
 	t.Run("filter by direction", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -382,6 +404,8 @@ func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
 	})
 
 	t.Run("ended ones by last seen", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -431,6 +455,8 @@ func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
 	})
 
 	t.Run("skips deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -462,7 +488,11 @@ func TestRepositoryBase_GetTransactionRecurrings(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionRecurringByCluster(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -495,6 +525,8 @@ func TestRepositoryBase_GetTransactionRecurringByCluster(t *testing.T) {
 	})
 
 	t.Run("no recurring transactions", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -517,7 +549,11 @@ func TestRepositoryBase_GetTransactionRecurringByCluster(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionRecurringByBankAccount(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -552,6 +588,8 @@ func TestRepositoryBase_GetTransactionRecurringByBankAccount(t *testing.T) {
 	})
 
 	t.Run("skips deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -583,7 +621,11 @@ func TestRepositoryBase_GetTransactionRecurringByBankAccount(t *testing.T) {
 }
 
 func TestRepositoryBase_UpsertTransactionRecurring(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -617,6 +659,8 @@ func TestRepositoryBase_UpsertTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("updates existing", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -655,6 +699,8 @@ func TestRepositoryBase_UpsertTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("each direction is separate", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -686,6 +732,8 @@ func TestRepositoryBase_UpsertTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("stays deleted", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -726,7 +774,11 @@ func TestRepositoryBase_UpsertTransactionRecurring(t *testing.T) {
 }
 
 func TestRepositoryBase_DeleteTransactionRecurring(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -759,6 +811,8 @@ func TestRepositoryBase_DeleteTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("nothing to delete", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -779,7 +833,11 @@ func TestRepositoryBase_DeleteTransactionRecurring(t *testing.T) {
 }
 
 func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -832,6 +890,8 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("recalculation keeps the links", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -879,6 +939,8 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("recalculation keeps auto assign", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -919,6 +981,8 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("deleting spending clears link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -950,6 +1014,8 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("database enforces direction", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -983,6 +1049,8 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("spending linked once", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -1015,6 +1083,8 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 	})
 
 	t.Run("cant update other accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 
@@ -1064,7 +1134,11 @@ func TestRepositoryBase_UpdateTransactionRecurring(t *testing.T) {
 }
 
 func TestRepositoryBase_UpdateTransactionRecurringIds(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -1121,6 +1195,8 @@ func TestRepositoryBase_UpdateTransactionRecurringIds(t *testing.T) {
 	})
 
 	t.Run("cant update other accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 
@@ -1204,7 +1280,11 @@ func TestRepositoryBase_UpdateTransactionRecurringIds(t *testing.T) {
 }
 
 func TestRepositoryBase_GetTransactionsForRecurring(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
@@ -1252,6 +1332,8 @@ func TestRepositoryBase_GetTransactionsForRecurring(t *testing.T) {
 	})
 
 	t.Run("cant read other bank accounts", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)

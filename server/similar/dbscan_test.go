@@ -53,6 +53,8 @@ func BenchmarkDBSCAN(b *testing.B) {
 }
 
 func TestPreProcessor(t *testing.T) {
+	t.Parallel()
+
 	fixtureJson := fixtures.LoadFile(t, "monetr_sample_data_1.json")
 	var data []models.Transaction
 	require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")

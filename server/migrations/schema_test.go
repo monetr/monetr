@@ -109,6 +109,8 @@ func pinnedExecutor(t *testing.T, db *bun.DB) Executor {
 }
 
 func TestApplyMigrations_TxRollbackOnFailure(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log := testlog.GetLog(t)
 
@@ -145,6 +147,8 @@ SELECT this_function_does_not_exist();`),
 }
 
 func TestApplyMigrations_NonTxApplied(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log := testlog.GetLog(t)
 
@@ -182,6 +186,8 @@ func TestApplyMigrations_NonTxApplied(t *testing.T) {
 }
 
 func TestApplyMigrations_GapWarn(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log, hook := testlog.GetTestLog(t)
 
@@ -205,6 +211,8 @@ func TestApplyMigrations_GapWarn(t *testing.T) {
 }
 
 func TestNewMigrationsManager_SeedFromGopgMigrations(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log := testlog.GetLog(t)
 
@@ -270,6 +278,8 @@ func TestNewMigrationsManager_SeedFromGopgMigrations(t *testing.T) {
 }
 
 func TestUp_ConcurrentSafe(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log := testlog.GetLog(t)
 
@@ -304,6 +314,8 @@ func TestUp_ConcurrentSafe(t *testing.T) {
 }
 
 func TestUp_FreshFullEmbed(t *testing.T) {
+	t.Parallel()
+
 	db := newCleanDatabase(t)
 	log := testlog.GetLog(t)
 

@@ -13,7 +13,11 @@ import (
 )
 
 func TestRepositoryBase_GetBalances(t *testing.T) {
+	t.Parallel()
+
 	t.Run("will read balances", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -39,6 +43,8 @@ func TestRepositoryBase_GetBalances(t *testing.T) {
 	})
 
 	t.Run("with spending objects", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)

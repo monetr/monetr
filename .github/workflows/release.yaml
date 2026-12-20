@@ -50,14 +50,16 @@ jobs:
         run: |
           git config --global --add safe.directory ${PWD}
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - name: Build Interface
         run: |
-          make interface RELEASE=${{ needs.release_please.outputs.version }}
+          mise run build:ui
+        env:
+          RELEASE_VERSION: ${{ needs.release_please.outputs.version }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         name: Upload UI As Artifact
@@ -88,10 +90,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup toolchain
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: '.nvmrc'
+          version: 2026.12.8
 
       - name: Set up QEMU
         uses: step-security/setup-qemu-action@d21542abd2ae44772cf2276e75ee4ec531d598b6 # v4.4.0
@@ -120,7 +122,10 @@ jobs:
         id: sign
         run: |
           git config --global --add safe.directory ${PWD}
-          make sign-container CMAKE_OPTIONS="-DSIGN_RECURSIVE=ON" RELEASE_VERSION=${{ needs.release_please.outputs.version }}
+          mise run container:sign
+        env:
+          SIGN_RECURSIVE: "true"
+          RELEASE_VERSION: ${{ needs.release_please.outputs.version }}
       - name: Attest build provenance (ghcr.io)
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

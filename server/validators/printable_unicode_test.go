@@ -9,6 +9,8 @@ import (
 )
 
 func TestPrintableUnicode(t *testing.T) {
+	t.Parallel()
+
 	// The rule leans on Go's [unicode.IsPrint], which is generous with
 	// letters/marks/numbers/punctuation/symbols across scripts but strict about
 	// anything else. The cases below try to pin both halves: the stuff we
@@ -223,6 +225,8 @@ func TestPrintableUnicode(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := validators.PrintableUnicode.Validate(tc.input)
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "input must be accepted")
@@ -234,6 +238,8 @@ func TestPrintableUnicode(t *testing.T) {
 }
 
 func TestPrintableUnicode_ErrorIdentity(t *testing.T) {
+	t.Parallel()
+
 	// The error the rule reports comes from [validators.ErrPrintableUnicode] so
 	// callers can match on the sentinel rather than scraping the message text.
 	// The "validation_is_*" code lines up with the other rules in the validation
