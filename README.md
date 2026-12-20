@@ -28,7 +28,7 @@ Development](https://monetr.app/documentation/development/local_development) doc
 in you can run the following command in the project directory:
 
 ```shell
-mise run dev
+mise dev
 ```
 
 This will set pretty much everything up that you need to work on monetr.
@@ -36,7 +36,7 @@ This will set pretty much everything up that you need to work on monetr.
 When you want to tear it all down, you can run the following command:
 
 ```shell
-mise run clean
+mise clean
 ```
 
 ---
