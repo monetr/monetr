@@ -2,7 +2,7 @@
   "Runs the Go and interface tests together as Go test2json events for gotestsum."
   (:require
    [babashka.fs :as fs]
-   [babashka.process :refer [pb pipeline process shell]]
+   [babashka.process :refer [process shell]]
    [clojure.java.io :as io]
    [clojure.string :as str]))
 
@@ -38,14 +38,24 @@
     (println message))
   (System/exit 1))
 
-(defn shard-packages
-  "Deals the Go packages out round robin and returns the ones for this shard."
+(defn go-packages
+  "Every Go package, or when sharding, the ones dealt round robin to this shard."
   [shard shards]
   (let [packages (str/split-lines (:out (shell {:out :string} "go list github.com/monetr/monetr/server/...")))]
-    (->> packages
-         (keep-indexed (fn [i package]
-                         (when (= shard (inc (mod i shards)))
-                           package))))))
+    (if shard
+      (keep-indexed (fn [i package]
+                      (when (= shard (inc (mod i shards)))
+                        package))
+                    packages)
+      packages)))
+
+(defn tags-for
+  "Build tags a package has to be tested with. The application tests build the
+  server without the embedded UI, which only exists once the interface has been
+  built."
+  [package]
+  (when (str/ends-with? package "/server/application")
+    "noui"))
 
 (let [name-filter (usage "filter")
       shard-flag (usage "shard")
@@ -57,26 +67,29 @@
           (fail! (str "--parallel must be at least 1, got " (usage "parallel"))))
       ;; rstest separates describe blocks and cases with " > ".
       rstest-filter (some-> name-filter (str/replace "/" " > "))
-      go-packages (if shard
-                    (shard-packages shard shards)
-                    ["github.com/monetr/monetr/server/..."])
       ;; NO_COLOR turns off the colors in the test logs, gotestsum shows the
       ;; escape codes as is. The cgo resolver on macOS sometimes can't even
       ;; resolve localhost, the pure Go one can.
       go-env (cond-> {"NO_COLOR" "1"}
                (= "Mac OS X" (System/getProperty "os.name")) (assoc "GODEBUG" "netdns=go"))
-      go-command (vec (concat ["go" "test" "-json" "-race" "-count=1" "-parallel" (str parallel)
-                               "-cover" "-coverpkg=github.com/monetr/monetr/server/..."
-                               (str "-coverprofile=" results-dir "/coverage.txt")]
-                              (when name-filter ["-run" name-filter])
-                              go-packages))
+      ;; go test takes one set of build tags, so each set gets its own run and
+      ;; its own coverage profile. A shard can end up with no Go packages when
+      ;; there are more shards than packages, then there are no runs at all.
+      go-commands (for [[tags packages] (sort-by (comp str key) (group-by tags-for (go-packages shard shards)))]
+                    (vec (concat ["go" "test" "-json" "-race" "-count=1" "-parallel" (str parallel)
+                                  "-cover" "-coverpkg=github.com/monetr/monetr/server/..."
+                                  (str "-coverprofile=" results-dir "/coverage" (when tags (str "-" tags)) ".txt")]
+                                 (when tags ["-tags" tags])
+                                 (when name-filter ["-run" name-filter])
+                                 packages)))
       rstest-command (vec (concat ["pnpm" "exec" "rstest" "run" "--passWithNoTests" "--coverage.enabled"]
                                   (when rstest-filter ["-t" rstest-filter])
                                   (when shard ["--shard" (str shard "/" shards)])))
       ;; The reporter in interface/test2json.reporter.ts writes the Go events
       ;; piped into rstest's stdin out alongside its own. Having a single writer
       ;; means large events from either side can never get split and
-      ;; interleaved mid-line.
+      ;; interleaved mid-line. The Go runs happen one after the other so their
+      ;; events don't get mixed together on the way in either.
       rstest-options {:dir       "interface"
                       :err       :inherit
                       :extra-env {"NO_COLOR"                "1"
@@ -85,19 +98,20 @@
                                   "TEST2JSON_FILTER"        (or rstest-filter "")
                                   "RSTEST_COVERAGE_DIR"     (str results-dir "/interface/coverage")}}
       _ (fs/create-dirs results-dir)
-      ;; A shard can end up with no Go packages when there are more shards than
-      ;; packages, go test would test the current directory instead, so only
-      ;; rstest runs and its stdin is closed right away.
-      processes (if (seq go-packages)
-                  (pipeline (apply pb {:err :inherit :extra-env go-env} go-command)
-                            (apply pb rstest-options rstest-command))
-                  [(apply process (assoc rstest-options :in "") rstest-command)])]
+      rstest (apply process rstest-options rstest-command)
+      go-exits (future
+                 (with-open [rstest-in (:in rstest)]
+                   (doall
+                    (for [command go-commands]
+                      (let [go (apply process {:err :inherit :extra-env go-env} command)]
+                        (io/copy (:out go) rstest-in)
+                        (:exit @go))))))]
   ;; rsbuild.config.ts prints a banner on stdout when it loads, so only lines
   ;; that look like JSON are kept, gotestsum would count anything else as an
   ;; error.
-  (with-open [reader (io/reader (:out (last processes)))]
+  (with-open [reader (io/reader (:out rstest))]
     (doseq [line (line-seq reader)
             :when (str/starts-with? line "{")]
       (println line)
       (flush)))
-  (System/exit (if (every? (comp zero? :exit deref) processes) 0 1)))
+  (System/exit (if (every? zero? (conj @go-exits (:exit @rstest))) 0 1)))

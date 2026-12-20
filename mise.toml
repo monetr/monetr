@@ -152,6 +152,8 @@ flag "--filter <regex>" help="Only run tests whose name matches, Go's -run rules
 flag "--shard <shard>" help="Only run shard i of n, written as i/n, for splitting the tests between CI jobs"
 flag "--parallel <n>" default="4" help="How many t.Parallel() tests go test runs at once within each package"
 '''
+# gotestsum only colors its output when it is writing to a terminal.
+raw = true
 run = "gotestsum --format testname --junitfile build/tests/junit.xml --raw-command -- bb scripts/run_tests.clj"
 
 [tasks."test:fourier"]

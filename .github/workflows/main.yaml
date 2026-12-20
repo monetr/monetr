@@ -166,7 +166,7 @@ jobs:
         with:
           name: coverage-shard-${{ matrix.shard }}
           path: |
-            ${{ github.workspace }}/build/tests/coverage.txt
+            ${{ github.workspace }}/build/tests/coverage*.txt
             ${{ github.workspace }}/build/tests/interface/coverage/lcov.info
           retention-days: 1
           overwrite: true
