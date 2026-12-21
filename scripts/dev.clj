@@ -237,8 +237,8 @@
                                  "docker" "--log-level" "ERROR" (concat (:compose config) args)))]
       ;; Clean up the Plaid links and Stripe customers that were created
       ;; locally before the data is gone.
-      (quiet-compose "exec" "monetr" "monetr" "-c" "/build/compose/monetr.yaml" "development" "clean:plaid")
-      (quiet-compose "exec" "monetr" "monetr" "-c" "/build/compose/monetr.yaml" "development" "clean:stripe")
+      (quiet-compose "exec" "monetr" "/tmp/monetr" "-c" "/build/compose/monetr.yaml" "development" "clean:plaid")
+      (quiet-compose "exec" "monetr" "/tmp/monetr" "-c" "/build/compose/monetr.yaml" "development" "clean:stripe")
       (quiet-compose "down" "--remove-orphans" "-v")
       (fs/delete-tree output-dir))))
 
