@@ -20,27 +20,27 @@ const (
 type Spending struct {
 	bun.BaseModel `bun:"table:spending,alias:spending"`
 
-	SpendingId             ID[Spending]        `json:"spendingId" bun:"spending_id,notnull,pk"`
-	AccountId              ID[Account]         `json:"-" bun:"account_id,notnull,pk"`
-	Account                *Account            `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	BankAccountId          ID[BankAccount]     `json:"bankAccountId" bun:"bank_account_id,notnull,pk,unique:per_bank"`
-	BankAccount            *BankAccount        `json:"bankAccount,omitempty" bun:"rel:belongs-to,join:bank_account_id=bank_account_id,join:account_id=account_id"`
-	FundingScheduleId      ID[FundingSchedule] `json:"fundingScheduleId" bun:"funding_schedule_id,notnull,nullzero"`
-	FundingSchedule        *FundingSchedule    `json:"-" bun:"rel:belongs-to,join:funding_schedule_id=funding_schedule_id,join:account_id=account_id,join:bank_account_id=bank_account_id"`
-	SpendingType           SpendingType        `json:"spendingType" bun:"spending_type,notnull,unique:per_bank"`
-	Name                   string              `json:"name" bun:"name,notnull,unique:per_bank,nullzero"`
-	TargetAmount           int64               `json:"targetAmount" bun:"target_amount,notnull"`
-	CurrentAmount          int64               `json:"currentAmount" bun:"current_amount,notnull"`
-	UsedAmount             int64               `json:"usedAmount" bun:"used_amount,notnull"`
-	RuleSet                *RuleSet            `json:"ruleset" bun:"ruleset,notnull,type:text"`
-	LastSpentFrom          *time.Time          `json:"lastSpentFrom" bun:"last_spent_from"`
-	LastRecurrence         *time.Time          `json:"lastRecurrence" bun:"last_recurrence"`
-	NextRecurrence         time.Time           `json:"nextRecurrence" bun:"next_recurrence,notnull,nullzero"`
+	SpendingId             ID[Spending]        `json:"spendingId"             bun:"spending_id,notnull,pk"`
+	AccountId              ID[Account]         `json:"-"                      bun:"account_id,notnull,pk"`
+	Account                *Account            `json:"-"                      bun:"rel:belongs-to,join:account_id=account_id"`
+	BankAccountId          ID[BankAccount]     `json:"bankAccountId"          bun:"bank_account_id,notnull,pk,unique:per_bank"`
+	BankAccount            *BankAccount        `json:"bankAccount,omitempty"  bun:"rel:belongs-to,join:bank_account_id=bank_account_id,join:account_id=account_id"`
+	FundingScheduleId      ID[FundingSchedule] `json:"fundingScheduleId"      bun:"funding_schedule_id,notnull,nullzero"`
+	FundingSchedule        *FundingSchedule    `json:"-"                      bun:"rel:belongs-to,join:funding_schedule_id=funding_schedule_id,join:account_id=account_id,join:bank_account_id=bank_account_id"`
+	SpendingType           SpendingType        `json:"spendingType"           bun:"spending_type,notnull,unique:per_bank"`
+	Name                   string              `json:"name"                   bun:"name,notnull,unique:per_bank,nullzero"`
+	TargetAmount           int64               `json:"targetAmount"           bun:"target_amount,notnull"`
+	CurrentAmount          int64               `json:"currentAmount"          bun:"current_amount,notnull"`
+	UsedAmount             int64               `json:"usedAmount"             bun:"used_amount,notnull"`
+	RuleSet                *RuleSet            `json:"ruleset"                bun:"ruleset,notnull,type:text"`
+	LastSpentFrom          *time.Time          `json:"lastSpentFrom"          bun:"last_spent_from"`
+	LastRecurrence         *time.Time          `json:"lastRecurrence"         bun:"last_recurrence"`
+	NextRecurrence         time.Time           `json:"nextRecurrence"         bun:"next_recurrence,notnull,nullzero"`
 	NextContributionAmount int64               `json:"nextContributionAmount" bun:"next_contribution_amount,notnull"`
-	IsBehind               bool                `json:"isBehind" bun:"is_behind,notnull"`
-	IsPaused               bool                `json:"isPaused" bun:"is_paused,notnull"`
-	AutoCreateTransaction  bool                `json:"autoCreateTransaction" bun:"auto_create_transaction,notnull"`
-	CreatedAt              time.Time           `json:"createdAt" bun:"created_at,notnull,nullzero"`
+	IsBehind               bool                `json:"isBehind"               bun:"is_behind,notnull"`
+	IsPaused               bool                `json:"isPaused"               bun:"is_paused,notnull"`
+	AutoCreateTransaction  bool                `json:"autoCreateTransaction"  bun:"auto_create_transaction,notnull"`
+	CreatedAt              time.Time           `json:"createdAt"              bun:"created_at,notnull,nullzero"`
 }
 
 func (Spending) IdentityPrefix() string {
@@ -51,7 +51,10 @@ var (
 	_ bun.BeforeAppendModelHook = (*Spending)(nil)
 )
 
-func (o *Spending) BeforeAppendModel(ctx context.Context, query bun.Query) error {
+func (o *Spending) BeforeAppendModel(
+	ctx context.Context,
+	query bun.Query,
+) error {
 	switch query.(type) {
 	case *bun.InsertQuery:
 		if o.SpendingId.IsZero() {
@@ -265,7 +268,9 @@ func (e *Spending) CalculateNextContribution(
 	e.LastRecurrence = result.LastRecurrence
 	e.NextRecurrence = result.NextRecurrence
 
-	spndLog.DebugContext(span.Context(), "calculated next spending contribution",
+	spndLog.DebugContext(
+		span.Context(),
+		"calculated next spending contribution",
 		slog.Group("after",
 			"isBehind", e.IsBehind,
 			"nextContributionAmount", e.NextContributionAmount,
@@ -308,7 +313,10 @@ func calculateNextContribution(
 		rule = spending.RuleSet.InTimezone(timezone)
 	}
 
-	fundingFirst, fundingSecond := fundingSchedule.GetNextTwoContributionDatesAfter(now, timezone)
+	fundingFirst, fundingSecond := fundingSchedule.GetNextTwoContributionDatesAfter(
+		now,
+		timezone,
+	)
 	nextRecurrence := util.Midnight(spending.NextRecurrence, timezone)
 	if rule != nil {
 		// If the next recurrence of the spending is in the past, then bump it as well.
@@ -323,11 +331,21 @@ func calculateNextContribution(
 	// will be spent must be <= the amount currently allocated to this spending
 	// item. If it is not then there will not be enough funds to cover each
 	// spending event between now and the next funding event.
-	eventsBeforeFirst := int64(len(spending.GetRecurrencesBefore(now, fundingFirst, timezone)))
+	eventsBeforeFirst := int64(
+		len(spending.GetRecurrencesBefore(now, fundingFirst, timezone)),
+	)
 	// The number of times this item will be spent in the subsequent funding
 	// period. This is used to determine how much needs to be allocated at the
 	// beginning of the next funding period.
-	eventsBeforeSecond := int64(len(spending.GetRecurrencesBefore(fundingFirst, fundingSecond, timezone)))
+	eventsBeforeSecond := int64(
+		len(
+			spending.GetRecurrencesBefore(
+				fundingFirst,
+				fundingSecond,
+				timezone,
+			),
+		),
+	)
 
 	// If the last occurrence was due but hasn't been spent from yet, then it is
 	// still going to be spent before the next funding. So count it with the rest
@@ -348,7 +366,8 @@ func calculateNextContribution(
 	// We are behind if we do not currently have enough funds for all the spending
 	// events between now and the next time this spending object will receive
 	// funding.
-	spending.IsBehind = eventsBeforeFirst > 0 && (perSpendingAmount*eventsBeforeFirst) > currentAmount
+	spending.IsBehind = eventsBeforeFirst > 0 &&
+		(perSpendingAmount*eventsBeforeFirst) > currentAmount
 
 	// The total contribution amount is the amount of money that needs to be
 	// allocated to this spending item during the next funding event in order to
@@ -386,12 +405,18 @@ func calculateNextContribution(
 		// sitting here, so it can't count towards the next one.
 		amountNeeded := max(
 			0,
-			perSpendingAmount-max(0, currentAmount-(perSpendingAmount*lateEvents)),
+			perSpendingAmount-max(
+				0,
+				currentAmount-(perSpendingAmount*lateEvents),
+			),
 		)
 		// If the upcoming occurrence was already spent from early then that money
 		// is already gone, so we want to be saving for the one after it instead.
 		dueDate := nextRecurrence
-		if spentFrom := spending.GetRecurrenceSpentFrom(timezone); !spentFrom.IsZero() && !dueDate.After(spentFrom) {
+		if spentFrom := spending.GetRecurrenceSpentFrom(
+			timezone,
+		); !spentFrom.IsZero() &&
+			!dueDate.After(spentFrom) {
 			if after := rule.After(spentFrom, false); !after.IsZero() {
 				dueDate = after
 			}

@@ -27,7 +27,9 @@ const apiDocsDirectory = "../../docs/src/v1/en/documentation/api"
 // /api/bank_accounts/:bankAccountId/transactions` inside a ```http fence. The
 // API documentation guide in documentation.mdx requires that format so it can
 // be parsed here.
-var requestLinePattern = regexp.MustCompile(`^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|QUERY) (/\S*)$`)
+var requestLinePattern = regexp.MustCompile(
+	`^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|QUERY) (/\S*)$`,
+)
 
 // TestApiDocumentationCoverage turns the build red when a route is added
 // without docs, or deleted while its page stays behind. To fix a failure:
@@ -41,8 +43,16 @@ func TestApiDocumentationCoverage(t *testing.T) {
 	registered := registeredRoutes(t)
 	documented := documentedRoutes(t)
 
-	require.NotEmpty(t, registered, "should have found registered routes, the test harness is broken if this is empty")
-	require.NotEmpty(t, documented, "should have found documented routes, the test harness is broken if this is empty")
+	require.NotEmpty(
+		t,
+		registered,
+		"should have found registered routes, the test harness is broken if this is empty",
+	)
+	require.NotEmpty(
+		t,
+		documented,
+		"should have found documented routes, the test harness is broken if this is empty",
+	)
 
 	undocumented := make([]string, 0, len(registered))
 	for route := range registered {
@@ -55,7 +65,10 @@ func TestApiDocumentationCoverage(t *testing.T) {
 	nonexistent := make([]string, 0, len(documented))
 	for route, source := range documented {
 		if _, ok := registered[route]; !ok {
-			nonexistent = append(nonexistent, fmt.Sprintf("%s (documented in %s)", route, source))
+			nonexistent = append(
+				nonexistent,
+				fmt.Sprintf("%s (documented in %s)", route, source),
+			)
 		}
 	}
 	sort.Strings(nonexistent)
@@ -131,8 +144,16 @@ func documentedRoutes(t *testing.T) map[string]string {
 	t.Helper()
 
 	pages, err := filepath.Glob(filepath.Join(apiDocsDirectory, "*.mdx"))
-	require.NoError(t, err, "must be able to read the API documentation directory")
-	require.NotEmpty(t, pages, "must have found at least one API documentation page")
+	require.NoError(
+		t,
+		err,
+		"must be able to read the API documentation directory",
+	)
+	require.NotEmpty(
+		t,
+		pages,
+		"must have found at least one API documentation page",
+	)
 
 	routes := make(map[string]string)
 	for _, page := range pages {
@@ -144,7 +165,9 @@ func documentedRoutes(t *testing.T) map[string]string {
 					t,
 					"duplicate endpoint documentation",
 					"%s is documented in both %s and %s, it should only be documented once",
-					route, existing, source,
+					route,
+					existing,
+					source,
 				)
 				continue
 			}
@@ -208,7 +231,12 @@ func requestLinesInFile(t *testing.T, path string) map[string]int {
 		routes[fmt.Sprintf("%s %s", matches[1], matches[2])] = lineNumber
 	}
 
-	require.NoErrorf(t, scanner.Err(), "must be able to read documentation page %s", path)
+	require.NoErrorf(
+		t,
+		scanner.Err(),
+		"must be able to read documentation page %s",
+		path,
+	)
 
 	return routes
 }

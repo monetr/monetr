@@ -94,7 +94,8 @@ func adminPlaidUpdateWebhook(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().StringVar(&arguments.LinkID, "link", "", "Link Id to update the webhook URL of in Plaid")
+	command.PersistentFlags().
+		StringVar(&arguments.LinkID, "link", "", "Link Id to update the webhook URL of in Plaid")
 
 	parent.AddCommand(command)
 }

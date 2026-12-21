@@ -19,12 +19,22 @@ func (c *Controller) handlePostCreateCheckout(ctx *echo.Context) error {
 		CancelPath *string `json:"cancelPath"`
 	}
 	if err := ctx.Bind(&request); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "malformed JSON")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"malformed JSON",
+		)
 	}
 
 	me, err := c.mustGetAuthenticatedRepository(ctx).GetMe(c.getContext(ctx))
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to retrieve user details")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to retrieve user details",
+		)
 	}
 
 	checkoutSession, err := c.Billing.CreateCheckout(
@@ -35,13 +45,24 @@ func (c *Controller) handlePostCreateCheckout(ctx *echo.Context) error {
 	)
 	switch errors.Cause(err) {
 	case billing.ErrSubscriptionAlreadyActive:
-		return c.badRequest(ctx, "There is already an active subscription for your account")
+		return c.badRequest(
+			ctx,
+			"There is already an active subscription for your account",
+		)
 	case billing.ErrSubscriptionAlreadyExists:
-		return c.badRequest(ctx, "There is already a subscription associated with your account")
+		return c.badRequest(
+			ctx,
+			"There is already a subscription associated with your account",
+		)
 	case nil:
 		// Nothing
 	default:
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create checkout session")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create checkout session",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{
@@ -66,7 +87,12 @@ func (c *Controller) handleGetAfterCheckout(ctx *echo.Context) error {
 		checkoutSessionId,
 	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Could not complete after checkout session")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Could not complete after checkout session",
+		)
 	}
 
 	if active {
@@ -90,7 +116,11 @@ func (c *Controller) getBillingPortal(ctx *echo.Context) error {
 
 	me, err := c.mustGetAuthenticatedRepository(ctx).GetMe(c.getContext(ctx))
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to retrieve current user details")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to retrieve current user details",
+		)
 	}
 
 	sessionUrl, err := c.Billing.CreateBillingPortal(
@@ -103,7 +133,12 @@ func (c *Controller) getBillingPortal(ctx *echo.Context) error {
 		if errors.Cause(err) == billing.ErrMissingSubscription {
 			return c.badRequest(ctx, "Account does not have a subscription")
 		}
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to create new stripe portal session")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to create new stripe portal session",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{

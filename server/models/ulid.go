@@ -48,7 +48,8 @@ func (i ID[T]) String() string {
 }
 
 func (i ID[T]) IsZero() bool {
-	return string(i) == "" || strings.TrimPrefix(string(i), string(i.Kind())+"_") == ""
+	return string(i) == "" ||
+		strings.TrimPrefix(string(i), string(i.Kind())+"_") == ""
 }
 
 func (ID[T]) Kind() Kind {
@@ -77,7 +78,12 @@ func ParseID[T Identifiable](input string) (ID[T], error) {
 	prefix := inst.IdentityPrefix()
 
 	if !strings.HasPrefix(input, prefix+"_") {
-		return "", errors.Errorf("failed to parse ID for %T, expected prefix: %s ID: %s", inst, prefix, input)
+		return "", errors.Errorf(
+			"failed to parse ID for %T, expected prefix: %s ID: %s",
+			inst,
+			prefix,
+			input,
+		)
 	}
 
 	return ID[T](input), nil
@@ -85,7 +91,10 @@ func ParseID[T Identifiable](input string) (ID[T], error) {
 
 var (
 	_            validation.Rule = IDRule[Login]{}
-	ErrInvalidID                 = validation.NewError("id_invalid", "ID is invalid")
+	ErrInvalidID                 = validation.NewError(
+		"id_invalid",
+		"ID is invalid",
+	)
 )
 
 type IDRule[T Identifiable] struct {

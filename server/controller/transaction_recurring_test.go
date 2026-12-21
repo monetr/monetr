@@ -21,7 +21,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -32,8 +38,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Array().Length().IsEqual(1)
-		response.JSON().Path("$[0].transactionRecurringId").IsEqual(recurring.TransactionRecurringId)
-		response.JSON().Path("$[0]").Object().NotContainsKey("transactionCluster")
+		response.JSON().
+			Path("$[0].transactionRecurringId").
+			IsEqual(recurring.TransactionRecurringId)
+		response.JSON().
+			Path("$[0]").
+			Object().
+			NotContainsKey("transactionCluster")
 	})
 
 	t.Run("pagination", func(t *testing.T) {
@@ -42,7 +53,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		for range 30 {
 			GivenIHaveATransactionRecurring(t, bank)
 		}
@@ -88,7 +105,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		ended := GivenIHaveATransactionRecurring(t, bank)
 		ended.Ended = true
 		ended.Next = time.Date(2026, 1, 1, 5, 0, 0, 0, time.UTC)
@@ -102,8 +125,12 @@ func TestGetRecurringTransactions(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$[0].transactionRecurringId").IsEqual(active.TransactionRecurringId)
-		response.JSON().Path("$[1].transactionRecurringId").IsEqual(ended.TransactionRecurringId)
+		response.JSON().
+			Path("$[0].transactionRecurringId").
+			IsEqual(active.TransactionRecurringId)
+		response.JSON().
+			Path("$[1].transactionRecurringId").
+			IsEqual(ended.TransactionRecurringId)
 	})
 
 	t.Run("invalid limit", func(t *testing.T) {
@@ -112,7 +139,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/recurring").
@@ -122,7 +155,10 @@ func TestGetRecurringTransactions(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Limit cannot be greater than 100")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Limit cannot be greater than 100")
 	})
 
 	t.Run("filter by direction and ended", func(t *testing.T) {
@@ -131,7 +167,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		charge := GivenIHaveATransactionRecurring(t, bank)
 		credit := GivenIHaveATransactionRecurring(t, bank)
 		credit.Direction = CreditDirection
@@ -150,7 +192,9 @@ func TestGetRecurringTransactions(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Array().Length().IsEqual(1)
-		response.JSON().Path("$[0].transactionRecurringId").IsEqual(charge.TransactionRecurringId)
+		response.JSON().
+			Path("$[0].transactionRecurringId").
+			IsEqual(charge.TransactionRecurringId)
 	})
 
 	t.Run("invalid direction", func(t *testing.T) {
@@ -159,7 +203,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/recurring").
@@ -169,7 +219,10 @@ func TestGetRecurringTransactions(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Direction must be debit or credit")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Direction must be debit or credit")
 	})
 
 	t.Run("invalid ended", func(t *testing.T) {
@@ -178,7 +231,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/recurring").
@@ -188,7 +247,10 @@ func TestGetRecurringTransactions(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Ended must be true or false")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Ended must be true or false")
 	})
 
 	t.Run("cant get someone elses recurring", func(t *testing.T) {
@@ -197,7 +259,13 @@ func TestGetRecurringTransactions(t *testing.T) {
 		app, e := NewTestApplication(t)
 		otherUser, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		otherLink := fixtures.GivenIHaveAManualLink(t, app.Clock, otherUser)
-		otherBank := fixtures.GivenIHaveABankAccount(t, app.Clock, &otherLink, DepositoryBankAccountType, CheckingBankAccountSubType)
+		otherBank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&otherLink,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		GivenIHaveATransactionRecurring(t, otherBank)
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
@@ -222,7 +290,13 @@ func TestGetRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -233,9 +307,13 @@ func TestGetRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionRecurringId").IsEqual(recurring.TransactionRecurringId)
+		response.JSON().
+			Path("$.transactionRecurringId").
+			IsEqual(recurring.TransactionRecurringId)
 		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-		response.JSON().Path("$.transactionClusterId").IsEqual(recurring.TransactionClusterId)
+		response.JSON().
+			Path("$.transactionClusterId").
+			IsEqual(recurring.TransactionClusterId)
 		response.JSON().Path("$.direction").IsEqual(DebitDirection)
 		response.JSON().Path("$.window").IsEqual(MonthlyWindowType)
 		response.JSON().Path("$.lastAmount").IsEqual(800)
@@ -247,7 +325,13 @@ func TestGetRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -259,7 +343,9 @@ func TestGetRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionRecurringId").IsEqual(recurring.TransactionRecurringId)
+		response.JSON().
+			Path("$.transactionRecurringId").
+			IsEqual(recurring.TransactionRecurringId)
 	})
 
 	t.Run("does not exist", func(t *testing.T) {
@@ -268,7 +354,13 @@ func TestGetRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/recurring/{transactionRecurringId}").
@@ -290,7 +382,13 @@ func TestGetRecurringTransaction(t *testing.T) {
 		{ // Seed the recurring transaction under the first account
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			recurring = GivenIHaveATransactionRecurring(t, bank)
 		}
 
@@ -320,7 +418,10 @@ func TestGetRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Must specify a valid bank account Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Must specify a valid bank account Id")
 	})
 
 	t.Run("invalid recurring transaction id", func(t *testing.T) {
@@ -329,7 +430,13 @@ func TestGetRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/recurring/{transactionRecurringId}").
@@ -339,7 +446,10 @@ func TestGetRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Must specify a valid recurring transaction Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Must specify a valid recurring transaction Id")
 	})
 
 	t.Run("invalid api key", func(t *testing.T) {
@@ -366,9 +476,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		app.Clock.Add(time.Hour)
@@ -383,7 +511,9 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionRecurringId").IsEqual(recurring.TransactionRecurringId)
+		response.JSON().
+			Path("$.transactionRecurringId").
+			IsEqual(recurring.TransactionRecurringId)
 		response.JSON().Path("$.spendingId").IsEqual(spending.SpendingId)
 		response.JSON().Object().NotContainsKey("spending")
 		response.JSON().Path("$.fundingScheduleId").IsNull()
@@ -391,9 +521,20 @@ func TestPatchRecurringTransaction(t *testing.T) {
 
 		stored := testutils.MustDBRead(t, recurring)
 		if assert.NotNil(t, stored.SpendingId, "spending id should be stored") {
-			assert.Equal(t, spending.SpendingId, *stored.SpendingId, "should store the linked expense")
+			assert.Equal(
+				t,
+				spending.SpendingId,
+				*stored.SpendingId,
+				"should store the linked expense",
+			)
 		}
-		assert.WithinDuration(t, app.Clock.Now(), stored.UpdatedAt, time.Second, "updated at should be bumped")
+		assert.WithinDuration(
+			t,
+			app.Clock.Now(),
+			stored.UpdatedAt,
+			time.Second,
+			"updated at should be bumped",
+		)
 
 		{ // The spending object itself shouldn't say anything about recurring
 			response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
@@ -413,8 +554,20 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = CreditDirection
 		testutils.MustDBUpdate(t, &recurring)
@@ -430,13 +583,26 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingScheduleId").IsEqual(fundingSchedule.FundingScheduleId)
-		response.JSON().Path("$.fundingSchedule.fundingScheduleId").IsEqual(fundingSchedule.FundingScheduleId)
+		response.JSON().
+			Path("$.fundingScheduleId").
+			IsEqual(fundingSchedule.FundingScheduleId)
+		response.JSON().
+			Path("$.fundingSchedule.fundingScheduleId").
+			IsEqual(fundingSchedule.FundingScheduleId)
 		response.JSON().Path("$.spendingId").IsNull()
 
 		stored := testutils.MustDBRead(t, recurring)
-		if assert.NotNil(t, stored.FundingScheduleId, "funding schedule id should be stored") {
-			assert.Equal(t, fundingSchedule.FundingScheduleId, *stored.FundingScheduleId, "should store the linked funding schedule")
+		if assert.NotNil(
+			t,
+			stored.FundingScheduleId,
+			"funding schedule id should be stored",
+		) {
+			assert.Equal(
+				t,
+				fundingSchedule.FundingScheduleId,
+				*stored.FundingScheduleId,
+				"should store the linked funding schedule",
+			)
 		}
 	})
 
@@ -446,9 +612,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -472,9 +656,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		testutils.MustDBUpdate(t, &recurring)
@@ -503,9 +705,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		recurring.AutoAssign = true
@@ -527,7 +747,11 @@ func TestPatchRecurringTransaction(t *testing.T) {
 
 		stored := testutils.MustDBRead(t, recurring)
 		assert.Nil(t, stored.SpendingId, "spending id should be cleared")
-		assert.False(t, stored.AutoAssign, "auto assign should be turned off with the link")
+		assert.False(
+			t,
+			stored.AutoAssign,
+			"auto assign should be turned off with the link",
+		)
 	})
 
 	t.Run("change the linked expense", func(t *testing.T) {
@@ -536,10 +760,34 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		first := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
-		second := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github Copilot")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		first := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
+		second := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github Copilot",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &first.SpendingId
 		testutils.MustDBUpdate(t, &recurring)
@@ -564,10 +812,34 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		first := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
-		second := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github Copilot")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		first := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
+		second := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github Copilot",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &first.SpendingId
 		recurring.AutoMatched = true
@@ -598,7 +870,11 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		response.JSON().Path("$.autoMatched").Boolean().IsFalse()
 
 		stored := testutils.MustDBRead(t, recurring)
-		assert.False(t, stored.AutoMatched, "link the user picked should not be auto matched")
+		assert.False(
+			t,
+			stored.AutoMatched,
+			"link the user picked should not be auto matched",
+		)
 	})
 
 	t.Run("same expense keeps auto matched", func(t *testing.T) {
@@ -610,9 +886,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		recurring.AutoMatched = true
@@ -644,9 +938,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		testutils.MustDBUpdate(t, &recurring)
@@ -675,7 +987,13 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -689,7 +1007,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Must have a spending to auto assign to")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Must have a spending to auto assign to")
 
 		stored := testutils.MustDBRead(t, recurring)
 		assert.False(t, stored.AutoAssign, "auto assign should not be stored")
@@ -701,8 +1022,20 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = CreditDirection
 		recurring.FundingScheduleId = &fundingSchedule.FundingScheduleId
@@ -719,7 +1052,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Cannot auto assign recurring funding at this time")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Cannot auto assign recurring funding at this time")
 
 		stored := testutils.MustDBRead(t, recurring)
 		assert.False(t, stored.AutoAssign, "auto assign should not be stored")
@@ -731,9 +1067,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		linked := GivenIHaveATransactionRecurring(t, bank)
 		linked.SpendingId = &spending.SpendingId
 		testutils.MustDBUpdate(t, &linked)
@@ -750,10 +1104,17 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("failed to update recurring transaction: a similar object already exists")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to update recurring transaction: a similar object already exists")
 
 		stored := testutils.MustDBRead(t, recurring)
-		assert.Nil(t, stored.SpendingId, "second recurring should not be linked")
+		assert.Nil(
+			t,
+			stored.SpendingId,
+			"second recurring should not be linked",
+		)
 	})
 
 	t.Run("expense on a credit", func(t *testing.T) {
@@ -762,9 +1123,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = CreditDirection
 		testutils.MustDBUpdate(t, &recurring)
@@ -780,7 +1159,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Spending can only be linked to a debit recurring transaction")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Spending can only be linked to a debit recurring transaction")
 	})
 
 	t.Run("funding schedule on a debit", func(t *testing.T) {
@@ -789,8 +1171,20 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -804,7 +1198,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Funding schedules can only be linked to a credit recurring transaction")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Funding schedules can only be linked to a credit recurring transaction")
 	})
 
 	t.Run("cant link a goal", func(t *testing.T) {
@@ -813,9 +1210,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		goal := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeGoal, "Vacation")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		goal := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeGoal,
+			"Vacation",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -829,7 +1244,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Only expenses can be linked to a recurring transaction")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Only expenses can be linked to a recurring transaction")
 	})
 
 	t.Run("expense does not exist", func(t *testing.T) {
@@ -838,7 +1256,13 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -852,7 +1276,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Could not find spending specified: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Could not find spending specified: record does not exist")
 	})
 
 	t.Run("expense from another bank account", func(t *testing.T) {
@@ -861,10 +1288,34 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		otherBank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, SavingsBankAccountSubType)
-		otherFundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &otherBank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, otherFundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		otherBank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			SavingsBankAccountSubType,
+		)
+		otherFundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&otherBank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			otherFundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -878,7 +1329,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Could not find spending specified: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Could not find spending specified: record does not exist")
 	})
 
 	t.Run("funding schedule from another bank account", func(t *testing.T) {
@@ -887,9 +1341,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		otherBank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, SavingsBankAccountSubType)
-		otherFundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &otherBank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		otherBank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			SavingsBankAccountSubType,
+		)
+		otherFundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&otherBank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = CreditDirection
 		testutils.MustDBUpdate(t, &recurring)
@@ -905,7 +1377,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Could not find funding schedule specified: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Could not find funding schedule specified: record does not exist")
 	})
 
 	t.Run("rejects other fields", func(t *testing.T) {
@@ -914,7 +1389,13 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -931,7 +1412,12 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
 
 		stored := testutils.MustDBRead(t, recurring)
-		assert.EqualValues(t, 800, stored.LastAmount, "last amount should not change")
+		assert.EqualValues(
+			t,
+			800,
+			stored.LastAmount,
+			"last amount should not change",
+		)
 	})
 
 	t.Run("deleting expense clears link", func(t *testing.T) {
@@ -940,9 +1426,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		testutils.MustDBUpdate(t, &recurring)
@@ -975,9 +1479,27 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		recurring.AutoAssign = true
@@ -1011,7 +1533,13 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -1046,7 +1574,9 @@ func TestPatchRecurringTransaction(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].transactionRecurringId").IsEqual(recurring.TransactionRecurringId)
+			response.JSON().
+				Path("$[0].transactionRecurringId").
+				IsEqual(recurring.TransactionRecurringId)
 			response.JSON().Array().Length().IsEqual(1)
 		}
 	})
@@ -1059,7 +1589,13 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -1074,7 +1610,10 @@ func TestPatchRecurringTransaction(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.deletedAt").String().IsEqual("Deleted at can only be set to null")
+		response.JSON().
+			Path("$.problems.deletedAt").
+			String().
+			IsEqual("Deleted at can only be set to null")
 
 		stored := testutils.MustDBRead(t, recurring)
 		assert.Nil(t, stored.DeletedAt, "deleted at should not be set")
@@ -1090,15 +1629,39 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		{ // Seed the recurring transaction under the first account
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			recurring = GivenIHaveATransactionRecurring(t, bank)
 		}
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		myBank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &myBank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		myBank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&myBank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/recurring/{transactionRecurringId}").
@@ -1113,7 +1676,11 @@ func TestPatchRecurringTransaction(t *testing.T) {
 		response.Status(http.StatusNotFound)
 
 		stored := testutils.MustDBRead(t, recurring)
-		assert.Nil(t, stored.SpendingId, "someone elses recurring should not change")
+		assert.Nil(
+			t,
+			stored.SpendingId,
+			"someone elses recurring should not change",
+		)
 	})
 
 	t.Run("invalid api key", func(t *testing.T) {
@@ -1143,7 +1710,13 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		app.Clock.Add(time.Hour)
@@ -1158,7 +1731,13 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 
 		stored := testutils.MustDBRead(t, recurring)
 		if assert.NotNil(t, stored.DeletedAt, "deleted at should be stored") {
-			assert.WithinDuration(t, app.Clock.Now(), *stored.DeletedAt, time.Second, "deleted at should be now")
+			assert.WithinDuration(
+				t,
+				app.Clock.Now(),
+				*stored.DeletedAt,
+				time.Second,
+				"deleted at should be now",
+			)
 		}
 
 		{ // It shouldn't show up in the list anymore
@@ -1178,9 +1757,27 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		spending := GivenIHaveASpending(t, app.Clock, fundingSchedule, SpendingTypeExpense, "Github")
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
+		spending := GivenIHaveASpending(
+			t,
+			app.Clock,
+			fundingSchedule,
+			SpendingTypeExpense,
+			"Github",
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.SpendingId = &spending.SpendingId
 		recurring.AutoMatched = true
@@ -1199,8 +1796,16 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		stored := testutils.MustDBRead(t, recurring)
 		assert.NotNil(t, stored.DeletedAt, "should be deleted")
 		assert.Nil(t, stored.SpendingId, "expense link should be cleared")
-		assert.False(t, stored.AutoMatched, "should not be auto matched anymore")
-		assert.False(t, stored.AutoAssign, "auto assign should be turned off with the link")
+		assert.False(
+			t,
+			stored.AutoMatched,
+			"should not be auto matched anymore",
+		)
+		assert.False(
+			t,
+			stored.AutoAssign,
+			"auto assign should be turned off with the link",
+		)
 
 		{ // The expense should be free to link to something else now
 			other := GivenIHaveATransactionRecurring(t, bank)
@@ -1224,8 +1829,20 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = CreditDirection
 		recurring.FundingScheduleId = &fundingSchedule.FundingScheduleId
@@ -1242,7 +1859,11 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 
 		stored := testutils.MustDBRead(t, recurring)
 		assert.NotNil(t, stored.DeletedAt, "should be deleted")
-		assert.Nil(t, stored.FundingScheduleId, "funding schedule link should be cleared")
+		assert.Nil(
+			t,
+			stored.FundingScheduleId,
+			"funding schedule link should be cleared",
+		)
 	})
 
 	t.Run("already deleted", func(t *testing.T) {
@@ -1251,7 +1872,13 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.DeletedAt = new(app.Clock.Now())
 		testutils.MustDBUpdate(t, &recurring)
@@ -1264,7 +1891,10 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Recurring transaction is already deleted")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Recurring transaction is already deleted")
 	})
 
 	t.Run("cant delete someone elses recurring", func(t *testing.T) {
@@ -1277,7 +1907,13 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		{ // Seed the recurring transaction under the first account
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			recurring = GivenIHaveATransactionRecurring(t, bank)
 		}
 
@@ -1293,6 +1929,10 @@ func TestDeleteRecurringTransaction(t *testing.T) {
 		response.Status(http.StatusNotFound)
 
 		stored := testutils.MustDBRead(t, recurring)
-		assert.Nil(t, stored.DeletedAt, "someone elses recurring should not be deleted")
+		assert.Nil(
+			t,
+			stored.DeletedAt,
+			"someone elses recurring should not be deleted",
+		)
 	})
 }

@@ -231,7 +231,12 @@ func TestPrintableUnicode(t *testing.T) {
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "input must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "input must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"input must be rejected with the expected message",
+				)
 			}
 		})
 	}
@@ -252,7 +257,17 @@ func TestPrintableUnicode_ErrorIdentity(t *testing.T) {
 		Message() string
 	})
 	if assert.True(t, ok, "rule error must implement validation.Error") {
-		assert.Equal(t, "validation_is_printable_unicode", verr.Code(), "error code must be stable for clients")
-		assert.Equal(t, "must contain printable characters only", verr.Message(), "default message must be stable")
+		assert.Equal(
+			t,
+			"validation_is_printable_unicode",
+			verr.Code(),
+			"error code must be stable for clients",
+		)
+		assert.Equal(
+			t,
+			"must contain printable characters only",
+			verr.Message(),
+			"default message must be stable",
+		)
 	}
 }

@@ -24,14 +24,24 @@ func TestRepositoryBase_CreateLunchFlowLink(t *testing.T) {
 		kms := secrets.NewPlaintextKMS()
 		db := testutils.GetPgDatabase(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		secretsRepo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		secretsRepo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindLunchFlow,
 			Value: "Bogus secret for Lunch Flow",
 		}
 		err := secretsRepo.Store(t.Context(), &secret)
-		assert.NoError(t, err, "should be able to store the secret successfully")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
 		assert.NotZero(t, secret.SecretId, "secret Id should now be set")
 
 		repo := repository.NewRepositoryFromSession(
@@ -50,8 +60,16 @@ func TestRepositoryBase_CreateLunchFlowLink(t *testing.T) {
 			CreatedBy: user.UserId,
 		}
 		err = repo.CreateLunchFlowLink(t.Context(), &link)
-		assert.NoError(t, err, "Must be able to create a lunch flow link without error")
-		assert.NotEmpty(t, link.LunchFlowLinkId, "Must have generated a new lunch flow link ID")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to create a lunch flow link without error",
+		)
+		assert.NotEmpty(
+			t,
+			link.LunchFlowLinkId,
+			"Must have generated a new lunch flow link ID",
+		)
 	})
 }
 
@@ -66,14 +84,24 @@ func TestRepositoryBase_UpdateLunchFlowLink(t *testing.T) {
 		kms := secrets.NewPlaintextKMS()
 		db := testutils.GetPgDatabase(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		secretsRepo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		secretsRepo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindLunchFlow,
 			Value: "Bogus secret for Lunch Flow",
 		}
 		err := secretsRepo.Store(t.Context(), &secret)
-		assert.NoError(t, err, "should be able to store the secret successfully")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
 		assert.NotZero(t, secret.SecretId, "secret Id should now be set")
 
 		repo := repository.NewRepositoryFromSession(
@@ -92,20 +120,48 @@ func TestRepositoryBase_UpdateLunchFlowLink(t *testing.T) {
 			CreatedBy: user.UserId,
 		}
 		err = repo.CreateLunchFlowLink(t.Context(), &link)
-		assert.NoError(t, err, "Must be able to create a lunch flow link without error")
-		assert.NotEmpty(t, link.LunchFlowLinkId, "Must have generated a new lunch flow link ID")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to create a lunch flow link without error",
+		)
+		assert.NotEmpty(
+			t,
+			link.LunchFlowLinkId,
+			"Must have generated a new lunch flow link ID",
+		)
 
 		link.Name = "Updated name"
 
 		err = repo.UpdateLunchFlowLink(t.Context(), &link)
-		assert.NoError(t, err, "Must be able to create a lunch flow link without error")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to create a lunch flow link without error",
+		)
 
-		readLink, err := repo.GetLunchFlowLink(t.Context(), link.LunchFlowLinkId)
-		assert.NoError(t, err, "Must be able to create a lunch flow link without error")
-		assert.NotEmpty(t, link.LunchFlowLinkId, "Must have generated a new lunch flow link ID")
+		readLink, err := repo.GetLunchFlowLink(
+			t.Context(),
+			link.LunchFlowLinkId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"Must be able to create a lunch flow link without error",
+		)
+		assert.NotEmpty(
+			t,
+			link.LunchFlowLinkId,
+			"Must have generated a new lunch flow link ID",
+		)
 		// UpdatedAt is set by the model hook with the real time, not the mock
 		// clock, so it won't survive the round trip exactly.
-		assert.WithinDuration(t, link.UpdatedAt, readLink.UpdatedAt, time.Millisecond)
+		assert.WithinDuration(
+			t,
+			link.UpdatedAt,
+			readLink.UpdatedAt,
+			time.Millisecond,
+		)
 		readLink.UpdatedAt = link.UpdatedAt
 		assert.EqualValues(t, link, *readLink, "should match after updates")
 	})

@@ -19,7 +19,10 @@ func (c *Controller) getFundingSchedules(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	fundingSchedules, err := repo.GetFundingSchedules(c.getContext(ctx), bankAccountId)
+	fundingSchedules, err := repo.GetFundingSchedules(
+		c.getContext(ctx),
+		bankAccountId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "failed to retrieve funding schedules")
 	}
@@ -37,7 +40,9 @@ func (c *Controller) getFundingScheduleById(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	fundingScheduleId, err := ParseID[FundingSchedule](ctx.Param("fundingScheduleId"))
+	fundingScheduleId, err := ParseID[FundingSchedule](
+		ctx.Param("fundingScheduleId"),
+	)
 	if err != nil || bankAccountId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid funding schedule Id")
 	}
@@ -76,26 +81,45 @@ func (c *Controller) postFundingSchedules(ctx *echo.Context) error {
 	}
 
 	// Make sure the rule starts at midnight in the user's timezone.
-	fundingSchedule.RuleSet = fundingSchedule.RuleSet.InUTC(c.mustGetTimezone(ctx))
+	fundingSchedule.RuleSet = fundingSchedule.RuleSet.InUTC(
+		c.mustGetTimezone(ctx),
+	)
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
 	// Make sure the bank account belongs to the authenticated user before
 	// creating a funding schedule for it.
-	if _, err = repo.GetBankAccount(c.getContext(ctx), bankAccountId); err != nil {
+	if _, err = repo.GetBankAccount(
+		c.getContext(ctx),
+		bankAccountId,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "failed to retrieve bank account")
 	}
 
 	if fundingSchedule.AutoCreateTransaction {
-		if fundingSchedule.EstimatedDeposit == nil || *fundingSchedule.EstimatedDeposit <= 0 {
-			return c.badRequest(ctx, "Auto create transaction requires a non-zero estimated deposit")
+		if fundingSchedule.EstimatedDeposit == nil ||
+			*fundingSchedule.EstimatedDeposit <= 0 {
+			return c.badRequest(
+				ctx,
+				"Auto create transaction requires a non-zero estimated deposit",
+			)
 		}
-		isManual, err := repo.GetLinkIsManualByBankAccountId(c.getContext(ctx), bankAccountId)
+		isManual, err := repo.GetLinkIsManualByBankAccountId(
+			c.getContext(ctx),
+			bankAccountId,
+		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "failed to validate if link is manual")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to validate if link is manual",
+			)
 		}
 		if !isManual {
-			return c.badRequest(ctx, "Auto create transaction is only supported for manual links")
+			return c.badRequest(
+				ctx,
+				"Auto create transaction is only supported for manual links",
+			)
 		}
 	}
 
@@ -107,7 +131,8 @@ func (c *Controller) postFundingSchedules(ctx *echo.Context) error {
 	// should not happen via the UI. But it is currently possible for someone to
 	// select the current day in the UI. Which then gets adjusted for midnight
 	// that day, which will always be in the past for the user.
-	if fundingSchedule.NextRecurrence.IsZero() || c.Clock.Now().After(fundingSchedule.NextRecurrence) {
+	if fundingSchedule.NextRecurrence.IsZero() ||
+		c.Clock.Now().After(fundingSchedule.NextRecurrence) {
 		fundingSchedule.CalculateNextOccurrence(
 			c.getContext(ctx),
 			c.Clock.Now(),
@@ -120,7 +145,10 @@ func (c *Controller) postFundingSchedules(ctx *echo.Context) error {
 	// It has never occurred so this needs to be nil.
 	fundingSchedule.LastRecurrence = nil
 
-	if err = repo.CreateFundingSchedule(c.getContext(ctx), fundingSchedule); err != nil {
+	if err = repo.CreateFundingSchedule(
+		c.getContext(ctx),
+		fundingSchedule,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "failed to create funding schedule")
 	}
 
@@ -133,7 +161,9 @@ func (c *Controller) patchFundingSchedule(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	fundingScheduleId, err := ParseID[FundingSchedule](ctx.Param("fundingScheduleId"))
+	fundingScheduleId, err := ParseID[FundingSchedule](
+		ctx.Param("fundingScheduleId"),
+	)
 	if err != nil || bankAccountId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid funding schedule Id")
 	}
@@ -148,7 +178,11 @@ func (c *Controller) patchFundingSchedule(ctx *echo.Context) error {
 		fundingScheduleId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to verify funding schedule exists")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to verify funding schedule exists",
+		)
 	}
 
 	fundingSchedule, err := parse(
@@ -162,22 +196,38 @@ func (c *Controller) patchFundingSchedule(ctx *echo.Context) error {
 	}
 
 	// Make sure the rule starts at midnight in the user's timezone.
-	fundingSchedule.RuleSet = fundingSchedule.RuleSet.InUTC(c.mustGetTimezone(ctx))
+	fundingSchedule.RuleSet = fundingSchedule.RuleSet.InUTC(
+		c.mustGetTimezone(ctx),
+	)
 
 	if fundingSchedule.NextRecurrence.Before(c.Clock.Now()) {
 		return c.badRequest(ctx, "Next recurrence must be in the future")
 	}
 
 	if fundingSchedule.AutoCreateTransaction {
-		if fundingSchedule.EstimatedDeposit == nil || *fundingSchedule.EstimatedDeposit <= 0 {
-			return c.badRequest(ctx, "Auto create transaction requires a non-zero estimated deposit")
+		if fundingSchedule.EstimatedDeposit == nil ||
+			*fundingSchedule.EstimatedDeposit <= 0 {
+			return c.badRequest(
+				ctx,
+				"Auto create transaction requires a non-zero estimated deposit",
+			)
 		}
-		isManual, err := repo.GetLinkIsManualByBankAccountId(c.getContext(ctx), bankAccountId)
+		isManual, err := repo.GetLinkIsManualByBankAccountId(
+			c.getContext(ctx),
+			bankAccountId,
+		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "failed to validate if link is manual")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to validate if link is manual",
+			)
 		}
 		if !isManual {
-			return c.badRequest(ctx, "Auto create transaction is only supported for manual links")
+			return c.badRequest(
+				ctx,
+				"Auto create transaction is only supported for manual links",
+			)
 		}
 	}
 
@@ -185,7 +235,9 @@ func (c *Controller) patchFundingSchedule(ctx *echo.Context) error {
 	// recalculate the contributions made to the spending objects that use the
 	// funding schedule.
 	var recalculateSpending bool
-	if !originalFundingSchedule.NextRecurrence.Equal(fundingSchedule.NextRecurrence) {
+	if !originalFundingSchedule.NextRecurrence.Equal(
+		fundingSchedule.NextRecurrence,
+	) {
 		recalculateSpending = true
 		// The provided next recurrence is the date the user picked, so it is not
 		// adjusted for weekends. Keep the original in sync with it.
@@ -200,22 +252,38 @@ func (c *Controller) patchFundingSchedule(ctx *echo.Context) error {
 		recalculateSpending = true
 	}
 
-	log = log.With("bankAccountId", bankAccountId, "fundingScheduleId", fundingScheduleId)
+	log = log.With(
+		"bankAccountId",
+		bankAccountId,
+		"fundingScheduleId",
+		fundingScheduleId,
+	)
 
 	updatedSpending := make([]Spending, 0)
 	if recalculateSpending {
-		log.DebugContext(c.getContext(ctx), "spending will be recalculated as part of this funding schedule update")
-		crumbs.Debug(c.getContext(ctx), "Spending will be recalculated as part of this funding schedule update", map[string]any{
-			"bankAccountId":     bankAccountId,
-			"fundingScheduleId": fundingScheduleId,
-		})
+		log.DebugContext(
+			c.getContext(ctx),
+			"spending will be recalculated as part of this funding schedule update",
+		)
+		crumbs.Debug(
+			c.getContext(ctx),
+			"Spending will be recalculated as part of this funding schedule update",
+			map[string]any{
+				"bankAccountId":     bankAccountId,
+				"fundingScheduleId": fundingScheduleId,
+			},
+		)
 		spending, err := repo.GetSpendingByFundingSchedule(
 			c.getContext(ctx),
 			bankAccountId,
 			fundingScheduleId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "failed to retrieve existing spending objects for funding schedule")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to retrieve existing spending objects for funding schedule",
+			)
 		}
 
 		if len(spending) > 0 {
@@ -238,13 +306,20 @@ func (c *Controller) patchFundingSchedule(ctx *echo.Context) error {
 				bankAccountId,
 				spending,
 			); err != nil {
-				return c.wrapPgError(ctx, err, "failed to update spending objects for updated funding schedule")
+				return c.wrapPgError(
+					ctx,
+					err,
+					"failed to update spending objects for updated funding schedule",
+				)
 			}
 			updatedSpending = spending
 		}
 	}
 
-	if err = repo.UpdateFundingSchedule(c.getContext(ctx), fundingSchedule); err != nil {
+	if err = repo.UpdateFundingSchedule(
+		c.getContext(ctx),
+		fundingSchedule,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "failed to update funding schedule")
 	}
 
@@ -260,25 +335,45 @@ func (c *Controller) deleteFundingSchedules(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	fundingScheduleId, err := ParseID[FundingSchedule](ctx.Param("fundingScheduleId"))
+	fundingScheduleId, err := ParseID[FundingSchedule](
+		ctx.Param("fundingScheduleId"),
+	)
 	if err != nil || bankAccountId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid funding schedule Id")
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	spending, err := repo.GetSpendingByFundingSchedule(c.getContext(ctx), bankAccountId, fundingScheduleId)
+	spending, err := repo.GetSpendingByFundingSchedule(
+		c.getContext(ctx),
+		bankAccountId,
+		fundingScheduleId,
+	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve spending for the funding schedule to be deleted")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve spending for the funding schedule to be deleted",
+		)
 	}
 
 	if len(spending) > 0 {
-		return c.badRequest(ctx, "Cannot delete a funding schedule with goals or expenses associated with it")
+		return c.badRequest(
+			ctx,
+			"Cannot delete a funding schedule with goals or expenses associated with it",
+		)
 	}
 
-	if err := repo.DeleteFundingSchedule(c.getContext(ctx), bankAccountId, fundingScheduleId); err != nil {
+	if err := repo.DeleteFundingSchedule(
+		c.getContext(ctx),
+		bankAccountId,
+		fundingScheduleId,
+	); err != nil {
 		if errors.Is(errors.Cause(err), repository.ErrFundingScheduleNotFound) {
-			return c.notFound(ctx, "cannot remove funding schedule, it does not exist")
+			return c.notFound(
+				ctx,
+				"cannot remove funding schedule, it does not exist",
+			)
 		}
 
 		return c.wrapPgError(ctx, err, "failed to remove funding schedule")

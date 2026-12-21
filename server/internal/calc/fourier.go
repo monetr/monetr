@@ -97,7 +97,9 @@ var fastFourierTransform func(dst, src []complex128) = fastFourierTransformGo
 // the CPU. Everything else falls back to fastFourierTransformGo.
 func FastFourierTransform(a []complex128) []complex128 {
 	if len(a) != FourierSize {
-		panic("length of the input must be exactly FourierSize for the fixed size transform")
+		panic(
+			"length of the input must be exactly FourierSize for the fixed size transform",
+		)
 	}
 	result := make([]complex128, FourierSize)
 	fastFourierTransform(result, a)
@@ -116,7 +118,9 @@ var inverseFastFourierTransform func(dst, src []complex128) = inverseFastFourier
 // the CPU. Everything else falls back to inverseFastFourierTransformGo.
 func InverseFastFourierTransform(a []complex128) []complex128 {
 	if len(a) != FourierSize {
-		panic("length of the input must be exactly FourierSize for the fixed size transform")
+		panic(
+			"length of the input must be exactly FourierSize for the fixed size transform",
+		)
 	}
 	result := make([]complex128, FourierSize)
 	inverseFastFourierTransform(result, a)

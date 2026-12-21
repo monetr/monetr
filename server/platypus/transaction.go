@@ -51,10 +51,11 @@ func NewTransactionFromPlaid(input *plaid.Transaction) (Transaction, error) {
 		deref(input.GetIsoCurrencyCode()),
 	)
 	transaction := PlaidTransaction{
-		Amount:                 amount,
-		BankAccountId:          input.GetAccountID(),
-		Category:               input.GetCategory(),
-		CategoryDetail:         input.GetPersonalFinanceCategory().GetDetailed(),
+		Amount:        amount,
+		BankAccountId: input.GetAccountID(),
+		Category:      input.GetCategory(),
+		CategoryDetail: input.GetPersonalFinanceCategory().
+			GetDetailed(),
 		Date:                   input.GetDate(),
 		ISOCurrencyCode:        deref(input.GetIsoCurrencyCode()),
 		UnofficialCurrencyCode: deref(input.GetUnofficialCurrencyCode()),

@@ -38,11 +38,18 @@ func (s SimpleFin) ValidateConfig() error {
 		// the parsed URL and the host won't match.
 		parsed, err := url.Parse("https://" + allowed)
 		if err != nil {
-			return errors.Wrapf(err, "configured SimpleFIN host (%s) is not valid", allowed)
+			return errors.Wrapf(
+				err,
+				"configured SimpleFIN host (%s) is not valid",
+				allowed,
+			)
 		}
 
 		if parsed.Host != allowed || parsed.Hostname() == "" {
-			return errors.Errorf("SimpleFIN host (%s) must only be a host and an optional port", allowed)
+			return errors.Errorf(
+				"SimpleFIN host (%s) must only be a host and an optional port",
+				allowed,
+			)
 		}
 	}
 

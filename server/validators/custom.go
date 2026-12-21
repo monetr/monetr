@@ -17,7 +17,10 @@ func (i *inlineRule[T]) Validate(value any) error {
 }
 
 // ValidateWithContext implements [validation.RuleWithContext].
-func (i *inlineRule[T]) ValidateWithContext(ctx context.Context, value any) error {
+func (i *inlineRule[T]) ValidateWithContext(
+	ctx context.Context,
+	value any,
+) error {
 	switch v := value.(type) {
 	case *T:
 		// Pointer struct fields arrive already as a *T (the validation library
@@ -31,7 +34,9 @@ func (i *inlineRule[T]) ValidateWithContext(ctx context.Context, value any) erro
 	}
 }
 
-func By[T any](callback func(ctx context.Context, value *T) error) validation.Rule {
+func By[T any](
+	callback func(ctx context.Context, value *T) error,
+) validation.Rule {
 	return &inlineRule[T]{
 		f: callback,
 	}
@@ -68,7 +73,10 @@ func Unique[T comparable]() validation.Rule {
 		seen := make(map[T]struct{}, len(fields))
 		for i, f := range fields {
 			if _, dup := seen[f]; dup {
-				return errors.Errorf("fields[%d] is a duplicate of an earlier entry", i)
+				return errors.Errorf(
+					"fields[%d] is a duplicate of an earlier entry",
+					i,
+				)
 			}
 			seen[f] = struct{}{}
 		}

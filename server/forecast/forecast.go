@@ -57,18 +57,30 @@ type forecasterBase struct {
 	spending       map[ID[Spending]]SpendingInstructions
 }
 
-func NewForecaster(log *slog.Logger, spending []Spending, funding []FundingSchedule) Forecaster {
+func NewForecaster(
+	log *slog.Logger,
+	spending []Spending,
+	funding []FundingSchedule,
+) Forecaster {
 	forecaster := &forecasterBase{
 		log:      log,
 		funding:  map[ID[FundingSchedule]]FundingInstructions{},
 		spending: map[ID[Spending]]SpendingInstructions{},
 	}
 	for _, fundingSchedule := range funding {
-		forecaster.funding[fundingSchedule.FundingScheduleId] = NewFundingScheduleFundingInstructions(log, fundingSchedule)
+		forecaster.funding[fundingSchedule.FundingScheduleId] = NewFundingScheduleFundingInstructions(
+			log,
+			fundingSchedule,
+		)
 	}
 	for _, spendingItem := range spending {
 		if spendingItem.GetIsPaused() {
-			log.DebugContext(context.Background(), "spending item will be excluded from forecast because it is paused", "spendingId", spendingItem.SpendingId)
+			log.DebugContext(
+				context.Background(),
+				"spending item will be excluded from forecast because it is paused",
+				"spendingId",
+				spendingItem.SpendingId,
+			)
 			continue
 		}
 
@@ -127,7 +139,12 @@ func (f *forecasterBase) GetForecast(
 	events := make([]SpendingEvent, 0)
 	for i := range f.spending {
 		spending := f.spending[i]
-		result, err := spending.GetSpendingEventsBetween(span.Context(), start, end, timezone)
+		result, err := spending.GetSpendingEventsBetween(
+			span.Context(),
+			start,
+			end,
+			timezone,
+		)
 		if err != nil {
 			return forecast, err
 		}
@@ -199,7 +216,7 @@ func (f *forecasterBase) GetForecast(
 	})
 
 	for i, event := range forecast.Events {
-		var previousBalance int64 = 0
+		var previousBalance int64
 		if i == 0 {
 			previousBalance = forecast.StartingBalance
 		} else {

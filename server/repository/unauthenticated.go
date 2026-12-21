@@ -17,7 +17,9 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var ErrEmailAlreadyExists = errors.New("a login with the same email already exists")
+var ErrEmailAlreadyExists = errors.New(
+	"a login with the same email already exists",
+)
 
 var _ UnauthenticatedRepository = &unauthenticatedRepo{}
 
@@ -40,7 +42,10 @@ func (u *unauthenticatedRepo) CreateLogin(
 	span := sentry.StartSpan(ctx, "CreateLogin")
 	defer span.Finish()
 
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), consts.BcryptCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword(
+		[]byte(password),
+		consts.BcryptCost,
+	)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to bcrypt provided password")
 	}
@@ -77,7 +82,10 @@ func (u *unauthenticatedRepo) CreateLogin(
 	return &login.Login, errors.Wrap(err, "failed to create login")
 }
 
-func (u *unauthenticatedRepo) CreateAccountV2(ctx context.Context, account *Account) error {
+func (u *unauthenticatedRepo) CreateAccountV2(
+	ctx context.Context,
+	account *Account,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -87,7 +95,10 @@ func (u *unauthenticatedRepo) CreateAccountV2(ctx context.Context, account *Acco
 	// TODO Should this be in the timezone of the account? Time is time right, now should be the same no matter what?
 	account.CreatedAt = time.Now()
 
-	_, err := u.txn.NewInsert().Model(account).Returning("*").Exec(span.Context())
+	_, err := u.txn.NewInsert().
+		Model(account).
+		Returning("*").
+		Exec(span.Context())
 	return errors.Wrap(err, "failed to create account")
 }
 
@@ -105,7 +116,10 @@ func (u *unauthenticatedRepo) CreateUser(
 
 	user.UserId = ""
 
-	if _, err := u.txn.NewInsert().Model(user).Returning("*").Exec(span.Context()); err != nil {
+	if _, err := u.txn.NewInsert().
+		Model(user).
+		Returning("*").
+		Exec(span.Context()); err != nil {
 		span.Status = sentry.SpanStatusInternalError
 		return errors.Wrap(err, "failed to create user")
 	}
@@ -115,14 +129,18 @@ func (u *unauthenticatedRepo) CreateUser(
 	return nil
 }
 
-func (u *unauthenticatedRepo) GetLoginForEmail(ctx context.Context, emailAddress string) (*Login, error) {
+func (u *unauthenticatedRepo) GetLoginForEmail(
+	ctx context.Context,
+	emailAddress string,
+) (*Login, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
 	var login Login
 	err := u.txn.NewSelect().
 		Model(&login).
-		Where(`"login"."email" = ?`, strings.ToLower(emailAddress)). // Only for a login with this email.
+		Where(`"login"."email" = ?`, strings.ToLower(emailAddress)).
+		// Only for a login with this email.
 		Limit(1).
 		Scan(span.Context())
 	if err != nil {
@@ -152,7 +170,10 @@ func (u *unauthenticatedRepo) GetLoginSessionsNotBefore(
 		Scan(span.Context(), &notBefore)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return time.Time{}, errors.Wrap(err, "failed to retrieve login sessions not before")
+		return time.Time{}, errors.Wrap(
+			err,
+			"failed to retrieve login sessions not before",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -187,18 +208,26 @@ func (u *unauthenticatedRepo) GetApiKey(
 	return &result, nil
 }
 
-func (u *unauthenticatedRepo) SetEmailVerified(ctx context.Context, emailAddress string) error {
+func (u *unauthenticatedRepo) SetEmailVerified(
+	ctx context.Context,
+	emailAddress string,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
 	var login Login
 	result, err := u.txn.NewUpdate().
 		Model(&login).
-		Set(`"is_email_verified" = ?`, EmailVerified).               // Change the verification to true.
-		Set(`"email_verified_at" = ?`, u.clock.Now().UTC()).         // Set the verified at time to now.
-		Where(`"login"."email" = ?`, strings.ToLower(emailAddress)). // Only for a login with this email.
-		Where(`"login"."is_enabled" = ?`, true).                     // Only if the login is actually enabled.
-		Where(`"login"."is_email_verified" = ?`, EmailNotVerified).  // And only if the login is not already verified.
+		Set(`"is_email_verified" = ?`, EmailVerified).
+		// Change the verification to true.
+		Set(`"email_verified_at" = ?`, u.clock.Now().UTC()).
+		// Set the verified at time to now.
+		Where(`"login"."email" = ?`, strings.ToLower(emailAddress)).
+		// Only for a login with this email.
+		Where(`"login"."is_enabled" = ?`, true).
+		// Only if the login is actually enabled.
+		Where(`"login"."is_email_verified" = ?`, EmailNotVerified).
+		// And only if the login is not already verified.
 		Exec(span.Context())
 	if err != nil {
 		return errors.Wrap(err, "failed to verify email")
@@ -212,7 +241,10 @@ func (u *unauthenticatedRepo) SetEmailVerified(ctx context.Context, emailAddress
 	return nil
 }
 
-func (u *unauthenticatedRepo) GetLinksForItem(ctx context.Context, itemId string) (*Link, error) {
+func (u *unauthenticatedRepo) GetLinksForItem(
+	ctx context.Context,
+	itemId string,
+) (*Link, error) {
 	span := sentry.StartSpan(ctx, "GetLinksForItem")
 	defer span.Finish()
 
@@ -242,7 +274,10 @@ func (u *unauthenticatedRepo) GetLinksForItem(ctx context.Context, itemId string
 	return &link, nil
 }
 
-func (u *unauthenticatedRepo) ValidateBetaCode(ctx context.Context, betaCode string) (*Beta, error) {
+func (u *unauthenticatedRepo) ValidateBetaCode(
+	ctx context.Context,
+	betaCode string,
+) (*Beta, error) {
 	span := sentry.StartSpan(ctx, "Validate Beta Code")
 	defer span.Finish()
 	var beta Beta
@@ -272,7 +307,11 @@ func (u *unauthenticatedRepo) ValidateBetaCode(ctx context.Context, betaCode str
 	return &beta, nil
 }
 
-func (u *unauthenticatedRepo) UseBetaCode(ctx context.Context, betaId ID[Beta], usedBy ID[User]) error {
+func (u *unauthenticatedRepo) UseBetaCode(
+	ctx context.Context,
+	betaId ID[Beta],
+	usedBy ID[User],
+) error {
 	span := sentry.StartSpan(ctx, "Use Beta Code")
 	defer span.Finish()
 	result, err := u.txn.NewUpdate().
@@ -296,13 +335,24 @@ func (u *unauthenticatedRepo) UseBetaCode(ctx context.Context, betaId ID[Beta], 
 	return nil
 }
 
-func (u *unauthenticatedRepo) ResetPassword(ctx context.Context, loginId ID[Login], password string) error {
+func (u *unauthenticatedRepo) ResetPassword(
+	ctx context.Context,
+	loginId ID[Login],
+	password string,
+) error {
 	span := sentry.StartSpan(ctx, "ResetPassword")
 	defer span.Finish()
 
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), consts.BcryptCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword(
+		[]byte(password),
+		consts.BcryptCost,
+	)
 	if err != nil {
-		return crumbs.WrapError(span.Context(), err, "failed to encrypt provided password for reset")
+		return crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to encrypt provided password for reset",
+		)
 	}
 
 	result, err := u.txn.NewUpdate().

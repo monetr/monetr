@@ -31,13 +31,33 @@ import (
 //go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=platypus.go -package=mockgen -destination=../internal/mockgen/platypus.go Platypus
 type (
 	Platypus interface {
-		CreateLinkToken(ctx context.Context, options LinkTokenOptions) (LinkToken, error)
-		ExchangePublicToken(ctx context.Context, publicToken string) (*ItemToken, error)
-		GetWebhookVerificationKey(ctx context.Context, keyId string) (*WebhookVerificationKey, error)
-		GetInstitution(ctx context.Context, institutionId string) (*plaid.Institution, error)
+		CreateLinkToken(
+			ctx context.Context,
+			options LinkTokenOptions,
+		) (LinkToken, error)
+		ExchangePublicToken(
+			ctx context.Context,
+			publicToken string,
+		) (*ItemToken, error)
+		GetWebhookVerificationKey(
+			ctx context.Context,
+			keyId string,
+		) (*WebhookVerificationKey, error)
+		GetInstitution(
+			ctx context.Context,
+			institutionId string,
+		) (*plaid.Institution, error)
 		NewClientFromItemId(ctx context.Context, itemId string) (Client, error)
-		NewClientFromLink(ctx context.Context, accountId models.ID[models.Account], linkId models.ID[models.Link]) (Client, error)
-		NewClient(ctx context.Context, link *models.Link, accessToken, itemId string) (Client, error)
+		NewClientFromLink(
+			ctx context.Context,
+			accountId models.ID[models.Account],
+			linkId models.ID[models.Link],
+		) (Client, error)
+		NewClient(
+			ctx context.Context,
+			link *models.Link,
+			accessToken, itemId string,
+		) (Client, error)
 		Close() error
 	}
 )
@@ -119,14 +139,24 @@ func NewPlaid(
 					var responseData map[string]any
 					buffer := bytes.NewBuffer(nil)
 					tee := io.TeeReader(response.Body, buffer)
-					if err := json.NewDecoder(tee).Decode(&responseData); err != nil {
-						log.WarnContext(ctx, "failed to decode plaid response as json for logging", "err", err)
+					if err := json.NewDecoder(tee).
+						Decode(&responseData); err != nil {
+						log.WarnContext(
+							ctx,
+							"failed to decode plaid response as json for logging",
+							"err",
+							err,
+						)
 					} else {
 						if id, ok := responseData["request_id"].(string); ok {
 							requestId = id
-							requestLog = requestLog.With("plaid_requestId", requestId)
+							requestLog = requestLog.With(
+								"plaid_requestId",
+								requestId,
+							)
 						}
-						if errorCode, ok := responseData["error_code"].(string); ok && errorCode != "" {
+						if errorCode, ok := responseData["error_code"].(string); ok &&
+							errorCode != "" {
 							plaidApiErrors.With(prometheus.Labels{
 								"endpoint":   endpoint,
 								"error_code": errorCode,
@@ -135,7 +165,7 @@ func NewPlaid(
 					}
 
 					// Close the existing body before we replace it.
-					response.Body.Close()
+					_ = response.Body.Close()
 					// Then swap out the body
 					response.Body = io.NopCloser(buffer)
 				}
@@ -190,7 +220,10 @@ type Plaid struct {
 	config config.Plaid
 }
 
-func (p *Plaid) CreateLinkToken(ctx context.Context, options LinkTokenOptions) (LinkToken, error) {
+func (p *Plaid) CreateLinkToken(
+	ctx context.Context,
+	options LinkTokenOptions,
+) (LinkToken, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -198,13 +231,20 @@ func (p *Plaid) CreateLinkToken(ctx context.Context, options LinkTokenOptions) (
 
 	var redirectUri *string
 	if p.config.OAuthDomain != "" {
-		redirectUri = new(fmt.Sprintf("https://%s/plaid/oauth-return", p.config.OAuthDomain))
+		redirectUri = new(
+			fmt.Sprintf("https://%s/plaid/oauth-return", p.config.OAuthDomain),
+		)
 	}
 
 	var webhooksUrl *string
 	if p.config.WebhooksEnabled {
 		if p.config.WebhooksDomain == "" {
-			crumbs.Warn(span.Context(), "BUG: Plaid webhook domain is not present but webhooks are enabled.", "bug", nil)
+			crumbs.Warn(
+				span.Context(),
+				"BUG: Plaid webhook domain is not present but webhooks are enabled.",
+				"bug",
+				nil,
+			)
 		} else {
 			webhooksUrl = new(p.config.GetWebhooksURL())
 		}
@@ -249,7 +289,12 @@ func (p *Plaid) CreateLinkToken(ctx context.Context, options LinkTokenOptions) (
 		"Creating link token with Plaid",
 		"failed to create link token",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to create link token", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to create link token",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -259,7 +304,10 @@ func (p *Plaid) CreateLinkToken(ctx context.Context, options LinkTokenOptions) (
 	}, nil
 }
 
-func (p *Plaid) ExchangePublicToken(ctx context.Context, publicToken string) (*ItemToken, error) {
+func (p *Plaid) ExchangePublicToken(
+	ctx context.Context,
+	publicToken string,
+) (*ItemToken, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -277,7 +325,12 @@ func (p *Plaid) ExchangePublicToken(ctx context.Context, publicToken string) (*I
 		"Exchanging public token with Plaid",
 		"failed to exchange public token with Plaid",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to exchange public token with Plaid", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to exchange public token with Plaid",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -289,7 +342,10 @@ func (p *Plaid) ExchangePublicToken(ctx context.Context, publicToken string) (*I
 	return &token, nil
 }
 
-func (p *Plaid) GetWebhookVerificationKey(ctx context.Context, keyId string) (*WebhookVerificationKey, error) {
+func (p *Plaid) GetWebhookVerificationKey(
+	ctx context.Context,
+	keyId string,
+) (*WebhookVerificationKey, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -307,7 +363,12 @@ func (p *Plaid) GetWebhookVerificationKey(ctx context.Context, keyId string) (*W
 		"Retrieving webhook verification key",
 		"failed to retrieve webhook verification key from Plaid",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve webhook verification key from Plaid", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve webhook verification key from Plaid",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -319,7 +380,10 @@ func (p *Plaid) GetWebhookVerificationKey(ctx context.Context, keyId string) (*W
 	return &webhook, nil
 }
 
-func (p *Plaid) GetInstitution(ctx context.Context, institutionId string) (*plaid.Institution, error) {
+func (p *Plaid) GetInstitution(
+	ctx context.Context,
+	institutionId string,
+) (*plaid.Institution, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -344,14 +408,22 @@ func (p *Plaid) GetInstitution(ctx context.Context, institutionId string) (*plai
 		"Retrieving Plaid institution status",
 		"failed to retrieve Plaid institution status",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve Plaid institution status", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve Plaid institution status",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
 	return result.Institution, nil
 }
 
-func (p *Plaid) NewClientFromItemId(ctx context.Context, itemId string) (Client, error) {
+func (p *Plaid) NewClientFromItemId(
+	ctx context.Context,
+	itemId string,
+) (Client, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -363,7 +435,11 @@ func (p *Plaid) NewClientFromItemId(ctx context.Context, itemId string) (Client,
 	return p.newClient(span.Context(), link)
 }
 
-func (p *Plaid) NewClientFromLink(ctx context.Context, accountId models.ID[models.Account], linkId models.ID[models.Link]) (Client, error) {
+func (p *Plaid) NewClientFromLink(
+	ctx context.Context,
+	accountId models.ID[models.Account],
+	linkId models.ID[models.Link],
+) (Client, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -375,9 +451,15 @@ func (p *Plaid) NewClientFromLink(ctx context.Context, accountId models.ID[model
 	return p.newClient(span.Context(), link)
 }
 
-func (p *Plaid) NewClient(_ context.Context, link *models.Link, accessToken, itemId string) (Client, error) {
+func (p *Plaid) NewClient(
+	_ context.Context,
+	link *models.Link,
+	accessToken, itemId string,
+) (Client, error) {
 	if accessToken == "" {
-		return nil, errors.New("plaid access token is required to create a client")
+		return nil, errors.New(
+			"plaid access token is required to create a client",
+		)
 	}
 
 	if itemId == "" {
@@ -399,7 +481,10 @@ func (p *Plaid) NewClient(_ context.Context, link *models.Link, accessToken, ite
 	}, nil
 }
 
-func (p *Plaid) newClient(ctx context.Context, link *models.Link) (Client, error) {
+func (p *Plaid) newClient(
+	ctx context.Context,
+	link *models.Link,
+) (Client, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -427,7 +512,12 @@ func (p *Plaid) newClient(ctx context.Context, link *models.Link) (Client, error
 		return nil, err
 	}
 
-	return p.NewClient(span.Context(), link, secret.Value, link.PlaidLink.PlaidId)
+	return p.NewClient(
+		span.Context(),
+		link,
+		secret.Value,
+		link.PlaidLink.PlaidId,
+	)
 }
 
 func (*Plaid) Close() error {

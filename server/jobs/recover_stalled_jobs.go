@@ -66,7 +66,10 @@ func RecoverStalledJobsCron(ctx queue.Context) error {
 			).
 			Exec(ctx)
 		if err != nil {
-			return errors.Wrap(err, "failed to mark exhausted stalled jobs as failed")
+			return errors.Wrap(
+				err,
+				"failed to mark exhausted stalled jobs as failed",
+			)
 		}
 
 		retriedCount, _ := retried.RowsAffected()

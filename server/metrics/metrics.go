@@ -60,6 +60,7 @@ func (s *Stats) Listen(address string) {
 			ReadTimeout:       30 * time.Second,
 			ReadHeaderTimeout: 30 * time.Second,
 		}
+		//nolint:errcheck // Stats has no logger to report a failed listen to
 		go s.server.ListenAndServe()
 	})
 }

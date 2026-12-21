@@ -14,7 +14,12 @@ func (m *MockStripeHelper) MockGetSubscription(t *testing.T) {
 	mock_http_helper.NewHttpMockJsonResponder(t,
 		"GET", RegexPath(t, `/v1/subscriptions/.*\z`),
 		func(t *testing.T, request *http.Request) (any, int) {
-			subscriptionId := strings.TrimSpace(strings.TrimPrefix(request.URL.String(), Path(t, "/v1/subscriptions/")))
+			subscriptionId := strings.TrimSpace(
+				strings.TrimPrefix(
+					request.URL.String(),
+					Path(t, "/v1/subscriptions/"),
+				),
+			)
 
 			if subscriptionId == "" {
 				return map[string]any{
@@ -29,8 +34,11 @@ func (m *MockStripeHelper) MockGetSubscription(t *testing.T) {
 			if !ok {
 				return map[string]any{
 					"error": map[string]any{
-						"message": fmt.Sprintf("Invalid subscription id: %s", subscriptionId),
-						"type":    "invalid_request_error",
+						"message": fmt.Sprintf(
+							"Invalid subscription id: %s",
+							subscriptionId,
+						),
+						"type": "invalid_request_error",
 					},
 				}, http.StatusNotFound
 			}
@@ -41,7 +49,10 @@ func (m *MockStripeHelper) MockGetSubscription(t *testing.T) {
 	)
 }
 
-func (m *MockStripeHelper) CreateSubscription(t *testing.T, subscription *stripe.Subscription) {
+func (m *MockStripeHelper) CreateSubscription(
+	t *testing.T,
+	subscription *stripe.Subscription,
+) {
 	for { // Make sure the subscription ID is unique
 		subscription.ID = FakeStripeSubscriptionId(t)
 		if _, ok := m.subscriptions[subscription.ID]; !ok {

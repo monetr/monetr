@@ -70,7 +70,10 @@ func TestAmountSpec_Validate(t *testing.T) {
 			spec: table.AmountSpec{
 				Kind:   table.AmountKindColumn,
 				Invert: false,
-				Fields: []table.FieldRef{{Name: "DebitAmt"}, {Name: "CreditAmt"}},
+				Fields: []table.FieldRef{
+					{Name: "DebitAmt"},
+					{Name: "CreditAmt"},
+				},
 			},
 			wantErr: "",
 		},
@@ -79,7 +82,10 @@ func TestAmountSpec_Validate(t *testing.T) {
 			spec: table.AmountSpec{
 				Kind:   table.AmountKindColumn,
 				Invert: true,
-				Fields: []table.FieldRef{{Name: "DebitAmt"}, {Name: "CreditAmt"}},
+				Fields: []table.FieldRef{
+					{Name: "DebitAmt"},
+					{Name: "CreditAmt"},
+				},
 			},
 			wantErr: "",
 		},
@@ -143,8 +149,11 @@ func TestAmountSpec_Validate(t *testing.T) {
 		{
 			name: "column with credit set",
 			spec: table.AmountSpec{
-				Kind:   table.AmountKindColumn,
-				Fields: []table.FieldRef{{Name: "DebitAmt"}, {Name: "CreditAmt"}},
+				Kind: table.AmountKindColumn,
+				Fields: []table.FieldRef{
+					{Name: "DebitAmt"},
+					{Name: "CreditAmt"},
+				},
 				Credit: "X",
 			},
 			wantErr: "must match one of: (credit: when kind is \"sign\" credit cannot be specified; fields: the length must be exactly 1; kind: must equal \"sign\".) or (debit: cannot be blank; kind: must equal \"type\".) or (credit: when kind is \"column\" credit cannot be specified.)",
@@ -188,7 +197,10 @@ func TestAmountSpec_Validate(t *testing.T) {
 			// rest of the shape happens to look like a valid Column spec.
 			name: "empty kind, column-shaped fields",
 			spec: table.AmountSpec{
-				Fields: []table.FieldRef{{Name: "DebitAmt"}, {Name: "CreditAmt"}},
+				Fields: []table.FieldRef{
+					{Name: "DebitAmt"},
+					{Name: "CreditAmt"},
+				},
 			},
 			wantErr: "must match one of: (fields: the length must be exactly 1; kind: must equal \"sign\".) or (credit: cannot be blank; debit: cannot be blank; kind: must equal \"type\".) or (kind: must equal \"column\".)",
 		},
@@ -279,8 +291,11 @@ func TestAmountSpec_Validate(t *testing.T) {
 			// that isn't in the context.
 			name: "column field not in headers",
 			spec: table.AmountSpec{
-				Kind:   table.AmountKindColumn,
-				Fields: []table.FieldRef{{Name: "NotPresent"}, {Name: "CreditAmt"}},
+				Kind: table.AmountKindColumn,
+				Fields: []table.FieldRef{
+					{Name: "NotPresent"},
+					{Name: "CreditAmt"},
+				},
 			},
 			wantErr: "must match one of: (fields: (0: must match one of: (name: must be one of: [\"Date\", \"Amount\", \"DebitAmt\", \"CreditAmt\", \"TransType\"].) or (derivedKind: cannot be blank; name: must be blank.).); kind: must equal \"sign\".) or (credit: cannot be blank; debit: cannot be blank; fields: (0: must match one of: (name: must be one of: [\"Date\", \"Amount\", \"DebitAmt\", \"CreditAmt\", \"TransType\"].) or (derivedKind: cannot be blank; name: must be blank.).); kind: must equal \"type\".) or (fields: (0: must match one of: (name: must be one of: [\"Date\", \"Amount\", \"DebitAmt\", \"CreditAmt\", \"TransType\"].) or (derivedKind: cannot be blank; name: must be blank.).).)",
 		},
@@ -289,11 +304,18 @@ func TestAmountSpec_Validate(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := tc.spec.Validate(ctx)
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "AmountSpec must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "AmountSpec must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"AmountSpec must be rejected with the expected message",
+				)
 			}
 		})
 	}

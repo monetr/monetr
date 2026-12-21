@@ -83,7 +83,11 @@ func GivenIHaveABankAccount(
 
 	err := repo.CreateBankAccounts(t.Context(), banks...)
 	require.NoError(t, err, "must seed bank account")
-	require.NotZero(t, banks[0].BankAccountId, "bank account Id must have been set")
+	require.NotZero(
+		t,
+		banks[0].BankAccountId,
+		"bank account Id must have been set",
+	)
 
 	return *banks[0]
 }
@@ -151,7 +155,11 @@ func GivenIHaveAPlaidBankAccount(
 		repo.CreateBankAccounts(t.Context(), &bankAccount),
 		"must seed bank account",
 	)
-	require.NotZero(t, bankAccount.BankAccountId, "bank account Id must have been set")
+	require.NotZero(
+		t,
+		bankAccount.BankAccountId,
+		"bank account Id must have been set",
+	)
 
 	return bankAccount
 }
@@ -164,7 +172,11 @@ func GivenIHaveALunchFlowBankAccount(
 	require.NotNil(t, link, "link must actually be provided")
 	require.NotZero(t, link.LinkId, "link id must be included")
 	require.NotZero(t, link.AccountId, "link id must be included")
-	require.NotZero(t, link.LunchFlowLinkId, "link lunch flow link id must be included")
+	require.NotZero(
+		t,
+		link.LunchFlowLinkId,
+		"link lunch flow link id must be included",
+	)
 
 	log := testutils.GetLog(t)
 	db := testutils.GetPgDatabase(t)
@@ -223,7 +235,11 @@ func GivenIHaveALunchFlowBankAccount(
 		repo.CreateBankAccounts(t.Context(), &bankAccount),
 		"must seed bank account",
 	)
-	require.NotZero(t, bankAccount.BankAccountId, "bank account Id must have been set")
+	require.NotZero(
+		t,
+		bankAccount.BankAccountId,
+		"bank account Id must have been set",
+	)
 
 	return bankAccount
 }
@@ -236,7 +252,11 @@ func GivenIHaveASimpleFinBankAccount(
 	require.NotNil(t, link, "link must actually be provided")
 	require.NotZero(t, link.LinkId, "link id must be included")
 	require.NotZero(t, link.AccountId, "link account id must be included")
-	require.NotZero(t, link.SimpleFinLinkId, "link simplefin link id must be included")
+	require.NotZero(
+		t,
+		link.SimpleFinLinkId,
+		"link simplefin link id must be included",
+	)
 
 	log := testutils.GetLog(t)
 	db := testutils.GetPgDatabase(t)
@@ -295,7 +315,11 @@ func GivenIHaveASimpleFinBankAccount(
 		repo.CreateBankAccounts(t.Context(), &bankAccount),
 		"must seed bank account",
 	)
-	require.NotZero(t, bankAccount.BankAccountId, "bank account Id must have been set")
+	require.NotZero(
+		t,
+		bankAccount.BankAccountId,
+		"bank account Id must have been set",
+	)
 
 	return bankAccount
 }

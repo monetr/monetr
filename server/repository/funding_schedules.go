@@ -89,7 +89,10 @@ func (r *repositoryBase) CreateFundingSchedule(
 	return nil
 }
 
-func (r *repositoryBase) UpdateFundingSchedule(ctx context.Context, fundingSchedule *FundingSchedule) error {
+func (r *repositoryBase) UpdateFundingSchedule(
+	ctx context.Context,
+	fundingSchedule *FundingSchedule,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 	span.SetData("accountId", r.AccountId())

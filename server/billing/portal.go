@@ -39,7 +39,10 @@ func (b *baseBilling) CreateBillingPortal(
 	account, err := b.accounts.GetAccount(span.Context(), accountId)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return "", errors.Wrap(err, "cannot determine if account subscription is active")
+		return "", errors.Wrap(
+			err,
+			"cannot determine if account subscription is active",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -47,14 +50,20 @@ func (b *baseBilling) CreateBillingPortal(
 	// If the account does not have a subscription, then we cannot create a
 	// billing portal for them.
 	if !account.HasSubscription() {
-		log.WarnContext(span.Context(), "cannot create billing portal, customer is missing a subscription")
+		log.WarnContext(
+			span.Context(),
+			"cannot create billing portal, customer is missing a subscription",
+		)
 		return "", errors.WithStack(ErrMissingSubscription)
 	}
 
 	// If the account does not already have a customer ID associated with it, then
 	// we need to create one.
 	if account.StripeCustomerId == nil {
-		log.DebugContext(span.Context(), "account is missing a stripe customer ID, one will be created")
+		log.DebugContext(
+			span.Context(),
+			"account is missing a stripe customer ID, one will be created",
+		)
 		if err := b.CreateCustomer(span.Context(), owner, account); err != nil {
 			return "", err
 		}

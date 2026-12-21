@@ -43,7 +43,9 @@ func (c *UIController) registerIndexRenderer(app *echo.Echo) {
 
 	indexData, err := io.ReadAll(index)
 	if err != nil {
-		panic(fmt.Sprintf("failed to read contents of index.html file: %+v", err))
+		panic(
+			fmt.Sprintf("failed to read contents of index.html file: %+v", err),
+		)
 	}
 
 	indexTemplate := template.New(indexFile)
@@ -65,8 +67,18 @@ func (c *UIController) RegisterRoutes(app *echo.Echo) {
 			if err := recover(); err != nil {
 				hub := sentryecho.GetHubFromContext(ctx)
 				hub.Recover(err)
-				c.log.ErrorContext(ctx.Request().Context(), fmt.Sprintf("panic for request: %+v\n%s", err, string(debug.Stack())))
-				_ = ctx.String(http.StatusInternalServerError, "Something went very wrong!")
+				c.log.ErrorContext(
+					ctx.Request().Context(),
+					fmt.Sprintf(
+						"panic for request: %+v\n%s",
+						err,
+						string(debug.Stack()),
+					),
+				)
+				_ = ctx.String(
+					http.StatusInternalServerError,
+					"Something went very wrong!",
+				)
 			}
 		}(ctx)
 		requestedPath := path.Clean(ctx.Request().URL.Path)
@@ -101,10 +113,13 @@ func (c *UIController) RegisterRoutes(app *echo.Echo) {
 			c.ApplyContentSecurityPolicy(ctx)
 			c.ApplyPermissionsPolicy(ctx)
 
-			log.With("contentType", "text/html").Log(ctx.Request().Context(), logging.LevelTrace, fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Request().URL.Path))
+			log.With("contentType", "text/html").
+				Log(ctx.Request().Context(), logging.LevelTrace, fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Request().URL.Path))
 			return ctx.Render(http.StatusOK, indexFile, indexParams{
-				SentryDSN:     c.configuration.Sentry.ExternalDSN,
-				PreconnectTag: buildPreconnectTag(c.configuration.Sentry.GetExternalOrigin()),
+				SentryDSN: c.configuration.Sentry.ExternalDSN,
+				PreconnectTag: buildPreconnectTag(
+					c.configuration.Sentry.GetExternalOrigin(),
+				),
 			})
 		case nil:
 			log = log.With("resolvedToIndex", false)
@@ -117,7 +132,9 @@ func (c *UIController) RegisterRoutes(app *echo.Echo) {
 						Truncate(time.Minute)
 					seconds := int(time.Until(cacheExpiration).Seconds())
 					// TODO Implement ETag things!
-					ctx.Response().Header().Set("Expires", cacheExpiration.Format(http.TimeFormat))
+					ctx.Response().
+						Header().
+						Set("Expires", cacheExpiration.Format(http.TimeFormat))
 					cacheControl := fmt.Sprintf("max-age=%d", seconds)
 					if isImmutableAssetPath(requestedPath) {
 						cacheControl += ", immutable"
@@ -127,17 +144,27 @@ func (c *UIController) RegisterRoutes(app *echo.Echo) {
 			}
 		default:
 			log = log.With("resolvedToIndex", false)
-			log.ErrorContext(ctx.Request().Context(), "failed to read the embedded file specified", "err", err)
+			log.ErrorContext(
+				ctx.Request().Context(),
+				"failed to read the embedded file specified",
+				"err",
+				err,
+			)
 			return ctx.NoContent(http.StatusInternalServerError)
 		}
 
 		data, err := io.ReadAll(content)
 		if err != nil {
-			log.ErrorContext(ctx.Request().Context(), "failed to read content from embedded file", "err", err)
+			log.ErrorContext(
+				ctx.Request().Context(),
+				"failed to read content from embedded file",
+				"err",
+				err,
+			)
 			return ctx.NoContent(http.StatusInternalServerError)
 		}
 
-		contentType := "text/plain"
+		var contentType string
 		switch strings.ToLower(path.Ext(requestedPath)) {
 		case ".json", "json":
 			contentType = "application/json"
@@ -148,7 +175,8 @@ func (c *UIController) RegisterRoutes(app *echo.Echo) {
 		default:
 			contentType = http.DetectContentType(data)
 		}
-		log.With("contentType", contentType).Log(ctx.Request().Context(), logging.LevelTrace, fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Request().URL.Path))
+		log.With("contentType", contentType).
+			Log(ctx.Request().Context(), logging.LevelTrace, fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Request().URL.Path))
 		return ctx.Blob(http.StatusOK, contentType, data)
 	}, middleware.Gzip())
 }

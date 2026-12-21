@@ -80,15 +80,22 @@ func TestSentry_GetExternalOrigin(t *testing.T) {
 		assert.Equal(t, "", sentry.GetExternalOrigin())
 	})
 
-	t.Run("hosted sentry dsn is returned without auth or path", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"hosted sentry dsn is returned without auth or path",
+		func(t *testing.T) {
+			t.Parallel()
 
-		sentry := config.Sentry{
-			Enabled:     true,
-			ExternalDSN: "https://abc123@o12345.ingest.sentry.io/67890",
-		}
-		assert.Equal(t, "https://o12345.ingest.sentry.io", sentry.GetExternalOrigin())
-	})
+			sentry := config.Sentry{
+				Enabled:     true,
+				ExternalDSN: "https://abc123@o12345.ingest.sentry.io/67890",
+			}
+			assert.Equal(
+				t,
+				"https://o12345.ingest.sentry.io",
+				sentry.GetExternalOrigin(),
+			)
+		},
+	)
 
 	t.Run("self hosted dsn with port is preserved", func(t *testing.T) {
 		t.Parallel()
@@ -97,7 +104,11 @@ func TestSentry_GetExternalOrigin(t *testing.T) {
 			Enabled:     true,
 			ExternalDSN: "https://abc@sentry.internal.example.com:8443/1",
 		}
-		assert.Equal(t, "https://sentry.internal.example.com:8443", sentry.GetExternalOrigin())
+		assert.Equal(
+			t,
+			"https://sentry.internal.example.com:8443",
+			sentry.GetExternalOrigin(),
+		)
 	})
 
 	t.Run("plain http public host is returned", func(t *testing.T) {

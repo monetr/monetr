@@ -106,15 +106,24 @@ type TestApp struct {
 
 type TestAppInterfaces struct{}
 
-func NewTestApplicationWithConfig(t *testing.T, configuration config.Configuration) (*TestApp, *httpexpect.Expect) {
+func NewTestApplicationWithConfig(
+	t *testing.T,
+	configuration config.Configuration,
+) (*TestApp, *httpexpect.Expect) {
 	return newTestApplication(t, configuration, testutils.GetPgDatabase(t))
 }
 
 // NewTestApplicationWithBadDatabase builds a test application whose database
 // will refuse every connection, simulating the database being down. Requests
 // against it should fail with a 500, not with an authentication error.
-func NewTestApplicationWithBadDatabase(t *testing.T) (*TestApp, *httpexpect.Expect) {
-	return newTestApplication(t, NewTestApplicationConfig(t), testutils.GetBadPgDatabase(t))
+func NewTestApplicationWithBadDatabase(
+	t *testing.T,
+) (*TestApp, *httpexpect.Expect) {
+	return newTestApplication(
+		t,
+		NewTestApplicationConfig(t),
+		testutils.GetBadPgDatabase(t),
+	)
 }
 
 func newTestApplication(
@@ -173,16 +182,21 @@ func newTestApplication(
 	miniRedis := miniredis.NewMiniRedis()
 	require.NoError(t, miniRedis.Start())
 
-	dataCache, err := cache.GetCache(t.Context(), log, clock, config.Configuration{
-		Cache: config.Cache{
-			Kind: "valkey",
-			Valkey: config.Valkey{
-				Address:  miniRedis.Server().Addr().IP.String(),
-				Port:     miniRedis.Server().Addr().Port,
-				Database: 0,
+	dataCache, err := cache.GetCache(
+		t.Context(),
+		log,
+		clock,
+		config.Configuration{
+			Cache: config.Cache{
+				Kind: "valkey",
+				Valkey: config.Valkey{
+					Address:  miniRedis.Server().Addr().IP.String(),
+					Port:     miniRedis.Server().Addr().Port,
+					Database: 0,
+				},
 			},
 		},
-	})
+	)
 	require.NoError(t, err, "must be able to setup miniredis/valkey for test")
 
 	t.Cleanup(func() {
@@ -191,9 +205,20 @@ func newTestApplication(
 	})
 
 	// Create a temporary directory for file uploads.
-	tempDirectory, err := os.MkdirTemp("", fmt.Sprintf("monetr-test-%x", t.Name()))
-	require.NoError(t, err, "must be able to create a temp directory for uploads")
-	log.Debug("[TEST] created temporary directory for uploads", "tempDirectory", tempDirectory)
+	tempDirectory, err := os.MkdirTemp(
+		"",
+		fmt.Sprintf("monetr-test-%x", t.Name()),
+	)
+	require.NoError(
+		t,
+		err,
+		"must be able to create a temp directory for uploads",
+	)
+	log.Debug(
+		"[TEST] created temporary directory for uploads",
+		"tempDirectory",
+		tempDirectory,
+	)
 
 	fileStorage := mockgen.NewMockStorage(mockController)
 	queue := mockgen.NewMockEnqueuer(mockController)
@@ -256,7 +281,11 @@ func newTestApplication(
 	// run server using httptest
 	server := httptest.NewServer(app)
 	t.Cleanup(func() {
-		require.NoError(t, c.Close(), "must be able to shutdown the monetr http controller")
+		require.NoError(
+			t,
+			c.Close(),
+			"must be able to shutdown the monetr http controller",
+		)
 		server.Close()
 	})
 
@@ -328,7 +357,14 @@ func register(t *testing.T, e *httpexpect.Expect) (email, password string) {
 		Timezone  string `json:"timezone"`
 	}
 	registerRequest.Email = testutils.GetUniqueEmail(t)
-	registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+	registerRequest.Password = gofakeit.Password(
+		true,
+		true,
+		true,
+		true,
+		false,
+		32,
+	)
 	registerRequest.FirstName = gofakeit.FirstName()
 	registerRequest.LastName = gofakeit.LastName()
 	registerRequest.Locale = "en_US"
@@ -342,14 +378,21 @@ func register(t *testing.T, e *httpexpect.Expect) (email, password string) {
 	return registerRequest.Email, registerRequest.Password
 }
 
-func GivenIHaveLogin(t *testing.T, e *httpexpect.Expect) (email, password string) {
+func GivenIHaveLogin(
+	t *testing.T,
+	e *httpexpect.Expect,
+) (email, password string) {
 	email, password = register(t, e)
 	require.NotEmpty(t, email, "email cannot be empty")
 	require.NotEmpty(t, password, "password cannot be empty")
 	return
 }
 
-func GivenILogin(t *testing.T, e *httpexpect.Expect, email, password string) (token string) {
+func GivenILogin(
+	t *testing.T,
+	e *httpexpect.Expect,
+	email, password string,
+) (token string) {
 	var loginRequest struct {
 		Email    string `json:"email"`
 		Password string `json:"password"`
@@ -368,11 +411,19 @@ func GivenILogin(t *testing.T, e *httpexpect.Expect, email, password string) (to
 
 func AssertSetTokenCookie(t *testing.T, response *httpexpect.Response) string {
 	cookie := response.Cookie(TestCookieName)
-	require.NotNil(t, cookie, "auth cookie must not be nil if they were authenticated")
+	require.NotNil(
+		t,
+		cookie,
+		"auth cookie must not be nil if they were authenticated",
+	)
 	cookie.Path().IsEqual("/")
 	cookie.Domain().IsEqual("monetr.local")
 	raw := cookie.Raw()
-	require.NotNil(t, raw, "raw cookie must not be nil if authentication was successful, or you werent authenticated")
+	require.NotNil(
+		t,
+		raw,
+		"raw cookie must not be nil if authentication was successful, or you werent authenticated",
+	)
 	assert.True(t, raw.Secure, "cookie must be secure")
 	assert.True(t, raw.HttpOnly, "cookie should always be http only")
 
@@ -393,16 +444,41 @@ func MustSendVerificationEmail(t *testing.T, app *TestApp, n int) {
 		Times(n).
 		Do(func(ctx context.Context, params communication.VerifyEmailParams) error {
 			require.NotNil(t, ctx, "email context cannot be nil")
-			require.NotEmpty(t, params.Email, "verification email address cannot be empty")
-			require.NotEmpty(t, params.FirstName, "verification email first name cannot be empty")
-			require.NotEmpty(t, params.LastName, "verification email last name cannot be empty")
-			require.NotEmpty(t, params.BaseURL, "verification email base url must be defined")
-			require.NotEmpty(t, params.VerifyURL, "verification email verify url must be defined")
+			require.NotEmpty(
+				t,
+				params.Email,
+				"verification email address cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.FirstName,
+				"verification email first name cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.LastName,
+				"verification email last name cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.BaseURL,
+				"verification email base url must be defined",
+			)
+			require.NotEmpty(
+				t,
+				params.VerifyURL,
+				"verification email verify url must be defined",
+			)
 			return nil
 		})
 }
 
-func MustSendPasswordResetEmail(t *testing.T, app *TestApp, n int, emails ...string) {
+func MustSendPasswordResetEmail(
+	t *testing.T,
+	app *TestApp,
+	n int,
+	emails ...string,
+) {
 	app.Email.
 		EXPECT().
 		SendEmail(
@@ -413,11 +489,31 @@ func MustSendPasswordResetEmail(t *testing.T, app *TestApp, n int, emails ...str
 		Times(n).
 		Do(func(ctx context.Context, params communication.PasswordResetParams) error {
 			require.NotNil(t, ctx, "email context cannot be nil")
-			require.NotEmpty(t, params.Email, "password reset email address cannot be empty")
-			require.NotEmpty(t, params.FirstName, "password reset email first name cannot be empty")
-			require.NotEmpty(t, params.LastName, "password reset email last name cannot be empty")
-			require.NotEmpty(t, params.BaseURL, "password reset email base url must be defined")
-			require.NotEmpty(t, params.ResetURL, "password reset email url must be defined")
+			require.NotEmpty(
+				t,
+				params.Email,
+				"password reset email address cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.FirstName,
+				"password reset email first name cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.LastName,
+				"password reset email last name cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.BaseURL,
+				"password reset email base url must be defined",
+			)
+			require.NotEmpty(
+				t,
+				params.ResetURL,
+				"password reset email url must be defined",
+			)
 			if len(emails) > 0 {
 				for _, email := range emails {
 					if strings.EqualFold(email, params.Email) {
@@ -435,7 +531,12 @@ func MustSendPasswordResetEmail(t *testing.T, app *TestApp, n int, emails ...str
 		})
 }
 
-func MustSendPasswordChangedEmail(t *testing.T, app *TestApp, n int, emails ...string) {
+func MustSendPasswordChangedEmail(
+	t *testing.T,
+	app *TestApp,
+	n int,
+	emails ...string,
+) {
 	app.Email.
 		EXPECT().
 		SendEmail(
@@ -446,10 +547,26 @@ func MustSendPasswordChangedEmail(t *testing.T, app *TestApp, n int, emails ...s
 		Times(n).
 		Do(func(ctx context.Context, params communication.PasswordChangedParams) error {
 			require.NotNil(t, ctx, "email context cannot be nil")
-			require.NotEmpty(t, params.Email, "password changed email address cannot be empty")
-			require.NotEmpty(t, params.FirstName, "password changed email first name cannot be empty")
-			require.NotEmpty(t, params.LastName, "password changed email last name cannot be empty")
-			require.NotEmpty(t, params.BaseURL, "password changed email base url must be defined")
+			require.NotEmpty(
+				t,
+				params.Email,
+				"password changed email address cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.FirstName,
+				"password changed email first name cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.LastName,
+				"password changed email last name cannot be empty",
+			)
+			require.NotEmpty(
+				t,
+				params.BaseURL,
+				"password changed email base url must be defined",
+			)
 			if len(emails) > 0 {
 				for _, email := range emails {
 					if strings.EqualFold(email, params.Email) {
@@ -513,7 +630,11 @@ func GivenIHaveASpending(
 	var ruleset *models.RuleSet
 	nextRecurrence := clock.Now().AddDate(0, 1, 0)
 	if spendingType == models.SpendingTypeExpense {
-		ruleset = testutils.Must(t, models.NewRuleSet, "DTSTART:20260101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15")
+		ruleset = testutils.Must(
+			t,
+			models.NewRuleSet,
+			"DTSTART:20260101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+		)
 		nextRecurrence = ruleset.After(clock.Now(), false)
 	}
 

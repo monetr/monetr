@@ -40,23 +40,23 @@ type LunchFlowBankAccount struct {
 	bun.BaseModel `bun:"table:lunch_flow_bank_accounts,alias:lunch_flow_bank_account"`
 
 	LunchFlowBankAccountId ID[LunchFlowBankAccount]           `json:"lunchFlowBankAccountId" bun:"lunch_flow_bank_account_id,notnull,pk"`
-	AccountId              ID[Account]                        `json:"-" bun:"account_id,notnull,pk"`
-	Account                *Account                           `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	LunchFlowLinkId        ID[LunchFlowLink]                  `json:"lunchFlowLinkId" bun:"lunch_flow_link_id,notnull,nullzero"`
-	LunchFlowLink          *LunchFlowLink                     `json:"-" bun:"rel:belongs-to,join:lunch_flow_link_id=lunch_flow_link_id,join:account_id=account_id"`
-	LunchFlowId            string                             `json:"lunchFlowId" bun:"lunch_flow_id,notnull,nullzero"`
-	LunchFlowStatus        LunchFlowBankAccountExternalStatus `json:"lunchFlowStatus" bun:"lunch_flow_status,notnull,nullzero"`
-	Name                   string                             `json:"name" bun:"name,notnull,nullzero"`
-	InstitutionName        string                             `json:"institutionName" bun:"institution_name,notnull,nullzero"`
-	Provider               string                             `json:"provider" bun:"provider,notnull,nullzero"`
-	Currency               string                             `json:"currency" bun:"currency,notnull,nullzero"`
-	Status                 LunchFlowBankAccountStatus         `json:"status" bun:"status,notnull,nullzero"`
-	CurrentBalance         int64                              `json:"currentBalance" bun:"current_balance,notnull"`
-	CreatedAt              time.Time                          `json:"createdAt" bun:"created_at,notnull,nullzero"`
-	CreatedBy              ID[User]                           `json:"createdBy" bun:"created_by,notnull,nullzero"`
-	CreatedByUser          *User                              `json:"-" bun:"rel:belongs-to,join:created_by=user_id"`
-	UpdatedAt              time.Time                          `json:"updatedAt" bun:"updated_at,notnull,nullzero"`
-	DeletedAt              *time.Time                         `json:"deletedAt,omitempty" bun:"deleted_at"`
+	AccountId              ID[Account]                        `json:"-"                      bun:"account_id,notnull,pk"`
+	Account                *Account                           `json:"-"                      bun:"rel:belongs-to,join:account_id=account_id"`
+	LunchFlowLinkId        ID[LunchFlowLink]                  `json:"lunchFlowLinkId"        bun:"lunch_flow_link_id,notnull,nullzero"`
+	LunchFlowLink          *LunchFlowLink                     `json:"-"                      bun:"rel:belongs-to,join:lunch_flow_link_id=lunch_flow_link_id,join:account_id=account_id"`
+	LunchFlowId            string                             `json:"lunchFlowId"            bun:"lunch_flow_id,notnull,nullzero"`
+	LunchFlowStatus        LunchFlowBankAccountExternalStatus `json:"lunchFlowStatus"        bun:"lunch_flow_status,notnull,nullzero"`
+	Name                   string                             `json:"name"                   bun:"name,notnull,nullzero"`
+	InstitutionName        string                             `json:"institutionName"        bun:"institution_name,notnull,nullzero"`
+	Provider               string                             `json:"provider"               bun:"provider,notnull,nullzero"`
+	Currency               string                             `json:"currency"               bun:"currency,notnull,nullzero"`
+	Status                 LunchFlowBankAccountStatus         `json:"status"                 bun:"status,notnull,nullzero"`
+	CurrentBalance         int64                              `json:"currentBalance"         bun:"current_balance,notnull"`
+	CreatedAt              time.Time                          `json:"createdAt"              bun:"created_at,notnull,nullzero"`
+	CreatedBy              ID[User]                           `json:"createdBy"              bun:"created_by,notnull,nullzero"`
+	CreatedByUser          *User                              `json:"-"                      bun:"rel:belongs-to,join:created_by=user_id"`
+	UpdatedAt              time.Time                          `json:"updatedAt"              bun:"updated_at,notnull,nullzero"`
+	DeletedAt              *time.Time                         `json:"deletedAt,omitempty"    bun:"deleted_at"`
 }
 
 func (LunchFlowBankAccount) IdentityPrefix() string {
@@ -67,7 +67,10 @@ var (
 	_ bun.BeforeAppendModelHook = (*LunchFlowBankAccount)(nil)
 )
 
-func (o *LunchFlowBankAccount) BeforeAppendModel(ctx context.Context, query bun.Query) error {
+func (o *LunchFlowBankAccount) BeforeAppendModel(
+	ctx context.Context,
+	query bun.Query,
+) error {
 	switch query.(type) {
 	case *bun.InsertQuery:
 		if o.LunchFlowBankAccountId.IsZero() {

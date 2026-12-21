@@ -99,7 +99,10 @@ type postgresContext struct {
 // callback is atomic. Other parts of the context however are not transactional.
 // Such as email or billing. But [Enqueue] or [EnqueueAt] within the callback is
 // transactional.
-func (p *postgresContext) RunInTransaction(ctx context.Context, callback func(ctx Context) error) error {
+func (p *postgresContext) RunInTransaction(
+	ctx context.Context,
+	callback func(ctx Context) error,
+) error {
 	return errors.WithStack(
 		p.DB().RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 			span := sentry.StartSpan(ctx, "db.transaction")
@@ -351,7 +354,11 @@ func (p *postgresProcessor) BulkEnqueueAt(
 		func(arg any) (models.Job, error) {
 			encodedArgs, err := encodeArguments(arg)
 			if err != nil {
-				return models.Job{}, errors.Wrapf(err, "failed to encode arguments for job: %s", queue)
+				return models.Job{}, errors.Wrapf(
+					err,
+					"failed to encode arguments for job: %s",
+					queue,
+				)
 			}
 
 			// TODO Make sure this truncation works how I think it does. Reasonably
@@ -422,8 +429,11 @@ func (p *postgresProcessor) BulkEnqueueAt(
 			`NOTIFY "queue:wake", ?`,
 			"bulk",
 		); err != nil {
-			log.DebugContext(span.Context(), "failed to notify workers of new jobs",
-				"err", err,
+			log.DebugContext(
+				span.Context(),
+				"failed to notify workers of new jobs",
+				"err",
+				err,
 			)
 		}
 
@@ -468,7 +478,11 @@ func (p *postgresProcessor) EnqueueAt(
 
 	encodedArgs, err := encodeArguments(args)
 	if err != nil {
-		return errors.Wrapf(err, "failed to encode arguments for job: %s", queue)
+		return errors.Wrapf(
+			err,
+			"failed to encode arguments for job: %s",
+			queue,
+		)
 	}
 
 	// TODO Make sure this truncation works how I think it does. Reasonably there
@@ -545,8 +559,11 @@ func (p *postgresProcessor) EnqueueAt(
 			`NOTIFY "queue:wake", ?`,
 			job.JobId,
 		); err != nil {
-			log.DebugContext(span.Context(), "failed to notify workers of new jobs",
-				"err", err,
+			log.DebugContext(
+				span.Context(),
+				"failed to notify workers of new jobs",
+				"err",
+				err,
 			)
 		}
 
@@ -567,7 +584,9 @@ func (p *postgresProcessor) Register(
 	job InternalJobWrapper,
 ) error {
 	if atomic.LoadUint32(&p.state) != postgresProcessorUninitialized {
-		return errors.New("jobs cannot be added to the processor after it has been started or closed")
+		return errors.New(
+			"jobs cannot be added to the processor after it has been started or closed",
+		)
 	}
 
 	log := p.log.With("queue", queue)
@@ -597,12 +616,19 @@ func (p *postgresProcessor) RegisterCron(
 	job InternalJobWrapper,
 ) error {
 	if atomic.LoadUint32(&p.state) != postgresProcessorUninitialized {
-		return errors.New("jobs cannot be added to the processor after it has been started or closed")
+		return errors.New(
+			"jobs cannot be added to the processor after it has been started or closed",
+		)
 	}
 
 	cronSchedule, err := cron.Parse(schedule)
 	if err != nil {
-		return errors.Wrapf(err, "failed to parse cron schedule for job: %s - %s", queue, schedule)
+		return errors.Wrapf(
+			err,
+			"failed to parse cron schedule for job: %s - %s",
+			queue,
+			schedule,
+		)
 	}
 
 	log := p.log.With("queue", queue, "schedule", schedule)
@@ -657,7 +683,7 @@ func (p *postgresProcessor) hydrateCronJobTable() error {
 			// should it instead just remove all of the cron jobs?
 			result, err := txn.NewDelete().
 				Model(new(models.CronJob)).
-				Where(`"queue" NOT IN (?)`, bun.In(p.cronJobQueues)).
+				Where(`"queue" NOT IN (?)`, bun.List(p.cronJobQueues)).
 				Exec(ctx)
 			if err != nil {
 				return errors.Wrap(err, "failed to clean up old cron jobs")
@@ -693,6 +719,7 @@ func (p *postgresProcessor) hydrateCronJobTable() error {
 				// then update the next run at to be that sooner timestamp. Otherwise
 				// keep the current timestamp if it is sooner.
 				Set(`"next_run_at" = least(EXCLUDED."next_run_at", "cron_job"."next_run_at")`).
+
 				// But only update the cron job if the next run at or cron schedule
 				// field would actually change.
 				Where(`"cron_job"."next_run_at" != least(EXCLUDED."next_run_at", "cron_job"."next_run_at")`).
@@ -714,7 +741,10 @@ func (p *postgresProcessor) hydrateCronJobTable() error {
 	})
 }
 
-func (p *postgresProcessor) JobContext(ctx context.Context, job *models.Job) Context {
+func (p *postgresProcessor) JobContext(
+	ctx context.Context,
+	job *models.Job,
+) Context {
 	// Clone the postgresProcessor in memory
 	clone := *p
 	clone.log = clone.log.With(
@@ -740,7 +770,9 @@ func (p *postgresProcessor) Start() error {
 		postgresProcessorUninitialized,
 		postgresProcessorRunning,
 	) {
-		return errors.New("job processor is either already started, or is in an invalid state")
+		return errors.New(
+			"job processor is either already started, or is in an invalid state",
+		)
 	}
 
 	if len(p.registeredJobs) == 0 {
@@ -784,7 +816,10 @@ func (p *postgresProcessor) Start() error {
 
 	p.shutdownConsumers = make([]chan chan struct{}, 0, 2)
 	{ // Always start the job consumer
-		p.shutdownConsumers = append(p.shutdownConsumers, make(chan chan struct{}))
+		p.shutdownConsumers = append(
+			p.shutdownConsumers,
+			make(chan chan struct{}),
+		)
 		// Wait until the job consumer has registered its LISTEN before we return.
 		// Otherwise a caller that does Enqueue() right after Start() could send
 		// NOTIFY "queue:wake" before our session is listening on it. Postgres does
@@ -798,7 +833,10 @@ func (p *postgresProcessor) Start() error {
 
 	// Only start the cron job consumer if we have cron jobs to consume
 	if len(p.cronJobQueues) > 0 {
-		p.shutdownConsumers = append(p.shutdownConsumers, make(chan chan struct{}))
+		p.shutdownConsumers = append(
+			p.shutdownConsumers,
+			make(chan chan struct{}),
+		)
 		go p.cronConsumer(p.shutdownConsumers[len(p.shutdownConsumers)-1])
 	}
 
@@ -846,7 +884,9 @@ func (p *postgresProcessor) Close() error {
 		postgresProcessorRunning,
 		postgresProcessorStopped,
 	) {
-		return errors.New("job processor is either already closed, or is in an invalid state")
+		return errors.New(
+			"job processor is either already closed, or is in an invalid state",
+		)
 	}
 
 	p.log.Info("shutting down job queue")
@@ -864,7 +904,9 @@ func (p *postgresProcessor) Close() error {
 				))
 				continue
 			case <-timer.C:
-				return errors.New("timed out sending shutdown signal to consumer")
+				return errors.New(
+					"timed out sending shutdown signal to consumer",
+				)
 			}
 		}
 
@@ -949,7 +991,7 @@ func (p *postgresProcessor) consumeJobMaybe() (*models.Job, error) {
 				// Only get jobs that have a priority that is now or in the past.
 				Where(`"priority" <= ?`, p.clock.Now().Unix()).
 				// Only consume jobs we recognize.
-				Where(`"queue" IN (?)`, bun.In(p.queues)).
+				Where(`"queue" IN (?)`, bun.List(p.queues)).
 				Order(`job_id ASC`).
 				For(`UPDATE SKIP LOCKED`).
 				Limit(1),
@@ -1125,12 +1167,20 @@ func (p *postgresProcessor) cronConsumer(shutdown chan chan struct{}) {
 				continue
 			}
 			if consumedCronJob == nil {
-				log.Log(context.Background(), logging.LevelTrace, "did not consume cron job")
+				log.Log(
+					context.Background(),
+					logging.LevelTrace,
+					"did not consume cron job",
+				)
 				continue
 			}
 
 			// If we actually did consume the cron job then log it
-			log.Log(context.Background(), logging.LevelTrace, "consumed cron job")
+			log.Log(
+				context.Background(),
+				logging.LevelTrace,
+				"consumed cron job",
+			)
 
 			if err := p.EnqueueAt(
 				context.Background(),
@@ -1184,7 +1234,10 @@ func (p *postgresProcessor) cronConsumer(shutdown chan chan struct{}) {
 //	│     │        │           │                                           │
 //	│   return  continue    continue ──────────────────────────────────────┘
 //	└──────────────────────────────────────────────────────────────────────┘
-func (p *postgresProcessor) jobConsumer(shutdown chan chan struct{}, ready chan struct{}) {
+func (p *postgresProcessor) jobConsumer(
+	shutdown chan chan struct{},
+	ready chan struct{},
+) {
 	// maxBackoff is 60 seconds
 	var maxBackoff time.Duration = 6
 	var backoff time.Duration = 1
@@ -1215,10 +1268,14 @@ func (p *postgresProcessor) jobConsumer(shutdown chan chan struct{}, ready chan 
 			promise <- workerSignal
 			return
 		case <-ticker.C:
-			p.log.Debug("job processor currently has no available worker threads")
+			p.log.Debug(
+				"job processor currently has no available worker threads",
+			)
 			continue
 		case <-listener.Channel():
-			p.log.Debug("received job notification, but job processor currently has no available worker threads")
+			p.log.Debug(
+				"received job notification, but job processor currently has no available worker threads",
+			)
 			continue
 		case <-p.availableWorkers:
 			// This receive blocks if there are no available threads.
@@ -1234,9 +1291,12 @@ func (p *postgresProcessor) jobConsumer(shutdown chan chan struct{}, ready chan 
 			p.availableWorkers <- workerSignal
 			p.log.Error("failed to consume job", "err", err)
 		} else if job != nil {
-			p.log.Debug("successfully consumed job, dispatching to worker thread",
-				"jobId", job.JobId,
-				"queue", job.Queue,
+			p.log.Debug(
+				"successfully consumed job, dispatching to worker thread",
+				"jobId",
+				job.JobId,
+				"queue",
+				job.Queue,
 			)
 			p.dispatch <- job
 			// If we successfully consume a job then reset the backoff
@@ -1408,7 +1468,10 @@ func (p *postgresProcessor) executeJob(job *models.Job) {
 	span.SetData("messaging.message.id", string(job.JobId))
 	span.SetData("messaging.destination.name", string(job.Queue))
 	span.SetData("messaging.message.body.size", len(job.Input))
-	span.SetData("messaging.message.receive.latency", time.Since(job.CreatedAt).Milliseconds())
+	span.SetData(
+		"messaging.message.receive.latency",
+		time.Since(job.CreatedAt).Milliseconds(),
+	)
 	span.SetData("messaging.system", "postgresql")
 	// For now, sample all background jobs
 	span.Sampled = sentry.SampledTrue
@@ -1455,10 +1518,20 @@ func (p *postgresProcessor) executeJob(job *models.Job) {
 				Set(`"updated_at" = ?`, now).
 				WherePK().
 				Exec(span.Context()); err != nil {
-				log.ErrorContext(span.Context(), "failed to mark job as failed", "err", err)
+				log.ErrorContext(
+					span.Context(),
+					"failed to mark job as failed",
+					"err",
+					err,
+				)
 			}
 		} else if err != nil {
-			log.ErrorContext(span.Context(), "error while processing job", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"error while processing job",
+				"err",
+				err,
+			)
 			if hub != nil {
 				hub.ConfigureScope(func(scope *sentry.Scope) {
 					scope.SetLevel(sentry.LevelError)
@@ -1470,9 +1543,13 @@ func (p *postgresProcessor) executeJob(job *models.Job) {
 			// If we get a regular error back and we have not exhausted our retries
 			// then we can bump the job again.
 			if job.Attempt < maxAttempts {
-				log.WarnContext(span.Context(), "job has attempts left and will be retried",
-					"err", err,
-					"attempt", job.Attempt,
+				log.WarnContext(
+					span.Context(),
+					"job has attempts left and will be retried",
+					"err",
+					err,
+					"attempt",
+					job.Attempt,
 				)
 				if _, err := p.db.NewUpdate().
 					Model(job).
@@ -1483,14 +1560,23 @@ func (p *postgresProcessor) executeJob(job *models.Job) {
 					Set(`"updated_at" = ?`, now).
 					WherePK().
 					Exec(span.Context()); err != nil {
-					log.ErrorContext(span.Context(), "failed to bump job for retry", "err", err)
+					log.ErrorContext(
+						span.Context(),
+						"failed to bump job for retry",
+						"err",
+						err,
+					)
 				}
 			} else {
 				// If we have exhausted our retries though then move the job to a failed
 				// status.
-				log.WarnContext(span.Context(), "job has no remaining attempts, marking as failed",
-					"err", err,
-					"attempt", job.Attempt,
+				log.WarnContext(
+					span.Context(),
+					"job has no remaining attempts, marking as failed",
+					"err",
+					err,
+					"attempt",
+					job.Attempt,
 				)
 				if _, err := p.db.NewUpdate().
 					Model(job).
@@ -1499,7 +1585,12 @@ func (p *postgresProcessor) executeJob(job *models.Job) {
 					Set(`"updated_at" = ?`, now).
 					WherePK().
 					Exec(span.Context()); err != nil {
-					log.ErrorContext(span.Context(), "failed to mark job as failed", "err", err)
+					log.ErrorContext(
+						span.Context(),
+						"failed to mark job as failed",
+						"err",
+						err,
+					)
 				}
 			}
 		} else {
@@ -1512,7 +1603,12 @@ func (p *postgresProcessor) executeJob(job *models.Job) {
 				Set(`"updated_at" = ?`, now).
 				WherePK().
 				Exec(span.Context()); err != nil {
-				log.ErrorContext(span.Context(), "failed to mark job as complete", "err", err)
+				log.ErrorContext(
+					span.Context(),
+					"failed to mark job as complete",
+					"err",
+					err,
+				)
 			}
 
 			hub.ConfigureScope(func(scope *sentry.Scope) {

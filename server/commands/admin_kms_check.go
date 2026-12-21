@@ -43,7 +43,10 @@ func adminKMSCheck(parent *cobra.Command) {
 			testString := "Lorem ipsum dolor sit amet"
 			fmt.Printf("Testing KMS with test string: %s\n", testString)
 
-			keyID, version, result, err := kms.Encrypt(context.Background(), testString)
+			keyID, version, result, err := kms.Encrypt(
+				context.Background(),
+				testString,
+			)
 			if err != nil {
 				log.Error("failed to encrypt test string", "err", err)
 				return err
@@ -60,7 +63,12 @@ func adminKMSCheck(parent *cobra.Command) {
 			fmt.Println()
 			fmt.Println("Testing decryption with test string...")
 
-			decrypted, err := kms.Decrypt(context.Background(), keyID, version, result)
+			decrypted, err := kms.Decrypt(
+				context.Background(),
+				keyID,
+				version,
+				result,
+			)
 			if err != nil {
 				log.Error("failed to dencrypt test string", "err", err)
 				return err
@@ -72,7 +80,9 @@ func adminKMSCheck(parent *cobra.Command) {
 				log.Error("Input string and result do not match!")
 				fmt.Println("Input:", testString)
 				fmt.Println("Output:", string(decrypted))
-				return errors.New("input string and decrytped string do not match")
+				return errors.New(
+					"input string and decrytped string do not match",
+				)
 			}
 
 			fmt.Println("Input and output match! Everything is working!")
@@ -81,7 +91,8 @@ func adminKMSCheck(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().StringVar(&arguments.KMS, "kms-provider", "", "Specify the provider to use for KMS testing.")
+	command.PersistentFlags().
+		StringVar(&arguments.KMS, "kms-provider", "", "Specify the provider to use for KMS testing.")
 
 	parent.AddCommand(command)
 }

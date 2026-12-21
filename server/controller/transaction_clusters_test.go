@@ -23,7 +23,13 @@ func TestGetTransactionClusters(t *testing.T) {
 		{ // Seed the data for the test.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			for _, transaction := range fixtures.GivenIHaveNTransactions(t, app.Clock, bank, 3) {
 				testutils.MustInsert(t, TransactionCluster{
 					AccountId:     bank.AccountId,
@@ -44,7 +50,10 @@ func TestGetTransactionClusters(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Array().Length().IsEqual(3)
-		response.JSON().Path("$[0].bankAccountId").String().IsEqual(bank.BankAccountId.String())
+		response.JSON().
+			Path("$[0].bankAccountId").
+			String().
+			IsEqual(bank.BankAccountId.String())
 		response.JSON().Path("$[0]").Object().NotContainsKey("members")
 	})
 
@@ -58,7 +67,13 @@ func TestGetTransactionClusters(t *testing.T) {
 		{ // Seed the data for the test.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			for _, transaction := range fixtures.GivenIHaveNTransactions(t, app.Clock, bank, 30) {
 				testutils.MustInsert(t, TransactionCluster{
 					AccountId:     bank.AccountId,
@@ -116,7 +131,13 @@ func TestGetTransactionClusters(t *testing.T) {
 		{ // Seed the data for the test, but don't create any clusters.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
@@ -130,40 +151,53 @@ func TestGetTransactionClusters(t *testing.T) {
 		response.JSON().Array().IsEmpty()
 	})
 
-	t.Run("cant get clusters for someone elses bank account", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cant get clusters for someone elses bank account",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		{ // Create a bank account with clusters under one user
-			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-			transaction := fixtures.GivenIHaveATransaction(t, app.Clock, bank)
-			testutils.MustInsert(t, TransactionCluster{
-				AccountId:     bank.AccountId,
-				BankAccountId: bank.BankAccountId,
-				Name:          transaction.Name,
-				OriginalName:  transaction.OriginalName,
-				Members:       []ID[Transaction]{transaction.TransactionId},
-			})
-		}
+			{ // Create a bank account with clusters under one user
+				user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+				bank = fixtures.GivenIHaveABankAccount(
+					t,
+					app.Clock,
+					&link,
+					DepositoryBankAccountType,
+					CheckingBankAccountSubType,
+				)
+				transaction := fixtures.GivenIHaveATransaction(
+					t,
+					app.Clock,
+					bank,
+				)
+				testutils.MustInsert(t, TransactionCluster{
+					AccountId:     bank.AccountId,
+					BankAccountId: bank.BankAccountId,
+					Name:          transaction.Name,
+					OriginalName:  transaction.OriginalName,
+					Members:       []ID[Transaction]{transaction.TransactionId},
+				})
+			}
 
-		{ // Create another user
-			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			token = GivenILogin(t, e, user.Login.Email, password)
-		}
+			{ // Create another user
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				token = GivenILogin(t, e, user.Login.Email, password)
+			}
 
-		response := e.GET("/api/bank_accounts/{bankAccountId}/similar").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			Expect()
+			response := e.GET("/api/bank_accounts/{bankAccountId}/similar").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Array().IsEmpty()
-	})
+			response.Status(http.StatusOK)
+			response.JSON().Array().IsEmpty()
+		},
+	)
 
 	t.Run("invalid bank account Id", func(t *testing.T) {
 		t.Parallel()
@@ -178,7 +212,10 @@ func TestGetTransactionClusters(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Must specify a valid bank account Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Must specify a valid bank account Id")
 	})
 
 	t.Run("invalid pagination", func(t *testing.T) {
@@ -191,7 +228,13 @@ func TestGetTransactionClusters(t *testing.T) {
 		{ // Seed the data for the test.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
@@ -204,7 +247,10 @@ func TestGetTransactionClusters(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Limit must be at least 1")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Limit must be at least 1")
 		}
 
 		{ // Limit too large
@@ -215,7 +261,10 @@ func TestGetTransactionClusters(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Limit cannot be greater than 100")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Limit cannot be greater than 100")
 		}
 
 		{ // Negative offset
@@ -226,7 +275,10 @@ func TestGetTransactionClusters(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Offset cannot be less than 0")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Offset cannot be less than 0")
 		}
 	})
 
@@ -241,7 +293,13 @@ func TestGetTransactionClusters(t *testing.T) {
 		{ // Seed the data for the test.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			transaction := fixtures.GivenIHaveATransaction(t, app.Clock, bank)
 			cluster = testutils.MustInsert(t, TransactionCluster{
 				AccountId:     bank.AccountId,
@@ -263,7 +321,10 @@ func TestGetTransactionClusters(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Array().Length().IsEqual(1)
-		response.JSON().Path("$[0].transactionClusterId").String().IsEqual(cluster.TransactionClusterId.String())
+		response.JSON().
+			Path("$[0].transactionClusterId").
+			String().
+			IsEqual(cluster.TransactionClusterId.String())
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {

@@ -25,7 +25,11 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
 		plaidLink := *link.PlaidLink
-		assert.NotZero(t, plaidLink.PlaidLinkId, "plaid link ID must not be zero, must have a valid record!")
+		assert.NotZero(
+			t,
+			plaidLink.PlaidLinkId,
+			"plaid link ID must not be zero, must have a valid record!",
+		)
 
 		db := testutils.GetPgDatabase(t)
 		repo := repository.NewRepositoryFromSession(
@@ -36,8 +40,16 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 			log,
 		)
 		result, err := repo.GetLastPlaidSync(t.Context(), plaidLink.PlaidLinkId)
-		assert.NoError(t, err, "should not receive an error when there is no previous plaid sync")
-		assert.Nil(t, result, "should receive nil, because there has not been a plaid sync before this")
+		assert.NoError(
+			t,
+			err,
+			"should not receive an error when there is no previous plaid sync",
+		)
+		assert.Nil(
+			t,
+			result,
+			"should receive nil, because there has not been a plaid sync before this",
+		)
 	})
 
 	t.Run("one previous sync", func(t *testing.T) {
@@ -48,7 +60,11 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
 		plaidLink := *link.PlaidLink
-		assert.NotZero(t, plaidLink.PlaidLinkId, "plaid link ID must not be zero, must have a valid record!")
+		assert.NotZero(
+			t,
+			plaidLink.PlaidLinkId,
+			"plaid link ID must not be zero, must have a valid record!",
+		)
 
 		plaidSync := models.PlaidSync{
 			PlaidLinkId: plaidLink.PlaidLinkId,
@@ -61,7 +77,11 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 			Removed:     0,
 		}
 		testutils.MustDBInsert(t, &plaidSync)
-		assert.NotZero(t, plaidSync.PlaidSyncId, "plaid sync ID must not be zero, must have created a valid record!")
+		assert.NotZero(
+			t,
+			plaidSync.PlaidSyncId,
+			"plaid sync ID must not be zero, must have created a valid record!",
+		)
 
 		db := testutils.GetPgDatabase(t)
 		repo := repository.NewRepositoryFromSession(
@@ -72,9 +92,18 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 			log,
 		)
 		result, err := repo.GetLastPlaidSync(t.Context(), plaidLink.PlaidLinkId)
-		assert.NoError(t, err, "should not receive an error when there is no previous plaid sync")
+		assert.NoError(
+			t,
+			err,
+			"should not receive an error when there is no previous plaid sync",
+		)
 		assert.NotNil(t, result, "resulting plaid sync should be returned")
-		assert.Equal(t, plaidSync.PlaidSyncId, result.PlaidSyncId, "should have received the last inserted plaid sync")
+		assert.Equal(
+			t,
+			plaidSync.PlaidSyncId,
+			result.PlaidSyncId,
+			"should have received the last inserted plaid sync",
+		)
 	})
 
 	t.Run("multiple previous syncs", func(t *testing.T) {
@@ -85,7 +114,11 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
 		plaidLink := *link.PlaidLink
-		assert.NotZero(t, plaidLink.PlaidLinkId, "plaid link ID must not be zero, must have a valid record!")
+		assert.NotZero(
+			t,
+			plaidLink.PlaidLinkId,
+			"plaid link ID must not be zero, must have a valid record!",
+		)
 
 		{ // One from a few days ago
 			plaidSync := models.PlaidSync{
@@ -99,7 +132,11 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 				Removed:     0,
 			}
 			testutils.MustDBInsert(t, &plaidSync)
-			assert.NotZero(t, plaidSync.PlaidSyncId, "plaid sync ID must not be zero, must have created a valid record!")
+			assert.NotZero(
+				t,
+				plaidSync.PlaidSyncId,
+				"plaid sync ID must not be zero, must have created a valid record!",
+			)
 		}
 
 		// Move the clock forward 2 days
@@ -117,7 +154,11 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 			Removed:     0,
 		}
 		testutils.MustDBInsert(t, &plaidSync)
-		assert.NotZero(t, plaidSync.PlaidSyncId, "plaid sync ID must not be zero, must have created a valid record!")
+		assert.NotZero(
+			t,
+			plaidSync.PlaidSyncId,
+			"plaid sync ID must not be zero, must have created a valid record!",
+		)
 
 		clock.Add(1 * 24 * time.Hour)
 
@@ -130,7 +171,16 @@ func TestRepositoryBaseGetLastPlaidSync(t *testing.T) {
 			log,
 		)
 		result, err := repo.GetLastPlaidSync(t.Context(), plaidLink.PlaidLinkId)
-		assert.NoError(t, err, "should not receive an error when there is no previous plaid sync")
-		assert.Equal(t, plaidSync.PlaidSyncId, result.PlaidSyncId, "should have received the last inserted plaid sync")
+		assert.NoError(
+			t,
+			err,
+			"should not receive an error when there is no previous plaid sync",
+		)
+		assert.Equal(
+			t,
+			plaidSync.PlaidSyncId,
+			result.PlaidSyncId,
+			"should have received the last inserted plaid sync",
+		)
 	})
 }

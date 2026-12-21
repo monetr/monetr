@@ -66,7 +66,10 @@ func (testController) RegisterRoutes(app *echo.Echo) {
 	})
 }
 
-func newTestApplication(t *testing.T, configuration config.Configuration) *httpexpect.Expect {
+func newTestApplication(
+	t *testing.T,
+	configuration config.Configuration,
+) *httpexpect.Expect {
 	log := testutils.GetLog(t)
 	app := application.NewApp(configuration, testController{})
 
@@ -143,8 +146,28 @@ func TestNewAppServerTimeouts(t *testing.T) {
 	server := &http.Server{}
 	application.ConfigureServer(server)
 
-	assert.Equal(t, 5*time.Second, server.ReadHeaderTimeout, "ReadHeaderTimeout should be set to mitigate slowloris")
-	assert.Equal(t, 30*time.Second, server.ReadTimeout, "ReadTimeout should be set to mitigate slowloris")
-	assert.Equal(t, 45*time.Second, server.WriteTimeout, "WriteTimeout must exceed the 30s Plaid long-poll ceiling in controller.getWaitForPlaid")
-	assert.Equal(t, 120*time.Second, server.IdleTimeout, "IdleTimeout should bound keep-alive idle duration")
+	assert.Equal(
+		t,
+		5*time.Second,
+		server.ReadHeaderTimeout,
+		"ReadHeaderTimeout should be set to mitigate slowloris",
+	)
+	assert.Equal(
+		t,
+		30*time.Second,
+		server.ReadTimeout,
+		"ReadTimeout should be set to mitigate slowloris",
+	)
+	assert.Equal(
+		t,
+		45*time.Second,
+		server.WriteTimeout,
+		"WriteTimeout must exceed the 30s Plaid long-poll ceiling in controller.getWaitForPlaid",
+	)
+	assert.Equal(
+		t,
+		120*time.Second,
+		server.IdleTimeout,
+		"IdleTimeout should bound keep-alive idle duration",
+	)
 }

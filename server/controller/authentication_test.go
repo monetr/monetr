@@ -57,7 +57,10 @@ func solveTestChallenge(t *testing.T, token string, difficulty int) uint64 {
 			return nonce
 		}
 	}
-	t.Fatalf("failed to solve proof of work challenge at difficulty %d", difficulty)
+	t.Fatalf(
+		"failed to solve proof of work challenge at difficulty %d",
+		difficulty,
+	)
 	return 0
 }
 
@@ -74,7 +77,11 @@ func insufficientNonce(token string, difficulty int) uint64 {
 
 // getChallenge asks the API for a challenge for the purpose and returns its
 // token and difficulty.
-func getChallenge(_ *testing.T, e *httpexpect.Expect, purpose string) (string, int) {
+func getChallenge(
+	_ *testing.T,
+	e *httpexpect.Expect,
+	purpose string,
+) (string, int) {
 	response := e.POST("/api/authentication/challenge").
 		WithJSON(map[string]any{
 			"purpose": purpose,
@@ -88,7 +95,11 @@ func getChallenge(_ *testing.T, e *httpexpect.Expect, purpose string) (string, i
 
 // getAndSolveChallenge fetches a challenge for the purpose and solves it,
 // returning the token and nonce ready to attach to an auth request.
-func getAndSolveChallenge(t *testing.T, e *httpexpect.Expect, purpose string) (string, uint64) {
+func getAndSolveChallenge(
+	t *testing.T,
+	e *httpexpect.Expect,
+	purpose string,
+) (string, uint64) {
 	token, difficulty := getChallenge(t, e, purpose)
 	return token, solveTestChallenge(t, token, difficulty)
 }
@@ -154,12 +165,24 @@ func TestLogin(t *testing.T) {
 		response.Status(http.StatusOK)
 		{ // Validate the cookie was set in the correct way for an odd external url
 			cookie := response.Cookie(TestCookieName)
-			require.NotNil(t, cookie, "auth cookie must not be nil if they were authenticated")
+			require.NotNil(
+				t,
+				cookie,
+				"auth cookie must not be nil if they were authenticated",
+			)
 			cookie.Path().IsEqual("/monetr")
 			cookie.Domain().IsEqual("homelab.local")
 			raw := cookie.Raw()
-			require.NotNil(t, raw, "raw cookie must not be nil if authentication was successful, or you werent authenticated")
-			assert.False(t, raw.Secure, "cookie should not be secure for not https external url")
+			require.NotNil(
+				t,
+				raw,
+				"raw cookie must not be nil if authentication was successful, or you werent authenticated",
+			)
+			assert.False(
+				t,
+				raw.Secure,
+				"cookie should not be secure for not https external url",
+			)
 			assert.True(t, raw.HttpOnly, "cookie should always be http only")
 		}
 	})
@@ -209,7 +232,10 @@ func TestLogin(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusInternalServerError)
-		response.JSON().Path("$.error").String().IsEqual("An internal error occurred.")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("An internal error occurred.")
 		response.Cookies().IsEmpty()
 	})
 
@@ -240,9 +266,19 @@ func TestLogin(t *testing.T) {
 		login, password := fixtures.GivenIHaveLogin(t, app.Clock)
 
 		user1 := fixtures.GivenIHaveAnAccount(t, app.Clock, login)
-		assert.Equal(t, login.LoginId, user1.LoginId, "user should have the given login")
+		assert.Equal(
+			t,
+			login.LoginId,
+			user1.LoginId,
+			"user should have the given login",
+		)
 		user2 := fixtures.GivenIHaveAnAccount(t, app.Clock, login)
-		assert.Equal(t, login.LoginId, user2.LoginId, "user should have the given login")
+		assert.Equal(
+			t,
+			login.LoginId,
+			user2.LoginId,
+			"user should have the given login",
+		)
 
 		response := e.POST("/api/authentication/login").
 			WithJSON(map[string]any{
@@ -268,7 +304,10 @@ func TestLogin(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.email").String().IsEqual("Email address is not valid")
+		response.JSON().
+			Path("$.problems.email").
+			String().
+			IsEqual("Email address is not valid")
 		response.JSON().Object().NotContainsKey("token")
 	})
 
@@ -286,7 +325,10 @@ func TestLogin(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.email").String().IsEqual("Email address is not valid")
+		response.JSON().
+			Path("$.problems.email").
+			String().
+			IsEqual("Email address is not valid")
 		response.JSON().Object().NotContainsKey("token")
 	})
 
@@ -304,7 +346,10 @@ func TestLogin(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.password").String().IsEqual("Password must be between 8 and 72 characters")
+		response.JSON().
+			Path("$.problems.password").
+			String().
+			IsEqual("Password must be between 8 and 72 characters")
 		response.JSON().Object().NotContainsKey("token")
 	})
 
@@ -408,7 +453,10 @@ func TestLogin(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusPreconditionRequired)
-		response.JSON().Path("$.error").String().IsEqual("email address is not verified")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("email address is not verified")
 		response.JSON().Path("$.code").String().IsEqual("EMAIL_NOT_VERIFIED")
 		response.JSON().Object().NotContainsKey("token")
 	})
@@ -446,7 +494,11 @@ func TestLogout(t *testing.T) {
 			cookies := response.Raw().Cookies()
 			assert.Len(t, cookies, 1, "must contain only one cookie")
 			cookie := cookies[0]
-			assert.Empty(t, cookie.Value, "value should be blank to unset the cookie")
+			assert.Empty(
+				t,
+				cookie.Value,
+				"value should be blank to unset the cookie",
+			)
 		}
 	})
 
@@ -483,7 +535,10 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			response.JSON().Path("$.nextUrl").IsEqual("/login/multifactor")
 			token = AssertSetTokenCookie(t, response)
@@ -491,8 +546,17 @@ func TestMultifactor(t *testing.T) {
 
 		{ // Parse the token we received to make sure it's correct.
 			claims, err := app.Tokens.Parse(token)
-			assert.NoError(t, err, "must be able to parse the token returned from login")
-			assert.Equal(t, security.MultiFactorScope, claims.Scope, "token must have the multifactor authentication scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from login",
+			)
+			assert.Equal(
+				t,
+				security.MultiFactorScope,
+				claims.Scope,
+				"token must have the multifactor authentication scope",
+			)
 		}
 
 		{ // Then retrieve "me". This will need to happen for the frontend.
@@ -524,8 +588,17 @@ func TestMultifactor(t *testing.T) {
 			finalToken := AssertSetTokenCookie(t, response)
 
 			claims, err := app.Tokens.Parse(finalToken)
-			assert.NoError(t, err, "must be able to parse the token returned from multifactor")
-			assert.Equal(t, security.AuthenticatedScope, claims.Scope, "token must have the authenticated scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from multifactor",
+			)
+			assert.Equal(
+				t,
+				security.AuthenticatedScope,
+				claims.Scope,
+				"token must have the authenticated scope",
+			)
 		}
 	})
 
@@ -546,22 +619,38 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			token = AssertSetTokenCookie(t, response)
 		}
 
 		{ // Parse the token we received to make sure it's correct.
 			claims, err := app.Tokens.Parse(token)
-			assert.NoError(t, err, "must be able to parse the token returned from login")
-			assert.Equal(t, security.MultiFactorScope, claims.Scope, "token must have the multifactor authentication scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from login",
+			)
+			assert.Equal(
+				t,
+				security.MultiFactorScope,
+				claims.Scope,
+				"token must have the multifactor authentication scope",
+			)
 		}
 
 		app.Clock.Add(6 * time.Minute)
 
 		{ // Parse the token we received to make sure it's correct.
 			claims, err := app.Tokens.Parse(token)
-			assert.EqualError(t, err, "failed to parse token: this token has expired")
+			assert.EqualError(
+				t,
+				err,
+				"failed to parse token: this token has expired",
+			)
 			assert.Nil(t, claims, "claims should be nil if there is an error")
 		}
 
@@ -595,8 +684,17 @@ func TestMultifactor(t *testing.T) {
 
 		{ // Parse the token we received to make sure it's correct.
 			claims, err := app.Tokens.Parse(token)
-			assert.NoError(t, err, "must be able to parse the token returned from login")
-			assert.Equal(t, security.AuthenticatedScope, claims.Scope, "token must have the multifactor authentication scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from login",
+			)
+			assert.Equal(
+				t,
+				security.AuthenticatedScope,
+				claims.Scope,
+				"token must have the multifactor authentication scope",
+			)
 		}
 
 		{ // Then retrieve "me". This will need to happen for the frontend.
@@ -646,15 +744,27 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			token = AssertSetTokenCookie(t, response)
 		}
 
 		{ // Parse the token we received to make sure it's correct.
 			claims, err := app.Tokens.Parse(token)
-			assert.NoError(t, err, "must be able to parse the token returned from login")
-			assert.Equal(t, security.MultiFactorScope, claims.Scope, "token must have the multifactor authentication scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from login",
+			)
+			assert.Equal(
+				t,
+				security.MultiFactorScope,
+				claims.Scope,
+				"token must have the multifactor authentication scope",
+			)
 		}
 
 		{ // Then retrieve "me". This will need to happen for the frontend.
@@ -687,7 +797,10 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusUnauthorized)
-			response.JSON().Path("$.error").String().IsEqual("Invalid TOTP code")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Invalid TOTP code")
 			response.Cookies().IsEmpty()
 		}
 	})
@@ -709,15 +822,27 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			token = AssertSetTokenCookie(t, response)
 		}
 
 		{ // Parse the token we received to make sure it's correct.
 			claims, err := app.Tokens.Parse(token)
-			assert.NoError(t, err, "must be able to parse the token returned from login")
-			assert.Equal(t, security.MultiFactorScope, claims.Scope, "token must have the multifactor authentication scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from login",
+			)
+			assert.Equal(
+				t,
+				security.MultiFactorScope,
+				claims.Scope,
+				"token must have the multifactor authentication scope",
+			)
 		}
 
 		{ // Then retrieve "me". This will need to happen for the frontend.
@@ -771,8 +896,17 @@ func TestMultifactor(t *testing.T) {
 			finalToken := AssertSetTokenCookie(t, response)
 
 			claims, err := app.Tokens.Parse(finalToken)
-			assert.NoError(t, err, "must be able to parse the token returned from multifactor")
-			assert.Equal(t, security.AuthenticatedScope, claims.Scope, "token must have the authenticated scope")
+			assert.NoError(
+				t,
+				err,
+				"must be able to parse the token returned from multifactor",
+			)
+			assert.Equal(
+				t,
+				security.AuthenticatedScope,
+				claims.Scope,
+				"token must have the authenticated scope",
+			)
 		}
 	})
 
@@ -804,7 +938,10 @@ func TestMultifactor(t *testing.T) {
 					Expect()
 
 				response.Status(http.StatusUnauthorized)
-				response.JSON().Path("$.error").String().IsEqual("Invalid TOTP code")
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid TOTP code")
 			}
 		}
 
@@ -817,7 +954,10 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusTooManyRequests)
-			response.JSON().Path("$.error").String().IsEqual("Too many failed attempts, please try again later")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Too many failed attempts, please try again later")
 			response.Cookies().IsEmpty()
 		}
 
@@ -884,7 +1024,10 @@ func TestMultifactor(t *testing.T) {
 					Expect()
 
 				response.Status(http.StatusUnauthorized)
-				response.JSON().Path("$.error").String().IsEqual("Invalid TOTP code")
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid TOTP code")
 			}
 
 			app.Clock.Add(10 * time.Minute)
@@ -911,7 +1054,10 @@ func TestMultifactor(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusTooManyRequests)
-			response.JSON().Path("$.error").String().IsEqual("Too many failed attempts, please try again later")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Too many failed attempts, please try again later")
 		}
 	})
 
@@ -935,7 +1081,11 @@ func TestMultifactor(t *testing.T) {
 }
 
 func TestRegister(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		var registerRequest struct {
@@ -947,7 +1097,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -965,7 +1122,12 @@ func TestRegister(t *testing.T) {
 			response.JSON().Path("$.requireVerification").Boolean().IsFalse()
 		}
 
-		token := GivenILogin(t, e, registerRequest.Email, registerRequest.Password)
+		token := GivenILogin(
+			t,
+			e,
+			registerRequest.Email,
+			registerRequest.Password,
+		)
 		{ // Get the current user to see what the state of the account is.
 			response := e.GET(`/api/users/me`).
 				WithCookie(TestCookieName, token).
@@ -982,6 +1144,8 @@ func TestRegister(t *testing.T) {
 	})
 
 	t.Run("password too long", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		var registerRequest struct {
@@ -993,7 +1157,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 100)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			100,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1005,11 +1176,16 @@ func TestRegister(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Password must be less than 72 characters")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Password must be less than 72 characters")
 		}
 	})
 
 	t.Run("beta code not provided", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Beta.EnableBetaCodes = true
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -1023,7 +1199,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1034,10 +1217,15 @@ func TestRegister(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("beta code required for registration")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("beta code required for registration")
 	})
 
 	t.Run("invalid beta code", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Beta.EnableBetaCodes = true
 		_, e := NewTestApplicationWithConfig(t, config)
@@ -1052,7 +1240,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.BetaCode = "123456"
@@ -1064,10 +1259,15 @@ func TestRegister(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("could not verify beta code: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("could not verify beta code: record does not exist")
 	})
 
 	t.Run("bad password", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		var registerRequest struct {
 			Email     string `json:"email"`
@@ -1078,7 +1278,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 4)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			4,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1089,10 +1296,14 @@ func TestRegister(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").IsEqual("Password must be at least 8 characters")
+		response.JSON().
+			Path("$.error").
+			IsEqual("Password must be at least 8 characters")
 	})
 
 	t.Run("bad timezone", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		var registerRequest struct {
 			Email     string `json:"email"`
@@ -1103,7 +1314,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 10)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			10,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1118,6 +1336,8 @@ func TestRegister(t *testing.T) {
 	})
 
 	t.Run("invalid json", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		response := e.POST(`/api/authentication/register`).
 			WithBytes([]byte("I am not a valid json body")).
@@ -1128,6 +1348,8 @@ func TestRegister(t *testing.T) {
 	})
 
 	t.Run("email already exists", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		var registerRequest struct {
 			Email     string `json:"email"`
@@ -1138,7 +1360,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1165,6 +1394,8 @@ func TestRegister(t *testing.T) {
 	})
 
 	t.Run("with billing", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		conf.Stripe.Enabled = true
 		conf.Stripe.APIKey = gofakeit.UUID()
@@ -1185,7 +1416,14 @@ func TestRegister(t *testing.T) {
 		}
 		{ // Register for a new account
 			registerRequest.Email = testutils.GetUniqueEmail(t)
-			registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+			registerRequest.Password = gofakeit.Password(
+				true,
+				true,
+				true,
+				true,
+				false,
+				32,
+			)
 			registerRequest.FirstName = gofakeit.FirstName()
 			registerRequest.LastName = gofakeit.LastName()
 			registerRequest.Locale = "en_US"
@@ -1201,7 +1439,12 @@ func TestRegister(t *testing.T) {
 			response.JSON().Path("$.requireVerification").Boolean().IsFalse()
 		}
 
-		token := GivenILogin(t, e, registerRequest.Email, registerRequest.Password)
+		token := GivenILogin(
+			t,
+			e,
+			registerRequest.Email,
+			registerRequest.Password,
+		)
 		{ // Get the current user to see what the state of the account is.
 			response := e.GET(`/api/users/me`).
 				WithCookie(TestCookieName, token).
@@ -1220,6 +1463,8 @@ func TestRegister(t *testing.T) {
 	})
 
 	t.Run("requires email verification", func(t *testing.T) {
+		t.Parallel()
+
 		config := NewTestApplicationConfig(t)
 		config.Email.Enabled = true
 		config.Email.Verification.Enabled = true
@@ -1236,7 +1481,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1257,6 +1509,8 @@ func TestRegister(t *testing.T) {
 	})
 
 	t.Run("no locale", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		var registerRequest struct {
 			Email     string `json:"email"`
@@ -1266,7 +1520,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 12)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			12,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Timezone = "America/Chicago"
@@ -1276,10 +1537,14 @@ func TestRegister(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").IsEqual("Locale must be specified to register")
+		response.JSON().
+			Path("$.error").
+			IsEqual("Locale must be specified to register")
 	})
 
 	t.Run("invalid locale", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		var registerRequest struct {
 			Email     string `json:"email"`
@@ -1290,7 +1555,14 @@ func TestRegister(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 12)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			12,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "uh-UH"
@@ -1308,7 +1580,12 @@ func TestRegister(t *testing.T) {
 			response.JSON().Path("$.requireVerification").Boolean().IsFalse()
 		}
 
-		token := GivenILogin(t, e, registerRequest.Email, registerRequest.Password)
+		token := GivenILogin(
+			t,
+			e,
+			registerRequest.Email,
+			registerRequest.Password,
+		)
 		{ // Get the current user to see what the state of the account is.
 			response := e.GET(`/api/users/me`).
 				WithCookie(TestCookieName, token).
@@ -1317,67 +1594,85 @@ func TestRegister(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.user").Object().NotEmpty()
 			response.JSON().Path("$.user.userId").String().IsASCII()
-			response.JSON().Path("$.user.account.locale").String().IsEqual("en_US")
+			response.JSON().
+				Path("$.user.account.locale").
+				String().
+				IsEqual("en_US")
 		}
 	})
 
-	t.Run("a blocked domain is rejected as if the email already exists", func(t *testing.T) {
-		conf := NewTestApplicationConfig(t)
-		// Every generated email in the tests uses the monetr.mini domain, so by
-		// blocking it we can prove that sign up gets rejected.
-		conf.Email.BlockedDomains = myownsanity.NewSet("monetr.mini")
-		_, e := NewTestApplicationWithConfig(t, conf)
+	t.Run(
+		"a blocked domain is rejected as if the email already exists",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// The email from validRegisterBody is unique, so it definitely does not
-		// already exist. The ONLY reason this can come back as EMAIL_IN_USE is
-		// because the domain is blocked, which is exactly the indistinguishable
-		// response we want a would be abuser to see.
-		response := e.POST(`/api/authentication/register`).
-			WithJSON(validRegisterBody(t)).
-			Expect()
+			conf := NewTestApplicationConfig(t)
+			// Every generated email in the tests uses the monetr.mini domain, so by
+			// blocking it we can prove that sign up gets rejected.
+			conf.Email.BlockedDomains = myownsanity.NewSet("monetr.mini")
+			_, e := NewTestApplicationWithConfig(t, conf)
 
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.code").IsEqual("EMAIL_IN_USE")
-		response.JSON().Path("$.error").IsEqual("email already in use")
-	})
+			// The email from validRegisterBody is unique, so it definitely does not
+			// already exist. The ONLY reason this can come back as EMAIL_IN_USE is
+			// because the domain is blocked, which is exactly the indistinguishable
+			// response we want a would be abuser to see.
+			response := e.POST(`/api/authentication/register`).
+				WithJSON(validRegisterBody(t)).
+				Expect()
 
-	t.Run("can still sign up with a domain that is not blocked", func(t *testing.T) {
-		conf := NewTestApplicationConfig(t)
-		conf.Email.BlockedDomains = myownsanity.NewSet("mailinator.com")
-		_, e := NewTestApplicationWithConfig(t, conf)
+			response.Status(http.StatusBadRequest)
+			response.JSON().Path("$.code").IsEqual("EMAIL_IN_USE")
+			response.JSON().Path("$.error").IsEqual("email already in use")
+		},
+	)
 
-		// validRegisterBody uses a monetr.mini email which is not on the blocklist,
-		// so registration should succeed like normal.
-		response := e.POST(`/api/authentication/register`).
-			WithJSON(validRegisterBody(t)).
-			Expect()
+	t.Run(
+		"can still sign up with a domain that is not blocked",
+		func(t *testing.T) {
+			t.Parallel()
 
-		response.Status(http.StatusOK)
-		AssertSetTokenCookie(t, response)
-	})
+			conf := NewTestApplicationConfig(t)
+			conf.Email.BlockedDomains = myownsanity.NewSet("mailinator.com")
+			_, e := NewTestApplicationWithConfig(t, conf)
 
-	t.Run("blocking a domain does not stop an existing user from signing in", func(t *testing.T) {
-		// This is the whole point of the feature, the blocklist must only gate sign
-		// up. Seed a full account through the repository (NOT the register
-		// endpoint) so it behaves like an account that already existed before the
-		// domain was blocked. GivenIHaveABasicAccount creates the login on the
-		// monetr.mini domain.
-		conf := NewTestApplicationConfig(t)
-		conf.Email.BlockedDomains = myownsanity.NewSet("monetr.mini")
-		app, e := NewTestApplicationWithConfig(t, conf)
+			// validRegisterBody uses a monetr.mini email which is not on the blocklist,
+			// so registration should succeed like normal.
+			response := e.POST(`/api/authentication/register`).
+				WithJSON(validRegisterBody(t)).
+				Expect()
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			response.Status(http.StatusOK)
+			AssertSetTokenCookie(t, response)
+		},
+	)
 
-		response := e.POST(`/api/authentication/login`).
-			WithJSON(map[string]any{
-				"email":    user.Login.Email,
-				"password": password,
-			}).
-			Expect()
+	t.Run(
+		"blocking a domain does not stop an existing user from signing in",
+		func(t *testing.T) {
+			t.Parallel()
 
-		response.Status(http.StatusOK)
-		AssertSetTokenCookie(t, response)
-	})
+			// This is the whole point of the feature, the blocklist must only gate sign
+			// up. Seed a full account through the repository (NOT the register
+			// endpoint) so it behaves like an account that already existed before the
+			// domain was blocked. GivenIHaveABasicAccount creates the login on the
+			// monetr.mini domain.
+			conf := NewTestApplicationConfig(t)
+			conf.Email.BlockedDomains = myownsanity.NewSet("monetr.mini")
+			app, e := NewTestApplicationWithConfig(t, conf)
+
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+
+			response := e.POST(`/api/authentication/login`).
+				WithJSON(map[string]any{
+					"email":    user.Login.Email,
+					"password": password,
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			AssertSetTokenCookie(t, response)
+		},
+	)
 }
 
 func TestVerifyEmail(t *testing.T) {
@@ -1390,6 +1685,8 @@ func TestVerifyEmail(t *testing.T) {
 	config.Email.Domain = "monetr.mini"
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		var registerRequest struct {
@@ -1401,7 +1698,14 @@ func TestVerifyEmail(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1431,7 +1735,10 @@ func TestVerifyEmail(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("email address is not verified")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("email address is not verified")
 		}
 
 		{ // Then generate a verification token and try to use it.
@@ -1446,7 +1753,11 @@ func TestVerifyEmail(t *testing.T) {
 				},
 			)
 			assert.NoError(t, err, "must generate verification token")
-			assert.NotEmpty(t, verificationToken, "verification token must not be empty")
+			assert.NotEmpty(
+				t,
+				verificationToken,
+				"verification token must not be empty",
+			)
 
 			response := e.POST("/api/authentication/verify").
 				WithJSON(map[string]any{
@@ -1456,7 +1767,10 @@ func TestVerifyEmail(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.nextUrl").String().IsEqual("/login")
-			response.JSON().Path("$.message").String().IsEqual("Your email is now verified. Please login.")
+			response.JSON().
+				Path("$.message").
+				String().
+				IsEqual("Your email is now verified. Please login.")
 		}
 
 		{ // Now try to login AFTER we have verified the email address.
@@ -1473,6 +1787,8 @@ func TestVerifyEmail(t *testing.T) {
 	})
 
 	t.Run("bad verification token", func(t *testing.T) {
+		t.Parallel()
+
 		log := testutils.GetLog(t)
 		app, e := NewTestApplicationWithConfig(t, config)
 
@@ -1480,8 +1796,17 @@ func TestVerifyEmail(t *testing.T) {
 		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		tokenGenerator, err := security.NewPasetoClientTokens(log, app.Clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		tokenGenerator, err := security.NewPasetoClientTokens(
+			log,
+			app.Clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		var registerRequest struct {
 			Email     string `json:"email"`
@@ -1492,7 +1817,14 @@ func TestVerifyEmail(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1525,7 +1857,11 @@ func TestVerifyEmail(t *testing.T) {
 				},
 			)
 			assert.NoError(t, err, "must generate verification token")
-			assert.NotEmpty(t, verificationToken, "verification token must not be empty")
+			assert.NotEmpty(
+				t,
+				verificationToken,
+				"verification token must not be empty",
+			)
 
 			response := e.POST("/api/authentication/verify").
 				WithJSON(map[string]any{
@@ -1549,11 +1885,16 @@ func TestVerifyEmail(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("email address is not verified")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("email address is not verified")
 		}
 	})
 
 	t.Run("expired verification code", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		var registerRequest struct {
@@ -1565,7 +1906,14 @@ func TestVerifyEmail(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1598,7 +1946,11 @@ func TestVerifyEmail(t *testing.T) {
 				},
 			)
 			assert.NoError(t, err, "must generate verification token")
-			assert.NotEmpty(t, verificationToken, "verification token must not be empty")
+			assert.NotEmpty(
+				t,
+				verificationToken,
+				"verification token must not be empty",
+			)
 
 			app.Clock.Add(10 * time.Minute) // Make the code expire
 
@@ -1624,11 +1976,16 @@ func TestVerifyEmail(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("email address is not verified")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("email address is not verified")
 		}
 	})
 
 	t.Run("blank verification code", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, config)
 
 		response := e.POST("/api/authentication/verify").
@@ -1638,10 +1995,15 @@ func TestVerifyEmail(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Token cannot be blank")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Token cannot be blank")
 	})
 
 	t.Run("malformed json", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplicationWithConfig(t, config)
 
 		response := e.POST("/api/authentication/verify").
@@ -1666,6 +2028,8 @@ func TestResendVerificationEmail(t *testing.T) {
 	config.Email.Domain = "monetr.local"
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		var registerRequest struct {
@@ -1677,7 +2041,14 @@ func TestResendVerificationEmail(t *testing.T) {
 			Timezone  string `json:"timezone"`
 		}
 		registerRequest.Email = testutils.GetUniqueEmail(t)
-		registerRequest.Password = gofakeit.Password(true, true, true, true, false, 32)
+		registerRequest.Password = gofakeit.Password(
+			true,
+			true,
+			true,
+			true,
+			false,
+			32,
+		)
 		registerRequest.FirstName = gofakeit.FirstName()
 		registerRequest.LastName = gofakeit.LastName()
 		registerRequest.Locale = "en_US"
@@ -1706,11 +2077,15 @@ func TestResendVerificationEmail(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.Body().IsEmpty() // This endpoint should not return anything if it succeeds.
+			response.Body().
+				IsEmpty()
+			// This endpoint should not return anything if it succeeds.
 		}
 	})
 
 	t.Run("non-existent email", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		// Set n to 0, there should not be any emails sent.
@@ -1723,15 +2098,26 @@ func TestResendVerificationEmail(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.Body().IsEmpty() // Even if the email provided does not exist, don't indicate anything to the client.
+		response.Body().
+			IsEmpty()
+		// Even if the email provided does not exist, don't indicate anything to the client.
 	})
 
 	t.Run("already verified email", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		login, _ := fixtures.GivenIHaveLogin(t, app.Clock)
-		repo := repository.NewUnauthenticatedRepository(app.Clock, testutils.GetPgDatabase(t))
-		require.NoError(t, repo.SetEmailVerified(t.Context(), login.Email), "must mark the login as verified")
+		repo := repository.NewUnauthenticatedRepository(
+			app.Clock,
+			testutils.GetPgDatabase(t),
+		)
+		require.NoError(
+			t,
+			repo.SetEmailVerified(t.Context(), login.Email),
+			"must mark the login as verified",
+		)
 
 		// The login is already verified, so no email should be sent.
 		MustSendVerificationEmail(t, app, 0)
@@ -1749,6 +2135,8 @@ func TestResendVerificationEmail(t *testing.T) {
 	})
 
 	t.Run("blank email", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, config)
 
 		// Set n to 0, there should not be any emails sent.
@@ -1761,7 +2149,10 @@ func TestResendVerificationEmail(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("email must be provided to resend verification link")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("email must be provided to resend verification link")
 	})
 }
 
@@ -1775,6 +2166,8 @@ func TestSendForgotPassword(t *testing.T) {
 	conf.Email.Domain = "monetr.mini"
 
 	t.Run("sends email for real login", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		email, _ := GivenIHaveLogin(t, e)
@@ -1797,6 +2190,8 @@ func TestSendForgotPassword(t *testing.T) {
 	})
 
 	t.Run("success for non-existent email", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		var resetPasswordRequest struct {
@@ -1818,6 +2213,8 @@ func TestSendForgotPassword(t *testing.T) {
 	})
 
 	t.Run("with unverified email", func(t *testing.T) {
+		t.Parallel()
+
 		verificationConf := conf
 		verificationConf.Email.Verification.Enabled = true
 		verificationConf.Email.Verification.TokenLifetime = time.Second * 10
@@ -1848,6 +2245,8 @@ func TestSendForgotPassword(t *testing.T) {
 	})
 
 	t.Run("with verified email", func(t *testing.T) {
+		t.Parallel()
+
 		verificationConf := conf
 		verificationConf.Email.Verification.Enabled = true
 		verificationConf.Email.Verification.TokenLifetime = time.Second * 10
@@ -1875,7 +2274,11 @@ func TestSendForgotPassword(t *testing.T) {
 				},
 			)
 			assert.NoError(t, err, "must generate verification token")
-			assert.NotEmpty(t, verificationToken, "verification token must not be empty")
+			assert.NotEmpty(
+				t,
+				verificationToken,
+				"verification token must not be empty",
+			)
 
 			response := e.POST("/api/authentication/verify").
 				WithJSON(map[string]any{
@@ -1885,7 +2288,10 @@ func TestSendForgotPassword(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.nextUrl").String().IsEqual("/login")
-			response.JSON().Path("$.message").String().IsEqual("Your email is now verified. Please login.")
+			response.JSON().
+				Path("$.message").
+				String().
+				IsEqual("Your email is now verified. Please login.")
 		}
 
 		// This time since their email is verified, they should receive a forgot password email.
@@ -1902,6 +2308,8 @@ func TestSendForgotPassword(t *testing.T) {
 	})
 
 	t.Run("with bad json body", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		// Since it's not a valid request, we should never send an email.
@@ -1921,6 +2329,8 @@ func TestSendForgotPassword(t *testing.T) {
 	})
 
 	t.Run("with blank email", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		// Since it's not a valid request, we should never send an email.
@@ -1934,7 +2344,10 @@ func TestSendForgotPassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Must provide an email address.")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Must provide an email address.")
 		}
 	})
 }
@@ -1949,6 +2362,8 @@ func TestResetPassword(t *testing.T) {
 	conf.Email.Domain = "monetr.mini"
 
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -1966,7 +2381,12 @@ func TestResetPassword(t *testing.T) {
 
 		// Generate a new password to reset to.
 		newPassword := gofakeit.Lexify("????????")
-		assert.NotEqual(t, password, newPassword, "make sure the new password does not match the old one")
+		assert.NotEqual(
+			t,
+			password,
+			newPassword,
+			"make sure the new password does not match the old one",
+		)
 
 		{ // Reset the password.
 			token, err := app.Tokens.Create(
@@ -1979,7 +2399,11 @@ func TestResetPassword(t *testing.T) {
 					LoginId:      user.LoginId.String(),
 				},
 			)
-			assert.NoError(t, err, "must be able to generate a password reset token")
+			assert.NoError(
+				t,
+				err,
+				"must be able to generate a password reset token",
+			)
 
 			MustSendPasswordChangedEmail(t, app, 1, user.Login.Email)
 
@@ -2003,7 +2427,10 @@ func TestResetPassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusUnauthorized)
-			response.JSON().Path("$.error").String().IsEqual("Invalid email and password")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Invalid email and password")
 			response.Cookies().IsEmpty()
 		}
 
@@ -2021,6 +2448,8 @@ func TestResetPassword(t *testing.T) {
 	})
 
 	t.Run("invalidates multiple tokens after reset", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -2034,7 +2463,11 @@ func TestResetPassword(t *testing.T) {
 				LoginId:      user.LoginId.String(),
 			},
 		)
-		assert.NoError(t, err, "must be able to generate a password reset token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to generate a password reset token",
+		)
 
 		app.Clock.Add(1 * time.Second)
 
@@ -2048,7 +2481,11 @@ func TestResetPassword(t *testing.T) {
 				LoginId:      user.LoginId.String(),
 			},
 		)
-		assert.NoError(t, err, "must be able to generate a password reset token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to generate a password reset token",
+		)
 
 		// Make sure the issued_at on the tokens are definitely in the past.
 		app.Clock.Add(1 * time.Second)
@@ -2087,6 +2524,8 @@ func TestResetPassword(t *testing.T) {
 	})
 
 	t.Run("token cannot be used twice", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -2100,7 +2539,11 @@ func TestResetPassword(t *testing.T) {
 				LoginId:      user.LoginId.String(),
 			},
 		)
-		assert.NoError(t, err, "must be able to generate a password reset token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to generate a password reset token",
+		)
 
 		// Generate a new password to reset to.
 		newPassword := gofakeit.Lexify("????????")
@@ -2136,6 +2579,8 @@ func TestResetPassword(t *testing.T) {
 	})
 
 	t.Run("token must not be expired", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -2149,7 +2594,11 @@ func TestResetPassword(t *testing.T) {
 				LoginId:      user.LoginId.String(),
 			},
 		)
-		assert.NoError(t, err, "must be able to generate a password reset token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to generate a password reset token",
+		)
 
 		// Wait for the token to expire.
 		app.Clock.Add(30 * time.Second)
@@ -2176,6 +2625,8 @@ func TestResetPassword(t *testing.T) {
 	})
 
 	t.Run("reset password login does not exist", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 		email := testutils.GetUniqueEmail(t)
 		token, err := app.Tokens.Create(
@@ -2188,7 +2639,11 @@ func TestResetPassword(t *testing.T) {
 				LoginId:      "lgn_bogus",
 			},
 		)
-		assert.NoError(t, err, "must be able to generate a password reset token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to generate a password reset token",
+		)
 
 		MustSendPasswordChangedEmail(t, app, 0)
 
@@ -2200,10 +2655,15 @@ func TestResetPassword(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Failed to verify login for email address: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to verify login for email address: record does not exist")
 	})
 
 	t.Run("invalid json", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		MustSendPasswordChangedEmail(t, app, 0)
@@ -2220,6 +2680,8 @@ func TestResetPassword(t *testing.T) {
 	})
 
 	t.Run("token is empty", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		MustSendPasswordChangedEmail(t, app, 0)
@@ -2232,10 +2694,15 @@ func TestResetPassword(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Token must be provided to reset password.")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Token must be provided to reset password.")
 	})
 
 	t.Run("password too short", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 		email := testutils.GetUniqueEmail(t)
 		token, err := app.Tokens.Create(
@@ -2248,7 +2715,11 @@ func TestResetPassword(t *testing.T) {
 				LoginId:      "lgn_bogus",
 			},
 		)
-		assert.NoError(t, err, "must be able to generate a password reset token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to generate a password reset token",
+		)
 
 		MustSendPasswordChangedEmail(t, app, 0)
 
@@ -2260,10 +2731,15 @@ func TestResetPassword(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Password must be at least 8 characters long.")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Password must be at least 8 characters long.")
 	})
 
 	t.Run("invalid token", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplicationWithConfig(t, conf)
 
 		MustSendPasswordChangedEmail(t, app, 0)
@@ -2321,7 +2797,10 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 			Expect()
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.purpose").String().IsEqual("must be a valid value")
+		response.JSON().
+			Path("$.problems.purpose").
+			String().
+			IsEqual("must be a valid value")
 	})
 
 	t.Run("rejects a missing purpose", func(t *testing.T) {
@@ -2336,7 +2815,10 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 			Expect()
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.purpose").String().IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.purpose").
+			String().
+			IsEqual("required key is missing")
 	})
 
 	t.Run("rejects a blank purpose", func(t *testing.T) {
@@ -2353,7 +2835,10 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 			Expect()
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.purpose").String().IsEqual("cannot be blank")
+		response.JSON().
+			Path("$.problems.purpose").
+			String().
+			IsEqual("cannot be blank")
 	})
 
 	t.Run("rejects a purpose with the wrong casing", func(t *testing.T) {
@@ -2374,40 +2859,49 @@ func TestPostProofOfWorkChallenge(t *testing.T) {
 			Expect()
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.purpose").String().IsEqual("must be a valid value")
+		response.JSON().
+			Path("$.problems.purpose").
+			String().
+			IsEqual("must be a valid value")
 	})
 
-	t.Run("returns not found when proof of work is disabled", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"returns not found when proof of work is disabled",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// The default test config has proof of work disabled, so the endpoint
-		// should behave as if it does not exist.
-		_, e := NewTestApplication(t)
+			// The default test config has proof of work disabled, so the endpoint
+			// should behave as if it does not exist.
+			_, e := NewTestApplication(t)
 
-		response := e.POST("/api/authentication/challenge").
-			WithJSON(map[string]any{
-				"purpose": "register",
-			}).
-			Expect()
-		response.Status(http.StatusNotFound)
-	})
+			response := e.POST("/api/authentication/challenge").
+				WithJSON(map[string]any{
+					"purpose": "register",
+				}).
+				Expect()
+			response.Status(http.StatusNotFound)
+		},
+	)
 }
 
 func TestPostRegister_ProofOfWork(t *testing.T) {
 	t.Parallel()
 
-	t.Run("proof of work disabled does not require a challenge", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"proof of work disabled does not require a challenge",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// With proof of work disabled (the default) a registration with no
-		// challenge at all should still go through.
-		_, e := NewTestApplication(t)
+			// With proof of work disabled (the default) a registration with no
+			// challenge at all should still go through.
+			_, e := NewTestApplication(t)
 
-		response := e.POST("/api/authentication/register").
-			WithJSON(validRegisterBody(t)).
-			Expect()
-		response.Status(http.StatusOK)
-	})
+			response := e.POST("/api/authentication/register").
+				WithJSON(validRegisterBody(t)).
+				Expect()
+			response.Status(http.StatusOK)
+		},
+	)
 
 	t.Run("a missing challenge is rejected when enabled", func(t *testing.T) {
 		t.Parallel()
@@ -2419,7 +2913,10 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 			WithJSON(validRegisterBody(t)).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("an insufficient solution is rejected", func(t *testing.T) {
@@ -2439,7 +2936,10 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 			WithJSON(body).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("a valid challenge passes through", func(t *testing.T) {
@@ -2485,7 +2985,10 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 				WithJSON(body).
 				Expect()
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("challenge already used")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("challenge already used")
 		}
 	})
 
@@ -2507,7 +3010,10 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 			WithJSON(body).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge expired, please retry")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge expired, please retry")
 	})
 
 	t.Run("a challenge for another purpose is rejected", func(t *testing.T) {
@@ -2526,28 +3032,34 @@ func TestPostRegister_ProofOfWork(t *testing.T) {
 			WithJSON(body).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 }
 
 func TestPostLogin_ProofOfWork(t *testing.T) {
 	t.Parallel()
 
-	t.Run("proof of work disabled does not require a challenge", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"proof of work disabled does not require a challenge",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
-		response := e.POST("/api/authentication/login").
-			WithJSON(map[string]any{
-				"email":    user.Login.Email,
-				"password": password,
-			}).
-			Expect()
-		response.Status(http.StatusOK)
-		AssertSetTokenCookie(t, response)
-	})
+			response := e.POST("/api/authentication/login").
+				WithJSON(map[string]any{
+					"email":    user.Login.Email,
+					"password": password,
+				}).
+				Expect()
+			response.Status(http.StatusOK)
+			AssertSetTokenCookie(t, response)
+		},
+	)
 
 	t.Run("a missing challenge is rejected when enabled", func(t *testing.T) {
 		t.Parallel()
@@ -2567,8 +3079,14 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 		// missing challenge now gets caught at validation before we even try to
 		// verify the solution.
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.challenge").String().IsEqual("required key is missing")
-		response.JSON().Path("$.problems.nonce").String().IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.challenge").
+			String().
+			IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.nonce").
+			String().
+			IsEqual("required key is missing")
 	})
 
 	t.Run("an insufficient solution is rejected", func(t *testing.T) {
@@ -2588,7 +3106,10 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("a valid challenge passes through", func(t *testing.T) {
@@ -2643,7 +3164,10 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge already used")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge already used")
 	})
 
 	t.Run("an expired challenge is rejected", func(t *testing.T) {
@@ -2665,7 +3189,10 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge expired, please retry")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge expired, please retry")
 	})
 
 	t.Run("a challenge for another purpose is rejected", func(t *testing.T) {
@@ -2686,7 +3213,10 @@ func TestPostLogin_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 }
 
@@ -2708,19 +3238,26 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 		return conf
 	}
 
-	t.Run("proof of work disabled does not require a challenge", func(t *testing.T) {
-		conf := newForgotConfig(t, false)
-		_, e := NewTestApplicationWithConfig(t, conf)
+	t.Run(
+		"proof of work disabled does not require a challenge",
+		func(t *testing.T) {
+			t.Parallel()
 
-		response := e.POST("/api/authentication/forgot").
-			WithJSON(map[string]any{
-				"email": testutils.GetUniqueEmail(t),
-			}).
-			Expect()
-		response.Status(http.StatusOK)
-	})
+			conf := newForgotConfig(t, false)
+			_, e := NewTestApplicationWithConfig(t, conf)
+
+			response := e.POST("/api/authentication/forgot").
+				WithJSON(map[string]any{
+					"email": testutils.GetUniqueEmail(t),
+				}).
+				Expect()
+			response.Status(http.StatusOK)
+		},
+	)
 
 	t.Run("a missing challenge is rejected when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newForgotConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2730,10 +3267,15 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("an insufficient solution is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newForgotConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2746,10 +3288,15 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("a valid challenge passes through", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newForgotConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2765,6 +3312,8 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a replayed challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newForgotConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2788,10 +3337,15 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge already used")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge already used")
 	})
 
 	t.Run("an expired challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newForgotConfig(t, true)
 		app, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2806,10 +3360,15 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge expired, please retry")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge expired, please retry")
 	})
 
 	t.Run("a challenge for another purpose is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newForgotConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2823,7 +3382,10 @@ func TestPostForgotPassword_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 }
 
@@ -2843,19 +3405,26 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 		return conf
 	}
 
-	t.Run("proof of work disabled does not require a challenge", func(t *testing.T) {
-		conf := newResendConfig(t, false)
-		_, e := NewTestApplicationWithConfig(t, conf)
+	t.Run(
+		"proof of work disabled does not require a challenge",
+		func(t *testing.T) {
+			t.Parallel()
 
-		response := e.POST("/api/authentication/verify/resend").
-			WithJSON(map[string]any{
-				"email": testutils.GetUniqueEmail(t),
-			}).
-			Expect()
-		response.Status(http.StatusOK)
-	})
+			conf := newResendConfig(t, false)
+			_, e := NewTestApplicationWithConfig(t, conf)
+
+			response := e.POST("/api/authentication/verify/resend").
+				WithJSON(map[string]any{
+					"email": testutils.GetUniqueEmail(t),
+				}).
+				Expect()
+			response.Status(http.StatusOK)
+		},
+	)
 
 	t.Run("a missing challenge is rejected when enabled", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newResendConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2865,10 +3434,15 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("an insufficient solution is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newResendConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2881,10 +3455,15 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("a valid challenge passes through", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newResendConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2900,6 +3479,8 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 	})
 
 	t.Run("a replayed challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newResendConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2923,10 +3504,15 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge already used")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge already used")
 	})
 
 	t.Run("an expired challenge is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newResendConfig(t, true)
 		app, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2941,10 +3527,15 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge expired, please retry")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge expired, please retry")
 	})
 
 	t.Run("a challenge for another purpose is rejected", func(t *testing.T) {
+		t.Parallel()
+
 		conf := newResendConfig(t, true)
 		_, e := NewTestApplicationWithConfig(t, conf)
 
@@ -2958,6 +3549,9 @@ func TestPostResendVerification_ProofOfWork(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 }

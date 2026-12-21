@@ -113,10 +113,18 @@ func TestDiscoverMigrations_SortsAscending(t *testing.T) {
 	t.Parallel()
 
 	fsys := fstest.MapFS{
-		"2024010100_Third.tx.up.sql":  &fstest.MapFile{Data: []byte("SELECT 1;")},
-		"2021041100_First.up.sql":     &fstest.MapFile{Data: []byte("SELECT 1;")},
-		"2023060100_Second.tx.up.sql": &fstest.MapFile{Data: []byte("SELECT 1;")},
-		"2021041100_First.down.sql":   &fstest.MapFile{Data: []byte("SELECT 1;")},
+		"2024010100_Third.tx.up.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
+		"2021041100_First.up.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
+		"2023060100_Second.tx.up.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
+		"2021041100_First.down.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
 	}
 	ups, err := discoverMigrations(fsys)
 	require.NoError(t, err)
@@ -130,8 +138,12 @@ func TestDiscoverMigrations_DuplicateUpVersionFails(t *testing.T) {
 	t.Parallel()
 
 	fsys := fstest.MapFS{
-		"2024010100_First.tx.up.sql":  &fstest.MapFile{Data: []byte("SELECT 1;")},
-		"2024010100_Second.tx.up.sql": &fstest.MapFile{Data: []byte("SELECT 1;")},
+		"2024010100_First.tx.up.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
+		"2024010100_Second.tx.up.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
 	}
 	_, err := discoverMigrations(fsys)
 	require.Error(t, err)
@@ -154,7 +166,9 @@ func TestDiscoverMigrations_AllowsUpWithoutDown(t *testing.T) {
 	t.Parallel()
 
 	fsys := fstest.MapFS{
-		"2024010100_NoReverse.tx.up.sql": &fstest.MapFile{Data: []byte("SELECT 1;")},
+		"2024010100_NoReverse.tx.up.sql": &fstest.MapFile{
+			Data: []byte("SELECT 1;"),
+		},
 	}
 	ups, err := discoverMigrations(fsys)
 	require.NoError(t, err)

@@ -26,8 +26,18 @@ var (
 func LoadAliasesFromHost(ctx context.Context, log *slog.Logger) {
 	loadAliasesOnce.Do(func() {
 		for _, zoneInfoLocation := range zoneInfoLocations {
-			if err := ParseAliasesFromFile(zoneInfoLocation, aliases); err != nil {
-				log.WarnContext(ctx, "failed to parse zone info from file", "filename", zoneInfoLocation, "err", err)
+			if err := ParseAliasesFromFile(
+				zoneInfoLocation,
+				aliases,
+			); err != nil {
+				log.WarnContext(
+					ctx,
+					"failed to parse zone info from file",
+					"filename",
+					zoneInfoLocation,
+					"err",
+					err,
+				)
 			}
 		}
 	})

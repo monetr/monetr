@@ -19,6 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestNewInMemoryWebhookVerification(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		httpmock.Activate()
@@ -29,7 +30,12 @@ func TestNewInMemoryWebhookVerification(t *testing.T) {
 
 		kid := gofakeit.UUID()
 		clock := clock.NewMock()
-		mock_plaid.MockGetWebhookVerificationKey(t, clock, kid, &privateKey.PublicKey)
+		mock_plaid.MockGetWebhookVerificationKey(
+			t,
+			clock,
+			kid,
+			&privateKey.PublicKey,
+		)
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabaseTxn(t)
 		kms := secrets.NewPlaintextKMS()
@@ -40,9 +46,17 @@ func TestNewInMemoryWebhookVerification(t *testing.T) {
 			Environment:  plaid.Environments.Sandbox,
 		})
 
-		webhookVerification := NewInMemoryWebhookVerification(log, plaid, time.Second*1)
+		webhookVerification := NewInMemoryWebhookVerification(
+			log,
+			plaid,
+			time.Second*1,
+		)
 		t.Cleanup(func() {
-			assert.NoError(t, webhookVerification.Close(), "must close webhook verification")
+			assert.NoError(
+				t,
+				webhookVerification.Close(),
+				"must close webhook verification",
+			)
 		})
 
 		verify, err := webhookVerification.GetVerificationKey(t.Context(), kid)
@@ -70,13 +84,25 @@ func TestNewInMemoryWebhookVerification(t *testing.T) {
 			Environment:  plaid.Environments.Sandbox,
 		})
 
-		webhookVerification := NewInMemoryWebhookVerification(log, plaid, time.Second*1)
+		webhookVerification := NewInMemoryWebhookVerification(
+			log,
+			plaid,
+			time.Second*1,
+		)
 		t.Cleanup(func() {
-			assert.NoError(t, webhookVerification.Close(), "must close webhook verification")
+			assert.NoError(
+				t,
+				webhookVerification.Close(),
+				"must close webhook verification",
+			)
 		})
 
 		verify, err := webhookVerification.GetVerificationKey(t.Context(), kid)
-		assert.EqualError(t, err, "failed to retrieve webhook verification key from Plaid: plaid API call failed with [API_ERROR - INTERNAL_SERVER_ERROR]")
+		assert.EqualError(
+			t,
+			err,
+			"failed to retrieve webhook verification key from Plaid: plaid API call failed with [API_ERROR - INTERNAL_SERVER_ERROR]",
+		)
 		assert.Nil(t, verify, "If there is an error, the JWKS should be nil")
 		assert.EqualValues(t, map[string]int{
 			"POST https://sandbox.plaid.com/webhook_verification_key/get": 1,

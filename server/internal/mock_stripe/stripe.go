@@ -27,14 +27,24 @@ func (m *MockStripeHelper) AssertNCustomersCreated(t *testing.T, n int) {
 }
 
 func (m *MockStripeHelper) AssertNCheckSessionsCreated(t *testing.T, n int) {
-	assert.Len(t, m.checkoutSessions, n, "should have X checkout sessions created")
+	assert.Len(
+		t,
+		m.checkoutSessions,
+		n,
+		"should have X checkout sessions created",
+	)
 }
 
 func (m *MockStripeHelper) AssertNSubscriptionsCreated(t *testing.T, n int) {
 	assert.Len(t, m.subscriptions, n, "should have X subscriptions created")
 }
 
-func StripeHeaders(t *testing.T, _ *http.Request, _ any, _ int) map[string][]string {
+func StripeHeaders(
+	t *testing.T,
+	_ *http.Request,
+	_ any,
+	_ int,
+) map[string][]string {
 	return map[string][]string{
 		"Request-Id": {
 			FakeStripeRequestId(t),

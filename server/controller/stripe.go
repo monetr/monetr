@@ -11,7 +11,8 @@ import (
 )
 
 func (c *Controller) handleStripeWebhook(ctx *echo.Context) error {
-	if !c.Configuration.Stripe.Enabled || !c.Configuration.Stripe.WebhooksEnabled {
+	if !c.Configuration.Stripe.Enabled ||
+		!c.Configuration.Stripe.WebhooksEnabled {
 		return c.notFound(ctx, "stripe webhooks not enabled on this server")
 	}
 
@@ -22,7 +23,11 @@ func (c *Controller) handleStripeWebhook(ctx *echo.Context) error {
 
 	body := ctx.Request().Body
 	if body == nil {
-		crumbs.IndicateBug(c.getContext(ctx), "body on request is nil for stripe webhook", nil)
+		crumbs.IndicateBug(
+			c.getContext(ctx),
+			"body on request is nil for stripe webhook",
+			nil,
+		)
 		return c.badRequest(ctx, "cannot read body")
 	}
 	defer body.Close()
@@ -35,7 +40,12 @@ func (c *Controller) handleStripeWebhook(ctx *echo.Context) error {
 	requestBody, err := io.ReadAll(io.LimitReader(body, int64(math.MaxUint16)))
 	if err != nil {
 		c.reportError(ctx, err)
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "failed to read request body")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"failed to read request body",
+		)
 	}
 
 	stripeEvent, err := webhook.ConstructEventWithOptions(
@@ -49,14 +59,24 @@ func (c *Controller) handleStripeWebhook(ctx *echo.Context) error {
 	)
 	if err != nil {
 		c.reportError(ctx, err)
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "failed to validate stripe event")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"failed to validate stripe event",
+		)
 	}
 
 	if err = c.Billing.HandleStripeWebhook(
 		c.getContext(ctx),
 		stripeEvent,
 	); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to handle stripe webhook")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to handle stripe webhook",
+		)
 	}
 
 	return ctx.NoContent(http.StatusOK)

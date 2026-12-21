@@ -18,18 +18,34 @@ func TestInLocal(t *testing.T) {
 		assert.NoError(t, err, "must be able to load the central time location")
 		start := time.Date(2021, 11, 06, 0, 0, 0, 0, time.UTC)
 
-		assert.False(t, start.IsDST(), "November 6th 2021 at midnight UTC should not be considered DST, UTC does not vibe with DST")
+		assert.False(
+			t,
+			start.IsDST(),
+			"November 6th 2021 at midnight UTC should not be considered DST, UTC does not vibe with DST",
+		)
 
 		inCentral := InLocal(start, central)
-		assert.True(t, inCentral.IsDST(), "November 6th 2021 at midnight CDT should be considered DST")
+		assert.True(
+			t,
+			inCentral.IsDST(),
+			"November 6th 2021 at midnight CDT should be considered DST",
+		)
 
 		theNextDay := InLocal(start.Add(24*time.Hour), central)
 		// This is because DST happens at 2AM.
-		assert.True(t, theNextDay.IsDST(), "November 7th 2021 at midnight CDT should be considered DST")
+		assert.True(
+			t,
+			theNextDay.IsDST(),
+			"November 7th 2021 at midnight CDT should be considered DST",
+		)
 
 		finallyDST := InLocal(start.Add(48*time.Hour), central)
 		// This is because DST happens at 2AM.
-		assert.False(t, finallyDST.IsDST(), "November 8th 2021 at midnight CST should not be considered DST")
+		assert.False(
+			t,
+			finallyDST.IsDST(),
+			"November 8th 2021 at midnight CST should not be considered DST",
+		)
 	})
 }
 
@@ -57,7 +73,12 @@ func TestMidnight(t *testing.T) {
 		expected := time.Date(2022, 9, 15, 0, 0, 0, 0, timezone)
 
 		midnight := Midnight(input, timezone)
-		assert.Equal(t, expected, midnight, "should have truncated the time, but not the timezone")
+		assert.Equal(
+			t,
+			expected,
+			midnight,
+			"should have truncated the time, but not the timezone",
+		)
 	})
 
 	t.Run("weird hours", func(t *testing.T) {
@@ -70,7 +91,12 @@ func TestMidnight(t *testing.T) {
 		expected := time.Date(2022, 9, 15, 0, 0, 0, 0, timezone)
 
 		midnight := Midnight(input, timezone)
-		assert.Equal(t, expected, midnight, "should have truncated the time, but not the timezone")
+		assert.Equal(
+			t,
+			expected,
+			midnight,
+			"should have truncated the time, but not the timezone",
+		)
 	})
 
 	t.Run("central but next day utc", func(t *testing.T) {

@@ -44,10 +44,18 @@ func (e *apiResponseError) Unwrap() error {
 
 // wrapPgError will wrap and return an error to the client. But will try to infer a status code from the error it is
 // given. If it cannot infer a status code, an InternalServerError is used.
-func (c *Controller) wrapPgError(ctx *echo.Context, err error, msg string, args ...any) error {
+func (c *Controller) wrapPgError(
+	ctx *echo.Context,
+	err error,
+	msg string,
+	args ...any,
+) error {
 	switch errors.Cause(err) {
 	case sql.ErrNoRows:
-		friendlyError := fmt.Sprintf("%s: record does not exist", fmt.Sprintf(msg, args...))
+		friendlyError := fmt.Sprintf(
+			"%s: record does not exist",
+			fmt.Sprintf(msg, args...),
+		)
 
 		crumbs.Error(
 			c.getContext(ctx),
@@ -69,16 +77,40 @@ func (c *Controller) wrapPgError(ctx *echo.Context, err error, msg string, args 
 			switch status {
 			case http.StatusInternalServerError:
 				// This will make the cleaned error not visible to the client.
-				return c.wrapAndReturnError(ctx, cleanedErr, status, msg, args...)
+				return c.wrapAndReturnError(
+					ctx,
+					cleanedErr,
+					status,
+					msg,
+					args...)
 			default:
-				formattedMessage := fmt.Sprint(fmt.Sprintf(msg, args...), ": ", cleanedErr.Error())
-				return c.wrapAndReturnError(ctx, cleanedErr, status, formattedMessage, []any{}...)
+				formattedMessage := fmt.Sprint(
+					fmt.Sprintf(msg, args...),
+					": ",
+					cleanedErr.Error(),
+				)
+				return c.wrapAndReturnError(
+					ctx,
+					cleanedErr,
+					status,
+					formattedMessage,
+					[]any{}...)
 			}
 		default:
 			if errors.Is(err, context.DeadlineExceeded) {
-				return c.wrapAndReturnError(ctx, err, http.StatusRequestTimeout, msg, args...)
+				return c.wrapAndReturnError(
+					ctx,
+					err,
+					http.StatusRequestTimeout,
+					msg,
+					args...)
 			}
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, msg, args...)
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				msg,
+				args...)
 		}
 	}
 }
@@ -87,13 +119,21 @@ func (*Controller) sanitizePgError(err pgdriver.Error) (int, error) {
 	switch err.Field(67) {
 	case "23505": // Duplicate
 		// TODO Return actual duplicate information in this error.
-		return http.StatusBadRequest, errors.New("a similar object already exists")
+		return http.StatusBadRequest, errors.New(
+			"a similar object already exists",
+		)
 	default:
 		return http.StatusInternalServerError, err
 	}
 }
 
-func (c *Controller) wrapAndReturnError(ctx *echo.Context, err error, status int, msg string, args ...any) error {
+func (c *Controller) wrapAndReturnError(
+	ctx *echo.Context,
+	err error,
+	status int,
+	msg string,
+	args ...any,
+) error {
 	wrapped := errors.Wrapf(err, msg, args...)
 	switch status {
 	case http.StatusInternalServerError:
@@ -108,11 +148,16 @@ func (c *Controller) wrapAndReturnError(ctx *echo.Context, err error, status int
 				"error": wrapped.Error(),
 			},
 		)
-		return echo.NewHTTPError(status, fmt.Sprintf(msg, args...)).Wrap(wrapped)
+		return echo.NewHTTPError(status, fmt.Sprintf(msg, args...)).
+			Wrap(wrapped)
 	}
 }
 
-func (c *Controller) failure(ctx *echo.Context, status int, apiError GenericAPIError) error {
+func (c *Controller) failure(
+	ctx *echo.Context,
+	status int,
+	apiError GenericAPIError,
+) error {
 	crumbs.Error(
 		c.getContext(ctx),
 		apiError.FriendlyMessage(),
@@ -132,7 +177,12 @@ func (c *Controller) failure(ctx *echo.Context, status int, apiError GenericAPIE
 	}
 }
 
-func (c *Controller) returnError(ctx *echo.Context, status int, msg string, args ...any) error {
+func (c *Controller) returnError(
+	ctx *echo.Context,
+	status int,
+	msg string,
+	args ...any,
+) error {
 	err := errors.Errorf(msg, args...)
 
 	crumbs.Error(
@@ -156,22 +206,40 @@ func (c *Controller) unauthorized(ctx *echo.Context) error {
 func (c *Controller) unauthorizedError(ctx *echo.Context, err error) error {
 	c.getSpan(ctx).Status = sentry.SpanStatusUnauthenticated
 	c.updateAuthenticationCookie(ctx, ClearAuthentication)
-	return c.wrapAndReturnError(ctx, err, http.StatusUnauthorized, "unauthorized")
+	return c.wrapAndReturnError(
+		ctx,
+		err,
+		http.StatusUnauthorized,
+		"unauthorized",
+	)
 }
 
-func (c *Controller) forbidden(ctx *echo.Context, msg string, args ...any) error {
+func (c *Controller) forbidden(
+	ctx *echo.Context,
+	msg string,
+	args ...any,
+) error {
 	requestSpan := c.getSpan(ctx)
 	requestSpan.Status = sentry.SpanStatusPermissionDenied
 	return c.returnError(ctx, http.StatusForbidden, msg, args...)
 }
 
-func (c *Controller) badRequest(ctx *echo.Context, msg string, args ...any) error {
+func (c *Controller) badRequest(
+	ctx *echo.Context,
+	msg string,
+	args ...any,
+) error {
 	requestSpan := c.getSpan(ctx)
 	requestSpan.Status = sentry.SpanStatusInvalidArgument
 	return c.returnError(ctx, http.StatusBadRequest, msg, args...)
 }
 
-func (c *Controller) badRequestError(ctx *echo.Context, err error, msg string, args ...any) error {
+func (c *Controller) badRequestError(
+	ctx *echo.Context,
+	err error,
+	msg string,
+	args ...any,
+) error {
 	requestSpan := c.getSpan(ctx)
 	requestSpan.Status = sentry.SpanStatusInvalidArgument
 	return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, msg, args...)
@@ -186,10 +254,19 @@ func (c *Controller) invalidJson(ctx *echo.Context) error {
 func (c *Controller) invalidJsonError(ctx *echo.Context, err error) error {
 	requestSpan := c.getSpan(ctx)
 	requestSpan.Status = sentry.SpanStatusInvalidArgument
-	return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "invalid JSON body")
+	return c.wrapAndReturnError(
+		ctx,
+		err,
+		http.StatusBadRequest,
+		"invalid JSON body",
+	)
 }
 
-func (c *Controller) notFound(ctx *echo.Context, msg string, args ...any) error {
+func (c *Controller) notFound(
+	ctx *echo.Context,
+	msg string,
+	args ...any,
+) error {
 	return c.returnError(ctx, http.StatusNotFound, msg, args...)
 }
 
@@ -200,7 +277,11 @@ func (c *Controller) notFound(ctx *echo.Context, msg string, args ...any) error 
 // the error lets the handler short-circuit cleanly: subsequent code in the
 // handler does not run, which avoids the double-body bug seen when ctx.JSON is
 // called from a helper that then returns nil.
-func (*Controller) jsonError(_ *echo.Context, status int, body map[string]any) error {
+func (*Controller) jsonError(
+	_ *echo.Context,
+	status int,
+	body map[string]any,
+) error {
 	return &apiResponseError{
 		code: status,
 		body: body,

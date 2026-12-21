@@ -24,20 +24,32 @@ import (
 
 func (c *Controller) RegisterRoutes(app *echo.Echo) {
 	if false {
-		app.Use(middleware.ContextTimeoutWithConfig(middleware.ContextTimeoutConfig{
-			ErrorHandler: func(ctx *echo.Context, err error) error {
-				txn, ok := ctx.Get(databaseContextKey).(bun.Tx)
-				if ok {
-					log := c.getLog(ctx)
-					log.WarnContext(c.getContext(ctx), "request timed out, rolling back transaction", "err", err)
-					if terr := txn.Rollback(); terr != nil {
-						log.ErrorContext(c.getContext(ctx), "failed to rollback transaction for timed out request", "err", terr)
+		app.Use(
+			middleware.ContextTimeoutWithConfig(middleware.ContextTimeoutConfig{
+				ErrorHandler: func(ctx *echo.Context, err error) error {
+					txn, ok := ctx.Get(databaseContextKey).(bun.Tx)
+					if ok {
+						log := c.getLog(ctx)
+						log.WarnContext(
+							c.getContext(ctx),
+							"request timed out, rolling back transaction",
+							"err",
+							err,
+						)
+						if terr := txn.Rollback(); terr != nil {
+							log.ErrorContext(
+								c.getContext(ctx),
+								"failed to rollback transaction for timed out request",
+								"err",
+								terr,
+							)
+						}
 					}
-				}
-				return err
-			},
-			Timeout: 30 * time.Second,
-		}))
+					return err
+				},
+				Timeout: 30 * time.Second,
+			}),
+		)
 	}
 
 	api := app.Group(APIPath, middleware.Gzip())
@@ -50,7 +62,9 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 				// code lives on the *echo.Response behind it which we have to unwrap to
 				// read.
 				var status int
-				if response, err := echo.UnwrapResponse(ctx.Response()); err == nil {
+				if response, err := echo.UnwrapResponse(
+					ctx.Response(),
+				); err == nil {
 					status = response.Status
 				}
 				// The method comes straight from the client and Go will accept any
@@ -58,9 +72,16 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 				// unlimited metric series.
 				method := ctx.Request().Method
 				switch method {
-				case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut,
-					http.MethodPatch, http.MethodDelete, http.MethodConnect,
-					http.MethodOptions, http.MethodTrace, echo.QUERY:
+				case http.MethodGet,
+					http.MethodHead,
+					http.MethodPost,
+					http.MethodPut,
+					http.MethodPatch,
+					http.MethodDelete,
+					http.MethodConnect,
+					http.MethodOptions,
+					http.MethodTrace,
+					echo.QUERY:
 				default:
 					method = "OTHER"
 				}
@@ -70,7 +91,8 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 					"status": strconv.Itoa(status),
 				}
 				httpRequests.With(labels).Inc()
-				httpResponseTime.With(labels).Observe(float64(time.Since(start).Milliseconds()))
+				httpResponseTime.With(labels).
+					Observe(float64(time.Since(start).Milliseconds()))
 			}()
 			return next(ctx)
 		}
@@ -108,7 +130,10 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 					}
 				}
 
-				log.DebugContext(c.getContext(ctx), fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Path()))
+				log.DebugContext(
+					c.getContext(ctx),
+					fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Path()),
+				)
 			}(ctx)
 
 			return next(ctx)
@@ -129,7 +154,10 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 					scope.SetTag("requestId", requestId)
 				})
 
-				tracingCtx := sentry.SetHubOnContext(ctx.Request().Context(), hub)
+				tracingCtx := sentry.SetHubOnContext(
+					ctx.Request().Context(),
+					hub,
+				)
 				name := fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Path())
 				span = sentry.StartSpan(
 					tracingCtx,
@@ -140,7 +168,14 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 				span.Description = name
 				span.SetTag("http.method", ctx.Request().Method)
 				span.SetTag("http.route", ctx.Path())
-				span.SetTag("http.flavor", fmt.Sprintf("%d.%d", ctx.Request().ProtoMajor, ctx.Request().ProtoMinor))
+				span.SetTag(
+					"http.flavor",
+					fmt.Sprintf(
+						"%d.%d",
+						ctx.Request().ProtoMajor,
+						ctx.Request().ProtoMinor,
+					),
+				)
 				span.SetTag("http.scheme", ctx.Request().URL.Scheme)
 				if userAgent := ctx.Request().UserAgent(); userAgent != "" {
 					span.SetTag("http.user_agent", ctx.Request().UserAgent())
@@ -155,10 +190,14 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 				defer func() {
 					if panicErr := recover(); panicErr != nil {
 						hub.RecoverWithContext(span.Context(), panicErr)
-						c.getLog(ctx).ErrorContext(c.getContext(ctx), fmt.Sprintf("panic for request: %+v\n%s", panicErr, string(debug.Stack())))
-						returnErr = ctx.JSON(http.StatusInternalServerError, map[string]any{
-							"error": "An internal error occurred.",
-						})
+						c.getLog(ctx).
+							ErrorContext(c.getContext(ctx), fmt.Sprintf("panic for request: %+v\n%s", panicErr, string(debug.Stack())))
+						returnErr = ctx.JSON(
+							http.StatusInternalServerError,
+							map[string]any{
+								"error": "An internal error occurred.",
+							},
+						)
 						span.Status = sentry.SpanStatusInternalError
 						// Make sure we always sample error traces
 						span.Sampled = sentry.SampledTrue
@@ -168,7 +207,9 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 					// echo v5 hides the status code behind the http.ResponseWriter,
 					// we have to unwrap the *echo.Response to read it.
 					status := 0
-					if response, err := echo.UnwrapResponse(ctx.Response()); err == nil {
+					if response, err := echo.UnwrapResponse(
+						ctx.Response(),
+					); err == nil {
 						status = response.Status
 					}
 					span.SetTag("http.status_code", fmt.Sprint(status))
@@ -180,7 +221,11 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 				{
 					spanContext := span.Context()
 					if requestId != "" { // If there is a request ID, include it on our span context for logging later.
-						spanContext = context.WithValue(span.Context(), ctxkeys.RequestID, requestId)
+						spanContext = context.WithValue(
+							span.Context(),
+							ctxkeys.RequestID,
+							requestId,
+						)
 					}
 					ctx.Set(spanContextKey, spanContext)
 				}
@@ -192,7 +237,11 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 						"url":    ctx.Request().URL.String(),
 						"method": ctx.Request().Method,
 					},
-					Message:   fmt.Sprintf("%s %s", ctx.Request().Method, ctx.Request().URL.String()),
+					Message: fmt.Sprintf(
+						"%s %s",
+						ctx.Request().Method,
+						ctx.Request().URL.String(),
+					),
 					Level:     "info",
 					Timestamp: time.Now(),
 				}, nil)
@@ -288,10 +337,14 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 
 	// You are allowed to request your own user info if you have a token scoped to
 	// MFA or just a normally authenticated token.
-	userInfo := repoParty.Group("",
+	userInfo := repoParty.Group(
+		"",
 		c.maybeApiKeyMiddleware,
 		c.maybeTokenMiddleware,
-		c.requireAuthentication(security.AuthenticatedScope, security.MultiFactorScope),
+		c.requireAuthentication(
+			security.AuthenticatedScope,
+			security.MultiFactorScope,
+		),
 	)
 	userInfo.GET("/users/me", c.getMe)
 
@@ -307,7 +360,10 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 	tokenOnly.GET("/users/:userId", c.getUserById)
 	// Billing
 	tokenOnly.POST("/billing/create_checkout", c.handlePostCreateCheckout)
-	tokenOnly.GET("/billing/checkout/:checkoutSessionId", c.handleGetAfterCheckout)
+	tokenOnly.GET(
+		"/billing/checkout/:checkoutSessionId",
+		c.handleGetAfterCheckout,
+	)
 	tokenOnly.GET("/billing/portal", c.getBillingPortal)
 
 	// Accepts an API Key or a valid session token.
@@ -317,8 +373,14 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 		c.requireAuthentication(security.AuthenticatedScope),
 	)
 
-	billedTokenOnly := tokenOnly.Group("", c.requireActiveSubscriptionMiddleware)
-	billedKeyOrToken := apiKeyOrToken.Group("", c.requireActiveSubscriptionMiddleware)
+	billedTokenOnly := tokenOnly.Group(
+		"",
+		c.requireActiveSubscriptionMiddleware,
+	)
+	billedKeyOrToken := apiKeyOrToken.Group(
+		"",
+		c.requireActiveSubscriptionMiddleware,
+	)
 
 	// API Credentials, reading and deactivating keys can be done without an
 	// active subscription. But creating new keys requires an active subscription
@@ -349,66 +411,186 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 	// Bank Accounts
 	billedKeyOrToken.GET("/bank_accounts", c.getBankAccounts)
 	billedKeyOrToken.GET("/bank_accounts/:bankAccountId", c.getBankAccount)
-	billedKeyOrToken.DELETE("/bank_accounts/:bankAccountId", c.deleteBankAccount)
+	billedKeyOrToken.DELETE(
+		"/bank_accounts/:bankAccountId",
+		c.deleteBankAccount,
+	)
 	billedKeyOrToken.PATCH("/bank_accounts/:bankAccountId", c.patchBankAccount)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/balances", c.getBalances)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/balances",
+		c.getBalances,
+	)
 	billedKeyOrToken.POST("/bank_accounts", c.postBankAccounts)
 	// Transactions
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/transactions", c.getTransactions)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/transactions/:transactionId", c.getTransactionById)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/transactions/:transactionId/similar", c.getSimilarTransactionsById)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/similar", c.getSimilarTransactions)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/similar/:transactionClusterId", c.getSimilarTransactionCluster)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/similar/:transactionClusterId/transactions", c.getSimilarTransactionsByClusterId)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/recurring", c.getRecurringTransactions)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/recurring/:transactionRecurringId", c.getRecurringTransactionById)
-	billedKeyOrToken.PATCH("/bank_accounts/:bankAccountId/recurring/:transactionRecurringId", c.patchRecurringTransaction)
-	billedKeyOrToken.DELETE("/bank_accounts/:bankAccountId/recurring/:transactionRecurringId", c.deleteRecurringTransaction)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/transactions", c.postTransactions)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/transactions/upload", c.postTransactionUpload)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/transactions/upload/:transactionUploadId", c.getTransactionUploadById)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/transactions/upload/:transactionUploadId/progress", c.getTransactionUploadProgress)
-	billedKeyOrToken.PATCH("/bank_accounts/:bankAccountId/transactions/:transactionId", c.patchTransaction)
-	billedKeyOrToken.DELETE("/bank_accounts/:bankAccountId/transactions/:transactionId", c.deleteTransactions)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/transactions",
+		c.getTransactions,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/transactions/:transactionId",
+		c.getTransactionById,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/transactions/:transactionId/similar",
+		c.getSimilarTransactionsById,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/similar",
+		c.getSimilarTransactions,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/similar/:transactionClusterId",
+		c.getSimilarTransactionCluster,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/similar/:transactionClusterId/transactions",
+		c.getSimilarTransactionsByClusterId,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/recurring",
+		c.getRecurringTransactions,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/recurring/:transactionRecurringId",
+		c.getRecurringTransactionById,
+	)
+	billedKeyOrToken.PATCH(
+		"/bank_accounts/:bankAccountId/recurring/:transactionRecurringId",
+		c.patchRecurringTransaction,
+	)
+	billedKeyOrToken.DELETE(
+		"/bank_accounts/:bankAccountId/recurring/:transactionRecurringId",
+		c.deleteRecurringTransaction,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/transactions",
+		c.postTransactions,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/transactions/upload",
+		c.postTransactionUpload,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/transactions/upload/:transactionUploadId",
+		c.getTransactionUploadById,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/transactions/upload/:transactionUploadId/progress",
+		c.getTransactionUploadProgress,
+	)
+	billedKeyOrToken.PATCH(
+		"/bank_accounts/:bankAccountId/transactions/:transactionId",
+		c.patchTransaction,
+	)
+	billedKeyOrToken.DELETE(
+		"/bank_accounts/:bankAccountId/transactions/:transactionId",
+		c.deleteTransactions,
+	)
 
 	// Mappings and transaction imports
 	if c.Configuration.Features.TransactionImports {
 		billedKeyOrToken.GET("/mappings", c.getTransactionImportMappings)
 		billedKeyOrToken.POST("/mappings", c.postTransactionImportMapping)
 		// Imports
-		billedKeyOrToken.POST("/bank_accounts/:bankAccountId/transactions/import", c.postTransactionImport)
-		billedKeyOrToken.GET("/bank_accounts/:bankAccountId/transactions/import/:transactionImportId", c.getTransactionImportById)
-		billedKeyOrToken.PATCH("/bank_accounts/:bankAccountId/transactions/import/:transactionImportId", c.patchTransactionImport)
+		billedKeyOrToken.POST(
+			"/bank_accounts/:bankAccountId/transactions/import",
+			c.postTransactionImport,
+		)
+		billedKeyOrToken.GET(
+			"/bank_accounts/:bankAccountId/transactions/import/:transactionImportId",
+			c.getTransactionImportById,
+		)
+		billedKeyOrToken.PATCH(
+			"/bank_accounts/:bankAccountId/transactions/import/:transactionImportId",
+			c.patchTransactionImport,
+		)
 	}
 
 	// Uploads
 	billedKeyOrToken.GET("/files", c.getFiles)
 	// Funding schedules
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/funding_schedules", c.getFundingSchedules)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/funding_schedules/:fundingScheduleId", c.getFundingScheduleById)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/funding_schedules", c.postFundingSchedules)
-	billedKeyOrToken.PATCH("/bank_accounts/:bankAccountId/funding_schedules/:fundingScheduleId", c.patchFundingSchedule)
-	billedKeyOrToken.DELETE("/bank_accounts/:bankAccountId/funding_schedules/:fundingScheduleId", c.deleteFundingSchedules)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/funding_schedules",
+		c.getFundingSchedules,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/funding_schedules/:fundingScheduleId",
+		c.getFundingScheduleById,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/funding_schedules",
+		c.postFundingSchedules,
+	)
+	billedKeyOrToken.PATCH(
+		"/bank_accounts/:bankAccountId/funding_schedules/:fundingScheduleId",
+		c.patchFundingSchedule,
+	)
+	billedKeyOrToken.DELETE(
+		"/bank_accounts/:bankAccountId/funding_schedules/:fundingScheduleId",
+		c.deleteFundingSchedules,
+	)
 	// Spending
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/spending", c.getSpending)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/spending/:spendingId", c.getSpendingById)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/spending", c.postSpending)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/spending/transfer", c.postSpendingTransfer)
-	billedKeyOrToken.PATCH("/bank_accounts/:bankAccountId/spending/:spendingId", c.patchSpending)
-	billedKeyOrToken.DELETE("/bank_accounts/:bankAccountId/spending/:spendingId", c.deleteSpending)
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/spending/:spendingId/transactions", c.getSpendingTransactions)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/spending",
+		c.getSpending,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/spending/:spendingId",
+		c.getSpendingById,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/spending",
+		c.postSpending,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/spending/transfer",
+		c.postSpendingTransfer,
+	)
+	billedKeyOrToken.PATCH(
+		"/bank_accounts/:bankAccountId/spending/:spendingId",
+		c.patchSpending,
+	)
+	billedKeyOrToken.DELETE(
+		"/bank_accounts/:bankAccountId/spending/:spendingId",
+		c.deleteSpending,
+	)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/spending/:spendingId/transactions",
+		c.getSpendingTransactions,
+	)
 	// Forecasting
-	billedKeyOrToken.GET("/bank_accounts/:bankAccountId/forecast", c.getForecast)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/forecast/spending", c.postForecastNewSpending)
-	billedKeyOrToken.QUERY("/bank_accounts/:bankAccountId/forecast/spending", c.postForecastNewSpending)
-	billedKeyOrToken.POST("/bank_accounts/:bankAccountId/forecast/next_funding", c.postForecastNextFunding)
-	billedKeyOrToken.QUERY("/bank_accounts/:bankAccountId/forecast/next_funding", c.postForecastNextFunding)
-	billedKeyOrToken.QUERY("/bank_accounts/:bankAccountId/forecast/initial", c.queryInitialFundingForRecurringTransaction)
+	billedKeyOrToken.GET(
+		"/bank_accounts/:bankAccountId/forecast",
+		c.getForecast,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/forecast/spending",
+		c.postForecastNewSpending,
+	)
+	billedKeyOrToken.QUERY(
+		"/bank_accounts/:bankAccountId/forecast/spending",
+		c.postForecastNewSpending,
+	)
+	billedKeyOrToken.POST(
+		"/bank_accounts/:bankAccountId/forecast/next_funding",
+		c.postForecastNextFunding,
+	)
+	billedKeyOrToken.QUERY(
+		"/bank_accounts/:bankAccountId/forecast/next_funding",
+		c.postForecastNextFunding,
+	)
+	billedKeyOrToken.QUERY(
+		"/bank_accounts/:bankAccountId/forecast/initial",
+		c.queryInitialFundingForRecurringTransaction,
+	)
 
 	// Plaid Link, these endpoints are not accessible via API keys because it
 	// creates a potential spam vector for plaid.
 	billedTokenOnly.PUT("/plaid/link/update/:linkId", c.putUpdatePlaidLink)
-	billedTokenOnly.POST("/plaid/link/update/callback", c.updatePlaidTokenCallback)
+	billedTokenOnly.POST(
+		"/plaid/link/update/callback",
+		c.updatePlaidTokenCallback,
+	)
 	billedTokenOnly.GET("/plaid/link/token/new", c.newPlaidToken)
 	billedTokenOnly.POST("/plaid/link/token/callback", c.postPlaidTokenCallback)
 	billedTokenOnly.GET("/plaid/link/setup/wait/:linkId", c.getWaitForPlaid)
@@ -424,10 +606,19 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 	lunchFlow.GET("/lunch_flow/link", c.getLunchFlowLinks)
 	lunchFlow.POST("/lunch_flow/link", c.postLunchFlowLink)
 	lunchFlow.GET("/lunch_flow/link/:lunchFlowLinkId", c.getLunchFlowLink)
-	lunchFlow.POST("/lunch_flow/link/:lunchFlowLinkId/bank_accounts/refresh", c.postLunchFlowLinkBankAccountsRefresh)
-	lunchFlow.GET("/lunch_flow/link/:lunchFlowLinkId/bank_accounts", c.getLunchFlowLinkBankAccounts)
+	lunchFlow.POST(
+		"/lunch_flow/link/:lunchFlowLinkId/bank_accounts/refresh",
+		c.postLunchFlowLinkBankAccountsRefresh,
+	)
+	lunchFlow.GET(
+		"/lunch_flow/link/:lunchFlowLinkId/bank_accounts",
+		c.getLunchFlowLinkBankAccounts,
+	)
 	lunchFlow.POST("/lunch_flow/link/sync", c.postLunchFlowLinkSync)
-	lunchFlow.GET("/lunch_flow/link/sync/:linkId/bank_account/:bankAccountId/progress", c.getLunchFlowLinkSyncProgress)
+	lunchFlow.GET(
+		"/lunch_flow/link/sync/:linkId/bank_account/:bankAccountId/progress",
+		c.getLunchFlowLinkSyncProgress,
+	)
 
 	simpleFin := billedKeyOrToken.Group("",
 		c.requireSimpleFinEnabledMiddleware,
@@ -436,8 +627,17 @@ func (c *Controller) RegisterRoutes(app *echo.Echo) {
 	simpleFin.GET("/simplefin/link", c.getSimpleFinLinks)
 	simpleFin.POST("/simplefin/link", c.postSimpleFinLink)
 	simpleFin.GET("/simplefin/link/:simpleFinLinkId", c.getSimpleFinLink)
-	simpleFin.POST("/simplefin/link/:simpleFinLinkId/bank_accounts/refresh", c.postSimpleFinLinkBankAccountsRefresh)
-	simpleFin.GET("/simplefin/link/:simpleFinLinkId/bank_accounts", c.getSimpleFinLinkBankAccounts)
+	simpleFin.POST(
+		"/simplefin/link/:simpleFinLinkId/bank_accounts/refresh",
+		c.postSimpleFinLinkBankAccountsRefresh,
+	)
+	simpleFin.GET(
+		"/simplefin/link/:simpleFinLinkId/bank_accounts",
+		c.getSimpleFinLinkBankAccounts,
+	)
 	simpleFin.POST("/simplefin/link/sync", c.postSimpleFinLinkSync)
-	simpleFin.GET("/simplefin/link/sync/:linkId/progress", c.getSimpleFinLinkSyncProgress)
+	simpleFin.GET(
+		"/simplefin/link/sync/:linkId/progress",
+		c.getSimpleFinLinkSyncProgress,
+	)
 }

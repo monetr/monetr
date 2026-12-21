@@ -107,10 +107,15 @@ func (p *postgresListener) backgroundListener() {
 		select {
 		case message := <-notifications:
 			if message.Channel != p.hashedChannel {
-				p.log.WarnContext(context.Background(), "ignoring message on channel",
-					"channel", p.channel,
-					"hashedChannel", p.hashedChannel,
-					"received", message.Channel,
+				p.log.WarnContext(
+					context.Background(),
+					"ignoring message on channel",
+					"channel",
+					p.channel,
+					"hashedChannel",
+					p.hashedChannel,
+					"received",
+					message.Channel,
 				)
 				continue
 			}
@@ -120,12 +125,24 @@ func (p *postgresListener) backgroundListener() {
 
 			select {
 			case p.dataChannel <- transformedMessage:
-				p.log.Log(context.Background(), logging.LevelTrace, "successfully dispatched notification")
+				p.log.Log(
+					context.Background(),
+					logging.LevelTrace,
+					"successfully dispatched notification",
+				)
 			default:
-				p.log.Log(context.Background(), logging.LevelTrace, "message on channel dropped because data channel is full")
+				p.log.Log(
+					context.Background(),
+					logging.LevelTrace,
+					"message on channel dropped because data channel is full",
+				)
 			}
 		case <-p.closeChannel:
-			p.log.Log(context.Background(), logging.LevelTrace, "received close message, exiting loop")
+			p.log.Log(
+				context.Background(),
+				logging.LevelTrace,
+				"received close message, exiting loop",
+			)
 			close(p.closeChannel)
 			close(p.dataChannel)
 			// Release the listener connection

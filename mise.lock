@@ -143,6 +143,11 @@ url = "https://github.com/monetr/mkcert/releases/download/v1.4.6/mkcert-v1.4.6-w
 url_api = "https://api.github.com/repos/monetr/mkcert/releases/assets/572693600"
 provenance = "github-attestations"
 
+[[tools."go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint"]]
+version = "2.16.0"
+backend = "go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
+specifiers = ["2.16.0"]
+
 [[tools.gotestsum]]
 version = "1.13.0"
 backend = "aqua:gotestyourself/gotestsum"

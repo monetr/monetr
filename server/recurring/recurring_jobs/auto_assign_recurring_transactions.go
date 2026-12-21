@@ -108,15 +108,24 @@ func AutoAssignRecurringTransactions(
 
 			// Don't spend transactions that happened before the spending even
 			// existed, those would have been paid for some other way.
-			if transaction.Date.Before(util.Midnight(item.CreatedAt, timezone)) {
-				log.DebugContext(ctx,
+			if transaction.Date.Before(
+				util.Midnight(item.CreatedAt, timezone),
+			) {
+				log.DebugContext(
+					ctx,
 					"skipping auto assing spending to transaction because transaction date is after spending was created",
-					"transactionId", transactionId,
-					"transactionRecurringId", recurring.TransactionRecurringId,
-					"spendingId", *recurring.SpendingId,
-					"transaction_date", transaction.Date,
-					"spending_createdAt", item.CreatedAt,
-					"spending_createdAt_adjusted", util.Midnight(item.CreatedAt, timezone),
+					"transactionId",
+					transactionId,
+					"transactionRecurringId",
+					recurring.TransactionRecurringId,
+					"spendingId",
+					*recurring.SpendingId,
+					"transaction_date",
+					transaction.Date,
+					"spending_createdAt",
+					item.CreatedAt,
+					"spending_createdAt_adjusted",
+					util.Midnight(item.CreatedAt, timezone),
 				)
 				continue
 			}
@@ -129,7 +138,10 @@ func AutoAssignRecurringTransactions(
 				&updated,
 				transaction,
 			); err != nil {
-				return errors.Wrap(err, "failed to spend transaction from spending")
+				return errors.Wrap(
+					err,
+					"failed to spend transaction from spending",
+				)
 			}
 
 			if err := repo.UpdateTransaction(

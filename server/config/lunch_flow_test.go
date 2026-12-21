@@ -49,17 +49,27 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 			Enabled:        true,
 			AllowedApiUrls: []string{"https://lunchflow.app/%zz"},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), `configured Lunch Flow url (https://lunchflow.app/%zz) is not valid: parse "https://lunchflow.app/%zz": invalid URL escape "%zz"`)
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			`configured Lunch Flow url (https://lunchflow.app/%zz) is not valid: parse "https://lunchflow.app/%zz": invalid URL escape "%zz"`,
+		)
 	})
 
 	t.Run("url with query parameters is rejected", func(t *testing.T) {
 		t.Parallel()
 
 		configuration := config.LunchFlow{
-			Enabled:        true,
-			AllowedApiUrls: []string{"https://www.lunchflow.app/api/v1?token=secret"},
+			Enabled: true,
+			AllowedApiUrls: []string{
+				"https://www.lunchflow.app/api/v1?token=secret",
+			},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), "Lunch Flow url (https://www.lunchflow.app/api/v1?token=secret) cannot contain query parameters")
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			"Lunch Flow url (https://www.lunchflow.app/api/v1?token=secret) cannot contain query parameters",
+		)
 	})
 
 	t.Run("invalid url in config", func(t *testing.T) {
@@ -69,7 +79,11 @@ func TestLunchFlow_ValidateConfig(t *testing.T) {
 			Enabled:        true,
 			AllowedApiUrls: []string{"example.com"},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), "Lunch Flow url (example.com) must use an http or https scheme")
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			"Lunch Flow url (example.com) must use an http or https scheme",
+		)
 	})
 }
 
@@ -82,7 +96,10 @@ func TestLunchFlow_IsAllowedApiUrl(t *testing.T) {
 		configuration := config.LunchFlow{
 			AllowedApiUrls: []string{"https://www.lunchflow.app/api/v1"},
 		}
-		assert.True(t, configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"))
+		assert.True(
+			t,
+			configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"),
+		)
 	})
 
 	t.Run("mismatch is rejected", func(t *testing.T) {
@@ -91,16 +108,27 @@ func TestLunchFlow_IsAllowedApiUrl(t *testing.T) {
 		configuration := config.LunchFlow{
 			AllowedApiUrls: []string{"https://www.lunchflow.app/api/v1"},
 		}
-		assert.False(t, configuration.IsAllowedApiUrl("http://169.254.169.254/latest/meta-data"))
+		assert.False(
+			t,
+			configuration.IsAllowedApiUrl(
+				"http://169.254.169.254/latest/meta-data",
+			),
+		)
 		assert.False(t, configuration.IsAllowedApiUrl("http://127.0.0.1"))
-		assert.False(t, configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v2"))
+		assert.False(
+			t,
+			configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v2"),
+		)
 	})
 
 	t.Run("empty list rejects everything", func(t *testing.T) {
 		t.Parallel()
 
 		configuration := config.LunchFlow{}
-		assert.False(t, configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"))
+		assert.False(
+			t,
+			configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"),
+		)
 		assert.False(t, configuration.IsAllowedApiUrl(""))
 	})
 
@@ -113,8 +141,19 @@ func TestLunchFlow_IsAllowedApiUrl(t *testing.T) {
 				"https://lunchflow.compatible.app/api/v1",
 			},
 		}
-		assert.True(t, configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"))
-		assert.True(t, configuration.IsAllowedApiUrl("https://lunchflow.compatible.app/api/v1"))
-		assert.False(t, configuration.IsAllowedApiUrl("https://other.lunchflow.app/api/v1"))
+		assert.True(
+			t,
+			configuration.IsAllowedApiUrl("https://www.lunchflow.app/api/v1"),
+		)
+		assert.True(
+			t,
+			configuration.IsAllowedApiUrl(
+				"https://lunchflow.compatible.app/api/v1",
+			),
+		)
+		assert.False(
+			t,
+			configuration.IsAllowedApiUrl("https://other.lunchflow.app/api/v1"),
+		)
 	})
 }

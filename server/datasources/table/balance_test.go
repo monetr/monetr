@@ -69,8 +69,10 @@ func TestBalanceSpec_Validate(t *testing.T) {
 		{
 			name: "field with row number",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindField,
-				Fields: []table.FieldRef{{DerivedKind: table.DerivedKindRowNumber}},
+				Kind: table.BalanceKindField,
+				Fields: []table.FieldRef{
+					{DerivedKind: table.DerivedKindRowNumber},
+				},
 			},
 			wantErr: "",
 		},
@@ -100,16 +102,22 @@ func TestBalanceSpec_Validate(t *testing.T) {
 			// single-field cross-validation above, so both are worth distinguishing.
 			name: "none with multiple fields",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindNone,
-				Fields: []table.FieldRef{{Name: "RunningBalance"}, {Name: "Amount"}},
+				Kind: table.BalanceKindNone,
+				Fields: []table.FieldRef{
+					{Name: "RunningBalance"},
+					{Name: "Amount"},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank.) or (fields: the length must be exactly 1; kind: must equal \"field\".)",
 		},
 		{
 			name: "sum with multiple fields",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindSum,
-				Fields: []table.FieldRef{{Name: "RunningBalance"}, {Name: "Amount"}},
+				Kind: table.BalanceKindSum,
+				Fields: []table.FieldRef{
+					{Name: "RunningBalance"},
+					{Name: "Amount"},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank.) or (fields: the length must be exactly 1; kind: must equal \"field\".)",
 		},
@@ -159,16 +167,23 @@ func TestBalanceSpec_Validate(t *testing.T) {
 		{
 			name: "field with too many fields",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindField,
-				Fields: []table.FieldRef{{Name: "RunningBalance"}, {Name: "Amount"}},
+				Kind: table.BalanceKindField,
+				Fields: []table.FieldRef{
+					{Name: "RunningBalance"},
+					{Name: "Amount"},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank; kind: must be one of: [\"none\", \"sum\"].) or (fields: the length must be exactly 1.)",
 		},
 		{
 			name: "field with three fields",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindField,
-				Fields: []table.FieldRef{{Name: "RunningBalance"}, {Name: "Amount"}, {Name: "Date"}},
+				Kind: table.BalanceKindField,
+				Fields: []table.FieldRef{
+					{Name: "RunningBalance"},
+					{Name: "Amount"},
+					{Name: "Date"},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank; kind: must be one of: [\"none\", \"sum\"].) or (fields: the length must be exactly 1.)",
 		},
@@ -177,8 +192,11 @@ func TestBalanceSpec_Validate(t *testing.T) {
 			// length error rather than the uniqueness error.
 			name: "duplicates caught by length check",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindField,
-				Fields: []table.FieldRef{{Name: "RunningBalance"}, {Name: "RunningBalance"}},
+				Kind: table.BalanceKindField,
+				Fields: []table.FieldRef{
+					{Name: "RunningBalance"},
+					{Name: "RunningBalance"},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank; kind: must be one of: [\"none\", \"sum\"].) or (fields: the length must be exactly 1.)",
 		},
@@ -203,16 +221,23 @@ func TestBalanceSpec_Validate(t *testing.T) {
 		{
 			name: "field child with name and derived",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindField,
-				Fields: []table.FieldRef{{Name: "RunningBalance", DerivedKind: table.DerivedKindRowNumber}},
+				Kind: table.BalanceKindField,
+				Fields: []table.FieldRef{
+					{
+						Name:        "RunningBalance",
+						DerivedKind: table.DerivedKindRowNumber,
+					},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank; kind: must be one of: [\"none\", \"sum\"].) or (fields: (0: must match one of: (derivedKind: must be blank.) or (name: must be blank.).).)",
 		},
 		{
 			name: "field child with unknown derived",
 			spec: table.BalanceSpec{
-				Kind:   table.BalanceKindField,
-				Fields: []table.FieldRef{{DerivedKind: table.DerivedKind("bogus")}},
+				Kind: table.BalanceKindField,
+				Fields: []table.FieldRef{
+					{DerivedKind: table.DerivedKind("bogus")},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank; kind: must be one of: [\"none\", \"sum\"].) or (fields: (0: must match one of: (derivedKind: must be blank; name: cannot be blank.) or (derivedKind: must be one of: [\"rowNumber\"].).).)",
 		},
@@ -224,7 +249,10 @@ func TestBalanceSpec_Validate(t *testing.T) {
 			// produce two keys sorted alphabetically.
 			name: "empty kind with two fields",
 			spec: table.BalanceSpec{
-				Fields: []table.FieldRef{{Name: "RunningBalance"}, {Name: "Amount"}},
+				Fields: []table.FieldRef{
+					{Name: "RunningBalance"},
+					{Name: "Amount"},
+				},
 			},
 			wantErr: "must match one of: (fields: must be blank; kind: cannot be blank.) or (fields: the length must be exactly 1; kind: must equal \"field\".)",
 		},
@@ -241,11 +269,18 @@ func TestBalanceSpec_Validate(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := tc.spec.Validate(ctx)
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "BalanceSpec must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "BalanceSpec must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"BalanceSpec must be rejected with the expected message",
+				)
 			}
 		})
 	}

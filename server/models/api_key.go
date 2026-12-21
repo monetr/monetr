@@ -20,15 +20,15 @@ var apiKeySecretEncoding = base32.StdEncoding.WithPadding(base32.NoPadding)
 type ApiKey struct {
 	bun.BaseModel `bun:"table:api_keys,alias:api_key"`
 
-	ApiKeyId      ID[ApiKey]  `json:"apiKeyId" bun:"api_key_id,notnull,pk"`
-	AccountId     ID[Account] `json:"-" bun:"account_id,notnull,nullzero"`
-	Account       *Account    `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	Name          string      `json:"name" bun:"name,notnull,nullzero"`
-	PublicKey     []byte      `json:"-" bun:"public_key,notnull,nullzero"`
-	CreatedAt     time.Time   `json:"createdAt" bun:"created_at,notnull,nullzero"`
-	CreatedBy     ID[User]    `json:"createdBy" bun:"created_by,notnull,nullzero"`
-	CreatedByUser *User       `json:"-" bun:"rel:belongs-to,join:created_by=user_id"`
-	UpdatedAt     time.Time   `json:"updatedAt" bun:"updated_at,notnull,nullzero"`
+	ApiKeyId      ID[ApiKey]  `json:"apiKeyId"            bun:"api_key_id,notnull,pk"`
+	AccountId     ID[Account] `json:"-"                   bun:"account_id,notnull,nullzero"`
+	Account       *Account    `json:"-"                   bun:"rel:belongs-to,join:account_id=account_id"`
+	Name          string      `json:"name"                bun:"name,notnull,nullzero"`
+	PublicKey     []byte      `json:"-"                   bun:"public_key,notnull,nullzero"`
+	CreatedAt     time.Time   `json:"createdAt"           bun:"created_at,notnull,nullzero"`
+	CreatedBy     ID[User]    `json:"createdBy"           bun:"created_by,notnull,nullzero"`
+	CreatedByUser *User       `json:"-"                   bun:"rel:belongs-to,join:created_by=user_id"`
+	UpdatedAt     time.Time   `json:"updatedAt"           bun:"updated_at,notnull,nullzero"`
 	DeletedAt     *time.Time  `json:"deletedAt,omitempty" bun:"deleted_at"`
 }
 

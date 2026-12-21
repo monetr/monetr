@@ -48,13 +48,21 @@ func NewLRUCache(
 		clock: clock,
 		cas:   sync.RWMutex{},
 		// Basically gives us a max TTL of 1 hour regardless.
-		lru: expirable.NewLRU[string, *lruCacheEntry](conf.MaxKeys, nil, time.Hour),
+		lru: expirable.NewLRU[string, *lruCacheEntry](
+			conf.MaxKeys,
+			nil,
+			time.Hour,
+		),
 		// Counters are kept separate from everything else. Anyone can fill up the
 		// main LRU by requesting proof of work challenges, if counters lived there
 		// then that would push them out and reset them. Nothing can live longer
 		// than the max TTL here though, so if you need a counter with a longer
 		// window then bump the max TTL.
-		counters: expirable.NewLRU[string, lruCounter](conf.MaxKeys, nil, lruCounterMaxTTL),
+		counters: expirable.NewLRU[string, lruCounter](
+			conf.MaxKeys,
+			nil,
+			lruCounterMaxTTL,
+		),
 	}
 }
 
@@ -149,11 +157,17 @@ func (l *lruCache) Increment(
 	}
 
 	if ttl < time.Millisecond {
-		return 0, errors.Errorf("cannot increment counter with a ttl less than 1ms [%s]", ttl)
+		return 0, errors.Errorf(
+			"cannot increment counter with a ttl less than 1ms [%s]",
+			ttl,
+		)
 	}
 
 	if ttl > lruCounterMaxTTL {
-		return 0, errors.Errorf("cannot increment counter with a ttl longer than [%s]", lruCounterMaxTTL)
+		return 0, errors.Errorf(
+			"cannot increment counter with a ttl longer than [%s]",
+			lruCounterMaxTTL,
+		)
 	}
 
 	span := sentry.StartSpan(ctx, "cache.increment")
@@ -209,7 +223,8 @@ func (l *lruCache) Get(ctx context.Context, key string) ([]byte, error) {
 
 	// If the expiration of the indivudual key is in the future or has no TTL then
 	// we can return it safely. This is so we still support individual TTLs
-	if ok && (result.Expiration.IsZero() || result.Expiration.After(l.clock.Now())) {
+	if ok &&
+		(result.Expiration.IsZero() || result.Expiration.After(l.clock.Now())) {
 		span.SetData("cache.hit", true)
 		span.SetData("cache.item_size", len(result.Data))
 		recordOperation("get", "hit", start)

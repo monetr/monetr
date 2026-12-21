@@ -27,13 +27,23 @@ func TestSecretsRepository_Store(t *testing.T) {
 		db := testutils.GetPgDatabase(t)
 		kms := secrets.NewPlaintextKMS()
 
-		repo := repository.NewSecretsRepository(log, clock, db, kms, "acct_bogus")
+		repo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			"acct_bogus",
+		)
 
 		err := repo.Store(t.Context(), &repository.SecretData{
 			Kind:  models.SecretKindPlaid,
 			Value: gofakeit.UUID(),
 		})
-		assert.EqualError(t, err, `failed to store secret: ERROR: insert or update on table "secrets" violates foreign key constraint "fk_secrets_account" (SQLSTATE=23503)`)
+		assert.EqualError(
+			t,
+			err,
+			`failed to store secret: ERROR: insert or update on table "secrets" violates foreign key constraint "fk_secrets_account" (SQLSTATE=23503)`,
+		)
 	})
 
 	t.Run("first write", func(t *testing.T) {
@@ -47,19 +57,38 @@ func TestSecretsRepository_Store(t *testing.T) {
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		accessToken := gofakeit.UUID()
 
-		repo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		repo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindPlaid,
 			Value: accessToken,
 		}
 		err := repo.Store(ctx, &secret)
-		assert.NoError(t, err, "should be able to store the secret successfully")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
 		assert.NotZero(t, secret.SecretId, "secret Id should now be set")
 
 		result, err := repo.Read(ctx, secret.SecretId)
-		assert.NoError(t, err, "should be able to store the secret successfully")
-		assert.Equal(t, secret.Value, result.Value, "should read the same value back")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
+		assert.Equal(
+			t,
+			secret.Value,
+			result.Value,
+			"should read the same value back",
+		)
 	})
 
 	t.Run("first write with kms", func(t *testing.T) {
@@ -92,14 +121,24 @@ func TestSecretsRepository_Store(t *testing.T) {
 			).
 			MaxTimes(1)
 
-		repo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		repo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindPlaid,
 			Value: accessToken,
 		}
 		err := repo.Store(ctx, &secret)
-		assert.NoError(t, err, "should be able to store the secret successfully")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
 		assert.NotZero(t, secret.SecretId, "secret Id should now be set")
 
 		kms.EXPECT().
@@ -116,8 +155,17 @@ func TestSecretsRepository_Store(t *testing.T) {
 			MaxTimes(1)
 
 		result, err := repo.Read(ctx, secret.SecretId)
-		assert.NoError(t, err, "should be able to store the secret successfully")
-		assert.Equal(t, secret.Value, result.Value, "should read the same value back")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
+		assert.Equal(
+			t,
+			secret.Value,
+			result.Value,
+			"should read the same value back",
+		)
 	})
 
 	t.Run("handle change", func(t *testing.T) {
@@ -131,29 +179,62 @@ func TestSecretsRepository_Store(t *testing.T) {
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		accessToken := gofakeit.UUID()
 
-		repo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		repo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindPlaid,
 			Value: accessToken,
 		}
 		err := repo.Store(ctx, &secret)
-		assert.NoError(t, err, "should be able to store the secret successfully")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
 		assert.NotZero(t, secret.SecretId, "secret Id should now be set")
 
 		result, err := repo.Read(ctx, secret.SecretId)
-		assert.NoError(t, err, "should be able to store the secret successfully")
-		assert.Equal(t, secret.Value, result.Value, "should read the same value back")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
+		assert.Equal(
+			t,
+			secret.Value,
+			result.Value,
+			"should read the same value back",
+		)
 
 		accessTokenUpdated := gofakeit.UUID()
-		assert.NotEqual(t, accessToken, accessTokenUpdated, "make sure the new token does not match the old one")
+		assert.NotEqual(
+			t,
+			accessToken,
+			accessTokenUpdated,
+			"make sure the new token does not match the old one",
+		)
 
 		secret.Value = accessTokenUpdated
 		err = repo.Store(ctx, &secret)
-		assert.NoError(t, err, "must be able to update an existing access token")
+		assert.NoError(
+			t,
+			err,
+			"must be able to update an existing access token",
+		)
 
 		result, err = repo.Read(ctx, secret.SecretId)
 		assert.NoError(t, err, "must retrieve the written token")
-		assert.Equal(t, accessTokenUpdated, result.Value, "retrieved token must match the second one written")
+		assert.Equal(
+			t,
+			accessTokenUpdated,
+			result.Value,
+			"retrieved token must match the second one written",
+		)
 	})
 }

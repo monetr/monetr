@@ -39,13 +39,31 @@ func TestReconcileSubscriptionCron(t *testing.T) {
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
 		conf.Stripe.Enabled = true
-		bill := billing.NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		bill := billing.NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 
-		hasSubscription, err := bill.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.True(t, hasSubscription, "fixture account should have a subscription by default")
+		hasSubscription, err := bill.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.True(
+			t,
+			hasSubscription,
+			"fixture account should have a subscription by default",
+		)
 
 		// Move the clock forward 30 days, all subscriptions should be stale now.
 		clock.Add(30 * 24 * time.Hour)
@@ -132,13 +150,31 @@ func TestReconcileSubscriptionCron(t *testing.T) {
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
 		conf.Stripe.Enabled = true
-		bill := billing.NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		bill := billing.NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 
-		hasSubscription, err := bill.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.True(t, hasSubscription, "fixture account should have a subscription by default")
+		hasSubscription, err := bill.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.True(
+			t,
+			hasSubscription,
+			"fixture account should have a subscription by default",
+		)
 
 		// Now we want to trigger the handler and make sure that it does not enqueue any
 		// jobs since there are no stale subscriptions.

@@ -27,7 +27,10 @@ func (r *repositoryBase) UpdateUser(ctx context.Context, user *User) error {
 	}
 
 	if affected, _ := result.RowsAffected(); affected != 1 {
-		return errors.Errorf("invalid number of user(s) updated; expected: 1 updated: %d", affected)
+		return errors.Errorf(
+			"invalid number of user(s) updated; expected: 1 updated: %d",
+			affected,
+		)
 	}
 
 	return nil

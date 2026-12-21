@@ -76,10 +76,19 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				HasMore:    false,
 				New: []platypus.Transaction{
 					platypus.PlaidTransaction{
-						Amount:                 1250,
-						BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
-						Category:               []string{},
-						Date:                   time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						Amount:        1250,
+						BankAccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
+						Category:      []string{},
+						Date: time.Date(
+							2023,
+							01,
+							01,
+							0,
+							0,
+							0,
+							0,
+							time.Local,
+						),
 						ISOCurrencyCode:        "USD",
 						UnofficialCurrencyCode: "USD",
 						IsPending:              true,
@@ -135,7 +144,9 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			context.EXPECT().Log().Return(log).MinTimes(1)
 			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
 			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := plaid_jobs.SyncPlaid(
 				mockqueue.NewMockContext(context),
@@ -153,13 +164,23 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 		assert.EqualValues(t, 1, count, "should have one transaction now!")
 
 		count = fixtures.CountAllTransactions(t, user.AccountId)
-		assert.EqualValues(t, 1, count, "there should not be any EXTRA transactions that are deleted yet")
+		assert.EqualValues(
+			t,
+			1,
+			count,
+			"there should not be any EXTRA transactions that are deleted yet",
+		)
 
 		plaidClient.EXPECT().
 			Sync(
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(cursor *string) bool {
-					return assert.EqualValues(t, nextCursor, *cursor, "provided cursor should match")
+					return assert.EqualValues(
+						t,
+						nextCursor,
+						*cursor,
+						"provided cursor should match",
+					)
 				}),
 			).
 			After(firstSyncCall).
@@ -168,10 +189,19 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				HasMore:    false,
 				New: []platypus.Transaction{
 					platypus.PlaidTransaction{
-						Amount:                 1250,
-						BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
-						Category:               []string{},
-						Date:                   time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						Amount:        1250,
+						BankAccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
+						Category:      []string{},
+						Date: time.Date(
+							2023,
+							01,
+							01,
+							0,
+							0,
+							0,
+							0,
+							time.Local,
+						),
 						ISOCurrencyCode:        "USD",
 						UnofficialCurrencyCode: "USD",
 						IsPending:              false, // Replaces the pending transaction.
@@ -227,7 +257,9 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			context.EXPECT().Log().Return(log).MinTimes(1)
 			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
 			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := plaid_jobs.SyncPlaid(
 				mockqueue.NewMockContext(context),
@@ -246,7 +278,12 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 
 		// There should be only one transaction since we handle merging.
 		count = fixtures.CountAllTransactions(t, user.AccountId)
-		assert.EqualValues(t, 1, count, "should have a total of two transactions including the deleted one")
+		assert.EqualValues(
+			t,
+			1,
+			count,
+			"should have a total of two transactions including the deleted one",
+		)
 	})
 
 	t.Run("recovers from mutation-during-pagination", func(t *testing.T) {
@@ -333,8 +370,17 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			Sync(
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(cursor *string) bool {
-					return assert.NotNil(t, cursor, "first call must use the stored cursor, not nil") &&
-						assert.EqualValues(t, storedCursor, *cursor, "first call must use the stored cursor")
+					return assert.NotNil(
+						t,
+						cursor,
+						"first call must use the stored cursor, not nil",
+					) &&
+						assert.EqualValues(
+							t,
+							storedCursor,
+							*cursor,
+							"first call must use the stored cursor",
+						)
 				}),
 			).
 			Return(nil, mutationErr).
@@ -356,10 +402,19 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				HasMore:    false,
 				New: []platypus.Transaction{
 					platypus.PlaidTransaction{
-						Amount:                 1250,
-						BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
-						Category:               []string{},
-						Date:                   time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						Amount:        1250,
+						BankAccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
+						Category:      []string{},
+						Date: time.Date(
+							2023,
+							01,
+							01,
+							0,
+							0,
+							0,
+							0,
+							time.Local,
+						),
 						ISOCurrencyCode:        "USD",
 						UnofficialCurrencyCode: "USD",
 						IsPending:              false,
@@ -425,12 +480,21 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				Trigger:   "webhook",
 			},
 		)
-		assert.NoError(t, err, "must recover from mutation-during-pagination and finish without error")
+		assert.NoError(
+			t,
+			err,
+			"must recover from mutation-during-pagination and finish without error",
+		)
 
 		// The transaction from the second (restart) call must have been persisted;
 		// this proves the recovery path actually produced real data.
 		count := fixtures.CountNonDeletedTransactions(t, user.AccountId)
-		assert.EqualValues(t, 1, count, "must persist the transaction returned by the null-cursor restart")
+		assert.EqualValues(
+			t,
+			1,
+			count,
+			"must persist the transaction returned by the null-cursor restart",
+		)
 
 		// The latest PlaidSync row must hold the fresh cursor, not the stale
 		// pre-seeded one. GetLastPlaidSync orders by timestamp DESC, so writing the
@@ -442,9 +506,16 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			db,
 			log,
 		)
-		latestSync, err := repo.GetLastPlaidSync(t.Context(), *plaidLink.PlaidLinkId)
+		latestSync, err := repo.GetLastPlaidSync(
+			t.Context(),
+			*plaidLink.PlaidLinkId,
+		)
 		require.NoError(t, err, "must be able to read the latest plaid sync")
-		require.NotNil(t, latestSync, "must have a plaid sync row after recovery")
+		require.NotNil(
+			t,
+			latestSync,
+			"must have a plaid sync row after recovery",
+		)
 		assert.Equal(
 			t,
 			freshCursor,
@@ -453,31 +524,286 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 		)
 	})
 
-	t.Run("gives up after repeated mutation-during-pagination errors", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"gives up after repeated mutation-during-pagination errors",
+		func(t *testing.T) {
+			t.Parallel()
 
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
 
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
-		publisher := pubsub.NewPostgresPubSub(log, db)
-		kms := secrets.NewPlaintextKMS()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
+			publisher := pubsub.NewPostgresPubSub(log, db)
+			kms := secrets.NewPlaintextKMS()
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		plaidLink := fixtures.GivenIHaveAPlaidLink(t, clock, user)
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			plaidLink := fixtures.GivenIHaveAPlaidLink(t, clock, user)
 
-		fixtures.GivenIHaveAPlaidBankAccount(
-			t,
-			clock,
-			&plaidLink,
-			models.DepositoryBankAccountType,
-			models.CheckingBankAccountSubType,
-		)
+			fixtures.GivenIHaveAPlaidBankAccount(
+				t,
+				clock,
+				&plaidLink,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
 
-		storedCursor := "stored-cursor-from-previous-sync"
-		{
+			storedCursor := "stored-cursor-from-previous-sync"
+			{
+				repo := repository.NewRepositoryFromSession(
+					clock,
+					user.UserId,
+					user.AccountId,
+					db,
+					log,
+				)
+				require.NoError(
+					t,
+					repo.RecordPlaidSync(
+						t.Context(),
+						*plaidLink.PlaidLinkId,
+						storedCursor,
+						"webhook",
+						0, 0, 0,
+					),
+					"must be able to seed prior plaid sync",
+				)
+			}
+
+			plaidPlatypus := mockgen.NewMockPlatypus(ctrl)
+			plaidClient := mockgen.NewMockClient(ctrl)
+			enqueuer := mockgen.NewMockProcessor(ctrl)
+
+			plaidPlatypus.EXPECT().
+				NewClient(
+					gomock.Any(),
+					gomock.AssignableToTypeOf(new(models.Link)),
+					gomock.Any(),
+					gomock.Eq(plaidLink.PlaidLink.PlaidId),
+				).
+				Return(plaidClient, nil).
+				AnyTimes()
+
+			mutationErr := errors.Wrap(
+				&platypus.PlatypusError{PlaidError: plaid.PlaidError{
+					ErrorType:    "TRANSACTIONS_ERROR",
+					ErrorCode:    platypus.ErrorCodeTransactionsSyncMutationDuringPagination,
+					ErrorMessage: "Underlying transaction data changed since last page was fetched. Please restart pagination from last update.",
+				}},
+				"failed to sync data with Plaid",
+			)
+			// Both calls return the same error. The job should call Sync exactly twice;
+			// once with the stored cursor, once with the null restart; then bail out
+			// rather than looping forever.
+			plaidClient.EXPECT().
+				Sync(gomock.Any(), gomock.Any()).
+				Return(nil, mutationErr).
+				Times(2)
+
+			// No transactions get written so no similarity recalc gets enqueued.
+			enqueuer.EXPECT().
+				BulkEnqueueAt(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+				Times(0)
+
+			context := mockgen.NewMockContext(ctrl)
+			context.EXPECT().Clock().Return(clock).MinTimes(1)
+			context.EXPECT().DB().Return(db).MinTimes(1)
+			context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
+			context.EXPECT().KMS().Return(kms).MinTimes(1)
+			context.EXPECT().Log().Return(log).MinTimes(1)
+			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
+			context.EXPECT().Publisher().Return(publisher).AnyTimes()
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
+
+			err := plaid_jobs.SyncPlaid(
+				mockqueue.NewMockContext(context),
+				plaid_jobs.SyncPlaidArguments{
+					AccountId: user.AccountId,
+					LinkId:    plaidLink.LinkId,
+					Trigger:   "webhook",
+				},
+			)
+			assert.Error(
+				t,
+				err,
+				"must surface the error once the restart budget is exhausted",
+			)
+			assert.True(
+				t,
+				platypus.IsPlaidErrorCode(
+					err,
+					platypus.ErrorCodeTransactionsSyncMutationDuringPagination,
+				),
+				"returned error must still carry the underlying plaid error code",
+			)
+		},
+	)
+
+	t.Run(
+		"recovery preserves transactions from prior successful sync",
+		func(t *testing.T) {
+			t.Parallel()
+
+			// End-to-end reproduction of the user-reported scenario:
+			//   1. An initial sync runs successfully, persists transactions, and stores
+			//      a cursor in plaid_syncs.
+			//   2. Days later, a webhook-triggered sync uses that stored cursor and
+			//      receives TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION because Plaid
+			//      mutated the data in the meantime.
+			//   3. The job auto-recovers by restarting pagination with a null cursor.
+			//      Plaid replays every current transaction as "added".
+			//
+			// This test proves the recovery does not clobber the previously- synced
+			// data: existing monetr Transaction rows keep their original TransactionId
+			// values (they are updated in place via plaid_id lookup, not recreated), no
+			// rows are marked deleted, and no duplicates are inserted.
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
+			publisher := pubsub.NewPostgresPubSub(log, db)
+			kms := secrets.NewPlaintextKMS()
+
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			plaidLink := fixtures.GivenIHaveAPlaidLink(t, clock, user)
+
+			plaidBankAccount := fixtures.GivenIHaveAPlaidBankAccount(
+				t,
+				clock,
+				&plaidLink,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+
+			plaidPlatypus := mockgen.NewMockPlatypus(ctrl)
+			plaidClient := mockgen.NewMockClient(ctrl)
+			enqueuer := mockgen.NewMockProcessor(ctrl)
+
+			plaidPlatypus.EXPECT().
+				NewClient(
+					gomock.Any(),
+					gomock.AssignableToTypeOf(new(models.Link)),
+					gomock.Any(),
+					gomock.Eq(plaidLink.PlaidLink.PlaidId),
+				).
+				Return(plaidClient, nil).
+				AnyTimes()
+
+			// Two transactions that will exist across both sync runs; these are what we
+			// are proving the recovery path does not clobber.
+			txn1PlaidId := gofakeit.UUID()
+			txn2PlaidId := gofakeit.UUID()
+			initialCursor := gofakeit.UUID()
+
+			buildPlaidTxn := func(plaidId string, amount int64, date time.Time) platypus.PlaidTransaction {
+				return platypus.PlaidTransaction{
+					Amount:                 amount,
+					BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
+					Category:               []string{},
+					Date:                   date,
+					ISOCurrencyCode:        "USD",
+					UnofficialCurrencyCode: "USD",
+					IsPending:              false,
+					MerchantName:           "Acme Corp",
+					Name:                   "Acme Corp",
+					OriginalDescription:    "ACME CORP",
+					PendingTransactionId:   nil,
+					TransactionId:          plaidId,
+				}
+			}
+
+			plaidAccounts := []platypus.BankAccount{
+				platypus.PlaidBankAccount{
+					AccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
+					Balances: platypus.PlaidBankAccountBalances{
+						Available: 100,
+						Current:   100,
+					},
+					Mask:         *plaidBankAccount.Mask,
+					Name:         plaidBankAccount.Name,
+					OfficialName: plaidBankAccount.PlaidBankAccount.OfficialName,
+					Type:         "depository",
+					SubType:      "checking",
+				},
+			}
+
+			// Step 1: first sync; starts from nil cursor, returns two transactions and
+			// finishes cleanly with the initial cursor.
+			firstSyncCall := plaidClient.EXPECT().
+				Sync(
+					gomock.Any(),
+					gomock.Nil(),
+				).
+				Return(&platypus.SyncResult{
+					NextCursor: initialCursor,
+					HasMore:    false,
+					New: []platypus.Transaction{
+						buildPlaidTxn(
+							txn1PlaidId,
+							1250,
+							time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						),
+						buildPlaidTxn(
+							txn2PlaidId,
+							4599,
+							time.Date(2023, 01, 02, 0, 0, 0, 0, time.Local),
+						),
+					},
+					Updated:  []platypus.Transaction{},
+					Deleted:  []string{},
+					Accounts: plaidAccounts,
+				}, nil).
+				Times(1)
+
+			firstCalculateCall := enqueuer.EXPECT().
+				BulkEnqueueAt(
+					gomock.Any(),
+					mockqueue.EqQueue(similar_jobs.CalculateTransactionClusters),
+					gomock.Any(),
+					gomock.InAnyOrder([]any{
+						similar_jobs.CalculateTransactionClustersArguments{
+							AccountId:     plaidBankAccount.AccountId,
+							BankAccountId: plaidBankAccount.BankAccountId,
+						},
+					}),
+				).
+				Return(nil).
+				Times(1)
+
+			{ // Run the initial sync.
+				fixtures.AssertThatIHaveZeroTransactions(t, user.AccountId)
+
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).MinTimes(1)
+				context.EXPECT().DB().Return(db).MinTimes(1)
+				context.EXPECT().Enqueuer().Return(enqueuer).MinTimes(1)
+				context.EXPECT().KMS().Return(kms).MinTimes(1)
+				context.EXPECT().Log().Return(log).MinTimes(1)
+				context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
+				context.EXPECT().Publisher().Return(publisher).AnyTimes()
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
+
+				err := plaid_jobs.SyncPlaid(
+					mockqueue.NewMockContext(context),
+					plaid_jobs.SyncPlaidArguments{
+						AccountId: user.AccountId,
+						LinkId:    plaidLink.LinkId,
+						Trigger:   "webhook",
+					},
+				)
+				require.NoError(t, err, "initial sync must succeed")
+			}
+
+			// Capture the monetr TransactionIds assigned during the initial sync; the
+			// no-clobber assertion below compares these against what is in the database
+			// after recovery.
 			repo := repository.NewRepositoryFromSession(
 				clock,
 				user.UserId,
@@ -485,387 +811,211 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				db,
 				log,
 			)
+			initialTxns, err := repo.GetTransactionsByPlaidId(
+				t.Context(),
+				plaidLink.LinkId,
+				[]string{txn1PlaidId, txn2PlaidId},
+			)
 			require.NoError(
 				t,
-				repo.RecordPlaidSync(
-					t.Context(),
-					*plaidLink.PlaidLinkId,
-					storedCursor,
-					"webhook",
-					0, 0, 0,
-				),
-				"must be able to seed prior plaid sync",
+				err,
+				"must be able to read transactions after initial sync",
 			)
-		}
+			require.Len(
+				t,
+				initialTxns,
+				2,
+				"initial sync must have persisted both transactions",
+			)
+			originalTxn1Id := initialTxns[txn1PlaidId].TransactionId
+			originalTxn2Id := initialTxns[txn2PlaidId].TransactionId
 
-		plaidPlatypus := mockgen.NewMockPlatypus(ctrl)
-		plaidClient := mockgen.NewMockClient(ctrl)
-		enqueuer := mockgen.NewMockProcessor(ctrl)
+			// Step 2: simulate the gap between the webhook-triggered syncs. Three days
+			// is enough time for Plaid's upstream data to mutate and invalidate the
+			// stored cursor.
+			clock.Add(72 * time.Hour)
 
-		plaidPlatypus.EXPECT().
-			NewClient(
-				gomock.Any(),
-				gomock.AssignableToTypeOf(new(models.Link)),
-				gomock.Any(),
-				gomock.Eq(plaidLink.PlaidLink.PlaidId),
-			).
-			Return(plaidClient, nil).
-			AnyTimes()
+			// Step 3a: second sync's first call; uses the stored cursor and Plaid
+			// returns TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION.
+			mutationErr := errors.Wrap(
+				&platypus.PlatypusError{PlaidError: plaid.PlaidError{
+					ErrorType:    "TRANSACTIONS_ERROR",
+					ErrorCode:    platypus.ErrorCodeTransactionsSyncMutationDuringPagination,
+					ErrorMessage: "Underlying transaction data changed since last page was fetched. Please restart pagination from last update.",
+				}},
+				"failed to sync data with Plaid",
+			)
+			mutationErrorCall := plaidClient.EXPECT().
+				Sync(
+					gomock.Any(),
+					testutils.NewGenericMatcher(func(cursor *string) bool {
+						return assert.NotNil(
+							t,
+							cursor,
+							"second sync must start from the stored cursor, not nil",
+						) &&
+							assert.EqualValues(
+								t,
+								initialCursor,
+								*cursor,
+								"second sync must start from the cursor recorded by the initial sync",
+							)
+					}),
+				).
+				After(firstSyncCall).
+				Return(nil, mutationErr).
+				Times(1)
 
-		mutationErr := errors.Wrap(
-			&platypus.PlatypusError{PlaidError: plaid.PlaidError{
-				ErrorType:    "TRANSACTIONS_ERROR",
-				ErrorCode:    platypus.ErrorCodeTransactionsSyncMutationDuringPagination,
-				ErrorMessage: "Underlying transaction data changed since last page was fetched. Please restart pagination from last update.",
-			}},
-			"failed to sync data with Plaid",
-		)
-		// Both calls return the same error. The job should call Sync exactly twice;
-		// once with the stored cursor, once with the null restart; then bail out
-		// rather than looping forever.
-		plaidClient.EXPECT().
-			Sync(gomock.Any(), gomock.Any()).
-			Return(nil, mutationErr).
-			Times(2)
+			// Step 3b: recovery call; SyncPlaid must detect the mutation error
+			// and retry with a nil cursor. Plaid replays both existing
+			// transactions plus one new one.
+			txn3PlaidId := gofakeit.UUID()
+			recoveryCursor := gofakeit.UUID()
+			plaidClient.EXPECT().
+				Sync(
+					gomock.Any(),
+					gomock.Nil(),
+				).
+				After(mutationErrorCall).
+				Return(&platypus.SyncResult{
+					NextCursor: recoveryCursor,
+					HasMore:    false,
+					New: []platypus.Transaction{
+						buildPlaidTxn(
+							txn1PlaidId,
+							1250,
+							time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						),
+						buildPlaidTxn(
+							txn2PlaidId,
+							4599,
+							time.Date(2023, 01, 02, 0, 0, 0, 0, time.Local),
+						),
+						buildPlaidTxn(
+							txn3PlaidId,
+							750,
+							time.Date(2023, 01, 03, 0, 0, 0, 0, time.Local),
+						),
+					},
+					Updated:  []platypus.Transaction{},
+					Deleted:  []string{},
+					Accounts: plaidAccounts,
+				}, nil).
+				Times(1)
 
-		// No transactions get written so no similarity recalc gets enqueued.
-		enqueuer.EXPECT().BulkEnqueueAt(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Times(0)
+			enqueuer.EXPECT().
+				BulkEnqueueAt(
+					gomock.Any(),
+					mockqueue.EqQueue(similar_jobs.CalculateTransactionClusters),
+					gomock.Any(),
+					gomock.InAnyOrder([]any{
+						similar_jobs.CalculateTransactionClustersArguments{
+							AccountId:     plaidBankAccount.AccountId,
+							BankAccountId: plaidBankAccount.BankAccountId,
+						},
+					}),
+				).
+				After(firstCalculateCall).
+				Return(nil).
+				MinTimes(1)
 
-		context := mockgen.NewMockContext(ctrl)
-		context.EXPECT().Clock().Return(clock).MinTimes(1)
-		context.EXPECT().DB().Return(db).MinTimes(1)
-		context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
-		context.EXPECT().KMS().Return(kms).MinTimes(1)
-		context.EXPECT().Log().Return(log).MinTimes(1)
-		context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
-		context.EXPECT().Publisher().Return(publisher).AnyTimes()
-		context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			{ // Run the second sync, which triggers the mutation-error recovery.
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).MinTimes(1)
+				context.EXPECT().DB().Return(db).MinTimes(1)
+				context.EXPECT().Enqueuer().Return(enqueuer).MinTimes(1)
+				context.EXPECT().KMS().Return(kms).MinTimes(1)
+				context.EXPECT().Log().Return(log).MinTimes(1)
+				context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
+				context.EXPECT().Publisher().Return(publisher).AnyTimes()
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
 
-		err := plaid_jobs.SyncPlaid(
-			mockqueue.NewMockContext(context),
-			plaid_jobs.SyncPlaidArguments{
-				AccountId: user.AccountId,
-				LinkId:    plaidLink.LinkId,
-				Trigger:   "webhook",
-			},
-		)
-		assert.Error(t, err, "must surface the error once the restart budget is exhausted")
-		assert.True(
-			t,
-			platypus.IsPlaidErrorCode(err, platypus.ErrorCodeTransactionsSyncMutationDuringPagination),
-			"returned error must still carry the underlying plaid error code",
-		)
-	})
-
-	t.Run("recovery preserves transactions from prior successful sync", func(t *testing.T) {
-		t.Parallel()
-
-		// End-to-end reproduction of the user-reported scenario:
-		//   1. An initial sync runs successfully, persists transactions, and stores
-		//      a cursor in plaid_syncs.
-		//   2. Days later, a webhook-triggered sync uses that stored cursor and
-		//      receives TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION because Plaid
-		//      mutated the data in the meantime.
-		//   3. The job auto-recovers by restarting pagination with a null cursor.
-		//      Plaid replays every current transaction as "added".
-		//
-		// This test proves the recovery does not clobber the previously- synced
-		// data: existing monetr Transaction rows keep their original TransactionId
-		// values (they are updated in place via plaid_id lookup, not recreated), no
-		// rows are marked deleted, and no duplicates are inserted.
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
-		publisher := pubsub.NewPostgresPubSub(log, db)
-		kms := secrets.NewPlaintextKMS()
-
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		plaidLink := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-
-		plaidBankAccount := fixtures.GivenIHaveAPlaidBankAccount(
-			t,
-			clock,
-			&plaidLink,
-			models.DepositoryBankAccountType,
-			models.CheckingBankAccountSubType,
-		)
-
-		plaidPlatypus := mockgen.NewMockPlatypus(ctrl)
-		plaidClient := mockgen.NewMockClient(ctrl)
-		enqueuer := mockgen.NewMockProcessor(ctrl)
-
-		plaidPlatypus.EXPECT().
-			NewClient(
-				gomock.Any(),
-				gomock.AssignableToTypeOf(new(models.Link)),
-				gomock.Any(),
-				gomock.Eq(plaidLink.PlaidLink.PlaidId),
-			).
-			Return(plaidClient, nil).
-			AnyTimes()
-
-		// Two transactions that will exist across both sync runs; these are what we
-		// are proving the recovery path does not clobber.
-		txn1PlaidId := gofakeit.UUID()
-		txn2PlaidId := gofakeit.UUID()
-		initialCursor := gofakeit.UUID()
-
-		buildPlaidTxn := func(plaidId string, amount int64, date time.Time) platypus.PlaidTransaction {
-			return platypus.PlaidTransaction{
-				Amount:                 amount,
-				BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
-				Category:               []string{},
-				Date:                   date,
-				ISOCurrencyCode:        "USD",
-				UnofficialCurrencyCode: "USD",
-				IsPending:              false,
-				MerchantName:           "Acme Corp",
-				Name:                   "Acme Corp",
-				OriginalDescription:    "ACME CORP",
-				PendingTransactionId:   nil,
-				TransactionId:          plaidId,
+				err := plaid_jobs.SyncPlaid(
+					mockqueue.NewMockContext(context),
+					plaid_jobs.SyncPlaidArguments{
+						AccountId: user.AccountId,
+						LinkId:    plaidLink.LinkId,
+						Trigger:   "webhook",
+					},
+				)
+				require.NoError(
+					t,
+					err,
+					"recovery sync must succeed without clobbering data",
+				)
 			}
-		}
 
-		plaidAccounts := []platypus.BankAccount{
-			platypus.PlaidBankAccount{
-				AccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
-				Balances: platypus.PlaidBankAccountBalances{
-					Available: 100,
-					Current:   100,
-				},
-				Mask:         *plaidBankAccount.Mask,
-				Name:         plaidBankAccount.Name,
-				OfficialName: plaidBankAccount.PlaidBankAccount.OfficialName,
-				Type:         "depository",
-				SubType:      "checking",
-			},
-		}
-
-		// Step 1: first sync; starts from nil cursor, returns two transactions and
-		// finishes cleanly with the initial cursor.
-		firstSyncCall := plaidClient.EXPECT().
-			Sync(
-				gomock.Any(),
-				gomock.Nil(),
-			).
-			Return(&platypus.SyncResult{
-				NextCursor: initialCursor,
-				HasMore:    false,
-				New: []platypus.Transaction{
-					buildPlaidTxn(txn1PlaidId, 1250, time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local)),
-					buildPlaidTxn(txn2PlaidId, 4599, time.Date(2023, 01, 02, 0, 0, 0, 0, time.Local)),
-				},
-				Updated:  []platypus.Transaction{},
-				Deleted:  []string{},
-				Accounts: plaidAccounts,
-			}, nil).
-			Times(1)
-
-		firstCalculateCall := enqueuer.EXPECT().
-			BulkEnqueueAt(
-				gomock.Any(),
-				mockqueue.EqQueue(similar_jobs.CalculateTransactionClusters),
-				gomock.Any(),
-				gomock.InAnyOrder([]any{
-					similar_jobs.CalculateTransactionClustersArguments{
-						AccountId:     plaidBankAccount.AccountId,
-						BankAccountId: plaidBankAccount.BankAccountId,
-					},
-				}),
-			).
-			Return(nil).
-			Times(1)
-
-		{ // Run the initial sync.
-			fixtures.AssertThatIHaveZeroTransactions(t, user.AccountId)
-
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).MinTimes(1)
-			context.EXPECT().DB().Return(db).MinTimes(1)
-			context.EXPECT().Enqueuer().Return(enqueuer).MinTimes(1)
-			context.EXPECT().KMS().Return(kms).MinTimes(1)
-			context.EXPECT().Log().Return(log).MinTimes(1)
-			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
-			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-
-			err := plaid_jobs.SyncPlaid(
-				mockqueue.NewMockContext(context),
-				plaid_jobs.SyncPlaidArguments{
-					AccountId: user.AccountId,
-					LinkId:    plaidLink.LinkId,
-					Trigger:   "webhook",
-				},
+			// No-clobber assertions:
+			//
+			// Three transactions total (the two from the initial sync plus the one the
+			// recovery call added). No duplicates, no soft-deletes.
+			assert.EqualValues(
+				t,
+				3,
+				fixtures.CountNonDeletedTransactions(t, user.AccountId),
+				"recovery must produce exactly three live transactions (original two + one new)",
 			)
-			require.NoError(t, err, "initial sync must succeed")
-		}
-
-		// Capture the monetr TransactionIds assigned during the initial sync; the
-		// no-clobber assertion below compares these against what is in the database
-		// after recovery.
-		repo := repository.NewRepositoryFromSession(
-			clock,
-			user.UserId,
-			user.AccountId,
-			db,
-			log,
-		)
-		initialTxns, err := repo.GetTransactionsByPlaidId(
-			t.Context(),
-			plaidLink.LinkId,
-			[]string{txn1PlaidId, txn2PlaidId},
-		)
-		require.NoError(t, err, "must be able to read transactions after initial sync")
-		require.Len(t, initialTxns, 2, "initial sync must have persisted both transactions")
-		originalTxn1Id := initialTxns[txn1PlaidId].TransactionId
-		originalTxn2Id := initialTxns[txn2PlaidId].TransactionId
-
-		// Step 2: simulate the gap between the webhook-triggered syncs. Three days
-		// is enough time for Plaid's upstream data to mutate and invalidate the
-		// stored cursor.
-		clock.Add(72 * time.Hour)
-
-		// Step 3a: second sync's first call; uses the stored cursor and Plaid
-		// returns TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION.
-		mutationErr := errors.Wrap(
-			&platypus.PlatypusError{PlaidError: plaid.PlaidError{
-				ErrorType:    "TRANSACTIONS_ERROR",
-				ErrorCode:    platypus.ErrorCodeTransactionsSyncMutationDuringPagination,
-				ErrorMessage: "Underlying transaction data changed since last page was fetched. Please restart pagination from last update.",
-			}},
-			"failed to sync data with Plaid",
-		)
-		mutationErrorCall := plaidClient.EXPECT().
-			Sync(
-				gomock.Any(),
-				testutils.NewGenericMatcher(func(cursor *string) bool {
-					return assert.NotNil(t, cursor, "second sync must start from the stored cursor, not nil") &&
-						assert.EqualValues(t, initialCursor, *cursor, "second sync must start from the cursor recorded by the initial sync")
-				}),
-			).
-			After(firstSyncCall).
-			Return(nil, mutationErr).
-			Times(1)
-
-		// Step 3b: recovery call; SyncPlaid must detect the mutation error
-		// and retry with a nil cursor. Plaid replays both existing
-		// transactions plus one new one.
-		txn3PlaidId := gofakeit.UUID()
-		recoveryCursor := gofakeit.UUID()
-		plaidClient.EXPECT().
-			Sync(
-				gomock.Any(),
-				gomock.Nil(),
-			).
-			After(mutationErrorCall).
-			Return(&platypus.SyncResult{
-				NextCursor: recoveryCursor,
-				HasMore:    false,
-				New: []platypus.Transaction{
-					buildPlaidTxn(txn1PlaidId, 1250, time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local)),
-					buildPlaidTxn(txn2PlaidId, 4599, time.Date(2023, 01, 02, 0, 0, 0, 0, time.Local)),
-					buildPlaidTxn(txn3PlaidId, 750, time.Date(2023, 01, 03, 0, 0, 0, 0, time.Local)),
-				},
-				Updated:  []platypus.Transaction{},
-				Deleted:  []string{},
-				Accounts: plaidAccounts,
-			}, nil).
-			Times(1)
-
-		enqueuer.EXPECT().
-			BulkEnqueueAt(
-				gomock.Any(),
-				mockqueue.EqQueue(similar_jobs.CalculateTransactionClusters),
-				gomock.Any(),
-				gomock.InAnyOrder([]any{
-					similar_jobs.CalculateTransactionClustersArguments{
-						AccountId:     plaidBankAccount.AccountId,
-						BankAccountId: plaidBankAccount.BankAccountId,
-					},
-				}),
-			).
-			After(firstCalculateCall).
-			Return(nil).
-			MinTimes(1)
-
-		{ // Run the second sync, which triggers the mutation-error recovery.
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).MinTimes(1)
-			context.EXPECT().DB().Return(db).MinTimes(1)
-			context.EXPECT().Enqueuer().Return(enqueuer).MinTimes(1)
-			context.EXPECT().KMS().Return(kms).MinTimes(1)
-			context.EXPECT().Log().Return(log).MinTimes(1)
-			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
-			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-
-			err := plaid_jobs.SyncPlaid(
-				mockqueue.NewMockContext(context),
-				plaid_jobs.SyncPlaidArguments{
-					AccountId: user.AccountId,
-					LinkId:    plaidLink.LinkId,
-					Trigger:   "webhook",
-				},
+			assert.EqualValues(
+				t,
+				3,
+				fixtures.CountAllTransactions(t, user.AccountId),
+				"recovery must not soft-delete any of the original transactions",
 			)
-			require.NoError(t, err, "recovery sync must succeed without clobbering data")
-		}
 
-		// No-clobber assertions:
-		//
-		// Three transactions total (the two from the initial sync plus the one the
-		// recovery call added). No duplicates, no soft-deletes.
-		assert.EqualValues(
-			t,
-			3,
-			fixtures.CountNonDeletedTransactions(t, user.AccountId),
-			"recovery must produce exactly three live transactions (original two + one new)",
-		)
-		assert.EqualValues(
-			t,
-			3,
-			fixtures.CountAllTransactions(t, user.AccountId),
-			"recovery must not soft-delete any of the original transactions",
-		)
+			// Same plaid transaction ids must still resolve to the same monetr
+			// TransactionId values; proving recovery updates in place rather than
+			// re-creating the rows.
+			postRecoveryTxns, err := repo.GetTransactionsByPlaidId(
+				t.Context(),
+				plaidLink.LinkId,
+				[]string{txn1PlaidId, txn2PlaidId, txn3PlaidId},
+			)
+			require.NoError(
+				t,
+				err,
+				"must be able to read transactions after recovery",
+			)
+			require.Len(
+				t,
+				postRecoveryTxns,
+				3,
+				"all three plaid ids must resolve to monetr transactions",
+			)
+			assert.Equal(
+				t,
+				originalTxn1Id,
+				postRecoveryTxns[txn1PlaidId].TransactionId,
+				"txn1's monetr TransactionId must survive the recovery unchanged",
+			)
+			assert.Equal(
+				t,
+				originalTxn2Id,
+				postRecoveryTxns[txn2PlaidId].TransactionId,
+				"txn2's monetr TransactionId must survive the recovery unchanged",
+			)
 
-		// Same plaid transaction ids must still resolve to the same monetr
-		// TransactionId values; proving recovery updates in place rather than
-		// re-creating the rows.
-		postRecoveryTxns, err := repo.GetTransactionsByPlaidId(
-			t.Context(),
-			plaidLink.LinkId,
-			[]string{txn1PlaidId, txn2PlaidId, txn3PlaidId},
-		)
-		require.NoError(t, err, "must be able to read transactions after recovery")
-		require.Len(t, postRecoveryTxns, 3, "all three plaid ids must resolve to monetr transactions")
-		assert.Equal(
-			t,
-			originalTxn1Id,
-			postRecoveryTxns[txn1PlaidId].TransactionId,
-			"txn1's monetr TransactionId must survive the recovery unchanged",
-		)
-		assert.Equal(
-			t,
-			originalTxn2Id,
-			postRecoveryTxns[txn2PlaidId].TransactionId,
-			"txn2's monetr TransactionId must survive the recovery unchanged",
-		)
-
-		// The latest plaid_syncs row must hold the cursor returned by the recovery
-		// call, not the stale initialCursor.
-		latestSync, err := repo.GetLastPlaidSync(t.Context(), *plaidLink.PlaidLinkId)
-		require.NoError(t, err, "must be able to read latest plaid sync")
-		require.NotNil(t, latestSync, "must have a plaid sync row after recovery")
-		assert.Equal(
-			t,
-			recoveryCursor,
-			latestSync.NextCursor,
-			"latest plaid sync row must hold the recovery cursor, not the stale initial one",
-		)
-	})
+			// The latest plaid_syncs row must hold the cursor returned by the recovery
+			// call, not the stale initialCursor.
+			latestSync, err := repo.GetLastPlaidSync(
+				t.Context(),
+				*plaidLink.PlaidLinkId,
+			)
+			require.NoError(t, err, "must be able to read latest plaid sync")
+			require.NotNil(
+				t,
+				latestSync,
+				"must have a plaid sync row after recovery",
+			)
+			assert.Equal(
+				t,
+				recoveryCursor,
+				latestSync.NextCursor,
+				"latest plaid sync row must hold the recovery cursor, not the stale initial one",
+			)
+		},
+	)
 
 	t.Run("dont't trample custom name", func(t *testing.T) {
 		t.Parallel()
@@ -951,10 +1101,19 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				HasMore:    false,
 				New: []platypus.Transaction{
 					platypus.PlaidTransaction{
-						Amount:                 1250,
-						BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
-						Category:               []string{},
-						Date:                   time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						Amount:        1250,
+						BankAccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
+						Category:      []string{},
+						Date: time.Date(
+							2023,
+							01,
+							01,
+							0,
+							0,
+							0,
+							0,
+							time.Local,
+						),
 						ISOCurrencyCode:        "USD",
 						UnofficialCurrencyCode: "USD",
 						IsPending:              true,
@@ -997,7 +1156,9 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			context.EXPECT().Log().Return(log).MinTimes(1)
 			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
 			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := plaid_jobs.SyncPlaid(
 				mockqueue.NewMockContext(context),
@@ -1026,8 +1187,17 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			plaidLink.LinkId,
 			[]string{pendingTxnId},
 		)
-		require.NoError(t, err, "must be able to read the pending transaction after the first sync")
-		require.Len(t, afterFirstSync, 1, "first sync must have persisted exactly one transaction")
+		require.NoError(
+			t,
+			err,
+			"must be able to read the pending transaction after the first sync",
+		)
+		require.Len(
+			t,
+			afterFirstSync,
+			1,
+			"first sync must have persisted exactly one transaction",
+		)
 		renamed := afterFirstSync[pendingTxnId]
 		originalMonetrTxnId := renamed.TransactionId
 		renamed.Name = "My Custom Coffee Shop"
@@ -1042,8 +1212,17 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			Sync(
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(cursor *string) bool {
-					return assert.NotNil(t, cursor, "second sync must pass a cursor, not nil") &&
-						assert.EqualValues(t, initialCursor, *cursor, "second sync must use the cursor returned by the first sync")
+					return assert.NotNil(
+						t,
+						cursor,
+						"second sync must pass a cursor, not nil",
+					) &&
+						assert.EqualValues(
+							t,
+							initialCursor,
+							*cursor,
+							"second sync must use the cursor returned by the first sync",
+						)
 				}),
 			).
 			After(firstSyncCall).
@@ -1052,10 +1231,19 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 				HasMore:    false,
 				New: []platypus.Transaction{
 					platypus.PlaidTransaction{
-						Amount:                 1250,
-						BankAccountId:          plaidBankAccount.PlaidBankAccount.PlaidId,
-						Category:               []string{},
-						Date:                   time.Date(2023, 01, 01, 0, 0, 0, 0, time.Local),
+						Amount:        1250,
+						BankAccountId: plaidBankAccount.PlaidBankAccount.PlaidId,
+						Category:      []string{},
+						Date: time.Date(
+							2023,
+							01,
+							01,
+							0,
+							0,
+							0,
+							0,
+							time.Local,
+						),
 						ISOCurrencyCode:        "USD",
 						UnofficialCurrencyCode: "USD",
 						IsPending:              false,
@@ -1099,7 +1287,9 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			context.EXPECT().Log().Return(log).MinTimes(1)
 			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
 			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := plaid_jobs.SyncPlaid(
 				mockqueue.NewMockContext(context),
@@ -1123,9 +1313,17 @@ func TestSyncPlaidJob_Run(t *testing.T) {
 			plaidLink.LinkId,
 			[]string{clearedTxnId},
 		)
-		require.NoError(t, err, "must be able to read the transaction after it clears")
+		require.NoError(
+			t,
+			err,
+			"must be able to read the transaction after it clears",
+		)
 		cleared, found := afterSecondSync[clearedTxnId]
-		require.True(t, found, "cleared plaid id must resolve to the existing monetr transaction")
+		require.True(
+			t,
+			found,
+			"cleared plaid id must resolve to the existing monetr transaction",
+		)
 		assert.Equal(
 			t,
 			"My Custom Coffee Shop",
@@ -1190,7 +1388,9 @@ func TestSyncPlaidCron(t *testing.T) {
 		plaidLink := fixtures.GivenIHaveAPlaidLink(t, clock, user)
 
 		{ // Make the link look like it hasn't been synced in a while.
-			plaidLink.PlaidLink.LastAttemptedUpdate = new(clock.Now().Add(-72 * time.Hour))
+			plaidLink.PlaidLink.LastAttemptedUpdate = new(
+				clock.Now().Add(-72 * time.Hour),
+			)
 			testutils.MustDBUpdate(t, plaidLink.PlaidLink)
 		}
 

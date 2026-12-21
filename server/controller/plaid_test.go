@@ -16,6 +16,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostTokenCallback(t *testing.T) {
 	t.Run("cant retrieve accounts", func(t *testing.T) {
 		httpmock.Activate()
@@ -40,10 +41,14 @@ func TestPostTokenCallback(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusInternalServerError)
-		response.JSON().Path("$.error").String().IsEqual("could not retrieve details for any accounts")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("could not retrieve details for any accounts")
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPutUpdatePlaidLink(t *testing.T) {
 	t.Run("successful with account select enabled", func(t *testing.T) {
 		httpmock.Activate()
@@ -54,10 +59,21 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		mock_plaid.MockCreateLinkToken(t, func(t *testing.T, request plaid.LinkTokenCreateRequest) {
-			assert.NotNil(t, request.Update.AccountSelectionEnabled, "account selection enabled cannot be nil")
-			assert.True(t, *request.Update.AccountSelectionEnabled, "account selection enabled must be true")
-		})
+		mock_plaid.MockCreateLinkToken(
+			t,
+			func(t *testing.T, request plaid.LinkTokenCreateRequest) {
+				assert.NotNil(
+					t,
+					request.Update.AccountSelectionEnabled,
+					"account selection enabled cannot be nil",
+				)
+				assert.True(
+					t,
+					*request.Update.AccountSelectionEnabled,
+					"account selection enabled must be true",
+				)
+			},
+		)
 
 		response := e.PUT("/api/plaid/link/update/{linkId}").
 			WithPath("linkId", link.LinkId).
@@ -81,10 +97,21 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		mock_plaid.MockCreateLinkToken(t, func(t *testing.T, request plaid.LinkTokenCreateRequest) {
-			assert.NotNil(t, request.Update.AccountSelectionEnabled, "account selection enabled cannot be nil")
-			assert.False(t, *request.Update.AccountSelectionEnabled, "account selection enabled must be false")
-		})
+		mock_plaid.MockCreateLinkToken(
+			t,
+			func(t *testing.T, request plaid.LinkTokenCreateRequest) {
+				assert.NotNil(
+					t,
+					request.Update.AccountSelectionEnabled,
+					"account selection enabled cannot be nil",
+				)
+				assert.False(
+					t,
+					*request.Update.AccountSelectionEnabled,
+					"account selection enabled must be false",
+				)
+			},
+		)
 
 		response := e.PUT("/api/plaid/link/update/{linkId}").
 			WithPath("linkId", link.LinkId).
@@ -111,7 +138,10 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("cannot update a non-Plaid link")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("cannot update a non-Plaid link")
 	})
 
 	t.Run("missing link ID", func(t *testing.T) {
@@ -124,7 +154,10 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid link Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid link Id")
 	})
 
 	t.Run("bad link ID", func(t *testing.T) {
@@ -137,7 +170,10 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid link Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid link Id")
 	})
 
 	t.Run("missing link", func(t *testing.T) {
@@ -149,7 +185,10 @@ func TestPutUpdatePlaidLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("failed to retrieve link: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to retrieve link: record does not exist")
 	})
 }
 
@@ -242,7 +281,10 @@ func TestPostSyncPlaidManually(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusTooEarly)
-			response.JSON().Path("$.error").String().IsEqual("link has been manually synced too recently")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("link has been manually synced too recently")
 		}
 	})
 
@@ -282,7 +324,10 @@ func TestPostSyncPlaidManually(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusInternalServerError)
-		response.JSON().Path("$.error").String().IsEqual("failed to trigger manual sync")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to trigger manual sync")
 	})
 
 	t.Run("invalid link ID", func(t *testing.T) {
@@ -301,7 +346,10 @@ func TestPostSyncPlaidManually(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("failed to retrieve link: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to retrieve link: record does not exist")
 	})
 
 	t.Run("manual link", func(t *testing.T) {
@@ -331,7 +379,10 @@ func TestPostSyncPlaidManually(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("cannot manually sync a non-Plaid link")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("cannot manually sync a non-Plaid link")
 	})
 }
 

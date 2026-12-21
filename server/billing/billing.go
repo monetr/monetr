@@ -80,8 +80,14 @@ type Billing interface {
 	// access to their account and data. If they lack a subscription entirely, or
 	// the subscription has been canceled or past due; then the customer should
 	// not be permitted to access their application.
-	GetSubscriptionIsActive(ctx context.Context, accountId ID[Account]) (bool, error)
-	GetSubscriptionIsTrialing(ctx context.Context, accountId ID[Account]) (trialing bool, err error)
+	GetSubscriptionIsActive(
+		ctx context.Context,
+		accountId ID[Account],
+	) (bool, error)
+	GetSubscriptionIsTrialing(
+		ctx context.Context,
+		accountId ID[Account],
+	) (trialing bool, err error)
 
 	// CreateBillingPortal will return a Stripe billing portal URL if the
 	// specified account ID has a subscription that is "active" and can be
@@ -89,7 +95,11 @@ type Billing interface {
 	// status then the portal function will not work. Instead you must create a
 	// checkout session. Owner represents the Login which "owns" the account and
 	// is the one on the billing information.
-	CreateBillingPortal(ctx context.Context, owner Login, accountId ID[Account]) (string, error)
+	CreateBillingPortal(
+		ctx context.Context,
+		owner Login,
+		accountId ID[Account],
+	) (string, error)
 
 	// CreateCustomer takes an account object and will create a stripe customer
 	// for that account if one does not already exist. It will then store this in
@@ -110,7 +120,12 @@ type Billing interface {
 	// checkout. The default is `/account/subscribe` if one is not provided. The
 	// success path of the checkout will always be `/account/subscribe/after` and
 	// cannot be overwritten.
-	CreateCheckout(ctx context.Context, owner Login, accountId ID[Account], cancelPath *string) (*stripe.CheckoutSession, error)
+	CreateCheckout(
+		ctx context.Context,
+		owner Login,
+		accountId ID[Account],
+		cancelPath *string,
+	) (*stripe.CheckoutSession, error)
 
 	// AfterCheckout is called when the user is directed back to the application
 	// after completing a checkout in stripe. This function takes the checkout
@@ -119,7 +134,11 @@ type Billing interface {
 	// of the checkout and takes their subscription status and stores it on the
 	// account. It then returns true or false indicating whether the subscription is
 	// now active.
-	AfterCheckout(ctx context.Context, accountId ID[Account], checkoutSessionId string) (active bool, _ error)
+	AfterCheckout(
+		ctx context.Context,
+		accountId ID[Account],
+		checkoutSessionId string,
+	) (active bool, _ error)
 
 	// ReconcileSubscription takes an account who _should_ have a subscription
 	// associated with it but might not. If the account does not have a subscription
@@ -190,12 +209,27 @@ func (b *baseBilling) UpdateSubscription(
 		"subscriptionId", subscriptionId,
 	)
 
-	log.Log(span.Context(), logging.LevelTrace, "retrieving account by customer Id")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"retrieving account by customer Id",
+	)
 
-	account, err := b.accounts.GetAccountByCustomerId(span.Context(), customerId)
+	account, err := b.accounts.GetAccountByCustomerId(
+		span.Context(),
+		customerId,
+	)
 	if err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve account by stripe customer Id", "err", err)
-		return errors.Wrap(err, "failed to retrieve account by stripe customer Id")
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve account by stripe customer Id",
+			"err",
+			err,
+		)
+		return errors.Wrap(
+			err,
+			"failed to retrieve account by stripe customer Id",
+		)
 	}
 
 	return b.UpdateCustomerSubscription(
@@ -236,16 +270,25 @@ func (b *baseBilling) UpdateCustomerSubscription(
 	// solve potential race conditions in the order we receive webhooks from Stripe.
 	if account.StripeWebhookLatestTimestamp != nil {
 		if timestamp.Before(*account.StripeWebhookLatestTimestamp) {
-			crumbs.Debug(span.Context(), "Provided timestamp is older than the current subscription timestamp", map[string]any{
-				"stored":   *account.StripeWebhookLatestTimestamp,
-				"provided": timestamp,
-			})
+			crumbs.Debug(
+				span.Context(),
+				"Provided timestamp is older than the current subscription timestamp",
+				map[string]any{
+					"stored":   *account.StripeWebhookLatestTimestamp,
+					"provided": timestamp,
+				},
+			)
 			return nil
 		} else if timestamp.Equal(*account.StripeWebhookLatestTimestamp) {
-			crumbs.Warn(span.Context(), "Provided timestamp is equal to the current subscription timestamp", "stripe", map[string]any{
-				"stored":   *account.StripeWebhookLatestTimestamp,
-				"provided": timestamp,
-			})
+			crumbs.Warn(
+				span.Context(),
+				"Provided timestamp is equal to the current subscription timestamp",
+				"stripe",
+				map[string]any{
+					"stored":   *account.StripeWebhookLatestTimestamp,
+					"provided": timestamp,
+				},
+			)
 			// Set the user for this event, this way webhooks are properly associated with the destination user in our
 			// application.
 			if hub := sentry.GetHubFromContext(ctx); hub != nil {
@@ -257,14 +300,22 @@ func (b *baseBilling) UpdateCustomerSubscription(
 			return nil
 		}
 
-		crumbs.Debug(span.Context(), "Provided timestamp is after the current subscription timestamp, change will be applied", map[string]any{
-			"stored":   *account.StripeWebhookLatestTimestamp,
-			"provided": timestamp,
-		})
+		crumbs.Debug(
+			span.Context(),
+			"Provided timestamp is after the current subscription timestamp, change will be applied",
+			map[string]any{
+				"stored":   *account.StripeWebhookLatestTimestamp,
+				"provided": timestamp,
+			},
+		)
 	} else {
-		crumbs.Debug(span.Context(), "Current subscription timestamp is nil, webhook will be accepted", map[string]any{
-			"provided": timestamp,
-		})
+		crumbs.Debug(
+			span.Context(),
+			"Current subscription timestamp is nil, webhook will be accepted",
+			map[string]any{
+				"provided": timestamp,
+			},
+		)
 	}
 
 	account.StripeCustomerId = &customerId
@@ -288,33 +339,54 @@ func (b *baseBilling) UpdateCustomerSubscription(
 	account.SubscriptionStatus = &status
 
 	if err := b.accounts.UpdateAccount(span.Context(), account); err != nil {
-		log.ErrorContext(span.Context(), "failed to update account subscription status", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to update account subscription status",
+			"err",
+			err,
+		)
 		return errors.Wrap(err, "failed to update account subscription status")
 	}
 
 	// Check to see if the subscription status of the account has changed with this update to be.
 	if account.IsSubscriptionActive(b.clock.Now()) != currentlyActive {
 		if currentlyActive {
-			log.InfoContext(span.Context(), "account subscription is no longer active")
+			log.InfoContext(
+				span.Context(),
+				"account subscription is no longer active",
+			)
 		} else {
-			log.InfoContext(span.Context(), "account subscription is now active")
+			log.InfoContext(
+				span.Context(),
+				"account subscription is now active",
+			)
 		}
 	}
 
 	return nil
 }
 
-func (b *baseBilling) GetHasSubscription(ctx context.Context, accountId ID[Account]) (bool, error) {
+func (b *baseBilling) GetHasSubscription(
+	ctx context.Context,
+	accountId ID[Account],
+) (bool, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
 	log := b.log.With("accountId", accountId)
-	log.Log(span.Context(), logging.LevelTrace, "checking whether or not subscription is present")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"checking whether or not subscription is present",
+	)
 
 	account, err := b.accounts.GetAccount(span.Context(), accountId)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return false, errors.Wrap(err, "could not determine whether subscription was present")
+		return false, errors.Wrap(
+			err,
+			"could not determine whether subscription was present",
+		)
 	}
 
 	return account.HasSubscription(), nil
@@ -363,12 +435,19 @@ func (b *baseBilling) GetSubscriptionIsActive(
 
 	log := b.log.With("accountId", accountId)
 
-	log.Log(span.Context(), logging.LevelTrace, "checking if account subscription is active")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"checking if account subscription is active",
+	)
 
 	account, err := b.accounts.GetAccount(span.Context(), accountId)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return false, errors.Wrap(err, "cannot determine if account subscription is active")
+		return false, errors.Wrap(
+			err,
+			"cannot determine if account subscription is active",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -385,12 +464,18 @@ func (b *baseBilling) GetSubscriptionIsTrialing(
 
 	log := b.log.With("accountId", accountId)
 
-	log.DebugContext(span.Context(), "checking if account subscription is trial")
+	log.DebugContext(
+		span.Context(),
+		"checking if account subscription is trial",
+	)
 
 	account, err := b.accounts.GetAccount(span.Context(), accountId)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return false, errors.Wrap(err, "cannot determine if account subscription is trial")
+		return false, errors.Wrap(
+			err,
+			"cannot determine if account subscription is trial",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

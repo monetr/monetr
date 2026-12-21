@@ -39,7 +39,8 @@ type PlaidClaims struct {
 }
 
 func (c *Controller) postPlaidWebhook(ctx *echo.Context) error {
-	if !c.Configuration.Plaid.Enabled || !c.Configuration.Plaid.WebhooksEnabled {
+	if !c.Configuration.Plaid.Enabled ||
+		!c.Configuration.Plaid.WebhooksEnabled {
 		return c.notFound(ctx, "plaid webhooks are not enabled")
 	}
 
@@ -100,7 +101,9 @@ func (c *Controller) postPlaidWebhook(ctx *echo.Context) error {
 			// be thrown out.
 			kid, ok = value.(string)
 			if !ok {
-				return nil, errors.Errorf("malformed JWT token, expected string")
+				return nil, errors.Errorf(
+					"malformed JWT token, expected string",
+				)
 			}
 
 			// Make sure that string has some kind of non-whitespace value.
@@ -109,11 +112,21 @@ func (c *Controller) postPlaidWebhook(ctx *echo.Context) error {
 			}
 
 			log := c.Log.With("kid", kid)
-			log.Log(c.getContext(ctx), logging.LevelTrace, "exchanging key Id for public key")
+			log.Log(
+				c.getContext(ctx),
+				logging.LevelTrace,
+				"exchanging key Id for public key",
+			)
 
-			keyFunction, err := c.PlaidWebhookVerification.GetVerificationKey(c.getContext(ctx), kid)
+			keyFunction, err := c.PlaidWebhookVerification.GetVerificationKey(
+				c.getContext(ctx),
+				kid,
+			)
 			if err != nil {
-				return nil, errors.Wrap(err, "failed to get verification key for webhook")
+				return nil, errors.Wrap(
+					err,
+					"failed to get verification key for webhook",
+				)
 			}
 
 			return keyFunction.Keyfunc(token)
@@ -125,7 +138,12 @@ func (c *Controller) postPlaidWebhook(ctx *echo.Context) error {
 		jwt.WithTimeFunc(c.Clock.Now),
 	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusUnauthorized, "unauthorized")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusUnauthorized,
+			"unauthorized",
+		)
 	}
 
 	if !result.Valid {
@@ -137,7 +155,8 @@ func (c *Controller) postPlaidWebhook(ctx *echo.Context) error {
 	// whose issued-at claim is older than 5 minutes so captured tokens cannot be
 	// used long after Plaid originally delivered them.
 	now := c.Clock.Now()
-	if claims.IssuedAt == nil || claims.IssuedAt.Before(now.Add(-5*time.Minute)) {
+	if claims.IssuedAt == nil ||
+		claims.IssuedAt.Before(now.Add(-5*time.Minute)) {
 		return c.returnError(ctx, http.StatusUnauthorized, "unauthorized")
 	}
 
@@ -162,18 +181,31 @@ func (c *Controller) postPlaidWebhook(ctx *echo.Context) error {
 	}).Inc()
 
 	if err = c.processWebhook(ctx, hook); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to handle webhook")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to handle webhook",
+		)
 	}
 
 	return ctx.NoContent(http.StatusOK)
 }
 
-func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error {
-	log := c.getLog(ctx).With("webhookType", hook.WebhookType, "webhookCode", hook.WebhookCode, "itemId", hook.ItemId)
+func (c *Controller) processWebhook(
+	ctx *echo.Context,
+	hook PlaidWebhook,
+) error {
+	log := c.getLog(ctx).
+		With("webhookType", hook.WebhookType, "webhookCode", hook.WebhookCode, "itemId", hook.ItemId)
 
-	crumbs.Debug(c.getContext(ctx), "Handling webhook from Plaid.", map[string]any{
-		"webhook": hook,
-	})
+	crumbs.Debug(
+		c.getContext(ctx),
+		"Handling webhook from Plaid.",
+		map[string]any{
+			"webhook": hook,
+		},
+	)
 
 	crumbs.AddTag(c.getContext(ctx), "webhook", "plaid")
 	crumbs.AddTag(c.getContext(ctx), "plaid.item_id", hook.ItemId)
@@ -182,10 +214,15 @@ func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error 
 
 	repo := c.mustGetUnauthenticatedRepository(ctx)
 
-	log.Log(c.getContext(ctx), logging.LevelTrace, "retrieving link for webhook")
+	log.Log(
+		c.getContext(ctx),
+		logging.LevelTrace,
+		"retrieving link for webhook",
+	)
 	link, err := repo.GetLinksForItem(c.getContext(ctx), hook.ItemId)
 	if err != nil {
-		crumbs.Error(c.getContext(ctx),
+		crumbs.Error(
+			c.getContext(ctx),
 			"Failed to retrieve a link for the item Id provided by the Plaid webhook.",
 			"plaid",
 			map[string]any{
@@ -195,31 +232,64 @@ func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error 
 
 		// If the link is not even in the database then there is nothing to be done.
 		if errors.Is(err, sql.ErrNoRows) {
-			log.WarnContext(c.getContext(ctx), "link is not in database, webhook cannot be handled", "err", err)
+			log.WarnContext(
+				c.getContext(ctx),
+				"link is not in database, webhook cannot be handled",
+				"err",
+				err,
+			)
 			return nil
 		}
 
-		log.ErrorContext(c.getContext(ctx), "failed to retrieve link for item Id in webhook", "err", err)
+		log.ErrorContext(
+			c.getContext(ctx),
+			"failed to retrieve link for item Id in webhook",
+			"err",
+			err,
+		)
 		return err
 	}
 
 	// Set the user for this webhook for sentry.
 	crumbs.IncludeUserInScope(c.getContext(ctx), link.AccountId)
 	crumbs.AddTag(c.getContext(ctx), "linkId", link.LinkId.String())
-	crumbs.AddTag(c.getContext(ctx), "plaid.institution_id", link.PlaidLink.InstitutionId)
-	crumbs.AddTag(c.getContext(ctx), "plaid.institution_name", link.PlaidLink.InstitutionName)
+	crumbs.AddTag(
+		c.getContext(ctx),
+		"plaid.institution_id",
+		link.PlaidLink.InstitutionId,
+	)
+	crumbs.AddTag(
+		c.getContext(ctx),
+		"plaid.institution_name",
+		link.PlaidLink.InstitutionName,
+	)
 
 	if link.PlaidLink != nil {
 		// If we have the plaid link in scope then add the institution ID onto the sentry scope.
-		crumbs.AddTag(c.getContext(ctx), "plaid.institution_id", link.PlaidLink.InstitutionId)
+		crumbs.AddTag(
+			c.getContext(ctx),
+			"plaid.institution_id",
+			link.PlaidLink.InstitutionId,
+		)
 	} else {
 		// If we don't have it for some reason, indicate that there is a bug.
-		crumbs.IndicateBug(c.getContext(ctx), "Plaid link should be in scope when retrieved by Plaid item ID", map[string]any{
-			"itemId": hook.ItemId,
-			"link":   link,
-		})
-		log.WarnContext(c.getContext(ctx), "Plaid link should be in scope when retrieved by Plaid item ID")
-		return c.returnError(ctx, http.StatusFailedDependency, "failed to find record for plaid link")
+		crumbs.IndicateBug(
+			c.getContext(ctx),
+			"Plaid link should be in scope when retrieved by Plaid item ID",
+			map[string]any{
+				"itemId": hook.ItemId,
+				"link":   link,
+			},
+		)
+		log.WarnContext(
+			c.getContext(ctx),
+			"Plaid link should be in scope when retrieved by Plaid item ID",
+		)
+		return c.returnError(
+			ctx,
+			http.StatusFailedDependency,
+			"failed to find record for plaid link",
+		)
 	}
 
 	log = log.With("accountId", link.AccountId, "linkId", link.LinkId)
@@ -235,7 +305,12 @@ func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error 
 	)
 
 	if hook.Error != nil {
-		crumbs.Warn(c.getContext(ctx), "Webhook has an error", "plaid", hook.Error)
+		crumbs.Warn(
+			c.getContext(ctx),
+			"Webhook has an error",
+			"plaid",
+			hook.Error,
+		)
 	}
 
 	plaidLink := link.PlaidLink
@@ -255,9 +330,15 @@ func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error 
 				},
 			)
 		case "RECURRING_TRANSACTIONS_UPDATE":
-			log.WarnContext(c.getContext(ctx), "received a recurring transaction update webhook, monetr does nothing with these events at this time")
+			log.WarnContext(
+				c.getContext(ctx),
+				"received a recurring transaction update webhook, monetr does nothing with these events at this time",
+			)
 		default:
-			log.DebugContext(c.getContext(ctx), "ignoring Plaid webhook to avoid double syncing")
+			log.DebugContext(
+				c.getContext(ctx),
+				"ignoring Plaid webhook to avoid double syncing",
+			)
 		}
 	case "ITEM":
 		switch hook.WebhookCode {
@@ -266,23 +347,41 @@ func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error 
 			plaidLink.ErrorCode = nil
 			plaidLink.ExpirationDate = nil
 			log.InfoContext(c.getContext(ctx), "plaid link has been repaired")
-			err = authenticatedRepo.UpdatePlaidLink(c.getContext(ctx), plaidLink)
+			err = authenticatedRepo.UpdatePlaidLink(
+				c.getContext(ctx),
+				plaidLink,
+			)
 		case "ERROR":
 			code := hook.Error["error_code"]
 			plaidLink.Status = models.PlaidLinkStatusError
 			plaidLink.ErrorCode = new(code.(string))
-			log.WarnContext(c.getContext(ctx), "plaid link is in an error state, updating")
-			err = authenticatedRepo.UpdatePlaidLink(c.getContext(ctx), plaidLink)
+			log.WarnContext(
+				c.getContext(ctx),
+				"plaid link is in an error state, updating",
+			)
+			err = authenticatedRepo.UpdatePlaidLink(
+				c.getContext(ctx),
+				plaidLink,
+			)
 		case "PENDING_EXPIRATION":
 			plaidLink.Status = models.PlaidLinkStatusPendingExpiration
 			plaidLink.ExpirationDate = hook.ConsentExpirationTime
-			log.WarnContext(c.getContext(ctx), "plaid link is pending expiration")
-			err = authenticatedRepo.UpdatePlaidLink(c.getContext(ctx), plaidLink)
+			log.WarnContext(
+				c.getContext(ctx),
+				"plaid link is pending expiration",
+			)
+			err = authenticatedRepo.UpdatePlaidLink(
+				c.getContext(ctx),
+				plaidLink,
+			)
 		case "USER_PERMISSION_REVOKED", "USER_ACCOUNT_REVOKED":
 			code := hook.Error["error_code"]
 			plaidLink.Status = models.PlaidLinkStatusRevoked
 			plaidLink.ErrorCode = new(code.(string))
-			err = authenticatedRepo.UpdatePlaidLink(c.getContext(ctx), plaidLink)
+			err = authenticatedRepo.UpdatePlaidLink(
+				c.getContext(ctx),
+				plaidLink,
+			)
 		case "WEBHOOK_UPDATE_ACKNOWLEDGED":
 			err = enqueueJob(
 				c,
@@ -296,14 +395,33 @@ func (c *Controller) processWebhook(ctx *echo.Context, hook PlaidWebhook) error 
 			)
 		case "NEW_ACCOUNTS_AVAILABLE":
 			plaidLink.NewAccountsAvailable = true
-			err = authenticatedRepo.UpdatePlaidLink(c.getContext(ctx), plaidLink)
+			err = authenticatedRepo.UpdatePlaidLink(
+				c.getContext(ctx),
+				plaidLink,
+			)
 		default:
-			log.WarnContext(c.getContext(ctx), "plaid webhook will not be handled, it is not implemented")
-			crumbs.Warn(c.getContext(ctx), "Plaid webhook will not be handled, it is not implemented.", "plaid", nil)
+			log.WarnContext(
+				c.getContext(ctx),
+				"plaid webhook will not be handled, it is not implemented",
+			)
+			crumbs.Warn(
+				c.getContext(ctx),
+				"Plaid webhook will not be handled, it is not implemented.",
+				"plaid",
+				nil,
+			)
 		}
 	default:
-		log.WarnContext(c.getContext(ctx), "plaid webhook will not be handled, it is not implemented")
-		crumbs.Warn(c.getContext(ctx), "Plaid webhook will not be handled, it is not implemented.", "plaid", nil)
+		log.WarnContext(
+			c.getContext(ctx),
+			"plaid webhook will not be handled, it is not implemented",
+		)
+		crumbs.Warn(
+			c.getContext(ctx),
+			"Plaid webhook will not be handled, it is not implemented.",
+			"plaid",
+			nil,
+		)
 	}
 
 	return err

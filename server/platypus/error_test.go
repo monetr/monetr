@@ -24,7 +24,10 @@ func TestIsPlaidErrorCode(t *testing.T) {
 		)
 		assert.True(
 			t,
-			IsPlaidErrorCode(err, ErrorCodeTransactionsSyncMutationDuringPagination),
+			IsPlaidErrorCode(
+				err,
+				ErrorCodeTransactionsSyncMutationDuringPagination,
+			),
 			"must extract plaid error code through errors.Wrap",
 		)
 	})
@@ -35,7 +38,10 @@ func TestIsPlaidErrorCode(t *testing.T) {
 		err := errors.Wrap(errors.New("boom"), "something went wrong")
 		assert.False(
 			t,
-			IsPlaidErrorCode(err, ErrorCodeTransactionsSyncMutationDuringPagination),
+			IsPlaidErrorCode(
+				err,
+				ErrorCodeTransactionsSyncMutationDuringPagination,
+			),
 			"non-plaid errors must not match",
 		)
 	})
@@ -53,7 +59,10 @@ func TestIsPlaidErrorCode(t *testing.T) {
 		)
 		assert.False(
 			t,
-			IsPlaidErrorCode(err, ErrorCodeTransactionsSyncMutationDuringPagination),
+			IsPlaidErrorCode(
+				err,
+				ErrorCodeTransactionsSyncMutationDuringPagination,
+			),
 			"different plaid error codes must not match",
 		)
 	})
@@ -63,7 +72,10 @@ func TestIsPlaidErrorCode(t *testing.T) {
 
 		assert.False(
 			t,
-			IsPlaidErrorCode(nil, ErrorCodeTransactionsSyncMutationDuringPagination),
+			IsPlaidErrorCode(
+				nil,
+				ErrorCodeTransactionsSyncMutationDuringPagination,
+			),
 			"nil error must not match",
 		)
 	})

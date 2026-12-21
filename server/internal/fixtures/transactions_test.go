@@ -21,13 +21,36 @@ func TestGivenIHaveATransaction(t *testing.T) {
 	clock := clock.NewMock()
 	user, _ := GivenIHaveABasicAccount(t, clock)
 	link := GivenIHaveAPlaidLink(t, clock, user)
-	bankAccount := GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+	bankAccount := GivenIHaveABankAccount(
+		t,
+		clock,
+		&link,
+		models.DepositoryBankAccountType,
+		models.CheckingBankAccountSubType,
+	)
 
 	transaction := GivenIHaveATransaction(t, clock, bankAccount)
-	assert.NotZero(t, transaction.TransactionId, "transaction must have been created")
-	assert.NotNil(t, transaction.Account, "account must be included on the transaction")
-	assert.NotNil(t, transaction.BankAccount, "bank account must be included on the transaction")
-	assert.Greater(t, transaction.Amount, int64(0), "amount must be greater than 0")
+	assert.NotZero(
+		t,
+		transaction.TransactionId,
+		"transaction must have been created",
+	)
+	assert.NotNil(
+		t,
+		transaction.Account,
+		"account must be included on the transaction",
+	)
+	assert.NotNil(
+		t,
+		transaction.BankAccount,
+		"bank account must be included on the transaction",
+	)
+	assert.Greater(
+		t,
+		transaction.Amount,
+		int64(0),
+		"amount must be greater than 0",
+	)
 }
 
 func TestAssertThatIHaveZeroTransactions(t *testing.T) {
@@ -39,7 +62,13 @@ func TestAssertThatIHaveZeroTransactions(t *testing.T) {
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
-		GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 
 		AssertThatIHaveZeroTransactions(t, user.AccountId)
 	})
@@ -50,7 +79,13 @@ func TestAssertThatIHaveZeroTransactions(t *testing.T) {
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		GivenIHaveATransaction(t, clock, bankAccount)
 
 		assert.Panics(t, func() {
@@ -68,7 +103,13 @@ func TestCountTransactions(t *testing.T) {
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
-		GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 
 		assert.EqualValues(t, 0, CountNonDeletedTransactions(t, user.AccountId))
 	})
@@ -79,7 +120,13 @@ func TestCountTransactions(t *testing.T) {
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		GivenIHaveATransaction(t, clock, bankAccount)
 
 		assert.EqualValues(t, 1, CountNonDeletedTransactions(t, user.AccountId))
@@ -95,7 +142,13 @@ func TestCountPendingTransactions(t *testing.T) {
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		GivenIHaveATransaction(t, clock, bankAccount)
 
 		assert.EqualValues(t, 0, CountPendingTransactions(t, user.AccountId))
@@ -107,7 +160,13 @@ func TestCountPendingTransactions(t *testing.T) {
 		clock := clock.NewMock()
 		user, _ := GivenIHaveABasicAccount(t, clock)
 		link := GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		// Create a non-pending transaction
 		GivenIHaveATransaction(t, clock, bankAccount)
 
@@ -122,12 +181,20 @@ func TestCountPendingTransactions(t *testing.T) {
 		)
 
 		timezone, err := bankAccount.Account.GetTimezone()
-		require.NoError(t, err, "must be able to get the timezone from the account")
+		require.NoError(
+			t,
+			err,
+			"must be able to get the timezone from the account",
+		)
 
 		date := util.Midnight(clock.Now(), timezone)
 
 		prefix := gofakeit.RandomString([]string{
-			fmt.Sprintf("DEBIT FOR CHECKCARD XXXXXX%s %s", gofakeit.Numerify("####"), date.Format("01/02/06")),
+			fmt.Sprintf(
+				"DEBIT FOR CHECKCARD XXXXXX%s %s",
+				gofakeit.Numerify("####"),
+				date.Format("01/02/06"),
+			),
 			"DEBIT FOR PAYPAL INST XFER CO REF- ",
 			"CHECKCARD PURCHASE - ",
 		})
@@ -151,7 +218,11 @@ func TestCountPendingTransactions(t *testing.T) {
 			CreatedAt:            clock.Now(),
 		}
 
-		err = repo.CreateTransaction(t.Context(), bankAccount.BankAccountId, &transaction)
+		err = repo.CreateTransaction(
+			t.Context(),
+			bankAccount.BankAccountId,
+			&transaction,
+		)
 		require.NoError(t, err, "must be able to seed transaction")
 
 		assert.EqualValues(t, 2, CountNonDeletedTransactions(t, user.AccountId))

@@ -181,8 +181,14 @@ func (j *processOfxUpload) hydrateTransactions(ctx context.Context) error {
 				if stmtrs.BANKTRANLIST != nil {
 					for _, transaction := range stmtrs.BANKTRANLIST.STMTTRN {
 						// Someday we might need to also consider CORRECTFITID.
-						externalTransactionIds = append(externalTransactionIds, transaction.FITID)
-						j.statementTransactions = append(j.statementTransactions, *transaction)
+						externalTransactionIds = append(
+							externalTransactionIds,
+							transaction.FITID,
+						)
+						j.statementTransactions = append(
+							j.statementTransactions,
+							*transaction,
+						)
 					}
 				}
 				if j.currency == "" {
@@ -196,8 +202,14 @@ func (j *processOfxUpload) hydrateTransactions(ctx context.Context) error {
 				if ccstmtrs.BANKTRANLIST != nil {
 					for _, transaction := range ccstmtrs.BANKTRANLIST.STMTTRN {
 						// Someday we might need to also consider CORRECTFITID.
-						externalTransactionIds = append(externalTransactionIds, transaction.FITID)
-						j.statementTransactions = append(j.statementTransactions, *transaction)
+						externalTransactionIds = append(
+							externalTransactionIds,
+							transaction.FITID,
+						)
+						j.statementTransactions = append(
+							j.statementTransactions,
+							*transaction,
+						)
 					}
 				}
 				if j.currency == "" {
@@ -212,13 +224,20 @@ func (j *processOfxUpload) hydrateTransactions(ctx context.Context) error {
 	// verify the currency from the file but it doesn't match the currency of the
 	// account we still throw an error later.
 	if j.currency == "" {
-		j.log.DebugContext(span.Context(),
+		j.log.DebugContext(
+			span.Context(),
 			"could not detect currency from OFX file, defaulting to bank account's currency instead",
-			"currency", j.bankAccount.Currency,
+			"currency",
+			j.bankAccount.Currency,
 		)
 		j.currency = j.bankAccount.Currency
 	} else {
-		j.log.DebugContext(span.Context(), "detected currency from OFX file", "currency", j.currency)
+		j.log.DebugContext(
+			span.Context(),
+			"detected currency from OFX file",
+			"currency",
+			j.currency,
+		)
 	}
 
 	// Reverse the order of the arrray we store such that the order we insert the
@@ -230,7 +249,10 @@ func (j *processOfxUpload) hydrateTransactions(ctx context.Context) error {
 	// over time.
 
 	if len(externalTransactionIds) == 0 {
-		j.log.WarnContext(span.Context(), "no external transaction IDs were found in the file, account type may not be supported")
+		j.log.WarnContext(
+			span.Context(),
+			"no external transaction IDs were found in the file, account type may not be supported",
+		)
 		return nil
 	}
 
@@ -241,11 +263,19 @@ func (j *processOfxUpload) hydrateTransactions(ctx context.Context) error {
 		externalTransactionIds,
 	)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve existing transactions for upload processing")
+		return errors.Wrap(
+			err,
+			"failed to retrieve existing transactions for upload processing",
+		)
 	}
 
 	if count := len(j.existingTransactions); count > 0 {
-		j.log.DebugContext(span.Context(), "found existing transactions for upload", "existingTransactions", count)
+		j.log.DebugContext(
+			span.Context(),
+			"found existing transactions for upload",
+			"existingTransactions",
+			count,
+		)
 	}
 
 	return nil
@@ -268,10 +298,15 @@ func (j *processOfxUpload) syncTransactions(ctx context.Context) error {
 			j.currency,
 		)
 		if err != nil {
-			tlog.ErrorContext(span.Context(), "failed to parse transaction amount",
-				"err", err,
-				"trntype", externalTransaction.TRNTYPE,
-				"trnamt", externalTransaction.TRNAMT,
+			tlog.ErrorContext(
+				span.Context(),
+				"failed to parse transaction amount",
+				"err",
+				err,
+				"trntype",
+				externalTransaction.TRNTYPE,
+				"trnamt",
+				externalTransaction.TRNAMT,
 			)
 			continue
 		}
@@ -294,9 +329,13 @@ func (j *processOfxUpload) syncTransactions(ctx context.Context) error {
 		// TODO Also parse DTAVAIL at some point
 		date, err := ofx.ParseDate(externalTransaction.DTPOSTED, j.timezone)
 		if err != nil {
-			tlog.ErrorContext(span.Context(), "failed to parse transaction date posted",
-				"err", err,
-				"dtposted", externalTransaction.DTPOSTED,
+			tlog.ErrorContext(
+				span.Context(),
+				"failed to parse transaction date posted",
+				"err",
+				err,
+				"dtposted",
+				externalTransaction.DTPOSTED,
 			)
 			continue
 		}
@@ -326,16 +365,32 @@ func (j *processOfxUpload) syncTransactions(ctx context.Context) error {
 
 	// Persist any new transactions.
 	if count := len(transactionsToCreate); count > 0 {
-		j.log.InfoContext(span.Context(), "creating new transactions from import", "new", count)
-		if err := j.repo.InsertTransactions(span.Context(), transactionsToCreate); err != nil {
+		j.log.InfoContext(
+			span.Context(),
+			"creating new transactions from import",
+			"new",
+			count,
+		)
+		if err := j.repo.InsertTransactions(
+			span.Context(),
+			transactionsToCreate,
+		); err != nil {
 			return errors.Wrap(err, "failed to persist new transactions")
 		}
 	}
 
 	// If there are any updated transactions persist those as well.
 	if count := len(transactionsToUpdate); count > 0 {
-		j.log.InfoContext(span.Context(), "updating transactions from import", "updated", count)
-		if err := j.repo.UpdateTransactions(span.Context(), transactionsToUpdate); err != nil {
+		j.log.InfoContext(
+			span.Context(),
+			"updating transactions from import",
+			"updated",
+			count,
+		)
+		if err := j.repo.UpdateTransactions(
+			span.Context(),
+			transactionsToUpdate,
+		); err != nil {
 			return errors.Wrap(err, "failed to update transactions")
 		}
 	}
@@ -362,7 +417,10 @@ func (j *processOfxUpload) syncBalances(ctx context.Context) error {
 					j.currency,
 				)
 				if err != nil {
-					return errors.Wrap(err, "failed to parse ledger balance amount")
+					return errors.Wrap(
+						err,
+						"failed to parse ledger balance amount",
+					)
 				}
 			}
 
@@ -372,7 +430,10 @@ func (j *processOfxUpload) syncBalances(ctx context.Context) error {
 					j.currency,
 				)
 				if err != nil {
-					return errors.Wrap(err, "failed to parse available balance amount")
+					return errors.Wrap(
+						err,
+						"failed to parse available balance amount",
+					)
 				}
 			}
 		}
@@ -385,7 +446,10 @@ func (j *processOfxUpload) syncBalances(ctx context.Context) error {
 					j.currency,
 				)
 				if err != nil {
-					return errors.Wrap(err, "failed to parse ledger balance amount")
+					return errors.Wrap(
+						err,
+						"failed to parse ledger balance amount",
+					)
 				}
 			}
 
@@ -395,7 +459,10 @@ func (j *processOfxUpload) syncBalances(ctx context.Context) error {
 					j.currency,
 				)
 				if err != nil {
-					return errors.Wrap(err, "failed to parse available balance amount")
+					return errors.Wrap(
+						err,
+						"failed to parse available balance amount",
+					)
 				}
 			}
 			// The limit for credit cards is equal to the amount currrently available
@@ -418,7 +485,10 @@ func (j *processOfxUpload) syncBalances(ctx context.Context) error {
 	j.bankAccount.AvailableBalance = availableBalance
 	j.bankAccount.LimitBalance = limitBalance
 
-	if err := j.repo.UpdateBankAccount(span.Context(), j.bankAccount); err != nil {
+	if err := j.repo.UpdateBankAccount(
+		span.Context(),
+		j.bankAccount,
+	); err != nil {
 		return errors.Wrap(err, "failed to update bank account balances")
 	}
 
@@ -439,13 +509,31 @@ func ProcessOFXUpload(
 				"panic processing OFX file upload",
 				"err", recovery,
 			)
-			updateUploadStatus(ctx, args, models.TransactionUploadStatusFailed, nil)
+			if err := updateUploadStatus(
+				ctx,
+				args,
+				models.TransactionUploadStatusFailed,
+				nil,
+			); err != nil {
+				ctx.Log().ErrorContext(
+					ctx,
+					"failed to mark OFX file upload as failed",
+					"err", err,
+				)
+			}
 			panic(recovery)
 		}
 	}()
 
 	return ctx.RunInTransaction(ctx, func(ctx queue.Context) error {
-		updateUploadStatus(ctx, args, models.TransactionUploadStatusProcessing, nil)
+		if err := updateUploadStatus(
+			ctx,
+			args,
+			models.TransactionUploadStatusProcessing,
+			nil,
+		); err != nil {
+			return err
+		}
 		log := ctx.Log().With(
 			"accountId", args.AccountId,
 			"transactionUploadId", args.TransactionUploadId,
@@ -467,13 +555,23 @@ func ProcessOFXUpload(
 
 		account, err := j.repo.GetAccount(ctx)
 		if err != nil {
-			j.log.ErrorContext(ctx, "failed to retrieve account for job", "err", err)
+			j.log.ErrorContext(
+				ctx,
+				"failed to retrieve account for job",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		j.timezone, err = account.GetTimezone()
 		if err != nil {
-			j.log.WarnContext(ctx, "failed to get account's time zone, defaulting to UTC", "err", err)
+			j.log.WarnContext(
+				ctx,
+				"failed to get account's time zone, defaulting to UTC",
+				"err",
+				err,
+			)
 			j.timezone = time.UTC
 		}
 
@@ -481,7 +579,10 @@ func ProcessOFXUpload(
 		// currency data and will use it for balance updates later.
 		j.bankAccount, err = j.repo.GetBankAccount(ctx, args.BankAccountId)
 		if err != nil {
-			return errors.Wrap(err, "failed to retrieve bank account for file import sync")
+			return errors.Wrap(
+				err,
+				"failed to retrieve bank account for file import sync",
+			)
 		}
 
 		// Load the file and its data into memory.
@@ -506,7 +607,12 @@ func ProcessOFXUpload(
 
 		// Queue up the other jobs that we want after this one.
 		return myownsanity.FirstError(
-			updateUploadStatus(ctx, args, models.TransactionUploadStatusComplete, nil),
+			updateUploadStatus(
+				ctx,
+				args,
+				models.TransactionUploadStatusComplete,
+				nil,
+			),
 			queue.Enqueue(
 				ctx,
 				ctx.Enqueuer(),

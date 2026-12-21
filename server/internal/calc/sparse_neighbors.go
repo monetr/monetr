@@ -73,10 +73,15 @@ func SparseNeighbors32(
 	output []int32,
 ) int {
 	if len(norms) != len(signatures) || len(offsets) != len(signatures)+1 {
-		panic("invalid sparse vectors provided, there must be a norm for every signature and one more offset than signatures!")
+		panic(
+			"invalid sparse vectors provided, there must be a norm for every signature and one more offset than signatures!",
+		)
 	}
-	if len(indices) != len(values) || int(offsets[len(signatures)]) != len(indices) {
-		panic("invalid sparse vectors provided, the number of indicies and values must match the last offset!")
+	if len(indices) != len(values) ||
+		int(offsets[len(signatures)]) != len(indices) {
+		panic(
+			"invalid sparse vectors provided, the number of indicies and values must match the last offset!",
+		)
 	}
 	if len(output) < len(signatures) {
 		panic("output must be large enough to hold every sparse vector!")

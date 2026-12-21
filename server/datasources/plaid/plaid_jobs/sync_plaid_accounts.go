@@ -115,7 +115,10 @@ ActiveAccounts:
 func SyncPlaidAccountsCron(ctx queue.Context) error {
 	log := ctx.Log()
 
-	log.InfoContext(ctx, "retrieving links to sync with Plaid for updated accounts")
+	log.InfoContext(
+		ctx,
+		"retrieving links to sync with Plaid for updated accounts",
+	)
 
 	links := make([]models.Link, 0)
 	cutoff := ctx.Clock().Now().AddDate(0, 0, -7)
@@ -130,15 +133,26 @@ func SyncPlaidAccountsCron(ctx queue.Context) error {
 		Where(`"link"."deleted_at" IS NULL`).
 		Scan(ctx)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve links that need to be synced with plaid for updated accounts")
+		return errors.Wrap(
+			err,
+			"failed to retrieve links that need to be synced with plaid for updated accounts",
+		)
 	}
 
 	if len(links) == 0 {
-		log.DebugContext(ctx, "no plaid links need to be synced at this time for updating accounts")
+		log.DebugContext(
+			ctx,
+			"no plaid links need to be synced at this time for updating accounts",
+		)
 		return nil
 	}
 
-	log.InfoContext(ctx, "syncing plaid links for accounts", "count", len(links))
+	log.InfoContext(
+		ctx,
+		"syncing plaid links for accounts",
+		"count",
+		len(links),
+	)
 
 	if err = queue.BulkEnqueue(
 		ctx,
@@ -153,17 +167,30 @@ func SyncPlaidAccountsCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to sync with plaid accounts", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to sync with plaid accounts", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to sync with plaid accounts",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to sync with plaid accounts",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
 	return nil
 }
 
-func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error {
+func SyncPlaidAccounts(
+	ctx queue.Context,
+	args SyncPlaidAccountsArguments,
+) error {
 	return ctx.RunInTransaction(ctx, func(ctx queue.Context) error {
 		span := sentry.SpanFromContext(ctx)
 		crumbs.AddTag(ctx, "accountId", args.AccountId.String())
@@ -195,13 +222,19 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 		}
 
 		link, err := j.repo.GetLink(ctx, args.LinkId)
-		if err = errors.Wrap(err, "failed to retrieve link to sync with plaid"); err != nil {
+		if err = errors.Wrap(
+			err,
+			"failed to retrieve link to sync with plaid",
+		); err != nil {
 			log.ErrorContext(ctx, "cannot sync without link", "err", err)
 			return err
 		}
 
 		if link.PlaidLink == nil {
-			log.WarnContext(ctx, "provided link does not have any plaid credentials")
+			log.WarnContext(
+				ctx,
+				"provided link does not have any plaid credentials",
+			)
 			crumbs.IndicateBug(
 				ctx,
 				"BUG: Link was queued to sync with plaid, but has no plaid details",
@@ -229,13 +262,25 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 			ctx,
 			link.LinkId,
 		)
-		if err = errors.Wrap(err, "failed to read bank accounts for plaid sync"); err != nil {
-			log.ErrorContext(ctx, "cannot sync without bank accounts", "err", err)
+		if err = errors.Wrap(
+			err,
+			"failed to read bank accounts for plaid sync",
+		); err != nil {
+			log.ErrorContext(
+				ctx,
+				"cannot sync without bank accounts",
+				"err",
+				err,
+			)
 			return err
 		}
 		crumbs.IncludePlaidItemIDTag(span, link.PlaidLink.PlaidId)
 		crumbs.AddTag(ctx, "plaid.institution_id", link.PlaidLink.InstitutionId)
-		crumbs.AddTag(ctx, "plaid.institution_name", link.PlaidLink.InstitutionName)
+		crumbs.AddTag(
+			ctx,
+			"plaid.institution_name",
+			link.PlaidLink.InstitutionName,
+		)
 
 		if len(j.bankAccounts) == 0 {
 			log.WarnContext(ctx, "no bank accounts for plaid link")
@@ -244,8 +289,16 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 		}
 
 		secret, err := j.secrets.Read(ctx, plaidLink.SecretId)
-		if err = errors.Wrap(err, "failed to retrieve access token for plaid link"); err != nil {
-			log.ErrorContext(ctx, "could not retrieve API credentials for Plaid for link, this job will be retried", "err", err)
+		if err = errors.Wrap(
+			err,
+			"failed to retrieve access token for plaid link",
+		); err != nil {
+			log.ErrorContext(
+				ctx,
+				"could not retrieve API credentials for Plaid for link, this job will be retried",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -256,19 +309,34 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 			plaidLink.PlaidId,
 		)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to create plaid client for link", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to create plaid client for link",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		j.plaidBankAccounts, err = plaidClient.GetAccounts(ctx)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to retrieve bank accounts from plaid", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to retrieve bank accounts from plaid",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		missingAccounts := j.findMissingAccounts(ctx)
 		if len(missingAccounts) > 0 {
-			log.InfoContext(ctx, "found newly inactive accounts, updating status", "count", len(missingAccounts))
+			log.InfoContext(
+				ctx,
+				"found newly inactive accounts, updating status",
+				"count",
+				len(missingAccounts),
+			)
 
 			for _, bankAccount := range missingAccounts {
 				bankAccount.Status = models.BankAccountStatusInactive
@@ -276,8 +344,16 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 					"bankAccountId", bankAccount.BankAccountId,
 					"plaid_bankAccountId", bankAccount.PlaidBankAccount.PlaidId,
 				)
-				if err := j.repo.UpdateBankAccount(ctx, &bankAccount); err != nil {
-					log.ErrorContext(ctx, "failed to mark account as inactive", "err", err)
+				if err := j.repo.UpdateBankAccount(
+					ctx,
+					&bankAccount,
+				); err != nil {
+					log.ErrorContext(
+						ctx,
+						"failed to mark account as inactive",
+						"err",
+						err,
+					)
 					continue
 				}
 			}
@@ -287,7 +363,12 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 
 		activeAccounts := j.findActiveAccounts(ctx)
 		if len(activeAccounts) > 0 {
-			log.InfoContext(ctx, "found reactivated accounts, updating status", "count", len(activeAccounts))
+			log.InfoContext(
+				ctx,
+				"found reactivated accounts, updating status",
+				"count",
+				len(activeAccounts),
+			)
 
 			for _, bankAccount := range activeAccounts {
 				bankAccount.Status = models.BankAccountStatusActive
@@ -295,8 +376,16 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 					"bankAccountId", bankAccount.BankAccountId,
 					"plaid_bankAccountId", bankAccount.PlaidBankAccount.PlaidId,
 				)
-				if err := j.repo.UpdateBankAccount(ctx, &bankAccount); err != nil {
-					log.ErrorContext(ctx, "failed to mark account as active", "err", err)
+				if err := j.repo.UpdateBankAccount(
+					ctx,
+					&bankAccount,
+				); err != nil {
+					log.ErrorContext(
+						ctx,
+						"failed to mark account as active",
+						"err",
+						err,
+					)
 					continue
 				}
 			}
@@ -304,10 +393,19 @@ func SyncPlaidAccounts(ctx queue.Context, args SyncPlaidAccountsArguments) error
 			log.InfoContext(ctx, "no accounts to mark as reactivated")
 		}
 
-		log.Log(ctx, logging.LevelTrace, "updating plaid link's last account sync timestamp")
+		log.Log(
+			ctx,
+			logging.LevelTrace,
+			"updating plaid link's last account sync timestamp",
+		)
 		plaidLink.LastAccountSync = new(ctx.Clock().Now())
 		if err := j.repo.UpdatePlaidLink(ctx, plaidLink); err != nil {
-			log.ErrorContext(ctx, "failed to update plaid link's last account sync timestamp", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to update plaid link's last account sync timestamp",
+				"err",
+				err,
+			)
 			return err
 		}
 

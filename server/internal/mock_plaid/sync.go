@@ -7,7 +7,6 @@ import (
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/monetr/monetr/server/internal/mock_http_helper"
-	"github.com/monetr/monetr/server/internal/myownsanity"
 	plaid "github.com/plaid/plaid-go/v51"
 	"github.com/stretchr/testify/require"
 )
@@ -22,13 +21,21 @@ func MockSync(t *testing.T, transactions []*plaid.Transaction) {
 				Cursor string `json:"cursor"`
 				Count  int    `json:"count"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&syncTransactionsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&syncTransactionsRequest),
+				"must decode request",
+			)
 			count := syncTransactionsRequest.Count
 
-			filteredTransactions := make([]*plaid.Transaction, 0, len(transactions))
+			filteredTransactions := make(
+				[]*plaid.Transaction,
+				0,
+				len(transactions),
+			)
 			filteredTransactions = append(filteredTransactions, transactions...)
 
-			endingOffset := myownsanity.Min(len(filteredTransactions), count)
+			endingOffset := min(len(filteredTransactions), count)
 			data := filteredTransactions[0:endingOffset]
 
 			return &plaid.TransactionsSyncResponse{
@@ -52,7 +59,11 @@ func MockSyncError(t *testing.T, plaidError plaid.PlaidError) {
 				Cursor string `json:"cursor"`
 				Count  int    `json:"count"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&syncTransactionsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&syncTransactionsRequest),
+				"must decode request",
+			)
 
 			var status int
 			if s := plaidError.Status; s != nil {

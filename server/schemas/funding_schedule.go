@@ -15,8 +15,11 @@ var (
 		validation.Key("description",
 			TextField(),
 		).Required(validators.Optional),
-		validation.Key("ruleset",
-			validation.Required.Error("Ruleset must be specified for funding schedules"),
+		validation.Key(
+			"ruleset",
+			validation.Required.Error(
+				"Ruleset must be specified for funding schedules",
+			),
 			Ruleset(),
 		).Required(validators.Require),
 		validation.Key("excludeWeekends",
@@ -31,7 +34,8 @@ var (
 				validation.AllOf(
 					PositiveAmount("Estimated deposit"),
 					// TODO This might be redundant?
-					validation.Min(float64(0)).Error("Estimated deposit cannot be less than 0"),
+					validation.Min(float64(0)).
+						Error("Estimated deposit cannot be less than 0"),
 				),
 			),
 		).Required(validators.Optional),
@@ -53,22 +57,31 @@ var (
 			is.String,
 			Ruleset(),
 		).Required(validators.Optional),
-		validation.Key("excludeWeekends",
+		validation.Key(
+			"excludeWeekends",
 			is.Boolean,
-			validation.In(true, false).Error("Exclude weekends must be a valid boolean"),
+			validation.In(true, false).
+				Error("Exclude weekends must be a valid boolean"),
 		).Required(validators.Optional),
-		validation.Key("autoCreateTransaction",
+		validation.Key(
+			"autoCreateTransaction",
 			is.Boolean,
-			validation.In(true, false).Error("Auto create transaction must be a valid boolean"),
+			validation.In(true, false).
+				Error("Auto create transaction must be a valid boolean"),
 		).Required(validators.Optional),
-		validation.Key("estimatedDeposit",
+		validation.Key(
+			"estimatedDeposit",
 			is.Integer,
 			// TODO [PositiveAmount] here instead?
-			validation.Min(float64(0)).Error("Estimated deposit cannot be less than 0"),
+			validation.Min(float64(0)).
+				Error("Estimated deposit cannot be less than 0"),
 		).Required(validators.Optional),
-		validation.Key("nextRecurrence",
+		validation.Key(
+			"nextRecurrence",
 			Timestamp().Error("Next recurrence must be a valid date"),
-			validation.Required.Error("Next recurrence cannot be blank when specified"),
+			validation.Required.Error(
+				"Next recurrence cannot be blank when specified",
+			),
 		).Required(validators.Optional),
 	)
 )

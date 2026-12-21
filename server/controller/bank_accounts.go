@@ -84,7 +84,14 @@ func (c *Controller) postBankAccounts(ctx *echo.Context) error {
 	currencyCode := consts.DefaultCurrencyCode
 	// Try to figure out the currency from the user's locale
 	if code, err := currency.GetCurrencyForLocale(account.Locale); err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to get currency information for account's locale, application default currency will be used", "locale", account.Locale, "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to get currency information for account's locale, application default currency will be used",
+			"locale",
+			account.Locale,
+			"err",
+			err,
+		)
 	} else {
 		currencyCode = code
 	}
@@ -114,7 +121,11 @@ func (c *Controller) postBankAccounts(ctx *echo.Context) error {
 	// proceeding.
 	link, err := repo.GetLink(c.getContext(ctx), bankAccount.LinkId)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Could not validate link allows bank account creation")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Could not validate link allows bank account creation",
+		)
 	}
 
 	// If we are a lunch flow link then we can only create lunch flow bank
@@ -148,7 +159,11 @@ func (c *Controller) postBankAccounts(ctx *echo.Context) error {
 					"Lunch Flow Bank Account ID must belong to the specified link",
 				)
 			}
-			return c.wrapPgError(ctx, err, "Failed to retrieve Lunch Flow bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to retrieve Lunch Flow bank account",
+			)
 		}
 		bankAccount.OriginalName = lunchFlowBankAccount.Name
 		lunchFlowBankAccount.Status = LunchFlowBankAccountStatusActive
@@ -156,7 +171,11 @@ func (c *Controller) postBankAccounts(ctx *echo.Context) error {
 			c.getContext(ctx),
 			lunchFlowBankAccount,
 		); err != nil {
-			return c.wrapPgError(ctx, err, "Failed to update Lunch Flow bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to update Lunch Flow bank account",
+			)
 		}
 	case SimpleFinLinkType:
 		if bankAccount.SimpleFinBankAccountId == nil ||
@@ -186,7 +205,11 @@ func (c *Controller) postBankAccounts(ctx *echo.Context) error {
 					"SimpleFIN Bank Account ID must belong to the specified link",
 				)
 			}
-			return c.wrapPgError(ctx, err, "Failed to retrieve SimpleFIN bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to retrieve SimpleFIN bank account",
+			)
 		}
 		bankAccount.OriginalName = simpleFinBankAccount.Name
 		simpleFinBankAccount.Status = SimpleFinBankAccountStatusActive
@@ -194,7 +217,11 @@ func (c *Controller) postBankAccounts(ctx *echo.Context) error {
 			c.getContext(ctx),
 			simpleFinBankAccount,
 		); err != nil {
-			return c.wrapPgError(ctx, err, "Failed to update SimpleFIN bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to update SimpleFIN bank account",
+			)
 		}
 	case ManualLinkType:
 	default:
@@ -229,7 +256,11 @@ func (c *Controller) patchBankAccount(ctx *echo.Context) error {
 		bankAccountId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to determine if account is manual")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to determine if account is manual",
+		)
 	}
 
 	existingBankAccount, err := repo.GetBankAccount(
@@ -287,8 +318,12 @@ func (c *Controller) deleteBankAccount(ctx *echo.Context) error {
 
 	// Plaid accounts can only be archived once Plaid stops giving them to us,
 	// otherwise the user should update their account selection in Plaid instead.
-	if existingBankAccount.PlaidBankAccount != nil && existingBankAccount.Status != BankAccountStatusInactive {
-		return c.badRequest(ctx, "Plaid bank account cannot be removed this way")
+	if existingBankAccount.PlaidBankAccount != nil &&
+		existingBankAccount.Status != BankAccountStatusInactive {
+		return c.badRequest(
+			ctx,
+			"Plaid bank account cannot be removed this way",
+		)
 	} else if existingBankAccount.LunchFlowBankAccountId != nil {
 		// This is kind of like soft-deleting the lunch flow bank account. Basically
 		// we keep it around until the link itself is removed. This might change in
@@ -300,7 +335,11 @@ func (c *Controller) deleteBankAccount(ctx *echo.Context) error {
 			c.getContext(ctx),
 			existingBankAccount.LunchFlowBankAccount,
 		); err != nil {
-			return c.wrapPgError(ctx, err, "Failed to update Lunch Flow bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to update Lunch Flow bank account",
+			)
 		}
 	} else if existingBankAccount.SimpleFinBankAccountId != nil {
 		// Same as Lunch Flow, keep it around until the link itself is removed
@@ -310,7 +349,11 @@ func (c *Controller) deleteBankAccount(ctx *echo.Context) error {
 			c.getContext(ctx),
 			existingBankAccount.SimpleFinBankAccount,
 		); err != nil {
-			return c.wrapPgError(ctx, err, "Failed to update SimpleFIN bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to update SimpleFIN bank account",
+			)
 		}
 	}
 

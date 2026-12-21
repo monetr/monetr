@@ -24,7 +24,11 @@ func databaseVersion(parent *cobra.Command) {
 				return err
 			}
 
-			migrator, err := migrations.NewMigrationsManager(cmd.Context(), log, db)
+			migrator, err := migrations.NewMigrationsManager(
+				cmd.Context(),
+				log,
+				db,
+			)
 			if err != nil {
 				log.Error("failed to create migration manager", "err", err)
 				return err
@@ -34,7 +38,11 @@ func databaseVersion(parent *cobra.Command) {
 
 			version, err := migrator.CurrentVersion(cmd.Context())
 			if err != nil {
-				log.Error("failed to determine current database version", "err", err)
+				log.Error(
+					"failed to determine current database version",
+					"err",
+					err,
+				)
 				return err
 			}
 

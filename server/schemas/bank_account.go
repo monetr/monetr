@@ -113,7 +113,8 @@ var (
 				validation.Nil,
 				validation.AllOf(
 					is.Integer,
-					validation.Min(float64(0)).Error("Limit balance cannot be negative"),
+					validation.Min(float64(0)).
+						Error("Limit balance cannot be negative"),
 				),
 			),
 		).Required(Optional),
@@ -182,7 +183,8 @@ func createBankAccount(
 				"originalName",
 				is.String,
 				is.PrintableUnicode,
-				validation.Length(1, 300).Error("Original name must be between 1 and 300 characters"),
+				validation.Length(1, 300).
+					Error("Original name must be between 1 and 300 characters"),
 			).Required(validators.Optional),
 			validation.Key(
 				"linkId",
@@ -206,7 +208,8 @@ func createBankAccount(
 					validation.AllOf(
 						is.Integer,
 						// Limit balance cannot be negative!
-						validation.Min(float64(0)).Error("Limit balance cannot be negative"),
+						validation.Min(float64(0)).
+							Error("Limit balance cannot be negative"),
 					),
 				),
 			).Required(Optional),

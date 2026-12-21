@@ -44,7 +44,10 @@ func newSourceReader() sourceReader {
 	}
 }
 
-func (sr *sourceReader) readContextLines(filename string, line, context int) ([][]byte, int) {
+func (sr *sourceReader) readContextLines(
+	filename string,
+	line, context int,
+) ([][]byte, int) {
 	sr.mu.Lock()
 	defer sr.mu.Unlock()
 
@@ -63,7 +66,10 @@ func (sr *sourceReader) readContextLines(filename string, line, context int) ([]
 	return sr.calculateContextLines(lines, line, context)
 }
 
-func (*sourceReader) calculateContextLines(lines [][]byte, line, context int) ([][]byte, int) {
+func (*sourceReader) calculateContextLines(
+	lines [][]byte,
+	line, context int,
+) ([][]byte, int) {
 	// Stacktrace lines are 1-indexed, slices are 0-indexed
 	line--
 

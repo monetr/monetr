@@ -32,7 +32,10 @@ type queryHook struct {
 	log *slog.Logger
 }
 
-func (q *queryHook) BeforeQuery(ctx context.Context, event *bun.QueryEvent) context.Context {
+func (q *queryHook) BeforeQuery(
+	ctx context.Context,
+	event *bun.QueryEvent,
+) context.Context {
 	queryId := gofakeit.UUID()[0:8]
 	if event.Stash != nil {
 		event.Stash["queryId"] = queryId
@@ -107,9 +110,30 @@ func GetPgOptions(_ *testing.T) []pgdriver.Option {
 		pgdriver.WithAddr(net.JoinHostPort(host, port)),
 		// The trailing PG* / "postgres" tiers mirror go-pg's own defaulting for
 		// empty values; pgdriver panics on empty options instead of defaulting.
-		pgdriver.WithUser(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_USERNAME"), os.Getenv("POSTGRES_USER"), os.Getenv("PGUSER"), "postgres")),
-		pgdriver.WithPassword(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PASSWORD"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("PGPASSWORD"), "postgres")),
-		pgdriver.WithDatabase(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_DATABASE"), os.Getenv("POSTGRES_DB"), os.Getenv("PGDATABASE"), "postgres")),
+		pgdriver.WithUser(
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_USERNAME"),
+				os.Getenv("POSTGRES_USER"),
+				os.Getenv("PGUSER"),
+				"postgres",
+			),
+		),
+		pgdriver.WithPassword(
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_PASSWORD"),
+				os.Getenv("POSTGRES_PASSWORD"),
+				os.Getenv("PGPASSWORD"),
+				"postgres",
+			),
+		),
+		pgdriver.WithDatabase(
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_DATABASE"),
+				os.Getenv("POSTGRES_DB"),
+				os.Getenv("PGDATABASE"),
+				"postgres",
+			),
+		),
 		pgdriver.WithApplicationName("monetr - api - tests"),
 		pgdriver.WithReadTimeout(0),
 		pgdriver.WithWriteTimeout(0),
@@ -143,7 +167,7 @@ func GetBadPgDatabase(t *testing.T) *bun.DB {
 	}
 	db := bun.NewDB(sql.OpenDB(connector), pgdialect.New())
 	t.Cleanup(func() {
-		db.Close()
+		_ = db.Close()
 	})
 
 	return db
@@ -160,11 +184,15 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 	options := GetPgOptions(t)
 	db := connectBun(options...)
 
-	require.NoError(t, db.PingContext(context.Background()), "must ping database")
+	require.NoError(
+		t,
+		db.PingContext(context.Background()),
+		"must ping database",
+	)
 
 	log := GetLog(t)
 
-	db.AddQueryHook(&queryHook{
+	db = db.WithQueryHook(&queryHook{
 		log: log,
 	})
 
@@ -174,28 +202,74 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 		for _, option := range databaseOptions {
 			switch option {
 			case IsolatedDatabase:
-				log.DebugContext(context.Background(), "creating isolated database for test")
-				databaseName := fmt.Sprintf("%x", sha256.Sum256([]byte(t.Name())))
+				log.DebugContext(
+					context.Background(),
+					"creating isolated database for test",
+				)
+				databaseName := fmt.Sprintf(
+					"%x",
+					sha256.Sum256([]byte(t.Name())),
+				)
 
-				_, err := db.Exec(fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName))
-				require.NoError(t, err, "must be able to drop an isolated database if it exists")
+				_, err := db.Exec(
+					fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName),
+				)
+				require.NoError(
+					t,
+					err,
+					"must be able to drop an isolated database if it exists",
+				)
 
-				_, err = db.Exec(fmt.Sprintf(`CREATE DATABASE %q;`, databaseName))
-				require.NoError(t, err, "must be able to create the isolated database")
+				_, err = db.Exec(
+					fmt.Sprintf(`CREATE DATABASE %q;`, databaseName),
+				)
+				require.NoError(
+					t,
+					err,
+					"must be able to create the isolated database",
+				)
 
-				isolatedOptions := append(GetPgOptions(t), pgdriver.WithDatabase(databaseName))
-				databaseToReturn = connectBun(isolatedOptions...)
-				databaseToReturn.AddQueryHook(&queryHook{
+				isolatedOptions := append(
+					GetPgOptions(t),
+					pgdriver.WithDatabase(databaseName),
+				)
+				databaseToReturn = connectBun(
+					isolatedOptions...).WithQueryHook(&queryHook{
 					log: log,
 				})
 
-				require.NoError(t, migrations.RunMigrations(t.Context(), log, databaseToReturn), "must be able to migrate the isolated database")
+				require.NoError(
+					t,
+					migrations.RunMigrations(
+						t.Context(),
+						log,
+						databaseToReturn,
+					),
+					"must be able to migrate the isolated database",
+				)
 
 				t.Cleanup(func() {
-					require.NoError(t, databaseToReturn.Close(), "must close the isolated database once we are done")
-					_, err := db.Exec(fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName))
-					require.NoError(t, err, "must be able to drop an isolated database if it exists")
-					require.NoError(t, db.Close(), "must close database connection")
+					require.NoError(
+						t,
+						databaseToReturn.Close(),
+						"must close the isolated database once we are done",
+					)
+					_, err := db.Exec(
+						fmt.Sprintf(
+							`DROP DATABASE IF EXISTS %q;`,
+							databaseName,
+						),
+					)
+					require.NoError(
+						t,
+						err,
+						"must be able to drop an isolated database if it exists",
+					)
+					require.NoError(
+						t,
+						db.Close(),
+						"must close database connection",
+					)
 				})
 			}
 		}
@@ -212,18 +286,29 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 
 func MustInsert[T any](t *testing.T, model T) T {
 	db := GetPgDatabase(t)
-	result, err := db.NewInsert().Model(&model).Returning("*").Exec(context.Background())
+	result, err := db.NewInsert().
+		Model(&model).
+		Returning("*").
+		Exec(context.Background())
 	require.NoError(t, err, "must insert data")
 	affected, err := result.RowsAffected()
 	require.NoError(t, err, "must read affected rows")
-	require.GreaterOrEqual(t, int64(1), affected, "must insert at least one row")
+	require.GreaterOrEqual(
+		t,
+		int64(1),
+		affected,
+		"must insert at least one row",
+	)
 	return model
 }
 
 func MustRetrieve[T any](t *testing.T, model T) T {
 	var result T
 	db := GetPgDatabase(t)
-	err := db.NewSelect().Model(&model).WherePK().Scan(context.Background(), &result)
+	err := db.NewSelect().
+		Model(&model).
+		WherePK().
+		Scan(context.Background(), &result)
 	require.NoError(t, err, "must retrieve data")
 	return result
 }
@@ -234,7 +319,11 @@ func MustEz[T any](t *testing.T, generalFunction func() (T, error)) T {
 	return result
 }
 
-func Must[T any, A any](t testing.TB, generalFunction func(arg A) (T, error), arg A) T {
+func Must[T any, A any](
+	t testing.TB,
+	generalFunction func(arg A) (T, error),
+	arg A,
+) T {
 	result, err := generalFunction(arg)
 	require.NoError(t, err, "function must succeed without an error")
 	return result
@@ -242,7 +331,11 @@ func Must[T any, A any](t testing.TB, generalFunction func(arg A) (T, error), ar
 
 func MustUnmarshalJSON(t *testing.T, data []byte, destination any) {
 	err := json.Unmarshal(data, destination)
-	require.NoError(t, err, "must be able to unmarshal the provided json without an error")
+	require.NoError(
+		t,
+		err,
+		"must be able to unmarshal the provided json without an error",
+	)
 }
 
 func MustDBUpdate[T any](t *testing.T, model *T) {
@@ -250,7 +343,10 @@ func MustDBUpdate[T any](t *testing.T, model *T) {
 	// No RETURNING: every column was just written from the model, and models
 	// like Login intentionally omit table columns (crypt) that bun would refuse
 	// to discard when scanning RETURNING *.
-	result, err := db.NewUpdate().Model(model).WherePK().Exec(context.Background())
+	result, err := db.NewUpdate().
+		Model(model).
+		WherePK().
+		Exec(context.Background())
 	require.NoError(t, err, "must be able to update record")
 	affected, err := result.RowsAffected()
 	require.NoError(t, err, "must read affected rows")
@@ -259,7 +355,10 @@ func MustDBUpdate[T any](t *testing.T, model *T) {
 
 func MustDBInsert[T any](t *testing.T, model *T) {
 	db := GetPgDatabase(t) // Don't need options, DB should already be in cache
-	result, err := db.NewInsert().Model(model).Returning("*").Exec(context.Background())
+	result, err := db.NewInsert().
+		Model(model).
+		Returning("*").
+		Exec(context.Background())
 	require.NoError(t, err, "must be able to create record")
 	affected, err := result.RowsAffected()
 	require.NoError(t, err, "must read affected rows")
@@ -269,21 +368,30 @@ func MustDBInsert[T any](t *testing.T, model *T) {
 func MustDBRead[T any](t *testing.T, model T) T {
 	db := GetPgDatabase(t) // Don't need options, DB should already be in cache
 	var result T
-	err := db.NewSelect().Model(&model).WherePK().Scan(context.Background(), &result)
+	err := db.NewSelect().
+		Model(&model).
+		WherePK().
+		Scan(context.Background(), &result)
 	require.NoError(t, err, "must be able to read updated record")
 	return result
 }
 
 func MustDBNotExist[T any](t *testing.T, model T) {
 	db := GetPgDatabase(t) // Don't need options, DB should already be in cache
-	exists, err := db.NewSelect().Model(&model).WherePK().Exists(context.Background())
+	exists, err := db.NewSelect().
+		Model(&model).
+		WherePK().
+		Exists(context.Background())
 	require.NoError(t, err, "must be able to read without an error")
 	require.Falsef(t, exists, "%T must not exist", model)
 }
 
 func MustDBExist[T any](t *testing.T, model T) {
 	db := GetPgDatabase(t) // Don't need options, DB should already be in cache
-	exists, err := db.NewSelect().Model(&model).WherePK().Exists(context.Background())
+	exists, err := db.NewSelect().
+		Model(&model).
+		WherePK().
+		Exists(context.Background())
 	require.NoError(t, err, "must be able to read record from the database")
 	require.Truef(t, exists, "%T must exist", model)
 }

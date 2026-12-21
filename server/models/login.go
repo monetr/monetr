@@ -17,17 +17,17 @@ var (
 type Login struct {
 	bun.BaseModel `bun:"table:logins,alias:login"`
 
-	LoginId           ID[Login]  `json:"loginId" bun:"login_id,notnull,pk"`
-	Email             string     `json:"email" bun:"email,notnull,unique,nullzero"`
-	FirstName         string     `json:"firstName" bun:"first_name,notnull,nullzero"`
-	LastName          string     `json:"lastName" bun:"last_name,nullzero"`
+	LoginId           ID[Login]  `json:"loginId"         bun:"login_id,notnull,pk"`
+	Email             string     `json:"email"           bun:"email,notnull,unique,nullzero"`
+	FirstName         string     `json:"firstName"       bun:"first_name,notnull,nullzero"`
+	LastName          string     `json:"lastName"        bun:"last_name,nullzero"`
 	PasswordResetAt   *time.Time `json:"passwordResetAt" bun:"password_reset_at"`
-	IsEnabled         bool       `json:"-" bun:"is_enabled,notnull"`
+	IsEnabled         bool       `json:"-"               bun:"is_enabled,notnull"`
 	IsEmailVerified   bool       `json:"isEmailVerified" bun:"is_email_verified,notnull"`
 	EmailVerifiedAt   *time.Time `json:"emailVerifiedAt" bun:"email_verified_at"`
-	TOTP              string     `json:"-" bun:"totp,nullzero"`
-	TOTPRecoveryCodes []string   `json:"-" bun:"totp_recovery_codes,array,nullzero"`
-	TOTPEnabledAt     *time.Time `json:"totpEnabledAt" bun:"totp_enabled_at"`
+	TOTP              string     `json:"-"               bun:"totp,nullzero"`
+	TOTPRecoveryCodes []string   `json:"-"               bun:"totp_recovery_codes,array,nullzero"`
+	TOTPEnabledAt     *time.Time `json:"totpEnabledAt"   bun:"totp_enabled_at"`
 
 	Users []User `json:"-" bun:"rel:has-many,join:login_id=login_id"`
 }
@@ -91,7 +91,10 @@ var (
 	_ bun.BeforeAppendModelHook = (*LoginWithHash)(nil)
 )
 
-func (o *LoginWithHash) BeforeAppendModel(ctx context.Context, query bun.Query) error {
+func (o *LoginWithHash) BeforeAppendModel(
+	ctx context.Context,
+	query bun.Query,
+) error {
 	switch query.(type) {
 	case *bun.InsertQuery:
 		if o.LoginId.IsZero() {

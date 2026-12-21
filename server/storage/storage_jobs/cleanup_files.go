@@ -26,7 +26,12 @@ func CleanupFilesCron(ctx queue.Context) error {
 		return nil
 	}
 
-	log.InfoContext(ctx, "queueing expired files to be removed", "expiredFilesCount", len(expiredFiles))
+	log.InfoContext(
+		ctx,
+		"queueing expired files to be removed",
+		"expiredFilesCount",
+		len(expiredFiles),
+	)
 
 	if err := queue.BulkEnqueue(
 		ctx,
@@ -42,9 +47,14 @@ func CleanupFilesCron(ctx queue.Context) error {
 			}),
 	); err != nil {
 		log.WarnContext(ctx, "failed to queue files to be removed", "err", err)
-		crumbs.Warn(ctx, "Failed to queue files to be removed", "job", map[string]any{
-			"error": err,
-		})
+		crumbs.Warn(
+			ctx,
+			"Failed to queue files to be removed",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 

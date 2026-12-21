@@ -26,23 +26,31 @@ func BankAccountFixture(t *testing.T) *plaid.AccountBase {
 	})
 
 	accountSubTypes := map[plaid.AccountType]plaid.AccountSubtype{
-		plaid.AccountTypeDepository: plaid.AccountSubtype(gofakeit.RandomString([]string{
-			string(plaid.AccountSubtypeChecking),
-			string(plaid.AccountSubtypeSavings),
-			string(plaid.AccountSubtypePaypal),
-		})),
-		plaid.AccountTypeCredit: plaid.AccountSubtype(gofakeit.RandomString([]string{
-			string(plaid.AccountSubtypeCreditCard),
-			string(plaid.AccountSubtypePaypal),
-		})),
-		plaid.AccountTypeInvestment: plaid.AccountSubtype(gofakeit.RandomString([]string{
-			string(plaid.AccountSubtypeIra),
-			string(plaid.AccountSubtypeRoth),
-		})),
-		plaid.AccountTypeLoan: plaid.AccountSubtype(gofakeit.RandomString([]string{
-			string(plaid.AccountSubtypeAuto),
-			string(plaid.AccountSubtypeMortgage),
-		})),
+		plaid.AccountTypeDepository: plaid.AccountSubtype(
+			gofakeit.RandomString([]string{
+				string(plaid.AccountSubtypeChecking),
+				string(plaid.AccountSubtypeSavings),
+				string(plaid.AccountSubtypePaypal),
+			}),
+		),
+		plaid.AccountTypeCredit: plaid.AccountSubtype(
+			gofakeit.RandomString([]string{
+				string(plaid.AccountSubtypeCreditCard),
+				string(plaid.AccountSubtypePaypal),
+			}),
+		),
+		plaid.AccountTypeInvestment: plaid.AccountSubtype(
+			gofakeit.RandomString([]string{
+				string(plaid.AccountSubtypeIra),
+				string(plaid.AccountSubtypeRoth),
+			}),
+		),
+		plaid.AccountTypeLoan: plaid.AccountSubtype(
+			gofakeit.RandomString([]string{
+				string(plaid.AccountSubtypeAuto),
+				string(plaid.AccountSubtypeMortgage),
+			}),
+		),
 	}
 	accountSubType := accountSubTypes[plaid.AccountType(accountType)]
 
@@ -63,11 +71,13 @@ func BankAccountFixture(t *testing.T) *plaid.AccountBase {
 			IsoCurrencyCode:        new(currencyCode),
 			UnofficialCurrencyCode: new(currencyCode),
 		},
-		Mask:         new(mask),
-		Name:         fmt.Sprintf("Personal Account - %s", mask),
-		OfficialName: new(fmt.Sprintf("%s - %s", strings.ToUpper(accountType), mask)),
-		Type:         plaid.AccountType(accountType),
-		Subtype:      &accountSubType,
+		Mask: new(mask),
+		Name: fmt.Sprintf("Personal Account - %s", mask),
+		OfficialName: new(
+			fmt.Sprintf("%s - %s", strings.ToUpper(accountType), mask),
+		),
+		Type:    plaid.AccountType(accountType),
+		Subtype: &accountSubType,
 	}
 }
 
@@ -76,13 +86,21 @@ func MockGetAccountsExtended(t *testing.T, plaidData *testutils.MockPlaidData) {
 		t,
 		"POST", Path(t, "/accounts/get"),
 		func(t *testing.T, request *http.Request) (any, int) {
-			accessToken := ValidatePlaidAuthentication(t, request, RequireAccessToken)
+			accessToken := ValidatePlaidAuthentication(
+				t,
+				request,
+				RequireAccessToken,
+			)
 			var getAccountsRequest struct {
 				Options struct {
 					AccountIds []string `json:"account_ids"`
 				} `json:"options"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&getAccountsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&getAccountsRequest),
+				"must decode request",
+			)
 
 			accounts, ok := plaidData.BankAccounts[accessToken]
 			require.True(t, ok, "invalid access token mocking not implemented")
@@ -120,7 +138,11 @@ func MockGetAccounts(t *testing.T, accounts []*plaid.AccountBase) {
 					AccountIds []string `json:"account_ids"`
 				} `json:"options"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&getAccountsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&getAccountsRequest),
+				"must decode request",
+			)
 
 			return map[string]any{
 				"accounts": accounts,
@@ -143,7 +165,11 @@ func MockGetAccountsError(t *testing.T, plaidError plaid.PlaidError) {
 					AccountIds []string `json:"account_ids"`
 				} `json:"options"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&getAccountsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&getAccountsRequest),
+				"must decode request",
+			)
 
 			var status int
 			if s := plaidError.Status; s != nil {

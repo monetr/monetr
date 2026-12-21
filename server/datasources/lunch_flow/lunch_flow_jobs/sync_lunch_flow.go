@@ -49,7 +49,10 @@ func SyncLunchFlowCron(ctx queue.Context) error {
 	}
 
 	if len(bankAccounts) == 0 {
-		log.InfoContext(ctx, "no bank accounts to by synced with Lunch Flow at this time")
+		log.InfoContext(
+			ctx,
+			"no bank accounts to by synced with Lunch Flow at this time",
+		)
 		return nil
 	}
 
@@ -67,10 +70,20 @@ func SyncLunchFlowCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to sync with Lunch Flow", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to sync with Lunch Flow", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to sync with Lunch Flow",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to sync with Lunch Flow",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
@@ -117,7 +130,12 @@ func (s *syncLunchFlowContext) announceProgress(
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
-	s.log.DebugContext(span.Context(), "sending progress update", "status", status)
+	s.log.DebugContext(
+		span.Context(),
+		"sending progress update",
+		"status",
+		status,
+	)
 
 	channel := LunchFlowSyncNotifcationChannel(
 		s.args.AccountId,
@@ -162,7 +180,10 @@ func (s *syncLunchFlowContext) setupClient(ctx queue.Context) error {
 	}
 
 	if link.LunchFlowLink == nil {
-		s.log.WarnContext(span.Context(), "provided link does not have any Lunch Flow credentials")
+		s.log.WarnContext(
+			span.Context(),
+			"provided link does not have any Lunch Flow credentials",
+		)
 		crumbs.IndicateBug(
 			span.Context(),
 			"BUG: Link was queued to sync with Lunch Flow, but has no Lunch Flow details",
@@ -191,14 +212,25 @@ func (s *syncLunchFlowContext) setupClient(ctx queue.Context) error {
 
 		s.timezone, err = account.GetTimezone()
 		if err != nil {
-			s.log.WarnContext(span.Context(), "failed to get account's time zone, defaulting to UTC", "err", err)
+			s.log.WarnContext(
+				span.Context(),
+				"failed to get account's time zone, defaulting to UTC",
+				"err",
+				err,
+			)
 			s.timezone = time.UTC
 		}
 	}
 
 	{ // Retrieve the secret and setup the API client
-		secret, err := s.secrets.Read(span.Context(), link.LunchFlowLink.SecretId)
-		if err = errors.Wrap(err, "failed to retrieve credentials for Lunch Flow"); err != nil {
+		secret, err := s.secrets.Read(
+			span.Context(),
+			link.LunchFlowLink.SecretId,
+		)
+		if err = errors.Wrap(
+			err,
+			"failed to retrieve credentials for Lunch Flow",
+		); err != nil {
 			s.log.ErrorContext(
 				span.Context(),
 				"could not retrieve API credentials for Lunch Flow for link",
@@ -232,10 +264,15 @@ func (s *syncLunchFlowContext) hydrateTransactions(ctx queue.Context) error {
 	var err error
 	s.lunchFlowTransactions, err = s.client.GetTransactions(
 		span.Context(),
-		lunch_flow.LunchFlowAccountId(s.bankAccount.LunchFlowBankAccount.LunchFlowId),
+		lunch_flow.LunchFlowAccountId(
+			s.bankAccount.LunchFlowBankAccount.LunchFlowId,
+		),
 	)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve transactions from Lunch Flow for sync")
+		return errors.Wrap(
+			err,
+			"failed to retrieve transactions from Lunch Flow for sync",
+		)
 	}
 
 	lunchFlowIds := make([]string, len(s.lunchFlowTransactions))
@@ -249,7 +286,10 @@ func (s *syncLunchFlowContext) hydrateTransactions(ctx queue.Context) error {
 		lunchFlowIds,
 	)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve existing Lunch Flow transactions")
+		return errors.Wrap(
+			err,
+			"failed to retrieve existing Lunch Flow transactions",
+		)
 	}
 
 	if count := len(s.existingTransactions); count > 0 {
@@ -275,9 +315,16 @@ func (s *syncLunchFlowContext) syncTransactions(ctx queue.Context) error {
 
 	// Amounts are JSON numbers so they always use . for the decimal and never
 	// have grouping, which is what en gives us.
-	transactionCurrency, err := currency.GetCurrency("en", s.bankAccount.Currency)
+	transactionCurrency, err := currency.GetCurrency(
+		"en",
+		s.bankAccount.Currency,
+	)
 	if err != nil {
-		return errors.Wrapf(err, "failed to get currency information [%s]", s.bankAccount.Currency)
+		return errors.Wrapf(
+			err,
+			"failed to get currency information [%s]",
+			s.bankAccount.Currency,
+		)
 	}
 
 	for i := range s.lunchFlowTransactions {
@@ -291,7 +338,8 @@ func (s *syncLunchFlowContext) syncTransactions(ctx queue.Context) error {
 		)
 
 		if externalTransaction.Currency != s.bankAccount.Currency {
-			tlog.WarnContext(span.Context(),
+			tlog.WarnContext(
+				span.Context(),
 				"currency on transaction does not match bank account's stored currency, this may cause problems!",
 				slog.Group("currency",
 					"expected", s.bankAccount.Currency,
@@ -305,7 +353,12 @@ func (s *syncLunchFlowContext) syncTransactions(ctx queue.Context) error {
 			transactionCurrency,
 		)
 		if err != nil {
-			tlog.ErrorContext(span.Context(), "failed to parse transaction amount", "err", err)
+			tlog.ErrorContext(
+				span.Context(),
+				"failed to parse transaction amount",
+				"err",
+				err,
+			)
 			continue
 		}
 		// Invert the amount for monetr!
@@ -379,7 +432,10 @@ func (s *syncLunchFlowContext) syncTransactions(ctx queue.Context) error {
 				IsPending:              false,
 				Source:                 "lunch_flow",
 			}
-			lunchFlowTransactionsToCreate = append(lunchFlowTransactionsToCreate, lunchFlowTransaction)
+			lunchFlowTransactionsToCreate = append(
+				lunchFlowTransactionsToCreate,
+				lunchFlowTransaction,
+			)
 			transactionsToCreate = append(transactionsToCreate, transaction)
 			continue
 		}
@@ -406,7 +462,10 @@ func (s *syncLunchFlowContext) syncTransactions(ctx queue.Context) error {
 			span.Context(),
 			lunchFlowTransactionsToCreate,
 		); err != nil {
-			return errors.Wrap(err, "failed to persist new Lunch Flow transactions")
+			return errors.Wrap(
+				err,
+				"failed to persist new Lunch Flow transactions",
+			)
 		}
 
 		// Create actual monetr transactions
@@ -430,16 +489,22 @@ func (s *syncLunchFlowContext) syncBalances(ctx queue.Context) error {
 	s.log.DebugContext(span.Context(), "fetching balance from Lunch Flow")
 	balance, err := s.client.GetBalance(
 		span.Context(),
-		lunch_flow.LunchFlowAccountId(s.bankAccount.LunchFlowBankAccount.LunchFlowId),
+		lunch_flow.LunchFlowAccountId(
+			s.bankAccount.LunchFlowBankAccount.LunchFlowId,
+		),
 	)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve balance for Lunch Flow sync")
+		return errors.Wrap(
+			err,
+			"failed to retrieve balance for Lunch Flow sync",
+		)
 	}
 
 	s.log.DebugContext(span.Context(), "syncing Lunch Flow balances")
 
 	if balance.Currency != s.bankAccount.Currency {
-		s.log.WarnContext(span.Context(),
+		s.log.WarnContext(
+			span.Context(),
 			"currency returned from Lunch Flow API does not match bank account's currency, this may cause problems!",
 			slog.Group("currency",
 				"expected", s.bankAccount.Currency,
@@ -452,7 +517,11 @@ func (s *syncLunchFlowContext) syncBalances(ctx queue.Context) error {
 	// has grouping, which is what en gives us.
 	balanceCurrency, err := currency.GetCurrency("en", s.bankAccount.Currency)
 	if err != nil {
-		return errors.Wrapf(err, "failed to get currency information [%s]", s.bankAccount.Currency)
+		return errors.Wrapf(
+			err,
+			"failed to get currency information [%s]",
+			s.bankAccount.Currency,
+		)
 	}
 
 	amount, err := currency.ParseCurrency(
@@ -494,7 +563,10 @@ func (s *syncLunchFlowContext) syncBalances(ctx queue.Context) error {
 		*account.LunchFlowBankAccountId,
 	)
 	if err != nil {
-		return errors.Wrap(err, "failed to read Lunch Flow bank account for balance update")
+		return errors.Wrap(
+			err,
+			"failed to read Lunch Flow bank account for balance update",
+		)
 	}
 
 	lunchFlowBankAccount.CurrentBalance = amount
@@ -503,7 +575,10 @@ func (s *syncLunchFlowContext) syncBalances(ctx queue.Context) error {
 		span.Context(),
 		lunchFlowBankAccount,
 	); err != nil {
-		return errors.Wrap(err, "failed to update Lunch Flow bank account balance")
+		return errors.Wrap(
+			err,
+			"failed to update Lunch Flow bank account balance",
+		)
 	}
 
 	return nil
@@ -579,9 +654,12 @@ func SyncLunchFlow(ctx queue.Context, args SyncLunchFlowArguments) (err error) {
 				return nil
 			}
 			s.log = s.log.With(
-				slog.Group("lunchFlow",
-					"lunchFlowId", bankAccount.LunchFlowBankAccount.LunchFlowId,
-					"institutionName", bankAccount.LunchFlowBankAccount.InstitutionName,
+				slog.Group(
+					"lunchFlow",
+					"lunchFlowId",
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+					"institutionName",
+					bankAccount.LunchFlowBankAccount.InstitutionName,
 				),
 			)
 			s.bankAccount = bankAccount
@@ -615,7 +693,12 @@ func SyncLunchFlow(ctx queue.Context, args SyncLunchFlowArguments) (err error) {
 		}
 		s.lunchFlowLink.LastAttemptedUpdate = &now
 		if err := s.repo.UpdateLunchFlowLink(ctx, s.lunchFlowLink); err != nil {
-			s.log.ErrorContext(ctx, "failed to update Lunch Flow link after sync", "err", err)
+			s.log.ErrorContext(
+				ctx,
+				"failed to update Lunch Flow link after sync",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -643,7 +726,10 @@ func SyncLunchFlow(ctx queue.Context, args SyncLunchFlowArguments) (err error) {
 	})
 }
 
-func recordLunchFlowSyncAttempt(ctx queue.Context, args SyncLunchFlowArguments) error {
+func recordLunchFlowSyncAttempt(
+	ctx queue.Context,
+	args SyncLunchFlowArguments,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -667,7 +753,10 @@ func recordLunchFlowSyncAttempt(ctx queue.Context, args SyncLunchFlowArguments) 
 	}
 
 	link.LunchFlowLink.LastAttemptedUpdate = new(ctx.Clock().Now().UTC())
-	if err := repo.UpdateLunchFlowLink(span.Context(), link.LunchFlowLink); err != nil {
+	if err := repo.UpdateLunchFlowLink(
+		span.Context(),
+		link.LunchFlowLink,
+	); err != nil {
 		return errors.Wrap(err, "failed to record Lunch Flow sync attempt")
 	}
 

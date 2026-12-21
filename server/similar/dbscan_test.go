@@ -17,7 +17,11 @@ func BenchmarkPreProcessor(b *testing.B) {
 	b.StopTimer()
 	fixtureJson := fixtures.LoadFile(b, "monetr_sample_data_1.json")
 	var data []models.Transaction
-	require.NoError(b, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
+	require.NoError(
+		b,
+		json.Unmarshal(fixtureJson, &data),
+		"must be able to decode fixture data",
+	)
 
 	b.StartTimer()
 	for i := 0; i < b.N; i++ {
@@ -34,7 +38,11 @@ func BenchmarkDBSCAN(b *testing.B) {
 	b.StopTimer()
 	fixtureJson := fixtures.LoadFile(b, "monetr_sample_data_1.json")
 	var data []models.Transaction
-	require.NoError(b, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
+	require.NoError(
+		b,
+		json.Unmarshal(fixtureJson, &data),
+		"must be able to decode fixture data",
+	)
 
 	processor := NewTransactionTFIDF()
 	for i := range data {
@@ -57,7 +65,11 @@ func TestPreProcessor(t *testing.T) {
 
 	fixtureJson := fixtures.LoadFile(t, "monetr_sample_data_1.json")
 	var data []models.Transaction
-	require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
+	require.NoError(
+		t,
+		json.Unmarshal(fixtureJson, &data),
+		"must be able to decode fixture data",
+	)
 	// data := GetFixtures(t, "Result_3.json")
 	// data := GetFixtures(t, "full sample.json")
 	processor := NewTransactionTFIDF()
@@ -85,7 +97,9 @@ func TestPreProcessor(t *testing.T) {
 			output[i] = append(output[i], Presentation{
 				ID: item.ID,
 				// Sanitized: strings.Join(item.UpperParts, " "),
-				Original: strings.TrimSpace(item.Transaction.OriginalName + " " + item.Transaction.OriginalMerchantName),
+				Original: strings.TrimSpace(
+					item.Transaction.OriginalName + " " + item.Transaction.OriginalMerchantName,
+				),
 			})
 		}
 	}

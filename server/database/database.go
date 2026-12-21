@@ -24,7 +24,9 @@ func GetDatabase(
 	configuration config.Configuration,
 ) (*bun.DB, error) {
 	if configuration.IsUsingLegacyPostgreSQL() {
-		log.Warn("Config warning! database.postgresql is not configured, please migrate your configuration to the new settings going forward! If you do not migrate your config then this will break in an upcoming release!")
+		log.Warn(
+			"Config warning! database.postgresql is not configured, please migrate your configuration to the new settings going forward! If you do not migrate your config then this will break in an upcoming release!",
+		)
 	}
 
 	options := []pgdriver.Option{
@@ -59,7 +61,12 @@ func GetDatabase(
 			InsecureSkipVerify: configuration.PostgreSQL.InsecureSkipVerify,
 		})
 		if err != nil {
-			log.ErrorContext(context.Background(), "failed to load TLS certificates", "err", err)
+			log.ErrorContext(
+				context.Background(),
+				"failed to load TLS certificates",
+				"err",
+				err,
+			)
 			return nil, errors.Wrap(err, "failed to load TLS certificates")
 		}
 		// The certificates are watched for the lifetime of the process, new
@@ -69,7 +76,10 @@ func GetDatabase(
 			return nil, err
 		}
 
-		options = append(options, pgdriver.WithTLSConfig(certificates.ClientConfig()))
+		options = append(
+			options,
+			pgdriver.WithTLSConfig(certificates.ClientConfig()),
+		)
 	}
 
 	connector := pgdriver.NewConnector(options...)
@@ -91,8 +101,15 @@ func GetDatabase(
 	}
 
 	if configuration.PostgreSQL.Migrate {
-		log.InfoContext(context.Background(), "automatic migrations are enabled")
-		if err := migrations.RunMigrations(context.Background(), log, db); err != nil {
+		log.InfoContext(
+			context.Background(),
+			"automatic migrations are enabled",
+		)
+		if err := migrations.RunMigrations(
+			context.Background(),
+			log,
+			db,
+		); err != nil {
 			return db, err
 		}
 	}

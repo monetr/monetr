@@ -37,8 +37,18 @@ func TestIndexRedirect(t *testing.T) {
 		response := httptest.NewRecorder()
 		app.ServeHTTP(response, request)
 
-		assert.Equal(t, http.StatusPermanentRedirect, response.Code, "should be a permanent redirect")
-		assert.Equal(t, "/", response.Header().Get("Location"), "should redirect to root")
+		assert.Equal(
+			t,
+			http.StatusPermanentRedirect,
+			response.Code,
+			"should be a permanent redirect",
+		)
+		assert.Equal(
+			t,
+			"/",
+			response.Header().Get("Location"),
+			"should redirect to root",
+		)
 	})
 
 	t.Run("protocol relative path", func(t *testing.T) {
@@ -59,11 +69,25 @@ func TestIndexRedirect(t *testing.T) {
 		app := echo.New()
 		controller.RegisterRoutes(app)
 
-		request := httptest.NewRequest(http.MethodGet, "//evil.com/..%2f/index.html", nil)
+		request := httptest.NewRequest(
+			http.MethodGet,
+			"//evil.com/..%2f/index.html",
+			nil,
+		)
 		response := httptest.NewRecorder()
 		app.ServeHTTP(response, request)
 
-		assert.Equal(t, http.StatusPermanentRedirect, response.Code, "should be a permanent redirect")
-		assert.Equal(t, "/", response.Header().Get("Location"), "should not redirect off site")
+		assert.Equal(
+			t,
+			http.StatusPermanentRedirect,
+			response.Code,
+			"should be a permanent redirect",
+		)
+		assert.Equal(
+			t,
+			"/",
+			response.Header().Get("Location"),
+			"should not redirect off site",
+		)
 	})
 }

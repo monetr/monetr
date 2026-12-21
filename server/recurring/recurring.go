@@ -44,7 +44,9 @@ const longGapMultiple float64 = 3
 const longGapMinimumDays float64 = 60
 
 var (
-	ErrInsufficientTransactionData = errors.New("not enough transactions, minimum of 3 required to detect recurring")
+	ErrInsufficientTransactionData = errors.New(
+		"not enough transactions, minimum of 3 required to detect recurring",
+	)
 )
 
 type Frequency struct {
@@ -167,7 +169,9 @@ func detectRecurringTransactions(
 
 	// How many days the transactions span and the median gap between them, these
 	// are used to rule out frequencies that the transactions can't support.
-	spanDays := transactions[numberOfTransactions-1].Date.Sub(transactions[0].Date).Hours() / 24
+	spanDays := transactions[numberOfTransactions-1].Date.Sub(transactions[0].Date).
+		Hours() /
+		24
 	medianGap := medianGapDays(transactions)
 
 	// Size is the number of items in the time series we are going to build for
@@ -186,15 +190,19 @@ func detectRecurringTransactions(
 	// How many seconds elapse for each data point in the time series.
 	segment := float64(window) / float64(size)
 
-	crumbs.Debug(span.Context(), "Detecting recurring transactions", map[string]any{
-		"start":   start,
-		"end":     end,
-		"segment": segment,
-		"window":  window,
-		"size":    size,
-		"padding": padding,
-		"count":   len(transactions),
-	})
+	crumbs.Debug(
+		span.Context(),
+		"Detecting recurring transactions",
+		map[string]any{
+			"start":   start,
+			"end":     end,
+			"segment": segment,
+			"window":  window,
+			"size":    size,
+			"padding": padding,
+			"count":   len(transactions),
+		},
+	)
 
 	// Build our time series of transaction items.
 	series := make([]complex128, size)
@@ -262,8 +270,12 @@ func detectRecurringTransactions(
 		// that just gets visited a lot, can line up with a frequency by chance.
 		periods := spanDays / frequency.Days
 		if periods < minimumPeriods ||
-			float64(numberOfTransactions) < minimumOccurrenceRatio*(periods+1) ||
-			math.Abs(medianGap-frequency.Days) > frequency.Tolerance*frequency.Days {
+			float64(
+				numberOfTransactions,
+			) < minimumOccurrenceRatio*(periods+1) ||
+			math.Abs(
+				medianGap-frequency.Days,
+			) > frequency.Tolerance*frequency.Days {
 			scores[f] = score
 			continue
 		}
@@ -275,7 +287,9 @@ func detectRecurringTransactions(
 			value := result[int(index)]
 			realPart := real(value)
 			imaginary := imag(value)
-			magnitude := math.Sqrt((realPart * realPart) + (imaginary * imaginary))
+			magnitude := math.Sqrt(
+				(realPart * realPart) + (imaginary * imaginary),
+			)
 			// Confidence is the magnitude over the maximum potential magnitude. If we
 			// have 3 transactions each with an individual magnitude of 1024, then the
 			// maximum achievable magnitude is 3072. So we can take the magnitude of
@@ -436,7 +450,9 @@ func detectRecurringTransactions(
 func medianGapDays(transactions []models.Transaction) float64 {
 	gaps := make([]float64, 0, len(transactions))
 	for i := 1; i < len(transactions); i++ {
-		if gap := transactions[i].Date.Sub(transactions[i-1].Date).Hours() / 24; gap > 0 {
+		if gap := transactions[i].Date.Sub(transactions[i-1].Date).
+			Hours() /
+			24; gap > 0 {
 			gaps = append(gaps, gap)
 		}
 	}
@@ -450,10 +466,17 @@ func medianGapDays(transactions []models.Transaction) float64 {
 // trimToMostRecentRun drops every transaction before the most recent long gap,
 // see longGapMultiple. The transactions must already be sorted by date. If that
 // would leave fewer than minimumNumberOfTransactions then nothing is dropped.
-func trimToMostRecentRun(transactions []models.Transaction) []models.Transaction {
-	longGap := math.Max(longGapMultiple*medianGapDays(transactions), longGapMinimumDays)
+func trimToMostRecentRun(
+	transactions []models.Transaction,
+) []models.Transaction {
+	longGap := math.Max(
+		longGapMultiple*medianGapDays(transactions),
+		longGapMinimumDays,
+	)
 	for i := len(transactions) - 1; i > 0; i-- {
-		if transactions[i].Date.Sub(transactions[i-1].Date).Hours()/24 > longGap {
+		if transactions[i].Date.Sub(transactions[i-1].Date).
+			Hours()/
+			24 > longGap {
 			if len(transactions)-i >= minimumNumberOfTransactions {
 				return transactions[i:]
 			}

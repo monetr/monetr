@@ -27,8 +27,17 @@ func TestPasetoClientTokens(t *testing.T) {
 		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		clientTokens, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		token, err := clientTokens.Create(5*time.Second, security.Claims{
 			Scope:        security.AuthenticatedScope,
@@ -39,14 +48,37 @@ func TestPasetoClientTokens(t *testing.T) {
 		})
 		assert.NoError(t, err, "must be able to create a token successfully")
 		assert.NotEmpty(t, token, "token must not be empty")
-		assert.True(t, strings.HasPrefix(token, "v4.local."), "token should be a v4.local token")
+		assert.True(
+			t,
+			strings.HasPrefix(token, "v4.local."),
+			"token should be a v4.local token",
+		)
 
 		claims, err := clientTokens.Parse(token)
-		assert.NoError(t, err, "should be able to parse the token it just generated")
+		assert.NoError(
+			t,
+			err,
+			"should be able to parse the token it just generated",
+		)
 		assert.NotNil(t, claims, "parsed token should not be nil")
-		assert.EqualValues(t, "user_1", claims.UserId, "user Id should match expected")
-		assert.EqualValues(t, "acct_2", claims.AccountId, "account Id should match expected")
-		assert.EqualValues(t, "lgn_3", claims.LoginId, "login Id should match expected")
+		assert.EqualValues(
+			t,
+			"user_1",
+			claims.UserId,
+			"user Id should match expected",
+		)
+		assert.EqualValues(
+			t,
+			"acct_2",
+			claims.AccountId,
+			"account Id should match expected",
+		)
+		assert.EqualValues(
+			t,
+			"lgn_3",
+			claims.LoginId,
+			"login Id should match expected",
+		)
 	})
 
 	t.Run("token expires", func(t *testing.T) {
@@ -58,8 +90,17 @@ func TestPasetoClientTokens(t *testing.T) {
 		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		clientTokens, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		token, err := clientTokens.Create(5*time.Second, security.Claims{
 			Scope:        security.AuthenticatedScope,
@@ -74,7 +115,11 @@ func TestPasetoClientTokens(t *testing.T) {
 		clock.Add(10 * time.Second)
 
 		claims, err := clientTokens.Parse(token)
-		assert.EqualError(t, err, "failed to parse token: this token has expired")
+		assert.EqualError(
+			t,
+			err,
+			"failed to parse token: this token has expired",
+		)
 		assert.Nil(t, claims, "token should be nil when expired")
 	})
 
@@ -90,11 +135,29 @@ func TestPasetoClientTokens(t *testing.T) {
 		_, privateKey2, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		clientTokens1, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey1)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens1, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey1,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
-		clientTokens2, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey2)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens2, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey2,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		token, err := clientTokens1.Create(5*time.Second, security.Claims{
 			Scope:        security.AuthenticatedScope,
@@ -107,7 +170,11 @@ func TestPasetoClientTokens(t *testing.T) {
 		assert.NotEmpty(t, token, "token must not be empty")
 
 		claims, err := clientTokens2.Parse(token)
-		assert.EqualError(t, err, "failed to parse token: bad message authentication code")
+		assert.EqualError(
+			t,
+			err,
+			"failed to parse token: bad message authentication code",
+		)
 		assert.Nil(t, claims, "token should be nil when it is not valid")
 	})
 
@@ -120,11 +187,29 @@ func TestPasetoClientTokens(t *testing.T) {
 		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		clientTokens1, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens1, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
-		clientTokens2, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens2, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		token, err := clientTokens1.Create(5*time.Second, security.Claims{
 			Scope:        security.AuthenticatedScope,
@@ -137,11 +222,30 @@ func TestPasetoClientTokens(t *testing.T) {
 		assert.NotEmpty(t, token, "token must not be empty")
 
 		claims, err := clientTokens2.Parse(token)
-		assert.NoError(t, err, "should be able to parse the token from the other instance")
+		assert.NoError(
+			t,
+			err,
+			"should be able to parse the token from the other instance",
+		)
 		assert.NotNil(t, claims, "parsed token should not be nil")
-		assert.EqualValues(t, "user_1", claims.UserId, "user Id should match expected")
-		assert.EqualValues(t, "acct_2", claims.AccountId, "account Id should match expected")
-		assert.EqualValues(t, "lgn_3", claims.LoginId, "login Id should match expected")
+		assert.EqualValues(
+			t,
+			"user_1",
+			claims.UserId,
+			"user Id should match expected",
+		)
+		assert.EqualValues(
+			t,
+			"acct_2",
+			claims.AccountId,
+			"account Id should match expected",
+		)
+		assert.EqualValues(
+			t,
+			"lgn_3",
+			claims.LoginId,
+			"login Id should match expected",
+		)
 	})
 
 	t.Run("public token", func(t *testing.T) {
@@ -153,8 +257,17 @@ func TestPasetoClientTokens(t *testing.T) {
 		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		clientTokens, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		secretKey, err := paseto.NewV4AsymmetricSecretKeyFromEd25519(privateKey)
 		assert.NoError(t, err, "must be able to create asymmetric secret key")
@@ -175,7 +288,11 @@ func TestPasetoClientTokens(t *testing.T) {
 		assert.NoError(t, err, "must be able to set claims on the public token")
 
 		claims, err := clientTokens.Parse(publicToken.V4Sign(secretKey, nil))
-		assert.EqualError(t, err, "failed to parse token: message header `v4.public.' is not valid, expected `v4.local.'")
+		assert.EqualError(
+			t,
+			err,
+			"failed to parse token: message header `v4.public.' is not valid, expected `v4.local.'",
+		)
 		assert.Nil(t, claims, "token should be nil when it is not valid")
 	})
 }
@@ -192,8 +309,17 @@ func TestClaimsRequiredScope(t *testing.T) {
 		_, privateKey, err := ed25519.GenerateKey(rand.Reader)
 		assert.NoError(t, err, "must be able to generate keys")
 
-		clientTokens, err := security.NewPasetoClientTokens(log, clock, "monetr.local", privateKey)
-		assert.NoError(t, err, "must be able to init the client tokens interface")
+		clientTokens, err := security.NewPasetoClientTokens(
+			log,
+			clock,
+			"monetr.local",
+			privateKey,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must be able to init the client tokens interface",
+		)
 
 		token, err := clientTokens.Create(5*time.Second, security.Claims{
 			Scope:        security.AuthenticatedScope,
@@ -207,9 +333,28 @@ func TestClaimsRequiredScope(t *testing.T) {
 
 		claims, err := clientTokens.Parse(token)
 		assert.NoError(t, err, "should be able to parse token into claims")
-		assert.NoError(t, claims.RequireScope(security.AuthenticatedScope), "claims should have the AuthenticatedAudience scope")
-		assert.EqualError(t, claims.RequireScope(security.ResetPasswordScope), "authentication does not have required scope; has: [authenticated] required: [resetPassword]")
-		assert.EqualError(t, claims.RequireScope(security.VerifyEmailScope), "authentication does not have required scope; has: [authenticated] required: [verifyEmail]")
-		assert.EqualError(t, claims.RequireScope(security.VerifyEmailScope, security.ResetPasswordScope), "authentication does not have required scope; has: [authenticated] required: [verifyEmail resetPassword]")
+		assert.NoError(
+			t,
+			claims.RequireScope(security.AuthenticatedScope),
+			"claims should have the AuthenticatedAudience scope",
+		)
+		assert.EqualError(
+			t,
+			claims.RequireScope(security.ResetPasswordScope),
+			"authentication does not have required scope; has: [authenticated] required: [resetPassword]",
+		)
+		assert.EqualError(
+			t,
+			claims.RequireScope(security.VerifyEmailScope),
+			"authentication does not have required scope; has: [authenticated] required: [verifyEmail]",
+		)
+		assert.EqualError(
+			t,
+			claims.RequireScope(
+				security.VerifyEmailScope,
+				security.ResetPasswordScope,
+			),
+			"authentication does not have required scope; has: [authenticated] required: [verifyEmail resetPassword]",
+		)
 	})
 }

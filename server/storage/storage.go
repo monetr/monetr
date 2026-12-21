@@ -56,36 +56,53 @@ func GetStorage(
 	configuration monetrConfig.Configuration,
 ) (fileStorage Storage, err error) {
 	if !configuration.Storage.Enabled {
-		log.Log(context.Background(), logging.LevelTrace, "file storage is not enabled")
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"file storage is not enabled",
+		)
 		return nil, nil
 	}
 
 	switch configuration.Storage.Provider {
 	case "s3":
-		log.Log(context.Background(), logging.LevelTrace, "setting up file storage interface using S3 protocol")
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"setting up file storage interface using S3 protocol",
+		)
 		s3Config := configuration.Storage.S3
 
 		var configOptions []func(*config.LoadOptions) error
 
-		configOptions = append(configOptions,
+		configOptions = append(
+			configOptions,
 			config.WithLogger(logging.NewAWSLogger(log)),
-			config.WithClientLogMode(aws.LogRetries|aws.LogDeprecatedUsage|aws.LogSigning),
+			config.WithClientLogMode(
+				aws.LogRetries|aws.LogDeprecatedUsage|aws.LogSigning,
+			),
 		)
 
 		if s3Config.Region != "" {
-			configOptions = append(configOptions, config.WithRegion(s3Config.Region))
+			configOptions = append(
+				configOptions,
+				config.WithRegion(s3Config.Region),
+			)
 		}
 
 		if s3Config.UseEnvCredentials {
 			// Default config loading will pick up environment credentials automatically.
 		} else if s3Config.AccessKey != nil {
-			configOptions = append(configOptions, config.WithCredentialsProvider(
-				credentials.NewStaticCredentialsProvider(
-					*s3Config.AccessKey,
-					*s3Config.SecretKey,
-					"", // Not required since we aren't using temporary credentials.
+			configOptions = append(
+				configOptions,
+				config.WithCredentialsProvider(
+					credentials.NewStaticCredentialsProvider(
+						*s3Config.AccessKey,
+						*s3Config.SecretKey,
+						"", // Not required since we aren't using temporary credentials.
+					),
 				),
-			))
+			)
 		}
 
 		if s3Config.InsecureSkipVerify ||
@@ -98,7 +115,8 @@ func GetStorage(
 			// is sent and there is nothing to verify against, so we need to provide
 			// it ourselves.
 			var serverName string
-			if endpoint := s3Config.Endpoint; endpoint != nil && *endpoint != "" {
+			if endpoint := s3Config.Endpoint; endpoint != nil &&
+				*endpoint != "" {
 				parsed, err := url.Parse(*endpoint)
 				if err != nil {
 					return nil, errors.Wrap(err, "failed to parse s3 endpoint")
@@ -116,28 +134,38 @@ func GetStorage(
 				InsecureSkipVerify: s3Config.InsecureSkipVerify,
 			})
 			if err != nil {
-				return nil, errors.Wrap(err, "failed to load s3 TLS certificates")
+				return nil, errors.Wrap(
+					err,
+					"failed to load s3 TLS certificates",
+				)
 			}
 			// Storage lives as long as the process does, so the watcher is never
 			// stopped.
 			if err = certificates.Start(); err != nil {
-				return nil, errors.Wrap(err, "failed to watch s3 TLS certificates")
+				return nil, errors.Wrap(
+					err,
+					"failed to watch s3 TLS certificates",
+				)
 			}
 
 			configOptions = append(configOptions, config.WithHTTPClient(
-				awshttp.NewBuildableClient().WithTransportOptions(func(tr *http.Transport) {
-					tr.TLSClientConfig = certificates.ClientConfig()
-				}),
+				awshttp.NewBuildableClient().
+					WithTransportOptions(func(tr *http.Transport) {
+						tr.TLSClientConfig = certificates.ClientConfig()
+					}),
 			))
 		}
 
-		cfg, err := config.LoadDefaultConfig(context.Background(), configOptions...)
+		cfg, err := config.LoadDefaultConfig(
+			context.Background(),
+			configOptions...)
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to create s3 session")
 		}
 
 		client := s3.NewFromConfig(cfg, func(o *s3.Options) {
-			if endpoint := s3Config.Endpoint; endpoint != nil && *endpoint != "" {
+			if endpoint := s3Config.Endpoint; endpoint != nil &&
+				*endpoint != "" {
 				o.BaseEndpoint = new(*endpoint)
 			}
 
@@ -145,7 +173,11 @@ func GetStorage(
 		})
 		fileStorage = NewS3StorageBackend(log, s3Config.Bucket, client)
 	case "filesystem":
-		log.Log(context.Background(), logging.LevelTrace, "setting up file storage interface using local filesystem")
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"setting up file storage interface using local filesystem",
+		)
 		fileStorage, err = NewFilesystemStorage(
 			log,
 			configuration.Storage.Filesystem.BasePath,

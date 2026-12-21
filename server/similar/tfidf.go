@@ -13,9 +13,11 @@ import (
 )
 
 var (
-	clusterCleanStringRegex = regexp.MustCompile(`(?:\b(?:[a-zA-Z]|\d){1}(?:[a-zA-Z.']{1,})(?:\d{1}[a-zA-Z]*){0,2}\b)|&`)
-	vowelsOnly              = regexp.MustCompile(`[aeyiuo]+`)
-	numberOnly              = regexp.MustCompile(`^\d+$`)
+	clusterCleanStringRegex = regexp.MustCompile(
+		`(?:\b(?:[a-zA-Z]|\d){1}(?:[a-zA-Z.']{1,})(?:\d{1}[a-zA-Z]*){0,2}\b)|&`,
+	)
+	vowelsOnly = regexp.MustCompile(`[aeyiuo]+`)
+	numberOnly = regexp.MustCompile(`^\d+$`)
 
 	specialWeights = map[string]float32{
 		"null": 0, // Shows up in manual imports somtimes
@@ -235,10 +237,14 @@ func (p *TFIDF) GetDocuments(ctx context.Context) []Document {
 	}
 	// Get a map of all the meaningful words and their index to use in the vector
 	minified, vectorSize := p.indexWords()
-	crumbs.Debug(span.Context(), "Organizing documents for DBSCAN clustering (transaction similarity)", map[string]any{
-		"count":      len(p.documents),
-		"vectorSize": vectorSize,
-	})
+	crumbs.Debug(
+		span.Context(),
+		"Organizing documents for DBSCAN clustering (transaction similarity)",
+		map[string]any{
+			"count":      len(p.documents),
+			"vectorSize": vectorSize,
+		},
+	)
 	for i := range p.documents {
 		// Get the current document we are working with
 		document := p.documents[i]

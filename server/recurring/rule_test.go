@@ -28,15 +28,37 @@ func assertFundedInTime(
 		}
 
 		previous := ruleset.Before(txn.Date, true)
-		require.Falsef(t, previous.IsZero(), "%s must have an occurrence before it", txn.Date)
-		assert.Falsef(t, previous.After(txn.Date), "%s must not be funded late, funded on %s", txn.Date, previous)
-		assert.LessOrEqualf(t, txn.Date.Sub(previous).Hours()/24, float64(maxDays), "%s must not be funded more than %d days early, funded on %s", txn.Date, maxDays, previous)
+		require.Falsef(
+			t,
+			previous.IsZero(),
+			"%s must have an occurrence before it",
+			txn.Date,
+		)
+		assert.Falsef(
+			t,
+			previous.After(txn.Date),
+			"%s must not be funded late, funded on %s",
+			txn.Date,
+			previous,
+		)
+		assert.LessOrEqualf(
+			t,
+			txn.Date.Sub(previous).Hours()/24,
+			float64(maxDays),
+			"%s must not be funded more than %d days early, funded on %s",
+			txn.Date,
+			maxDays,
+			previous,
+		)
 	}
 }
 
 // inTimezone will return a copy of the ruleset with its DTSTART in the
 // specified timezone, the same way funding schedules evaluate their rules.
-func inTimezone(ruleset *models.RuleSet, timezone *time.Location) *models.RuleSet {
+func inTimezone(
+	ruleset *models.RuleSet,
+	timezone *time.Location,
+) *models.RuleSet {
 	rule := ruleset.Clone()
 	rule.DTStart(rule.GetDTStart().In(timezone))
 	return rule
@@ -49,6 +71,8 @@ func TestGenerateRuleSet(t *testing.T) {
 	require.NoError(t, err, "must be able to load the timezone")
 
 	t.Run("monthly past weekends", func(t *testing.T) {
+		t.Parallel()
+
 		// Billed on the 18th, but when the 18th is on a weekend it posts on the
 		// following Monday instead.
 		transactions := []models.Transaction{
@@ -94,11 +118,18 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(30, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=18", ruleset.GetRRule().OrigOptions.RRuleString(), "should use the earliest day, not the day after the weekend")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=18",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should use the earliest day, not the day after the weekend",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 3)
 	})
 
 	t.Run("first of the month", func(t *testing.T) {
+		t.Parallel()
+
 		// A scheduled ACH on the 1st, which posts on the previous business day when
 		// the 1st is a weekend or a holiday. March 1st 2026 was a Sunday, so it
 		// posted on Friday February 27th, which is the earliest it can ever post.
@@ -145,11 +176,18 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(30, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=27", ruleset.GetRRule().OrigOptions.RRuleString(), "should use the earliest the transaction has ever posted")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=27",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should use the earliest the transaction has ever posted",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 5)
 	})
 
 	t.Run("capped at the 28th", func(t *testing.T) {
+		t.Parallel()
+
 		// RRULE skips any month that doesn't have the day, so anything after the
 		// 28th would miss February entirely.
 		transactions := []models.Transaction{
@@ -187,11 +225,18 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(30, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28", ruleset.GetRRule().OrigOptions.RRuleString(), "should cap the day at the 28th")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=28",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should cap the day at the 28th",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 3)
 	})
 
 	t.Run("old outlier on another day", func(t *testing.T) {
+		t.Parallel()
+
 		// A mortgage paid on the 2nd every month, but sometimes as late as the 5th.
 		// Back in 2023 there was one smaller payment on the 22nd. That 22nd is
 		// only 11 days before the 2nd but 17 days after the 5th, so on the circle
@@ -407,11 +452,18 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(30, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2", ruleset.GetRRule().OrigOptions.RRuleString(), "should use the 2nd, not the old payment on the 22nd")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should use the 2nd, not the old payment on the 22nd",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 3)
 	})
 
 	t.Run("twice a month", func(t *testing.T) {
+		t.Parallel()
+
 		// Payroll on the 15th and the last day of the month, on the business day
 		// before when either one lands on a weekend.
 		transactions := []models.Transaction{
@@ -494,10 +546,17 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the 15th and the last day of the month")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the 15th and the last day of the month",
+		)
 	})
 
 	t.Run("twice a month other days", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -544,10 +603,17 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=9,26", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the most common day in each half of the month")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=9,26",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the most common day in each half of the month",
+		)
 	})
 
 	t.Run("twice a month first and fifteenth", func(t *testing.T) {
+		t.Parallel()
+
 		// Both days are in the first half of the month, this used to leave the second
 		// half empty and generate BYMONTHDAY=1,0 which rrule rejects.
 		// See: https://monetr.sentry.io/issues/7780473773/
@@ -596,10 +662,17 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1,15", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the 1st and the 15th of the month")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1,15",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the 1st and the 15th of the month",
+		)
 	})
 
 	t.Run("twice a month full year", func(t *testing.T) {
+		t.Parallel()
+
 		// Payroll on the 15th and the last day of the month for all of 2025, on the
 		// business day before when either one lands on a weekend. The 15th moves to
 		// the 13th or 14th but those days shouldn't change where the month is split.
@@ -735,10 +808,17 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the 15th and the last day of the month")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the 15th and the last day of the month",
+		)
 	})
 
 	t.Run("twice a month mostly the 14th", func(t *testing.T) {
+		t.Parallel()
+
 		// Made up so the shifted day is the most common one, the rule should land on
 		// it instead of the 15th.
 		transactions := []models.Transaction{
@@ -786,10 +866,17 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=14,-1", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the 14th and the last day of the month")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=14,-1",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the 14th and the last day of the month",
+		)
 	})
 
 	t.Run("twice a month mostly the 13th", func(t *testing.T) {
+		t.Parallel()
+
 		// Same as above but with the 13th.
 		transactions := []models.Transaction{
 			{
@@ -836,10 +923,17 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=13,-1", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the 13th and the last day of the month")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=13,-1",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the 13th and the last day of the month",
+		)
 	})
 
 	t.Run("twice a month single day", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -859,11 +953,18 @@ func TestGenerateRuleSet(t *testing.T) {
 		}
 
 		ruleset, err := GenerateRuleSet(15, transactions, central)
-		assert.EqualError(t, err, "cannot generate a twice a month ruleset from a single day of the month", "should not generate a twice a month rule from one day")
+		assert.EqualError(
+			t,
+			err,
+			"cannot generate a twice a month ruleset from a single day of the month",
+			"should not generate a twice a month rule from one day",
+		)
 		assert.Nil(t, ruleset, "should not return a ruleset")
 	})
 
 	t.Run("weekly", func(t *testing.T) {
+		t.Parallel()
+
 		// Crosses the end of daylight savings time on November 5th.
 		transactions := []models.Transaction{
 			{
@@ -900,11 +1001,18 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(7, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR", ruleset.GetRRule().OrigOptions.RRuleString(), "should be every friday")
+		assert.Equal(
+			t,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be every friday",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 0)
 	})
 
 	t.Run("every other week", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -935,16 +1043,31 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(14, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=WEEKLY;INTERVAL=2;BYDAY=FR", ruleset.GetRRule().OrigOptions.RRuleString(), "should be every other friday")
+		assert.Equal(
+			t,
+			"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be every other friday",
+		)
 
 		// The next occurrence must keep landing on the same weeks as the
 		// transactions, not the weeks in between.
-		next := inTimezone(ruleset, central).After(time.Date(2026, 2, 27, 0, 0, 0, 0, central), false)
-		assert.Equal(t, time.Date(2026, 3, 13, 0, 0, 0, 0, central), next, "next occurrence should be two weeks after the last transaction")
+		next := inTimezone(
+			ruleset,
+			central,
+		).After(time.Date(2026, 2, 27, 0, 0, 0, 0, central), false)
+		assert.Equal(
+			t,
+			time.Date(2026, 3, 13, 0, 0, 0, 0, central),
+			next,
+			"next occurrence should be two weeks after the last transaction",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 0)
 	})
 
 	t.Run("quarterly", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -975,14 +1098,29 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(90, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=10", ruleset.GetRRule().OrigOptions.RRuleString(), "should be the 10th every three months")
+		assert.Equal(
+			t,
+			"FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=10",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be the 10th every three months",
+		)
 
-		next := inTimezone(ruleset, central).After(time.Date(2026, 1, 12, 0, 0, 0, 0, central), false)
-		assert.Equal(t, time.Date(2026, 4, 10, 0, 0, 0, 0, central), next, "next occurrence should be in april, not february or march")
+		next := inTimezone(
+			ruleset,
+			central,
+		).After(time.Date(2026, 1, 12, 0, 0, 0, 0, central), false)
+		assert.Equal(
+			t,
+			time.Date(2026, 4, 10, 0, 0, 0, 0, central),
+			next,
+			"next occurrence should be in april, not february or march",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 2)
 	})
 
 	t.Run("yearly", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -1003,11 +1141,18 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(365, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, "FREQ=YEARLY;INTERVAL=1;BYMONTH=4;BYMONTHDAY=23", ruleset.GetRRule().OrigOptions.RRuleString(), "should be april 23rd every year")
+		assert.Equal(
+			t,
+			"FREQ=YEARLY;INTERVAL=1;BYMONTH=4;BYMONTHDAY=23",
+			ruleset.GetRRule().OrigOptions.RRuleString(),
+			"should be april 23rd every year",
+		)
 		assertFundedInTime(t, ruleset, central, transactions, 0)
 	})
 
 	t.Run("dtstart stored as utc", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -1028,11 +1173,23 @@ func TestGenerateRuleSet(t *testing.T) {
 
 		ruleset, err := GenerateRuleSet(30, transactions, central)
 		require.NoError(t, err, "must be able to generate a ruleset")
-		assert.Equal(t, time.Date(2026, 1, 1, 6, 0, 0, 0, time.UTC), ruleset.GetDTStart(), "should start at midnight central on the first of the month")
-		assert.Contains(t, ruleset.String(), "DTSTART:20260101T060000Z", "should be stored in utc without a tzid")
+		assert.Equal(
+			t,
+			time.Date(2026, 1, 1, 6, 0, 0, 0, time.UTC),
+			ruleset.GetDTStart(),
+			"should start at midnight central on the first of the month",
+		)
+		assert.Contains(
+			t,
+			ruleset.String(),
+			"DTSTART:20260101T060000Z",
+			"should be stored in utc without a tzid",
+		)
 	})
 
 	t.Run("unsupported frequency", func(t *testing.T) {
+		t.Parallel()
+
 		transactions := []models.Transaction{
 			{
 				TransactionId: "txn_0",
@@ -1042,13 +1199,23 @@ func TestGenerateRuleSet(t *testing.T) {
 		}
 
 		ruleset, err := GenerateRuleSet(45, transactions, central)
-		assert.Error(t, err, "should not generate a ruleset for an unknown frequency")
+		assert.Error(
+			t,
+			err,
+			"should not generate a ruleset for an unknown frequency",
+		)
 		assert.Nil(t, ruleset, "should not return a ruleset")
 	})
 
 	t.Run("no transactions", func(t *testing.T) {
+		t.Parallel()
+
 		ruleset, err := GenerateRuleSet(30, nil, central)
-		assert.Error(t, err, "should not generate a ruleset without transactions")
+		assert.Error(
+			t,
+			err,
+			"should not generate a ruleset without transactions",
+		)
 		assert.Nil(t, ruleset, "should not return a ruleset")
 	})
 }
@@ -1077,19 +1244,31 @@ func TestEarlierDay(t *testing.T) {
 	t.Run("before the last day", func(t *testing.T) {
 		t.Parallel()
 
-		assert.True(t, earlierDay(31, -1), "any day should be earlier than the last day")
+		assert.True(
+			t,
+			earlierDay(31, -1),
+			"any day should be earlier than the last day",
+		)
 	})
 
 	t.Run("last day", func(t *testing.T) {
 		t.Parallel()
 
-		assert.False(t, earlierDay(-1, 28), "the last day should never be earlier")
+		assert.False(
+			t,
+			earlierDay(-1, 28),
+			"the last day should never be earlier",
+		)
 	})
 
 	t.Run("last day twice", func(t *testing.T) {
 		t.Parallel()
 
-		assert.False(t, earlierDay(-1, -1), "the last day should not be earlier than itself")
+		assert.False(
+			t,
+			earlierDay(-1, -1),
+			"the last day should not be earlier than itself",
+		)
 	})
 }
 

@@ -17,7 +17,8 @@ type ReconcileSubscriptionArguments struct {
 
 func ReconcileSubscriptionCron(ctx queue.Context) error {
 	if !ctx.Configuration().Stripe.IsBillingEnabled() {
-		ctx.Log().DebugContext(ctx, "billing is not enabled, no reconcile necesssary")
+		ctx.Log().
+			DebugContext(ctx, "billing is not enabled, no reconcile necesssary")
 		crumbs.Debug(ctx, "Billing is not enabled, no recocile necessary", nil)
 		return nil
 	}
@@ -35,15 +36,26 @@ func ReconcileSubscriptionCron(ctx queue.Context) error {
 		Limit(100).
 		Scan(ctx)
 	if err != nil {
-		return errors.Wrap(err, "failed to query accounts who may have missed stripe webhooks")
+		return errors.Wrap(
+			err,
+			"failed to query accounts who may have missed stripe webhooks",
+		)
 	}
 
 	if len(accounts) == 0 {
-		log.InfoContext(ctx, "no accounts have missed webhooks, no subscriptions to reconcile")
+		log.InfoContext(
+			ctx,
+			"no accounts have missed webhooks, no subscriptions to reconcile",
+		)
 		return nil
 	}
 
-	log.InfoContext(ctx, "accounts have missed stripe webhooks, subscriptions need to be reconciled", "count", len(accounts))
+	log.InfoContext(
+		ctx,
+		"accounts have missed stripe webhooks, subscriptions need to be reconciled",
+		"count",
+		len(accounts),
+	)
 
 	if err = queue.BulkEnqueue(
 		ctx,
@@ -57,19 +69,33 @@ func ReconcileSubscriptionCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to reconcile subscriptions", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to reconcile subscriptions", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to reconcile subscriptions",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to reconcile subscriptions",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
 	return nil
 }
 
-func ReconcileSubscription(ctx queue.Context, args ReconcileSubscriptionArguments) error {
+func ReconcileSubscription(
+	ctx queue.Context,
+	args ReconcileSubscriptionArguments,
+) error {
 	if !ctx.Configuration().Stripe.IsBillingEnabled() {
-		ctx.Log().DebugContext(ctx, "billing is not enabled, no reconcile necesssary")
+		ctx.Log().
+			DebugContext(ctx, "billing is not enabled, no reconcile necesssary")
 		crumbs.Debug(ctx, "Billing is not enabled, no recocile necessary", nil)
 		return nil
 	}

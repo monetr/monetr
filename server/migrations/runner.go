@@ -22,7 +22,9 @@ import (
 // from quietly parsing as some wildly different version, which has tripped us
 // up before. Names may contain underscores (2021041102_Balances_View is real)
 // but not dots, since we use dots to mark the tx/direction suffix.
-var migrationFilenameRegex = regexp.MustCompile(`^(\d{10})_([^.]+)\.(tx\.)?(up|down)\.sql$`)
+var migrationFilenameRegex = regexp.MustCompile(
+	`^(\d{10})_([^.]+)\.(tx\.)?(up|down)\.sql$`,
+)
 
 type migrationFile struct {
 	Version       int64
@@ -39,12 +41,19 @@ func parseMigrationFilename(name string) (migrationFile, error) {
 	// in the pattern.
 	match := migrationFilenameRegex.FindStringSubmatch(name)
 	if len(match) != 5 {
-		return migrationFile{}, errors.Errorf("unrecognized migration filename %q", name)
+		return migrationFile{}, errors.Errorf(
+			"unrecognized migration filename %q",
+			name,
+		)
 	}
 
 	version, err := strconv.ParseInt(match[1], 10, 64)
 	if err != nil {
-		return migrationFile{}, errors.Wrapf(err, "invalid version in filename %q", name)
+		return migrationFile{}, errors.Wrapf(
+			err,
+			"invalid version in filename %q",
+			name,
+		)
 	}
 
 	return migrationFile{
@@ -62,14 +71,20 @@ func parseMigrationFilename(name string) (migrationFile, error) {
 func discoverMigrations(fsys fs.FS) ([]migrationFile, error) {
 	entries, err := fs.ReadDir(fsys, ".")
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to read embedded migrations directory")
+		return nil, errors.Wrap(
+			err,
+			"failed to read embedded migrations directory",
+		)
 	}
 
 	ups := make([]migrationFile, 0, len(entries))
 	seen := make(map[int64]string, len(entries))
 	for _, entry := range entries {
 		if entry.IsDir() {
-			return nil, errors.Errorf("unexpected directory in migrations: %q", entry.Name())
+			return nil, errors.Errorf(
+				"unexpected directory in migrations: %q",
+				entry.Name(),
+			)
 		}
 		mf, err := parseMigrationFilename(entry.Name())
 		if err != nil {
@@ -102,7 +117,13 @@ func discoverMigrations(fsys fs.FS) ([]migrationFile, error) {
 func mustSubMigrations(fsys fs.FS, dir string) fs.FS {
 	sub, err := fs.Sub(fsys, dir)
 	if err != nil {
-		panic(errors.Wrapf(err, "failed to open embedded migrations directory %q", dir))
+		panic(
+			errors.Wrapf(
+				err,
+				"failed to open embedded migrations directory %q",
+				dir,
+			),
+		)
 	}
 	return sub
 }

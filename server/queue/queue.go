@@ -51,7 +51,10 @@ type Context interface {
 	// RunInTransaction wraps the current context in a transaction, notably the
 	// [Context.DB] function here will be an actual postgresql transaction now and
 	// any errors or panics in this block will result in a full rollback.
-	RunInTransaction(ctx context.Context, callback func(ctx Context) error) error
+	RunInTransaction(
+		ctx context.Context,
+		callback func(ctx Context) error,
+	) error
 }
 
 // JobFunction is any function (even outside of this package) that takes the job
@@ -178,14 +181,22 @@ func Register[T any](
 ) error {
 	queue := QueueNameFromJobFunction[T](job)
 
-	return processor.Register(ctx, queue, func(ctx Context, argBytes []byte) error {
-		var args T
-		if err := decodeArguments(argBytes, &args); err != nil {
-			return errors.Wrapf(err, "failed to decode arguments for job: %s", queue)
-		}
+	return processor.Register(
+		ctx,
+		queue,
+		func(ctx Context, argBytes []byte) error {
+			var args T
+			if err := decodeArguments(argBytes, &args); err != nil {
+				return errors.Wrapf(
+					err,
+					"failed to decode arguments for job: %s",
+					queue,
+				)
+			}
 
-		return job(ctx, args)
-	})
+			return job(ctx, args)
+		},
+	)
 }
 
 func RegisterCron(
@@ -227,7 +238,8 @@ func RegisterCron(
 					status = sentry.CheckInStatusError
 					span.Status = sentry.SpanStatusInternalError
 					hub.CaptureException(err)
-					ctx.Log().WarnContext(span.Context(), "cron job finished with an error", "err", err)
+					ctx.Log().
+						WarnContext(span.Context(), "cron job finished with an error", "err", err)
 				} else {
 					ctx.Log().DebugContext(span.Context(), "cron job finished")
 				}
@@ -260,14 +272,20 @@ func QueueNameFromJobFunction[T any](job any) string {
 	case func(ctx Context) error:
 	case CronFunction:
 	default:
-		panic(fmt.Sprintf("Expected a job function to be provided, instead got: %T", job))
+		panic(
+			fmt.Sprintf(
+				"Expected a job function to be provided, instead got: %T",
+				job,
+			),
+		)
 	}
 	pc := reflect.ValueOf(job).Pointer()
 	f := runtime.FuncForPC(pc)
 	name := strings.TrimPrefix(f.Name(), "github.com/monetr/monetr/server/")
 	name = strings.TrimSpace(name)
 	slug := strings.Map(func(r rune) rune {
-		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') ||
+			(r >= '0' && r <= '9') {
 			return r
 		}
 		return '-'

@@ -18,7 +18,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key is created for the same session, and therefore the same
@@ -41,16 +47,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense authenticating with the API key instead of the cookie
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -67,10 +88,18 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
 		}
 	})
 
@@ -87,7 +116,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -106,16 +141,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -132,10 +182,18 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
 		}
 	})
 
@@ -143,7 +201,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -162,16 +226,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense with a name thats too long
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -190,7 +269,10 @@ func TestPostSpending(t *testing.T) {
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
 			// The schema validates against both the expense and goal variants, so the
 			// failure comes back as a oneOf envelope. The expense variant is first.
-			response.JSON().Path("$.problems.oneOf[0].name").String().IsEqual("Name must be between 1 and 300 characters")
+			response.JSON().
+				Path("$.problems.oneOf[0].name").
+				String().
+				IsEqual("Name must be between 1 and 300 characters")
 		}
 	})
 
@@ -215,7 +297,10 @@ func TestPostSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("must specify a valid bank account Id")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("must specify a valid bank account Id")
 		}
 	})
 
@@ -232,7 +317,10 @@ func TestPostSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("failed to parse request")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to parse request")
 		}
 	})
 
@@ -240,7 +328,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -259,16 +353,34 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := time.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			rule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
+			rule := testutils.NewRuleSet(
+				t,
+				2022,
+				1,
+				15,
+				timezone,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+			)
 			nextRecurrence := rule.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -284,7 +396,10 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].name").String().IsEqual("required key is missing")
+			response.JSON().
+				Path("$.problems.oneOf[0].name").
+				String().
+				IsEqual("required key is missing")
 		}
 	})
 
@@ -292,7 +407,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -311,16 +432,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -336,7 +472,10 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].targetAmount").String().IsEqual("required key is missing")
+			response.JSON().
+				Path("$.problems.oneOf[0].targetAmount").
+				String().
+				IsEqual("required key is missing")
 		}
 	})
 
@@ -344,7 +483,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -363,16 +508,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -389,7 +549,10 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].targetAmount").String().IsEqual("Target amount must be greater than zero")
+			response.JSON().
+				Path("$.problems.oneOf[0].targetAmount").
+				String().
+				IsEqual("Target amount must be greater than zero")
 		}
 	})
 
@@ -397,15 +560,30 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -424,7 +602,10 @@ func TestPostSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("could not find funding schedule specified: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("could not find funding schedule specified: record does not exist")
 		}
 	})
 
@@ -432,7 +613,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -451,8 +638,14 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
@@ -474,7 +667,10 @@ func TestPostSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("next due date cannot be in the past")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("next due date cannot be in the past")
 		}
 	})
 
@@ -482,7 +678,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -501,16 +703,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -526,7 +743,10 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].ruleset").String().IsEqual("required key is missing")
+			response.JSON().
+				Path("$.problems.oneOf[0].ruleset").
+				String().
+				IsEqual("required key is missing")
 		}
 	})
 
@@ -543,7 +763,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -562,16 +788,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -587,7 +828,10 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].ruleset").String().IsEqual("required key is missing")
+			response.JSON().
+				Path("$.problems.oneOf[0].ruleset").
+				String().
+				IsEqual("required key is missing")
 		}
 	})
 
@@ -595,7 +839,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -614,16 +864,31 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := time.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -642,7 +907,10 @@ func TestPostSpending(t *testing.T) {
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
 			// This is a goal with a ruleset, so it fails the goal variant (index 1)
 			// of the schema where a ruleset must not be provided.
-			response.JSON().Path("$.problems.oneOf[1].ruleset").String().IsEqual("Ruleset cannot be specified for goals")
+			response.JSON().
+				Path("$.problems.oneOf[1].ruleset").
+				String().
+				IsEqual("Ruleset cannot be specified for goals")
 		}
 	})
 
@@ -650,7 +918,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -669,15 +943,30 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		now := time.Now()
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+		ruleset := testutils.RuleSetInTimezone(
+			t,
+			timezone,
+			FirstDayOfEveryMonth,
+		)
 		nextRecurrence := ruleset.After(now, false)
-		assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+		assert.Greater(
+			t,
+			nextRecurrence,
+			now,
+			"first of the next month should be relative to now",
+		)
 
 		{ // Create an expense
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
@@ -695,8 +984,14 @@ func TestPostSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
 		}
 
@@ -715,7 +1010,10 @@ func TestPostSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("failed to create spending: a similar object already exists")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to create spending: a similar object already exists")
 		}
 	})
 
@@ -723,7 +1021,13 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -742,19 +1046,26 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 			WithPath("bankAccountId", bank.BankAccountId).
 			WithCookie(TestCookieName, token).
 			WithJSON(map[string]any{
-				"name":                  "Vacation Savings",
-				"fundingScheduleId":     fundingScheduleId,
-				"targetAmount":          1000,
-				"spendingType":          SpendingTypeGoal,
-				"nextRecurrence":        app.Clock.Now().Add(30 * 24 * time.Hour),
+				"name":              "Vacation Savings",
+				"fundingScheduleId": fundingScheduleId,
+				"targetAmount":      1000,
+				"spendingType":      SpendingTypeGoal,
+				"nextRecurrence": app.Clock.Now().
+					Add(30 * 24 * time.Hour),
 				"autoCreateTransaction": true,
 			}).
 			Expect()
@@ -763,14 +1074,23 @@ func TestPostSpending(t *testing.T) {
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
 		// A goal cannot specify autoCreateTransaction at all, so the goal variant
 		// (index 1) of the schema rejects the key outright.
-		response.JSON().Path("$.problems.oneOf[1].autoCreateTransaction").String().IsEqual("key not expected")
+		response.JSON().
+			Path("$.problems.oneOf[1].autoCreateTransaction").
+			String().
+			IsEqual("key not expected")
 	})
 
 	t.Run("rejects auto create transaction on plaid link", func(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -789,12 +1109,22 @@ func TestPostSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		now := app.Clock.Now()
-		ruleset := testutils.RuleSetInTimezone(t, testutils.MustEz(t, user.Account.GetTimezone), FirstDayOfEveryMonth)
+		ruleset := testutils.RuleSetInTimezone(
+			t,
+			testutils.MustEz(t, user.Account.GetTimezone),
+			FirstDayOfEveryMonth,
+		)
 		nextRecurrence := ruleset.After(now, false)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
@@ -812,57 +1142,81 @@ func TestPostSpending(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("auto create transaction is only supported for manual links")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("auto create transaction is only supported for manual links")
 	})
 
-	t.Run("creates expense with auto create transaction enabled", func(t *testing.T) {
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+	t.Run(
+		"creates expense with auto create transaction enabled",
+		func(t *testing.T) {
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		var fundingScheduleId ID[FundingSchedule]
-		{ // Create the funding schedule
-			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+			var fundingScheduleId ID[FundingSchedule]
+			{ // Create the funding schedule
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":            "Payday",
+						"description":     "15th and the Last day of every month",
+						"ruleset":         FifthteenthAndLastDayOfEveryMonth,
+						"excludeWeekends": true,
+					}).
+					Expect()
+
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.bankAccountId").
+					IsEqual(bank.BankAccountId)
+				response.JSON().Path("$.fundingScheduleId").String().IsASCII()
+				fundingScheduleId = ID[FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
+				assert.False(
+					t,
+					fundingScheduleId.IsZero(),
+					"must be able to extract the funding schedule ID",
+				)
+			}
+
+			now := app.Clock.Now()
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				testutils.MustEz(t, user.Account.GetTimezone),
+				FirstDayOfEveryMonth,
+			)
+			nextRecurrence := ruleset.After(now, false)
+
+			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"name":            "Payday",
-					"description":     "15th and the Last day of every month",
-					"ruleset":         FifthteenthAndLastDayOfEveryMonth,
-					"excludeWeekends": true,
+					"name":                  "Some Monthly Expense",
+					"ruleset":               FirstDayOfEveryMonth,
+					"fundingScheduleId":     fundingScheduleId,
+					"targetAmount":          1000,
+					"spendingType":          SpendingTypeExpense,
+					"nextRecurrence":        nextRecurrence,
+					"autoCreateTransaction": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
-		}
-
-		now := app.Clock.Now()
-		ruleset := testutils.RuleSetInTimezone(t, testutils.MustEz(t, user.Account.GetTimezone), FirstDayOfEveryMonth)
-		nextRecurrence := ruleset.After(now, false)
-
-		response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":                  "Some Monthly Expense",
-				"ruleset":               FirstDayOfEveryMonth,
-				"fundingScheduleId":     fundingScheduleId,
-				"targetAmount":          1000,
-				"spendingType":          SpendingTypeExpense,
-				"nextRecurrence":        nextRecurrence,
-				"autoCreateTransaction": true,
-			}).
-			Expect()
-
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.autoCreateTransaction").Boolean().IsTrue()
-	})
+			response.JSON().Path("$.autoCreateTransaction").Boolean().IsTrue()
+		},
+	)
 
 	t.Run("cant set recurring transaction", func(t *testing.T) {
 		// Expenses are linked to a recurring transaction by patching the recurring
@@ -870,13 +1224,29 @@ func TestPostSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		now := app.Clock.Now()
-		ruleset := testutils.RuleSetInTimezone(t, testutils.MustEz(t, user.Account.GetTimezone), FirstDayOfEveryMonth)
+		ruleset := testutils.RuleSetInTimezone(
+			t,
+			testutils.MustEz(t, user.Account.GetTimezone),
+			FirstDayOfEveryMonth,
+		)
 		nextRecurrence := ruleset.After(now, false)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
@@ -907,7 +1277,13 @@ func TestGetSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key is created for the same session, and therefore the same
@@ -930,17 +1306,32 @@ func TestGetSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -957,11 +1348,23 @@ func TestGetSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.NotZero(t, spendingId, "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				spendingId,
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // List the spending we've created, authenticating with the API key.
@@ -971,8 +1374,12 @@ func TestGetSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$[0].fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$[0].bankAccountId").
+				IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$[0].fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$[0].spendingId").IsEqual(spendingId)
 			response.JSON().Path("$").Array().Length().IsEqual(1)
 		}
@@ -995,7 +1402,13 @@ func TestGetSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -1014,17 +1427,32 @@ func TestGetSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1041,11 +1469,23 @@ func TestGetSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.NotZero(t, spendingId, "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				spendingId,
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // List the spending we've created
@@ -1055,8 +1495,12 @@ func TestGetSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$[0].fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$[0].bankAccountId").
+				IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$[0].fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$[0].spendingId").IsEqual(spendingId)
 			response.JSON().Path("$").Array().Length().IsEqual(1)
 		}
@@ -1076,38 +1520,50 @@ func TestGetSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("must specify a valid bank account Id")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("must specify a valid bank account Id")
 		}
 	})
 
-	t.Run("cant get spending for someone elses bank account", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cant get spending for someone elses bank account",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		{ // Create a bank account with spending under one user
-			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		}
+			{ // Create a bank account with spending under one user
+				user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+				bank = fixtures.GivenIHaveABankAccount(
+					t,
+					app.Clock,
+					&link,
+					DepositoryBankAccountType,
+					CheckingBankAccountSubType,
+				)
+			}
 
-		{ // Create another user
-			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			token = GivenILogin(t, e, user.Login.Email, password)
-		}
+			{ // Create another user
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				token = GivenILogin(t, e, user.Login.Email, password)
+			}
 
-		{ // Try to list spending under the other user's bank account
-			response := e.GET("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Try to list spending under the other user's bank account
+				response := e.GET("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Array().IsEmpty()
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().Array().IsEmpty()
+			}
+		},
+	)
 }
 
 func TestGetSpendingByID(t *testing.T) {
@@ -1119,7 +1575,13 @@ func TestGetSpendingByID(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key is created for the same session, and therefore the same
@@ -1142,17 +1604,32 @@ func TestGetSpendingByID(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1169,11 +1646,23 @@ func TestGetSpendingByID(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.NotZero(t, spendingId, "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				spendingId,
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Retrieve the single spending object, authenticating with the API key.
@@ -1185,7 +1674,9 @@ func TestGetSpendingByID(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.spendingId").IsEqual(spendingId)
 		}
 	})
@@ -1208,7 +1699,13 @@ func TestGetSpendingByID(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -1227,17 +1724,32 @@ func TestGetSpendingByID(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1254,11 +1766,23 @@ func TestGetSpendingByID(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.NotZero(t, spendingId, "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				spendingId,
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // List the spending we've created
@@ -1270,7 +1794,9 @@ func TestGetSpendingByID(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.spendingId").IsEqual(spendingId)
 		}
 	})
@@ -1290,7 +1816,10 @@ func TestGetSpendingByID(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("must specify a valid bank account Id")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("must specify a valid bank account Id")
 		}
 	})
 
@@ -1301,7 +1830,13 @@ func TestGetSpendingByID(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		{ // Create an expense
 			response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
@@ -1311,7 +1846,10 @@ func TestGetSpendingByID(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("must specify a valid spending Id")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("must specify a valid spending Id")
 		}
 	})
 
@@ -1321,7 +1859,13 @@ func TestGetSpendingByID(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		{ // Create an expense
@@ -1332,7 +1876,10 @@ func TestGetSpendingByID(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("could not retrieve spending: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("could not retrieve spending: record does not exist")
 		}
 	})
 
@@ -1347,39 +1894,49 @@ func TestGetSpendingByID(t *testing.T) {
 		{ // Create a bank account and spending under one user
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			tok := GivenILogin(t, e, user.Login.Email, password)
 
-			fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":    "Payday",
-					"ruleset": FifthteenthAndLastDayOfEveryMonth,
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.fundingScheduleId").String().Raw())
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, tok).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-			spendingId = ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":              "Groceries",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      5000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence": testutils.RuleSetInTimezone(
-						t,
-						testutils.MustEz(t, user.Account.GetTimezone),
-						FirstDayOfEveryMonth,
-					).
-						After(app.Clock.Now(), false),
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, tok).
+					WithJSON(map[string]any{
+						"name":              "Groceries",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      5000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence": testutils.RuleSetInTimezone(
+							t,
+							testutils.MustEz(t, user.Account.GetTimezone),
+							FirstDayOfEveryMonth,
+						).
+							After(app.Clock.Now(), false),
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create another user
@@ -1395,7 +1952,10 @@ func TestGetSpendingByID(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("could not retrieve spending: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("could not retrieve spending: record does not exist")
 		}
 	})
 }
@@ -1418,7 +1978,13 @@ func TestGetSpendingTransactions(t *testing.T) {
 
 		{ // Seed the data for the test.
 			link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			fixtures.GivenIHaveNTransactions(t, app.Clock, bank, 10)
 		}
 
@@ -1451,17 +2017,32 @@ func TestGetSpendingTransactions(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1478,11 +2059,23 @@ func TestGetSpendingTransactions(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.False(
+				t,
+				spendingId.IsZero(),
+				"must be able to extract the spending ID",
+			)
 		}
 
 		// Assign the transaction to the expense we just created so that the
@@ -1498,8 +2091,12 @@ func TestGetSpendingTransactions(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").IsEqual(transaction["transactionId"])
-			response.JSON().Path("$.transaction.spendingId").IsEqual(spendingId.String())
+			response.JSON().
+				Path("$.transaction.transactionId").
+				IsEqual(transaction["transactionId"])
+			response.JSON().
+				Path("$.transaction.spendingId").
+				IsEqual(spendingId.String())
 		}
 
 		{ // Query transactions for the spending object using the API key.
@@ -1510,7 +2107,9 @@ func TestGetSpendingTransactions(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].transactionId").IsEqual(transaction["transactionId"])
+			response.JSON().
+				Path("$[0].transactionId").
+				IsEqual(transaction["transactionId"])
 		}
 	})
 
@@ -1536,7 +2135,13 @@ func TestGetSpendingTransactions(t *testing.T) {
 		token = GivenILogin(t, e, user.Login.Email, password)
 		{ // Seed the data for the test.
 			link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			fixtures.GivenIHaveNTransactions(t, app.Clock, bank, 10)
 		}
 
@@ -1569,17 +2174,32 @@ func TestGetSpendingTransactions(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1596,11 +2216,23 @@ func TestGetSpendingTransactions(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.False(
+				t,
+				spendingId.IsZero(),
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Before we use the expense, check to make sure there are no transactions.
@@ -1627,8 +2259,12 @@ func TestGetSpendingTransactions(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").IsEqual(transaction["transactionId"])
-			response.JSON().Path("$.transaction.spendingId").IsEqual(spendingId.String())
+			response.JSON().
+				Path("$.transaction.transactionId").
+				IsEqual(transaction["transactionId"])
+			response.JSON().
+				Path("$.transaction.spendingId").
+				IsEqual(spendingId.String())
 		}
 
 		// Now query transactions for the spending object and we should see the
@@ -1641,71 +2277,92 @@ func TestGetSpendingTransactions(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].transactionId").IsEqual(transaction["transactionId"])
+			response.JSON().
+				Path("$[0].transactionId").
+				IsEqual(transaction["transactionId"])
 		}
 	})
 
-	t.Run("cant get spending transactions for someone elses bank account", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cant get spending transactions for someone elses bank account",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
-		var spendingId ID[Spending]
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
+			var spendingId ID[Spending]
 
-		{ // Create a bank account and spending under one user
-			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-			tok := GivenILogin(t, e, user.Login.Email, password)
+			{ // Create a bank account and spending under one user
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+				bank = fixtures.GivenIHaveABankAccount(
+					t,
+					app.Clock,
+					&link,
+					DepositoryBankAccountType,
+					CheckingBankAccountSubType,
+				)
+				tok := GivenILogin(t, e, user.Login.Email, password)
 
-			fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":    "Payday",
-					"ruleset": FifthteenthAndLastDayOfEveryMonth,
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.fundingScheduleId").String().Raw())
+				fundingScheduleId := ID[FundingSchedule](
+					e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+						WithPath("bankAccountId", bank.BankAccountId).
+						WithCookie(TestCookieName, tok).
+						WithJSON(map[string]any{
+							"name":    "Payday",
+							"ruleset": FifthteenthAndLastDayOfEveryMonth,
+						}).
+						Expect().
+						Status(http.StatusOK).
+						JSON().
+						Path("$.fundingScheduleId").
+						String().
+						Raw(),
+				)
 
-			spendingId = ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":              "Utilities",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      8000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence": testutils.RuleSetInTimezone(
-						t,
-						testutils.MustEz(t, user.Account.GetTimezone),
-						FirstDayOfEveryMonth,
-					).After(app.Clock.Now(), false),
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.spendingId").String().Raw())
-		}
+				spendingId = ID[Spending](
+					e.POST("/api/bank_accounts/{bankAccountId}/spending").
+						WithPath("bankAccountId", bank.BankAccountId).
+						WithCookie(TestCookieName, tok).
+						WithJSON(map[string]any{
+							"name":              "Utilities",
+							"ruleset":           FirstDayOfEveryMonth,
+							"fundingScheduleId": fundingScheduleId,
+							"targetAmount":      8000,
+							"spendingType":      SpendingTypeExpense,
+							"nextRecurrence": testutils.RuleSetInTimezone(
+								t,
+								testutils.MustEz(t, user.Account.GetTimezone),
+								FirstDayOfEveryMonth,
+							).After(app.Clock.Now(), false),
+						}).
+						Expect().
+						Status(http.StatusOK).
+						JSON().Path("$.spendingId").String().Raw(),
+				)
+			}
 
-		{ // Create another user
-			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			token = GivenILogin(t, e, user.Login.Email, password)
-		}
+			{ // Create another user
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				token = GivenILogin(t, e, user.Login.Email, password)
+			}
 
-		{ // Try to get spending transactions using the other user's bank account and spending IDs
-			response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}/transactions").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Try to get spending transactions using the other user's bank account and spending IDs
+				response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}/transactions").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("spending object does not exist")
-		}
-	})
+				response.Status(http.StatusNotFound)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("spending object does not exist")
+			}
+		},
+	)
 }
 
 func TestPostSpendingTransfer(t *testing.T) {
@@ -1717,7 +2374,13 @@ func TestPostSpendingTransfer(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key is created for the same session, and therefore the same
@@ -1732,9 +2395,15 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -1753,17 +2422,32 @@ func TestPostSpendingTransfer(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1780,11 +2464,21 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create a deposit
@@ -1792,19 +2486,32 @@ func TestPostSpendingTransfer(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance + 10000)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance + 10000)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance + 10000)
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance + 10000)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance + 10000)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance + 10000)
 		}
 
 		var availableBalance, currentBalance, freeBalance int64
@@ -1815,9 +2522,15 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Transfer some money to budget, authenticating with the API key.
@@ -1833,11 +2546,23 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(availableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(currentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(freeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(availableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(currentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(freeBalance - 1000)
 		}
 	})
 
@@ -1858,7 +2583,13 @@ func TestPostSpendingTransfer(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var startingAvailableBalance, startingCurrentBalance, startingFreeBalance int64
@@ -1869,9 +2600,15 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -1890,17 +2627,32 @@ func TestPostSpendingTransfer(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1917,11 +2669,21 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create a deposit
@@ -1929,19 +2691,32 @@ func TestPostSpendingTransfer(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance + 10000)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance + 10000)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance + 10000)
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance + 10000)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance + 10000)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance + 10000)
 		}
 
 		var availableBalance, currentBalance, freeBalance int64
@@ -1952,9 +2727,15 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Transfer some money to budget
@@ -1970,11 +2751,23 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(availableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(currentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(freeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(availableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(currentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(freeBalance - 1000)
 		}
 	})
 
@@ -1984,7 +2777,13 @@ func TestPostSpendingTransfer(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var startingAvailableBalance, startingCurrentBalance, startingFreeBalance int64
@@ -1995,9 +2794,15 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -2016,17 +2821,32 @@ func TestPostSpendingTransfer(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2043,11 +2863,21 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Transfer some money to budget
@@ -2063,10 +2893,19 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(startingFreeBalance + 1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(startingFreeBalance + 1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance)
 			response.JSON().Path("$.balance.free").Number().IsEqual(-1000)
 		}
 	})
@@ -2077,7 +2916,13 @@ func TestPostSpendingTransfer(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -2096,8 +2941,14 @@ func TestPostSpendingTransfer(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create a deposit
@@ -2105,16 +2956,20 @@ func TestPostSpendingTransfer(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
 		}
 
 		var startingAvailableBalance, startingCurrentBalance, startingFreeBalance int64
@@ -2125,18 +2980,33 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2153,20 +3023,39 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		var spendingIdTwo ID[Spending]
 		{ // Create a second expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2183,11 +3072,21 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingIdTwo = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingIdTwo = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Transfer $10 to the first expense
@@ -2203,11 +3102,23 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance - 1000)
 		}
 
 		{ // Transfer $5 to the second expense from the first expense
@@ -2223,13 +3134,28 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(2)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(500)
-			response.JSON().Path("$.spending[1].currentAmount").Number().IsEqual(500)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(500)
+			response.JSON().
+				Path("$.spending[1].currentAmount").
+				Number().
+				IsEqual(500)
 			// Transfers only affect the free balance, moving between two expenses
 			// should not affect the free balance at all.
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance - 1000)
 		}
 
 		{ // Retreive the first spending object
@@ -2265,7 +3191,13 @@ func TestPostSpendingTransfer(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -2284,8 +3216,14 @@ func TestPostSpendingTransfer(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create a deposit
@@ -2293,16 +3231,20 @@ func TestPostSpendingTransfer(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
 		}
 
 		var startingAvailableBalance, startingCurrentBalance, startingFreeBalance int64
@@ -2313,18 +3255,33 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2341,20 +3298,39 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		var spendingIdTwo ID[Spending]
 		{ // Create a second expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2371,11 +3347,21 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingIdTwo = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingIdTwo = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Transfer $10 to the first expense
@@ -2391,11 +3377,23 @@ func TestPostSpendingTransfer(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance - 1000)
 		}
 
 		{ // Transfer $5 to the second expense from the first expense
@@ -2410,7 +3408,10 @@ func TestPostSpendingTransfer(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Cannot transfer more than is available in source goal/expense")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Cannot transfer more than is available in source goal/expense")
 		}
 
 		{ // Retreive the first spending object
@@ -2451,7 +3452,13 @@ func TestPatchSpending(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key is created for the same session, and therefore the same
@@ -2474,16 +3481,31 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2500,12 +3522,26 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.False(
+				t,
+				spendingId.IsZero(),
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Patch the spending object, authenticating with the API key.
@@ -2520,9 +3556,13 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
 			// Make sure the name changed!
 			response.JSON().Path("$.name").IsEqual("Some other expense")
 		}
@@ -2547,7 +3587,13 @@ func TestPatchSpending(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -2566,16 +3612,31 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2592,12 +3653,26 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.False(
+				t,
+				spendingId.IsZero(),
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Patch the spending object. Unlike the PUT endpoint we do not need to
@@ -2615,9 +3690,13 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
 			// Make sure the name changed!
 			response.JSON().Path("$.name").IsEqual("Some other expense")
 		}
@@ -2629,7 +3708,13 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -2648,17 +3733,32 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2675,19 +3775,41 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.False(
+				t,
+				spendingId.IsZero(),
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{
 			// Create a new user and try to update the spending object we just
 			// created, we should get an error here!
-			differentUser, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			differentToken := GivenILogin(t, e, differentUser.Login.Email, password)
+			differentUser, password := fixtures.GivenIHaveABasicAccount(
+				t,
+				app.Clock,
+			)
+			differentToken := GivenILogin(
+				t,
+				e,
+				differentUser.Login.Email,
+				password,
+			)
 
 			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -2699,7 +3821,9 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").IsEqual("failed to find existing spending: record does not exist")
+			response.JSON().
+				Path("$.error").
+				IsEqual("failed to find existing spending: record does not exist")
 		}
 	})
 
@@ -2714,38 +3838,48 @@ func TestPatchSpending(t *testing.T) {
 		{ // Create a bank account and spending under one user
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			tok := GivenILogin(t, e, user.Login.Email, password)
 
-			fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":    "Payday",
-					"ruleset": FifthteenthAndLastDayOfEveryMonth,
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.fundingScheduleId").String().Raw())
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, tok).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-			spendingId = ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":              "Rent",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      100000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence": testutils.RuleSetInTimezone(
-						t,
-						testutils.MustEz(t, user.Account.GetTimezone),
-						FirstDayOfEveryMonth,
-					).After(app.Clock.Now(), false),
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, tok).
+					WithJSON(map[string]any{
+						"name":              "Rent",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      100000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence": testutils.RuleSetInTimezone(
+							t,
+							testutils.MustEz(t, user.Account.GetTimezone),
+							FirstDayOfEveryMonth,
+						).After(app.Clock.Now(), false),
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create another user
@@ -2764,227 +3898,319 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to find existing spending: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to find existing spending: record does not exist")
 		}
 	})
 
-	t.Run("rejects auto create transaction on goal during update", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"rejects auto create transaction on goal during update",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		var fundingScheduleId ID[FundingSchedule]
-		{ // Create the funding schedule
-			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":            "Payday",
-					"description":     "15th and the Last day of every month",
-					"ruleset":         FifthteenthAndLastDayOfEveryMonth,
-					"excludeWeekends": true,
-				}).
-				Expect()
+			var fundingScheduleId ID[FundingSchedule]
+			{ // Create the funding schedule
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":            "Payday",
+						"description":     "15th and the Last day of every month",
+						"ruleset":         FifthteenthAndLastDayOfEveryMonth,
+						"excludeWeekends": true,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
-		}
+				response.Status(http.StatusOK)
+				fundingScheduleId = ID[FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
+				assert.False(
+					t,
+					fundingScheduleId.IsZero(),
+					"must be able to extract the funding schedule ID",
+				)
+			}
 
-		nextRecurrence := testutils.RuleSetInTimezone(
-			t,
-			testutils.MustEz(t, user.Account.GetTimezone),
-			FirstDayOfEveryMonth,
-		).After(app.Clock.Now(), false)
+			nextRecurrence := testutils.RuleSetInTimezone(
+				t,
+				testutils.MustEz(t, user.Account.GetTimezone),
+				FirstDayOfEveryMonth,
+			).After(app.Clock.Now(), false)
 
-		var spendingId ID[Spending]
-		{ // Create a goal
-			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":              "Vacation Savings",
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      1000,
-					"spendingType":      SpendingTypeGoal,
-					"nextRecurrence":    nextRecurrence,
-				}).
-				Expect()
+			var spendingId ID[Spending]
+			{ // Create a goal
+				response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Vacation Savings",
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeGoal,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
-		}
+				response.Status(http.StatusOK)
+				spendingId = ID[Spending](
+					response.JSON().Path("$.spendingId").String().Raw(),
+				)
+				assert.False(
+					t,
+					spendingId.IsZero(),
+					"must be able to extract the spending ID",
+				)
+			}
 
-		{ // Attempt to enable auto create transaction on the goal. Unlike the PUT
-			// endpoint, the PATCH goal schema does not even have an
-			// autoCreateTransaction field, so this is rejected at the schema level
-			// as an unexpected key rather than with a specific bad request message.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"autoCreateTransaction": true,
-				}).
-				Expect()
+			{ // Attempt to enable auto create transaction on the goal. Unlike the PUT
+				// endpoint, the PATCH goal schema does not even have an
+				// autoCreateTransaction field, so this is rejected at the schema level
+				// as an unexpected key rather than with a specific bad request message.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"autoCreateTransaction": true,
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.autoCreateTransaction").String().NotEmpty()
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.autoCreateTransaction").
+					String().
+					NotEmpty()
+			}
+		},
+	)
 
-	t.Run("rejects auto create transaction on plaid link during update", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"rejects auto create transaction on plaid link during update",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		var fundingScheduleId ID[FundingSchedule]
-		{ // Create the funding schedule
-			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":            "Payday",
-					"description":     "15th and the Last day of every month",
-					"ruleset":         FifthteenthAndLastDayOfEveryMonth,
-					"excludeWeekends": true,
-				}).
-				Expect()
+			var fundingScheduleId ID[FundingSchedule]
+			{ // Create the funding schedule
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":            "Payday",
+						"description":     "15th and the Last day of every month",
+						"ruleset":         FifthteenthAndLastDayOfEveryMonth,
+						"excludeWeekends": true,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
-		}
+				response.Status(http.StatusOK)
+				fundingScheduleId = ID[FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
+				assert.False(
+					t,
+					fundingScheduleId.IsZero(),
+					"must be able to extract the funding schedule ID",
+				)
+			}
 
-		now := app.Clock.Now()
-		ruleset := testutils.RuleSetInTimezone(t, testutils.MustEz(t, user.Account.GetTimezone), FirstDayOfEveryMonth)
-		nextRecurrence := ruleset.After(now, false)
+			now := app.Clock.Now()
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				testutils.MustEz(t, user.Account.GetTimezone),
+				FirstDayOfEveryMonth,
+			)
+			nextRecurrence := ruleset.After(now, false)
 
-		var spendingId ID[Spending]
-		{ // Create an expense on a Plaid link
-			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":              "Some Monthly Expense",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      1000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence":    nextRecurrence,
-				}).
-				Expect()
+			var spendingId ID[Spending]
+			{ // Create an expense on a Plaid link
+				response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Some Monthly Expense",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
-		}
+				response.Status(http.StatusOK)
+				spendingId = ID[Spending](
+					response.JSON().Path("$.spendingId").String().Raw(),
+				)
+				assert.False(
+					t,
+					spendingId.IsZero(),
+					"must be able to extract the spending ID",
+				)
+			}
 
-		{ // Attempt to enable auto create transaction on the Plaid expense
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"autoCreateTransaction": true,
-				}).
-				Expect()
+			{ // Attempt to enable auto create transaction on the Plaid expense
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"autoCreateTransaction": true,
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("auto create transaction is only supported for manual links")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("auto create transaction is only supported for manual links")
+			}
+		},
+	)
 
-	t.Run("can toggle auto create transaction on manual link expense", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"can toggle auto create transaction on manual link expense",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		var fundingScheduleId ID[FundingSchedule]
-		{ // Create the funding schedule
-			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":            "Payday",
-					"description":     "15th and the Last day of every month",
-					"ruleset":         FifthteenthAndLastDayOfEveryMonth,
-					"excludeWeekends": true,
-				}).
-				Expect()
+			var fundingScheduleId ID[FundingSchedule]
+			{ // Create the funding schedule
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":            "Payday",
+						"description":     "15th and the Last day of every month",
+						"ruleset":         FifthteenthAndLastDayOfEveryMonth,
+						"excludeWeekends": true,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
-		}
+				response.Status(http.StatusOK)
+				fundingScheduleId = ID[FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
+				assert.False(
+					t,
+					fundingScheduleId.IsZero(),
+					"must be able to extract the funding schedule ID",
+				)
+			}
 
-		now := app.Clock.Now()
-		ruleset := testutils.RuleSetInTimezone(t, testutils.MustEz(t, user.Account.GetTimezone), FirstDayOfEveryMonth)
-		nextRecurrence := ruleset.After(now, false)
+			now := app.Clock.Now()
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				testutils.MustEz(t, user.Account.GetTimezone),
+				FirstDayOfEveryMonth,
+			)
+			nextRecurrence := ruleset.After(now, false)
 
-		var spendingId ID[Spending]
-		{ // Create an expense with auto create transaction off
-			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":              "Some Monthly Expense",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      1000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence":    nextRecurrence,
-				}).
-				Expect()
+			var spendingId ID[Spending]
+			{ // Create an expense with auto create transaction off
+				response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Some Monthly Expense",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.autoCreateTransaction").Boolean().IsFalse()
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.autoCreateTransaction").
+					Boolean().
+					IsFalse()
+				spendingId = ID[Spending](
+					response.JSON().Path("$.spendingId").String().Raw(),
+				)
+				assert.False(
+					t,
+					spendingId.IsZero(),
+					"must be able to extract the spending ID",
+				)
+			}
 
-		{ // Toggle auto create transaction on
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"autoCreateTransaction": true,
-				}).
-				Expect()
+			{ // Toggle auto create transaction on
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"autoCreateTransaction": true,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.autoCreateTransaction").Boolean().IsTrue()
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.autoCreateTransaction").
+					Boolean().
+					IsTrue()
+			}
 
-		{ // Toggle auto create transaction back off
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"autoCreateTransaction": false,
-				}).
-				Expect()
+			{ // Toggle auto create transaction back off
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"autoCreateTransaction": false,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.autoCreateTransaction").Boolean().IsFalse()
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.autoCreateTransaction").
+					Boolean().
+					IsFalse()
+			}
+		},
+	)
 
 	// Everything below here is exercising behavior that is specific to the PATCH
 	// endpoint and that the old PUT endpoint did not offer. The whole point of
@@ -2999,19 +4225,27 @@ func TestPatchSpending(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3035,8 +4269,14 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.False(t, spendingId.IsZero(), "must be able to extract the spending ID")
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.False(
+				t,
+				spendingId.IsZero(),
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Patch only the name and make sure NOTHING else got touched. This is
@@ -3054,10 +4294,18 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.name").IsEqual("A brand new name")
 			// All of these should be exactly what we created the expense with.
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.targetAmount").Number().IsEqual(1000)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 		}
 
 		{ // Re-fetch the spending object to make sure the patch actually persisted
@@ -3071,154 +4319,211 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.name").IsEqual("A brand new name")
 			response.JSON().Path("$.targetAmount").Number().IsEqual(1000)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
 		}
 	})
 
-	t.Run("updating only the target amount recalculates the contribution", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"updating only the target amount recalculates the contribution",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-		nextRecurrence := testutils.RuleSetInTimezone(
-			t,
-			testutils.MustEz(t, user.Account.GetTimezone),
-			FirstDayOfEveryMonth,
-		).After(app.Clock.Now(), false)
+			nextRecurrence := testutils.RuleSetInTimezone(
+				t,
+				testutils.MustEz(t, user.Account.GetTimezone),
+				FirstDayOfEveryMonth,
+			).After(app.Clock.Now(), false)
 
-		var spendingId ID[Spending]
-		var originalContribution float64
-		{ // Create an expense
-			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":              "Some Monthly Expense",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      1000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence":    nextRecurrence,
-				}).
-				Expect()
+			var spendingId ID[Spending]
+			var originalContribution float64
+			{ // Create an expense
+				response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Some Monthly Expense",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			originalContribution = response.JSON().Path("$.nextContributionAmount").Number().Gt(0).Raw()
-		}
+				response.Status(http.StatusOK)
+				spendingId = ID[Spending](
+					response.JSON().Path("$.spendingId").String().Raw(),
+				)
+				originalContribution = response.JSON().
+					Path("$.nextContributionAmount").
+					Number().
+					Gt(0).
+					Raw()
+			}
 
-		{ // Double the target amount, the contribution should go up to match since
-			// we now need to save twice as much by the same date.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"targetAmount": 2000,
-				}).
-				Expect()
+			{ // Double the target amount, the contribution should go up to match since
+				// we now need to save twice as much by the same date.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"targetAmount": 2000,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.targetAmount").Number().IsEqual(2000)
-			response.JSON().Path("$.nextContributionAmount").Number().Gt(originalContribution)
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.targetAmount").Number().IsEqual(2000)
+				response.JSON().
+					Path("$.nextContributionAmount").
+					Number().
+					Gt(originalContribution)
+			}
+		},
+	)
 
-	t.Run("updating only the next recurrence normalizes to midnight", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"updating only the next recurrence normalizes to midnight",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
-		nextRecurrence := ruleset.After(app.Clock.Now(), false)
-		// Grab the recurrence after this one so we have a different, valid date to
-		// move the spending object to.
-		laterRecurrence := ruleset.After(nextRecurrence, false)
-		assert.Greater(t, laterRecurrence, nextRecurrence, "the later recurrence should be after the first one")
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
+			nextRecurrence := ruleset.After(app.Clock.Now(), false)
+			// Grab the recurrence after this one so we have a different, valid date to
+			// move the spending object to.
+			laterRecurrence := ruleset.After(nextRecurrence, false)
+			assert.Greater(
+				t,
+				laterRecurrence,
+				nextRecurrence,
+				"the later recurrence should be after the first one",
+			)
 
-		var spendingId ID[Spending]
-		{ // Create an expense
-			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":              "Some Monthly Expense",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      1000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence":    nextRecurrence,
-				}).
-				Expect()
+			var spendingId ID[Spending]
+			{ // Create an expense
+				response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Some Monthly Expense",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				spendingId = ID[Spending](
+					response.JSON().Path("$.spendingId").String().Raw(),
+				)
+			}
 
-		{ // Move the next recurrence out to the later date, but send it as a
-			// timestamp in the middle of the day instead of at midnight. Spending
-			// objects always recur at midnight in the account's timezone, so whatever
-			// time of day we send should get snapped back to midnight for us.
-			middleOfTheDay := laterRecurrence.Add(13 * time.Hour)
-			assert.NotEqual(t, laterRecurrence, middleOfTheDay, "the timestamp we send must not already be midnight")
+			{ // Move the next recurrence out to the later date, but send it as a
+				// timestamp in the middle of the day instead of at midnight. Spending
+				// objects always recur at midnight in the account's timezone, so whatever
+				// time of day we send should get snapped back to midnight for us.
+				middleOfTheDay := laterRecurrence.Add(13 * time.Hour)
+				assert.NotEqual(
+					t,
+					laterRecurrence,
+					middleOfTheDay,
+					"the timestamp we send must not already be midnight",
+				)
 
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"nextRecurrence": middleOfTheDay,
-				}).
-				Expect()
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"nextRecurrence": middleOfTheDay,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			// Midnight on the same day, not the middle of the day that we sent.
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(laterRecurrence)
-		}
+				response.Status(http.StatusOK)
+				// Midnight on the same day, not the middle of the day that we sent.
+				response.JSON().
+					Path("$.nextRecurrence").
+					String().
+					AsDateTime(time.RFC3339).
+					IsEqual(laterRecurrence)
+			}
 
-		{ // And make sure it was the normalized recurrence that actually got
-			// stored, not the timestamp we sent.
-			response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // And make sure it was the normalized recurrence that actually got
+				// stored, not the timestamp we sent.
+				response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(laterRecurrence)
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.nextRecurrence").
+					String().
+					AsDateTime(time.RFC3339).
+					IsEqual(laterRecurrence)
+			}
+		},
+	)
 
 	t.Run("can update the ruleset on an expense", func(t *testing.T) {
 		t.Parallel()
@@ -3227,19 +4532,27 @@ func TestPatchSpending(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3264,9 +4577,17 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			originalContribution = response.JSON().Path("$.nextContributionAmount").Number().Gt(0).Raw()
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			originalContribution = response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(0).
+				Raw()
 		}
 
 		{ // Change just the ruleset over to the 15th and last day of the month. The
@@ -3284,8 +4605,13 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FifthteenthAndLastDayOfEveryMonth).InUTC(timezone).String())
-			response.JSON().Path("$.nextContributionAmount").Number().Gt(originalContribution)
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FifthteenthAndLastDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(originalContribution)
 		}
 
 		{ // Make sure the new ruleset and the recalculated contribution both actually
@@ -3297,8 +4623,13 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FifthteenthAndLastDayOfEveryMonth).InUTC(timezone).String())
-			response.JSON().Path("$.nextContributionAmount").Number().Gt(originalContribution)
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FifthteenthAndLastDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(originalContribution)
 		}
 	})
 
@@ -3308,19 +4639,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3343,7 +4682,9 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Goals do not recur so the goal schema flat out rejects a ruleset.
@@ -3358,7 +4699,10 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.ruleset").String().IsEqual("Ruleset cannot be specified for goals")
+			response.JSON().
+				Path("$.problems.ruleset").
+				String().
+				IsEqual("Ruleset cannot be specified for goals")
 		}
 	})
 
@@ -3368,19 +4712,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3405,8 +4757,14 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.isPaused").Boolean().IsFalse()
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			originalContribution = response.JSON().Path("$.nextContributionAmount").Number().Gt(0).Raw()
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			originalContribution = response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(0).
+				Raw()
 		}
 
 		// Burn one of the funding events that the goal was counting on. The goal
@@ -3429,7 +4787,10 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.isPaused").Boolean().IsTrue()
-			response.JSON().Path("$.nextContributionAmount").Number().IsEqual(originalContribution)
+			response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				IsEqual(originalContribution)
 		}
 
 		{ // And unpause it again. Unpausing forces a recalculation, and because we
@@ -3446,7 +4807,10 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.isPaused").Boolean().IsFalse()
-			response.JSON().Path("$.nextContributionAmount").Number().Gt(originalContribution)
+			response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(originalContribution)
 		}
 
 		{ // Make sure the goal is actually stored as unpaused.
@@ -3467,19 +4831,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3504,7 +4876,9 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.isPaused").Boolean().IsFalse()
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Pause the expense.
@@ -3519,7 +4893,11 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.isPaused").Boolean().IsTrue()
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 		}
 
 		// Move past the next recurrence of the expense. The spending job skips
@@ -3542,7 +4920,11 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.isPaused").Boolean().IsFalse()
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).Gt(app.Clock.Now())
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				Gt(app.Clock.Now())
 		}
 
 		{ // Make sure the expense is actually stored as unpaused.
@@ -3563,19 +4945,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3607,19 +4997,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3643,7 +5041,9 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // A target amount of zero is not a positive amount so it gets rejected.
@@ -3668,19 +5068,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3704,7 +5112,9 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // An empty name is not allowed, even though the key itself is optional. If
@@ -3731,19 +5141,27 @@ func TestPatchSpending(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3767,7 +5185,9 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Sending an empty body should not blow up and should not change anything
@@ -3782,102 +5202,133 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.name").IsEqual("Some Monthly Expense")
 			response.JSON().Path("$.targetAmount").Number().IsEqual(1000)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
 		}
 	})
 
-	t.Run("changing the funding schedule recalculates the contribution", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"changing the funding schedule recalculates the contribution",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		// The expense starts out being funded twice a month...
-		semiMonthlyFundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+			// The expense starts out being funded twice a month...
+			semiMonthlyFundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-		// ...and we are going to move it over to a paycheck that arrives every week
-		// instead. More paychecks before the expense is due means monetr can put
-		// away less money at each one of them.
-		weeklyFundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Weekly Payday",
-				"ruleset": EveryFriday,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+			// ...and we are going to move it over to a paycheck that arrives every week
+			// instead. More paychecks before the expense is due means monetr can put
+			// away less money at each one of them.
+			weeklyFundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Weekly Payday",
+						"ruleset": EveryFriday,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-		nextRecurrence := testutils.RuleSetInTimezone(
-			t,
-			testutils.MustEz(t, user.Account.GetTimezone),
-			FirstDayOfEveryMonth,
-		).After(app.Clock.Now(), false)
+			nextRecurrence := testutils.RuleSetInTimezone(
+				t,
+				testutils.MustEz(t, user.Account.GetTimezone),
+				FirstDayOfEveryMonth,
+			).After(app.Clock.Now(), false)
 
-		var spendingId ID[Spending]
-		var originalContribution float64
-		{ // Create an expense funded by the semi monthly paycheck
-			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":              "Some Monthly Expense",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": semiMonthlyFundingScheduleId,
-					"targetAmount":      1000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence":    nextRecurrence,
-				}).
-				Expect()
+			var spendingId ID[Spending]
+			var originalContribution float64
+			{ // Create an expense funded by the semi monthly paycheck
+				response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Some Monthly Expense",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": semiMonthlyFundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			originalContribution = response.JSON().Path("$.nextContributionAmount").Number().Gt(0).Raw()
-		}
+				response.Status(http.StatusOK)
+				spendingId = ID[Spending](
+					response.JSON().Path("$.spendingId").String().Raw(),
+				)
+				originalContribution = response.JSON().
+					Path("$.nextContributionAmount").
+					Number().
+					Gt(0).
+					Raw()
+			}
 
-		{ // Move the expense over to the weekly paycheck
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"fundingScheduleId": weeklyFundingScheduleId,
-				}).
-				Expect()
+			{ // Move the expense over to the weekly paycheck
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"fundingScheduleId": weeklyFundingScheduleId,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(weeklyFundingScheduleId)
-			// There are more paychecks between now and the due date now, so each
-			// individual contribution can be smaller.
-			response.JSON().Path("$.nextContributionAmount").Number().Lt(originalContribution)
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.fundingScheduleId").
+					IsEqual(weeklyFundingScheduleId)
+				// There are more paychecks between now and the due date now, so each
+				// individual contribution can be smaller.
+				response.JSON().
+					Path("$.nextContributionAmount").
+					Number().
+					Lt(originalContribution)
+			}
 
-		{ // Make sure the new funding schedule and the recalculated contribution
-			// both persisted.
-			response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Make sure the new funding schedule and the recalculated contribution
+				// both persisted.
+				response := e.GET("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(weeklyFundingScheduleId)
-			response.JSON().Path("$.nextContributionAmount").Number().Lt(originalContribution)
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.fundingScheduleId").
+					IsEqual(weeklyFundingScheduleId)
+				response.JSON().
+					Path("$.nextContributionAmount").
+					Number().
+					Lt(originalContribution)
+			}
+		},
+	)
 
 	t.Run("the funding schedule must exist", func(t *testing.T) {
 		t.Parallel()
@@ -3885,19 +5336,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3905,20 +5364,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // The ID is a well formed funding schedule ID so it makes it past the
 			// schema, but there is not a funding schedule with this ID to move the
@@ -3935,7 +5396,10 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to retrieve funding schedule: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to retrieve funding schedule: record does not exist")
 		}
 
 		{ // And the expense should have been left alone.
@@ -3946,7 +5410,9 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 		}
 	})
 
@@ -3956,19 +5422,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -3992,8 +5466,14 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
-			originalContribution = response.JSON().Path("$.nextContributionAmount").Number().Gt(0).Raw()
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			originalContribution = response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(0).
+				Raw()
 		}
 
 		{ // Goals can be patched just like expenses can, they just have a different
@@ -4012,10 +5492,17 @@ func TestPatchSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.name").IsEqual("A Bigger Vacation")
 			response.JSON().Path("$.targetAmount").Number().IsEqual(2000)
-			response.JSON().Path("$.nextContributionAmount").Number().Gt(originalContribution)
+			response.JSON().
+				Path("$.nextContributionAmount").
+				Number().
+				Gt(originalContribution)
 			// The fields we did not send should be untouched, and a goal should still
 			// not have a ruleset after being patched.
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.spendingType").IsEqual(SpendingTypeGoal)
 			response.JSON().Path("$.ruleset").IsNull()
 		}
@@ -4054,7 +5541,10 @@ func TestPatchSpending(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid bank account Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid bank account Id")
 	})
 
 	t.Run("invalid spending Id", func(t *testing.T) {
@@ -4063,7 +5553,13 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
@@ -4076,7 +5572,10 @@ func TestPatchSpending(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid spending Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid spending Id")
 	})
 
 	t.Run("spending does not exist", func(t *testing.T) {
@@ -4085,7 +5584,13 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The ID is well formed so it parses fine, but there isnt actually a
@@ -4100,7 +5605,10 @@ func TestPatchSpending(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("failed to find existing spending: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to find existing spending: record does not exist")
 	})
 
 	t.Run("malformed json", func(t *testing.T) {
@@ -4109,19 +5617,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4132,20 +5648,22 @@ func TestPatchSpending(t *testing.T) {
 		// The PATCH endpoint reads the request body AFTER it looks up the spending
 		// object, so unlike the PUT we need a real spending to exist or we would
 		// just get a 404 before the malformed body is ever evaluated.
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
 			WithPath("bankAccountId", bank.BankAccountId).
@@ -4157,7 +5675,10 @@ func TestPatchSpending(t *testing.T) {
 		response.Status(http.StatusBadRequest)
 		// The schema parse path surfaces a decode failure as a generic parse error
 		// rather than the PUT's "invalid JSON body".
-		response.JSON().Path("$.error").String().IsEqual("failed to parse request")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to parse request")
 	})
 
 	t.Run("no authentication token", func(t *testing.T) {
@@ -4197,19 +5718,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4217,20 +5746,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // The current amount is maintained by monetr based on how much has been
 			// contributed and spent, so the patch schema does not expose it and it
@@ -4256,19 +5787,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4276,20 +5815,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // The patch schema is picked based on the spending type of the object
 			// that already exists, so the type itself is not something you are
@@ -4326,19 +5867,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4346,20 +5895,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // The same length limits that apply when you create a spending object
 			// also apply when you patch one. Unlike the create schema there is no
@@ -4376,7 +5927,10 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.name").String().IsEqual("Name must be between 1 and 300 characters")
+			response.JSON().
+				Path("$.problems.name").
+				String().
+				IsEqual("Name must be between 1 and 300 characters")
 		}
 	})
 
@@ -4386,19 +5940,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4406,20 +5968,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // The name key is optional, but if you do send it then it cannot be null.
 			// This guards against the merge layer silently dropping a null.
@@ -4444,19 +6008,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4464,20 +6036,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // A null target amount is not allowed, it has to be a real positive value
 			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
@@ -4501,19 +6075,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4521,20 +6103,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // A null next recurrence is not allowed when the key is provided.
 			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
@@ -4548,7 +6132,10 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.nextRecurrence").String().NotEmpty()
+			response.JSON().
+				Path("$.problems.nextRecurrence").
+				String().
+				NotEmpty()
 		}
 	})
 
@@ -4558,19 +6145,27 @@ func TestPatchSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
 		nextRecurrence := testutils.RuleSetInTimezone(
 			t,
@@ -4578,20 +6173,22 @@ func TestPatchSpending(t *testing.T) {
 			FirstDayOfEveryMonth,
 		).After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Some Monthly Expense",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Some Monthly Expense",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // Garbage in for the ruleset should be rejected by the ruleset validator.
 			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
@@ -4605,7 +6202,10 @@ func TestPatchSpending(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.ruleset").String().IsEqual("Ruleset must be valid")
+			response.JSON().
+				Path("$.problems.ruleset").
+				String().
+				IsEqual("Ruleset must be valid")
 		}
 	})
 
@@ -4616,36 +6216,47 @@ func TestPatchSpending(t *testing.T) {
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+		fundingScheduleId := ID[FundingSchedule](
+			e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":    "Payday",
+					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.fundingScheduleId").String().Raw(),
+		)
 
-		nextRecurrence := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).After(app.Clock.Now(), false)
+		nextRecurrence := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).
+			After(app.Clock.Now(), false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Rent",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+		spendingId := ID[Spending](
+			e.POST("/api/bank_accounts/{bankAccountId}/spending").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":              "Rent",
+					"ruleset":           FirstDayOfEveryMonth,
+					"fundingScheduleId": fundingScheduleId,
+					"targetAmount":      1000,
+					"spendingType":      SpendingTypeExpense,
+					"nextRecurrence":    nextRecurrence,
+				}).
+				Expect().
+				Status(http.StatusOK).
+				JSON().Path("$.spendingId").String().Raw(),
+		)
 
 		{ // Spend from the expense so it has a last spent from date.
 			date := time.Date(2023, 10, 3, 0, 0, 0, 0, timezone)
@@ -4663,7 +6274,11 @@ func TestPatchSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.spending.lastSpentFrom").String().AsDateTime(time.RFC3339).IsEqual(date)
+			response.JSON().
+				Path("$.spending.lastSpentFrom").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(date)
 		}
 
 		{ // Changing the ruleset means the date might line up with a different
@@ -4693,156 +6308,206 @@ func TestPatchSpending(t *testing.T) {
 		}
 	})
 
-	t.Run("changing the next recurrence clears last spent from", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"changing the next recurrence clears last spent from",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-		ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
-		nextRecurrence := ruleset.After(app.Clock.Now(), false)
-		laterRecurrence := ruleset.After(nextRecurrence, false)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
+			nextRecurrence := ruleset.After(app.Clock.Now(), false)
+			laterRecurrence := ruleset.After(nextRecurrence, false)
 
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Rent",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
+			spendingId := ID[Spending](
+				e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Rent",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.spendingId").String().Raw(),
+			)
 
-		{ // Spend from the expense so it has a last spent from date.
+			{ // Spend from the expense so it has a last spent from date.
+				date := time.Date(2023, 10, 3, 0, 0, 0, 0, timezone)
+				response := e.POST("/api/bank_accounts/{bankAccountId}/transactions").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"amount":         100,
+						"isPending":      false,
+						"name":           "Rent",
+						"date":           date.Format(time.RFC3339),
+						"adjustsBalance": false,
+						"spendingId":     spendingId,
+					}).
+					Expect()
+
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.spending.lastSpentFrom").
+					String().
+					AsDateTime(time.RFC3339).
+					IsEqual(date)
+			}
+
+			{ // Skipping a month by hand should clear it too.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"nextRecurrence": laterRecurrence,
+					}).
+					Expect()
+
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.nextRecurrence").
+					String().
+					AsDateTime(time.RFC3339).
+					IsEqual(laterRecurrence)
+				response.JSON().Path("$.lastSpentFrom").IsNull()
+			}
+		},
+	)
+
+	t.Run(
+		"unchanged ruleset and next recurrence keep last spent from",
+		func(t *testing.T) {
+			t.Parallel()
+
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
+
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+
+			nextRecurrence := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).
+				After(app.Clock.Now(), false)
+
+			spendingId := ID[Spending](
+				e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":              "Rent",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      1000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence":    nextRecurrence,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.spendingId").String().Raw(),
+			)
+
 			date := time.Date(2023, 10, 3, 0, 0, 0, 0, timezone)
-			response := e.POST("/api/bank_accounts/{bankAccountId}/transactions").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"amount":         100,
-					"isPending":      false,
-					"name":           "Rent",
-					"date":           date.Format(time.RFC3339),
-					"adjustsBalance": false,
-					"spendingId":     spendingId,
-				}).
-				Expect()
+			{ // Spend from the expense so it has a last spent from date.
+				response := e.POST("/api/bank_accounts/{bankAccountId}/transactions").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"amount":         100,
+						"isPending":      false,
+						"name":           "Rent",
+						"date":           date.Format(time.RFC3339),
+						"adjustsBalance": false,
+						"spendingId":     spendingId,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.spending.lastSpentFrom").String().AsDateTime(time.RFC3339).IsEqual(date)
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.spending.lastSpentFrom").
+					String().
+					AsDateTime(time.RFC3339).
+					IsEqual(date)
+			}
 
-		{ // Skipping a month by hand should clear it too.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"nextRecurrence": laterRecurrence,
-				}).
-				Expect()
+			{ // The UI sends the whole form back even if only the name changed. Sending
+				// the same ruleset and next recurrence back should not clear anything.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("spendingId", spendingId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":           "Rent But Renamed",
+						"ruleset":        FirstDayOfEveryMonth,
+						"nextRecurrence": nextRecurrence,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(laterRecurrence)
-			response.JSON().Path("$.lastSpentFrom").IsNull()
-		}
-	})
-
-	t.Run("unchanged ruleset and next recurrence keep last spent from", func(t *testing.T) {
-		t.Parallel()
-
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
-
-		fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":    "Payday",
-				"ruleset": FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.fundingScheduleId").String().Raw())
-
-		nextRecurrence := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).After(app.Clock.Now(), false)
-
-		spendingId := ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":              "Rent",
-				"ruleset":           FirstDayOfEveryMonth,
-				"fundingScheduleId": fundingScheduleId,
-				"targetAmount":      1000,
-				"spendingType":      SpendingTypeExpense,
-				"nextRecurrence":    nextRecurrence,
-			}).
-			Expect().
-			Status(http.StatusOK).
-			JSON().Path("$.spendingId").String().Raw())
-
-		date := time.Date(2023, 10, 3, 0, 0, 0, 0, timezone)
-		{ // Spend from the expense so it has a last spent from date.
-			response := e.POST("/api/bank_accounts/{bankAccountId}/transactions").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"amount":         100,
-					"isPending":      false,
-					"name":           "Rent",
-					"date":           date.Format(time.RFC3339),
-					"adjustsBalance": false,
-					"spendingId":     spendingId,
-				}).
-				Expect()
-
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.spending.lastSpentFrom").String().AsDateTime(time.RFC3339).IsEqual(date)
-		}
-
-		{ // The UI sends the whole form back even if only the name changed. Sending
-			// the same ruleset and next recurrence back should not clear anything.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}/spending/{spendingId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("spendingId", spendingId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":           "Rent But Renamed",
-					"ruleset":        FirstDayOfEveryMonth,
-					"nextRecurrence": nextRecurrence,
-				}).
-				Expect()
-
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.name").String().IsEqual("Rent But Renamed")
-			response.JSON().Path("$.lastSpentFrom").String().AsDateTime(time.RFC3339).IsEqual(date)
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.name").
+					String().
+					IsEqual("Rent But Renamed")
+				response.JSON().
+					Path("$.lastSpentFrom").
+					String().
+					AsDateTime(time.RFC3339).
+					IsEqual(date)
+			}
+		},
+	)
 }
 
 func TestDeleteSpending(t *testing.T) {
@@ -4854,7 +6519,13 @@ func TestDeleteSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key is created for the same session, and therefore the same
@@ -4869,9 +6540,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -4890,17 +6567,32 @@ func TestDeleteSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -4917,11 +6609,21 @@ func TestDeleteSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create a deposit
@@ -4929,19 +6631,32 @@ func TestDeleteSpending(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance + 10000)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance + 10000)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance + 10000)
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance + 10000)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance + 10000)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance + 10000)
 		}
 
 		var availableBalance, currentBalance, freeBalance int64
@@ -4952,9 +6667,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Transfer some money to budget
@@ -4970,11 +6691,23 @@ func TestDeleteSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(availableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(currentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(freeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(availableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(currentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(freeBalance - 1000)
 			response.JSON().Path("$.balance.expenses").Number().IsEqual(1000)
 		}
 
@@ -4996,7 +6729,10 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.available").Number().IsEqual(availableBalance)
+			response.JSON().
+				Path("$.available").
+				Number().
+				IsEqual(availableBalance)
 			response.JSON().Path("$.current").Number().IsEqual(currentBalance)
 			// Make sure the amount allocated is returned to free when a spending
 			// object is deleted.
@@ -5022,7 +6758,13 @@ func TestDeleteSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var startingAvailableBalance, startingCurrentBalance, startingFreeBalance int64
@@ -5033,9 +6775,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -5054,17 +6802,32 @@ func TestDeleteSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -5081,11 +6844,21 @@ func TestDeleteSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create a deposit
@@ -5093,19 +6866,32 @@ func TestDeleteSpending(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance + 10000)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance + 10000)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance + 10000)
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance + 10000)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance + 10000)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance + 10000)
 		}
 
 		var availableBalance, currentBalance, freeBalance int64
@@ -5116,9 +6902,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Transfer some money to budget
@@ -5134,11 +6926,23 @@ func TestDeleteSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(availableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(currentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(freeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(availableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(currentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(freeBalance - 1000)
 			response.JSON().Path("$.balance.expenses").Number().IsEqual(1000)
 		}
 
@@ -5160,7 +6964,10 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.available").Number().IsEqual(availableBalance)
+			response.JSON().
+				Path("$.available").
+				Number().
+				IsEqual(availableBalance)
 			response.JSON().Path("$.current").Number().IsEqual(currentBalance)
 			// Make sure the amount allocated is returned to free when a spending
 			// object is deleted.
@@ -5174,7 +6981,13 @@ func TestDeleteSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		var startingAvailableBalance, startingCurrentBalance, startingFreeBalance int64
@@ -5185,9 +6998,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			startingAvailableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			startingCurrentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			startingFreeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			startingAvailableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			startingCurrentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			startingFreeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		var fundingScheduleId ID[FundingSchedule]
@@ -5206,17 +7025,32 @@ func TestDeleteSpending(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = ID[FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.False(t, fundingScheduleId.IsZero(), "must be able to extract the funding schedule ID")
+			fundingScheduleId = ID[FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.False(
+				t,
+				fundingScheduleId.IsZero(),
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId ID[Spending]
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -5233,11 +7067,21 @@ func TestDeleteSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 			response.JSON().Path("$.nextContributionAmount").Number().Gt(0)
-			response.JSON().Path("$.ruleset").IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
-			spendingId = ID[Spending](response.JSON().Path("$.spendingId").String().Raw())
+			response.JSON().
+				Path("$.ruleset").
+				IsEqual(testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth).InUTC(timezone).String())
+			spendingId = ID[Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create a deposit
@@ -5245,19 +7089,32 @@ func TestDeleteSpending(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         -10000, // $100
-					"isPending":      false,
-					"name":           "Deposit",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    -10000, // $100
+					"isPending": false,
+					"name":      "Deposit",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
-			response.JSON().Path("$.balance.available").Number().IsEqual(startingAvailableBalance + 10000)
-			response.JSON().Path("$.balance.current").Number().IsEqual(startingCurrentBalance + 10000)
-			response.JSON().Path("$.balance.free").Number().IsEqual(startingFreeBalance + 10000)
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(startingAvailableBalance + 10000)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(startingCurrentBalance + 10000)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(startingFreeBalance + 10000)
 		}
 
 		var availableBalance, currentBalance, freeBalance int64
@@ -5268,9 +7125,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Transfer some money to budget
@@ -5286,11 +7149,23 @@ func TestDeleteSpending(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
-			response.JSON().Path("$.spending[0].currentAmount").Number().IsEqual(1000)
+			response.JSON().
+				Path("$.spending[0].currentAmount").
+				Number().
+				IsEqual(1000)
 			// Transfers only affect the free balance
-			response.JSON().Path("$.balance.available").Number().IsEqual(availableBalance)
-			response.JSON().Path("$.balance.current").Number().IsEqual(currentBalance)
-			response.JSON().Path("$.balance.free").Number().IsEqual(freeBalance - 1000)
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(availableBalance)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(currentBalance)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(freeBalance - 1000)
 			response.JSON().Path("$.balance.expenses").Number().IsEqual(1000)
 		}
 
@@ -5301,9 +7176,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Create a transaction
@@ -5311,20 +7192,34 @@ func TestDeleteSpending(t *testing.T) {
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"amount":         1000, // $100
-					"isPending":      false,
-					"name":           "Spending from my budget",
-					"date":           app.Clock.Now(), // Should use midnight, but idc
+					"amount":    1000, // $100
+					"isPending": false,
+					"name":      "Spending from my budget",
+					"date":      app.Clock.Now(),
+					// Should use midnight, but idc
 					"adjustsBalance": true,
 					"spendingId":     spendingId,
 				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.transaction.transactionId").String().NotEmpty()
-			response.JSON().Path("$.balance.available").Number().IsEqual(availableBalance - 1000)
-			response.JSON().Path("$.balance.current").Number().IsEqual(currentBalance - 1000)
-			response.JSON().Path("$.balance.free").Number().IsEqual(freeBalance) // Doesn't change when spent from
+			response.JSON().
+				Path("$.transaction.transactionId").
+				String().
+				NotEmpty()
+			response.JSON().
+				Path("$.balance.available").
+				Number().
+				IsEqual(availableBalance - 1000)
+			response.JSON().
+				Path("$.balance.current").
+				Number().
+				IsEqual(currentBalance - 1000)
+			response.JSON().
+				Path("$.balance.free").
+				Number().
+				IsEqual(freeBalance)
+			// Doesn't change when spent from
 		}
 
 		{ // Retrieve updated balances
@@ -5334,9 +7229,15 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			availableBalance = int64(response.JSON().Path("$.available").Number().Gt(0).Raw())
-			currentBalance = int64(response.JSON().Path("$.current").Number().Gt(0).Raw())
-			freeBalance = int64(response.JSON().Path("$.free").Number().Gt(0).Raw())
+			availableBalance = int64(
+				response.JSON().Path("$.available").Number().Gt(0).Raw(),
+			)
+			currentBalance = int64(
+				response.JSON().Path("$.current").Number().Gt(0).Raw(),
+			)
+			freeBalance = int64(
+				response.JSON().Path("$.free").Number().Gt(0).Raw(),
+			)
 		}
 
 		{ // Delete the spending object
@@ -5357,7 +7258,10 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.available").Number().IsEqual(availableBalance)
+			response.JSON().
+				Path("$.available").
+				Number().
+				IsEqual(availableBalance)
 			response.JSON().Path("$.current").Number().IsEqual(currentBalance)
 			// Make sure the amount allocated is returned to free when a spending
 			// object is deleted.
@@ -5376,38 +7280,48 @@ func TestDeleteSpending(t *testing.T) {
 		{ // Create a bank account and spending under one user
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			tok := GivenILogin(t, e, user.Login.Email, password)
 
-			fundingScheduleId := ID[FundingSchedule](e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":    "Payday",
-					"ruleset": FifthteenthAndLastDayOfEveryMonth,
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.fundingScheduleId").String().Raw())
+			fundingScheduleId := ID[FundingSchedule](
+				e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, tok).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
 
-			spendingId = ID[Spending](e.POST("/api/bank_accounts/{bankAccountId}/spending").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, tok).
-				WithJSON(map[string]any{
-					"name":              "Groceries",
-					"ruleset":           FirstDayOfEveryMonth,
-					"fundingScheduleId": fundingScheduleId,
-					"targetAmount":      5000,
-					"spendingType":      SpendingTypeExpense,
-					"nextRecurrence": testutils.RuleSetInTimezone(
-						t,
-						testutils.MustEz(t, user.Account.GetTimezone),
-						FirstDayOfEveryMonth,
-					).After(app.Clock.Now(), false),
-				}).
-				Expect().
-				Status(http.StatusOK).
-				JSON().Path("$.spendingId").String().Raw())
+			spendingId = ID[Spending](
+				e.POST("/api/bank_accounts/{bankAccountId}/spending").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, tok).
+					WithJSON(map[string]any{
+						"name":              "Groceries",
+						"ruleset":           FirstDayOfEveryMonth,
+						"fundingScheduleId": fundingScheduleId,
+						"targetAmount":      5000,
+						"spendingType":      SpendingTypeExpense,
+						"nextRecurrence": testutils.RuleSetInTimezone(
+							t,
+							testutils.MustEz(t, user.Account.GetTimezone),
+							FirstDayOfEveryMonth,
+						).After(app.Clock.Now(), false),
+					}).
+					Expect().
+					Status(http.StatusOK).
+					JSON().Path("$.spendingId").String().Raw(),
+			)
 		}
 
 		{ // Create another user
@@ -5423,7 +7337,10 @@ func TestDeleteSpending(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("spending object does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("spending object does not exist")
 		}
 	})
 }

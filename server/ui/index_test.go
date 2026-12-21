@@ -18,16 +18,21 @@ func TestBuildPreconnectTag(t *testing.T) {
 		assert.Equal(t, template.HTML(""), buildPreconnectTag(""))
 	})
 
-	t.Run("https origin produces a preconnect tag with crossorigin", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"https origin produces a preconnect tag with crossorigin",
+		func(t *testing.T) {
+			t.Parallel()
 
-		got := buildPreconnectTag("https://o12345.ingest.sentry.io")
-		assert.Equal(
-			t,
-			template.HTML(`<link rel="preconnect" href="https://o12345.ingest.sentry.io" crossorigin />`),
-			got,
-		)
-	})
+			got := buildPreconnectTag("https://o12345.ingest.sentry.io")
+			assert.Equal(
+				t,
+				template.HTML(
+					`<link rel="preconnect" href="https://o12345.ingest.sentry.io" crossorigin />`,
+				),
+				got,
+			)
+		},
+	)
 
 	t.Run("origin with port is preserved verbatim", func(t *testing.T) {
 		t.Parallel()
@@ -35,7 +40,9 @@ func TestBuildPreconnectTag(t *testing.T) {
 		got := buildPreconnectTag("https://sentry.internal.example.com:8443")
 		assert.Equal(
 			t,
-			template.HTML(`<link rel="preconnect" href="https://sentry.internal.example.com:8443" crossorigin />`),
+			template.HTML(
+				`<link rel="preconnect" href="https://sentry.internal.example.com:8443" crossorigin />`,
+			),
 			got,
 		)
 	})
@@ -49,7 +56,9 @@ func TestBuildPreconnectTag(t *testing.T) {
 		got := buildPreconnectTag(`https://o12345.ingest.sentry.io"&<>`)
 		assert.Equal(
 			t,
-			template.HTML(`<link rel="preconnect" href="https://o12345.ingest.sentry.io&#34;&amp;&lt;&gt;" crossorigin />`),
+			template.HTML(
+				`<link rel="preconnect" href="https://o12345.ingest.sentry.io&#34;&amp;&lt;&gt;" crossorigin />`,
+			),
 			got,
 		)
 	})
@@ -73,13 +82,19 @@ func TestIsImmutableAssetPath(t *testing.T) {
 	t.Run("font asset is immutable", func(t *testing.T) {
 		t.Parallel()
 
-		assert.True(t, isImmutableAssetPath("/assets/fonts/inter.abc12345.woff2"))
+		assert.True(
+			t,
+			isImmutableAssetPath("/assets/fonts/inter.abc12345.woff2"),
+		)
 	})
 
 	t.Run("nested script asset is immutable", func(t *testing.T) {
 		t.Parallel()
 
-		assert.True(t, isImmutableAssetPath("/assets/scripts/chunks/abc12345.js"))
+		assert.True(
+			t,
+			isImmutableAssetPath("/assets/scripts/chunks/abc12345.js"),
+		)
 	})
 
 	t.Run("resources asset is not immutable", func(t *testing.T) {
@@ -153,7 +168,9 @@ func TestIndexRenderer_PreconnectTag(t *testing.T) {
 		{
 			name: "populated preconnect tag is rendered as raw html",
 			params: indexParams{
-				PreconnectTag: buildPreconnectTag("https://o12345.ingest.sentry.io"),
+				PreconnectTag: buildPreconnectTag(
+					"https://o12345.ingest.sentry.io",
+				),
 			},
 			expected: `<head><link rel="preconnect" href="https://o12345.ingest.sentry.io" crossorigin /></head>`,
 		},
@@ -161,6 +178,8 @@ func TestIndexRenderer_PreconnectTag(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			var buf strings.Builder
 			// echo v5 moved the context to the first Render parameter.
 			require.NoError(t, renderer.Render(nil, &buf, "", tc.params))

@@ -86,7 +86,10 @@ func (r *repositoryBase) RemoveSimpleFinLink(
 		Exec(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return errors.Wrap(err, "failed to clean SimpleFIN link prior to removal")
+		return errors.Wrap(
+			err,
+			"failed to clean SimpleFIN link prior to removal",
+		)
 	}
 
 	// Then delete the SimpleFIN link itself, the bank accounts will cascade.

@@ -30,7 +30,10 @@ func (r *repositoryBase) CreateTransactionImportMapping(
 		return errors.Wrap(err, "failed to create transaction import mapping")
 	}
 
-	span.SetData("transactionImportMappingId", mapping.TransactionImportMappingId.String())
+	span.SetData(
+		"transactionImportMappingId",
+		mapping.TransactionImportMappingId.String(),
+	)
 	span.Status = sentry.SpanStatusOK
 
 	return nil
@@ -52,7 +55,10 @@ func (r *repositoryBase) GetTransactionImportMapping(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transaction import mapping")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transaction import mapping",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -77,7 +83,10 @@ func (r *repositoryBase) GetTransactionImportMappings(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transaction import mappings")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transaction import mappings",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -104,7 +113,10 @@ func (r *repositoryBase) GetTransactionImportMappingsBySignature(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transaction import mappings by signature")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transaction import mappings by signature",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

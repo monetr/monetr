@@ -48,6 +48,10 @@ func SetupToken(t *testing.T, claimUrl string) string {
 func ValidateSimpleFinAuthentication(t *testing.T, request *http.Request) bool {
 	username, password, ok := request.BasicAuth()
 	assert.True(t, ok, "request must use basic auth")
-	assert.Nil(t, request.URL.User, "credentials must not be in the request url")
+	assert.Nil(
+		t,
+		request.URL.User,
+		"credentials must not be in the request url",
+	)
 	return username == TestUsername && password == TestPassword
 }

@@ -17,13 +17,13 @@ const (
 type User struct {
 	bun.BaseModel `bun:"table:users,alias:user"`
 
-	UserId    ID[User]    `json:"userId" bun:"user_id,notnull,pk"`
-	LoginId   ID[Login]   `json:"loginId" bun:"login_id,notnull,unique:per_account,nullzero"`
+	UserId    ID[User]    `json:"userId"          bun:"user_id,notnull,pk"`
+	LoginId   ID[Login]   `json:"loginId"         bun:"login_id,notnull,unique:per_account,nullzero"`
 	Login     *Login      `json:"login,omitempty" bun:"rel:belongs-to,join:login_id=login_id"`
-	AccountId ID[Account] `json:"accountId" bun:"account_id,notnull,unique:per_account,nullzero"`
-	Account   *Account    `json:"account" bun:"rel:belongs-to,join:account_id=account_id"`
-	Role      UserRole    `json:"role" bun:"role,notnull,nullzero"`
-	LinkOrder []ID[Link]  `json:"linkOrder" bun:"link_order,array,nullzero"`
+	AccountId ID[Account] `json:"accountId"       bun:"account_id,notnull,unique:per_account,nullzero"`
+	Account   *Account    `json:"account"         bun:"rel:belongs-to,join:account_id=account_id"`
+	Role      UserRole    `json:"role"            bun:"role,notnull,nullzero"`
+	LinkOrder []ID[Link]  `json:"linkOrder"       bun:"link_order,array,nullzero"`
 }
 
 var (

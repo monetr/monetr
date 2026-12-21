@@ -21,7 +21,11 @@ import (
 )
 
 func TestCleanupSimpleFinCron(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simplefin not enabled", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		log := testutils.GetLog(t)
@@ -49,10 +53,16 @@ func TestCleanupSimpleFinCron(t *testing.T) {
 		err := simplefin_jobs.CleanupSimpleFinCron(
 			mockqueue.NewMockContext(context),
 		)
-		assert.NoError(t, err, "should return without error when simplefin is disabled")
+		assert.NoError(
+			t,
+			err,
+			"should return without error when simplefin is disabled",
+		)
 	})
 
 	t.Run("enqueues cleanup for stale link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -142,6 +152,8 @@ func TestCleanupSimpleFinCron(t *testing.T) {
 	})
 
 	t.Run("link is not stale yet", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -226,6 +238,8 @@ func TestCleanupSimpleFinCron(t *testing.T) {
 	})
 
 	t.Run("enqueue fails", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
@@ -311,7 +325,11 @@ func TestCleanupSimpleFinCron(t *testing.T) {
 }
 
 func TestCleanupSimpleFin(t *testing.T) {
+	t.Parallel()
+
 	t.Run("happy path", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()
@@ -374,7 +392,10 @@ func TestCleanupSimpleFin(t *testing.T) {
 		}
 		assert.NoError(
 			t,
-			repo.CreateSimpleFinBankAccount(t.Context(), &firstSimpleFinBankAccount),
+			repo.CreateSimpleFinBankAccount(
+				t.Context(),
+				&firstSimpleFinBankAccount,
+			),
 			"must be able to create first simplefin bank account",
 		)
 
@@ -392,7 +413,10 @@ func TestCleanupSimpleFin(t *testing.T) {
 		}
 		assert.NoError(
 			t,
-			repo.CreateSimpleFinBankAccount(t.Context(), &secondSimpleFinBankAccount),
+			repo.CreateSimpleFinBankAccount(
+				t.Context(),
+				&secondSimpleFinBankAccount,
+			),
 			"must be able to create second simplefin bank account",
 		)
 
@@ -431,6 +455,8 @@ func TestCleanupSimpleFin(t *testing.T) {
 	})
 
 	t.Run("wont delete a non-pending link", func(t *testing.T) {
+		t.Parallel()
+
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 		clock := clock.NewMock()

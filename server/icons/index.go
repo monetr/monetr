@@ -17,6 +17,7 @@ var (
 	indexes  []IconIndex
 )
 
+//nolint:unused // called from simple_icons.go, behind the icons build tags
 func registerIndex(loader func() IconIndex) {
 	loaders = append(loaders, loader)
 }

@@ -28,6 +28,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSyncSimpleFin(t *testing.T) {
 	t.Run("simplefin not enabled", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
@@ -52,8 +53,16 @@ func TestSyncSimpleFin(t *testing.T) {
 				LinkId:    "link_bogus",
 			},
 		)
-		assert.NoError(t, err, "should return without error when simplefin is disabled")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "must not make any simplefin API calls when disabled")
+		assert.NoError(
+			t,
+			err,
+			"should return without error when simplefin is disabled",
+		)
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"must not make any simplefin API calls when disabled",
+		)
 	})
 
 	t.Run("happy path", func(t *testing.T) {
@@ -146,22 +155,75 @@ func TestSyncSimpleFin(t *testing.T) {
 			startDate,
 			"should ask for 90 days of transactions",
 		)
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should only make one request to simplefin")
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should only make one request to simplefin",
+		)
 
 		updatedBankAccount := testutils.MustDBRead(t, bankAccount)
-		assert.EqualValues(t, 123456, updatedBankAccount.CurrentBalance, "current balance should be updated")
-		assert.EqualValues(t, 120000, updatedBankAccount.AvailableBalance, "available balance should be updated")
+		assert.EqualValues(
+			t,
+			123456,
+			updatedBankAccount.CurrentBalance,
+			"current balance should be updated",
+		)
+		assert.EqualValues(
+			t,
+			120000,
+			updatedBankAccount.AvailableBalance,
+			"available balance should be updated",
+		)
 
-		simpleFinBankAccount := testutils.MustDBRead(t, *bankAccount.SimpleFinBankAccount)
-		assert.EqualValues(t, 123456, simpleFinBankAccount.CurrentBalance, "simplefin current balance should be updated")
-		assert.EqualValues(t, 120000, simpleFinBankAccount.AvailableBalance, "simplefin available balance should be updated")
+		simpleFinBankAccount := testutils.MustDBRead(
+			t,
+			*bankAccount.SimpleFinBankAccount,
+		)
+		assert.EqualValues(
+			t,
+			123456,
+			simpleFinBankAccount.CurrentBalance,
+			"simplefin current balance should be updated",
+		)
+		assert.EqualValues(
+			t,
+			120000,
+			simpleFinBankAccount.AvailableBalance,
+			"simplefin available balance should be updated",
+		)
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		assert.Equal(t, models.SimpleFinLinkStatusActive, simpleFinLink.Status, "link should still be active")
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must record the successful update")
-		require.NotNil(t, simpleFinLink.LastAttemptedUpdate, "must record the attempted update")
-		assert.WithinDuration(t, clock.Now(), *simpleFinLink.LastSuccessfulUpdate, 0, "last successful update should be now")
-		assert.WithinDuration(t, clock.Now(), *simpleFinLink.LastAttemptedUpdate, 0, "last attempted update should be now")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusActive,
+			simpleFinLink.Status,
+			"link should still be active",
+		)
+		require.NotNil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must record the successful update",
+		)
+		require.NotNil(
+			t,
+			simpleFinLink.LastAttemptedUpdate,
+			"must record the attempted update",
+		)
+		assert.WithinDuration(
+			t,
+			clock.Now(),
+			*simpleFinLink.LastSuccessfulUpdate,
+			0,
+			"last successful update should be now",
+		)
+		assert.WithinDuration(
+			t,
+			clock.Now(),
+			*simpleFinLink.LastAttemptedUpdate,
+			0,
+			"last attempted update should be now",
+		)
 		assert.Empty(t, simpleFinLink.LastErrors, "should not have any errors")
 	})
 
@@ -243,12 +305,35 @@ func TestSyncSimpleFin(t *testing.T) {
 		assert.NoError(t, err, "must sync simplefin successfully")
 
 		updatedBankAccount := testutils.MustDBRead(t, bankAccount)
-		assert.EqualValues(t, 123456, updatedBankAccount.CurrentBalance, "current balance should be updated")
-		assert.EqualValues(t, 123456, updatedBankAccount.AvailableBalance, "available balance should use the balance")
+		assert.EqualValues(
+			t,
+			123456,
+			updatedBankAccount.CurrentBalance,
+			"current balance should be updated",
+		)
+		assert.EqualValues(
+			t,
+			123456,
+			updatedBankAccount.AvailableBalance,
+			"available balance should use the balance",
+		)
 
-		simpleFinBankAccount := testutils.MustDBRead(t, *bankAccount.SimpleFinBankAccount)
-		assert.EqualValues(t, 123456, simpleFinBankAccount.CurrentBalance, "simplefin current balance should be updated")
-		assert.EqualValues(t, 123456, simpleFinBankAccount.AvailableBalance, "simplefin available balance should use the balance")
+		simpleFinBankAccount := testutils.MustDBRead(
+			t,
+			*bankAccount.SimpleFinBankAccount,
+		)
+		assert.EqualValues(
+			t,
+			123456,
+			simpleFinBankAccount.CurrentBalance,
+			"simplefin current balance should be updated",
+		)
+		assert.EqualValues(
+			t,
+			123456,
+			simpleFinBankAccount.AvailableBalance,
+			"simplefin available balance should use the balance",
+		)
 	})
 
 	t.Run("missing account is skipped", func(t *testing.T) {
@@ -273,8 +358,16 @@ func TestSyncSimpleFin(t *testing.T) {
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
-		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
-		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
+		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
+		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
 
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
@@ -330,15 +423,39 @@ func TestSyncSimpleFin(t *testing.T) {
 		assert.NoError(t, err, "must sync simplefin successfully")
 
 		first := testutils.MustDBRead(t, firstBankAccount)
-		assert.EqualValues(t, 123456, first.CurrentBalance, "first current balance should be updated")
-		assert.EqualValues(t, 120000, first.AvailableBalance, "first available balance should be updated")
+		assert.EqualValues(
+			t,
+			123456,
+			first.CurrentBalance,
+			"first current balance should be updated",
+		)
+		assert.EqualValues(
+			t,
+			120000,
+			first.AvailableBalance,
+			"first available balance should be updated",
+		)
 
 		second := testutils.MustDBRead(t, secondBankAccount)
-		assert.Equal(t, secondBankAccount.CurrentBalance, second.CurrentBalance, "second current balance should not change")
-		assert.Equal(t, secondBankAccount.AvailableBalance, second.AvailableBalance, "second available balance should not change")
+		assert.Equal(
+			t,
+			secondBankAccount.CurrentBalance,
+			second.CurrentBalance,
+			"second current balance should not change",
+		)
+		assert.Equal(
+			t,
+			secondBankAccount.AvailableBalance,
+			second.AvailableBalance,
+			"second available balance should not change",
+		)
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must still record the successful update")
+		require.NotNil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must still record the successful update",
+		)
 	})
 
 	t.Run("inactive bank account", func(t *testing.T) {
@@ -411,12 +528,35 @@ func TestSyncSimpleFin(t *testing.T) {
 		assert.NoError(t, err, "must sync simplefin successfully")
 
 		updatedBankAccount := testutils.MustDBRead(t, bankAccount)
-		assert.Equal(t, bankAccount.CurrentBalance, updatedBankAccount.CurrentBalance, "current balance should not change")
-		assert.Equal(t, bankAccount.AvailableBalance, updatedBankAccount.AvailableBalance, "available balance should not change")
+		assert.Equal(
+			t,
+			bankAccount.CurrentBalance,
+			updatedBankAccount.CurrentBalance,
+			"current balance should not change",
+		)
+		assert.Equal(
+			t,
+			bankAccount.AvailableBalance,
+			updatedBankAccount.AvailableBalance,
+			"available balance should not change",
+		)
 
-		simpleFinBankAccount := testutils.MustDBRead(t, *bankAccount.SimpleFinBankAccount)
-		assert.Equal(t, bankAccount.SimpleFinBankAccount.CurrentBalance, simpleFinBankAccount.CurrentBalance, "simplefin current balance should not change")
-		assert.Equal(t, bankAccount.SimpleFinBankAccount.AvailableBalance, simpleFinBankAccount.AvailableBalance, "simplefin available balance should not change")
+		simpleFinBankAccount := testutils.MustDBRead(
+			t,
+			*bankAccount.SimpleFinBankAccount,
+		)
+		assert.Equal(
+			t,
+			bankAccount.SimpleFinBankAccount.CurrentBalance,
+			simpleFinBankAccount.CurrentBalance,
+			"simplefin current balance should not change",
+		)
+		assert.Equal(
+			t,
+			bankAccount.SimpleFinBankAccount.AvailableBalance,
+			simpleFinBankAccount.AvailableBalance,
+			"simplefin available balance should not change",
+		)
 	})
 
 	t.Run("errlist stored and cleared", func(t *testing.T) {
@@ -452,10 +592,12 @@ func TestSyncSimpleFin(t *testing.T) {
 			mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 				Errlist: []simplefin.Error{
 					{
-						Code:         "con.auth",
-						Message:      "Lehman Brothers needs your attention",
-						ConnectionId: new(bankAccount.SimpleFinBankAccount.ConnectionId),
-						AccountId:    nil,
+						Code:    "con.auth",
+						Message: "Lehman Brothers needs your attention",
+						ConnectionId: new(
+							bankAccount.SimpleFinBankAccount.ConnectionId,
+						),
+						AccountId: nil,
 					},
 				},
 				Connections: []simplefin.Connection{
@@ -493,7 +635,9 @@ func TestSyncSimpleFin(t *testing.T) {
 			context.EXPECT().Log().Return(log).AnyTimes()
 			context.EXPECT().Publisher().Return(publisher).AnyTimes()
 			context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := simplefin_jobs.SyncSimpleFin(
 				mockqueue.NewMockContext(context),
@@ -507,10 +651,12 @@ func TestSyncSimpleFin(t *testing.T) {
 			simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
 			assert.Equal(t, []models.SimpleFinLinkError{
 				{
-					Code:         "con.auth",
-					Message:      "Lehman Brothers needs your attention",
-					ConnectionId: new(bankAccount.SimpleFinBankAccount.ConnectionId),
-					SimpleFinId:  nil,
+					Code:    "con.auth",
+					Message: "Lehman Brothers needs your attention",
+					ConnectionId: new(
+						bankAccount.SimpleFinBankAccount.ConnectionId,
+					),
+					SimpleFinId: nil,
 				},
 			}, simpleFinLink.LastErrors, "should store the errlist on the link")
 		}()
@@ -558,7 +704,9 @@ func TestSyncSimpleFin(t *testing.T) {
 			context.EXPECT().Log().Return(log).AnyTimes()
 			context.EXPECT().Publisher().Return(publisher).AnyTimes()
 			context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := simplefin_jobs.SyncSimpleFin(
 				mockqueue.NewMockContext(context),
@@ -570,7 +718,11 @@ func TestSyncSimpleFin(t *testing.T) {
 			assert.NoError(t, err, "must sync simplefin successfully")
 
 			simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-			assert.Empty(t, simpleFinLink.LastErrors, "old errors should be cleared")
+			assert.Empty(
+				t,
+				simpleFinLink.LastErrors,
+				"old errors should be cleared",
+			)
 		}()
 	})
 
@@ -616,11 +768,25 @@ func TestSyncSimpleFin(t *testing.T) {
 				LinkId:    bankAccount.LinkId,
 			},
 		)
-		assert.NoError(t, err, "should not return an error so the job is not retried")
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should only make one request to simplefin")
+		assert.NoError(
+			t,
+			err,
+			"should not return an error so the job is not retried",
+		)
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should only make one request to simplefin",
+		)
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		assert.Equal(t, models.SimpleFinLinkStatusError, simpleFinLink.Status, "link should be in the error status")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusError,
+			simpleFinLink.Status,
+			"link should be in the error status",
+		)
 		assert.Equal(t, []models.SimpleFinLinkError{
 			{
 				Code:         "payment_required",
@@ -629,8 +795,16 @@ func TestSyncSimpleFin(t *testing.T) {
 				SimpleFinId:  nil,
 			},
 		}, simpleFinLink.LastErrors, "should store why the link is in the error status")
-		assert.Nil(t, simpleFinLink.LastSuccessfulUpdate, "must not record a successful update")
-		require.NotNil(t, simpleFinLink.LastAttemptedUpdate, "must still record the attempted update")
+		assert.Nil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must not record a successful update",
+		)
+		require.NotNil(
+			t,
+			simpleFinLink.LastAttemptedUpdate,
+			"must still record the attempted update",
+		)
 	})
 
 	t.Run("forbidden", func(t *testing.T) {
@@ -675,11 +849,25 @@ func TestSyncSimpleFin(t *testing.T) {
 				LinkId:    bankAccount.LinkId,
 			},
 		)
-		assert.NoError(t, err, "should not return an error so the job is not retried")
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should only make one request to simplefin")
+		assert.NoError(
+			t,
+			err,
+			"should not return an error so the job is not retried",
+		)
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should only make one request to simplefin",
+		)
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		assert.Equal(t, models.SimpleFinLinkStatusError, simpleFinLink.Status, "link should be in the error status")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusError,
+			simpleFinLink.Status,
+			"link should be in the error status",
+		)
 		assert.Equal(t, []models.SimpleFinLinkError{
 			{
 				Code:         "forbidden",
@@ -688,8 +876,16 @@ func TestSyncSimpleFin(t *testing.T) {
 				SimpleFinId:  nil,
 			},
 		}, simpleFinLink.LastErrors, "should store why the link is in the error status")
-		assert.Nil(t, simpleFinLink.LastSuccessfulUpdate, "must not record a successful update")
-		require.NotNil(t, simpleFinLink.LastAttemptedUpdate, "must still record the attempted update")
+		assert.Nil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must not record a successful update",
+		)
+		require.NotNil(
+			t,
+			simpleFinLink.LastAttemptedUpdate,
+			"must still record the attempted update",
+		)
 	})
 
 	t.Run("upstream error", func(t *testing.T) {
@@ -732,7 +928,10 @@ func TestSyncSimpleFin(t *testing.T) {
 		assert.PanicsWithError(
 			t,
 			"failed to retrieve accounts from SimpleFIN: SimpleFIN request failed https://bridge.simplefin.org/simplefin/accounts?start-date="+
-				strconv.FormatInt(clock.Now().AddDate(0, 0, -90).Unix(), 10)+
+				strconv.FormatInt(
+					clock.Now().AddDate(0, 0, -90).Unix(),
+					10,
+				)+
 				"&version=2 [500]: \"Internal Server Error\"\n",
 			func() {
 				_ = simplefin_jobs.SyncSimpleFin(
@@ -745,12 +944,30 @@ func TestSyncSimpleFin(t *testing.T) {
 			},
 			"should fail without retrying",
 		)
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should only make one request to simplefin")
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should only make one request to simplefin",
+		)
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		assert.Equal(t, models.SimpleFinLinkStatusActive, simpleFinLink.Status, "link status should not change")
-		assert.Nil(t, simpleFinLink.LastSuccessfulUpdate, "must not record a successful update")
-		require.NotNil(t, simpleFinLink.LastAttemptedUpdate, "must still record the attempted update")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusActive,
+			simpleFinLink.Status,
+			"link status should not change",
+		)
+		assert.Nil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must not record a successful update",
+		)
+		require.NotNil(
+			t,
+			simpleFinLink.LastAttemptedUpdate,
+			"must still record the attempted update",
+		)
 	})
 
 	t.Run("error link goes active", func(t *testing.T) {
@@ -842,9 +1059,22 @@ func TestSyncSimpleFin(t *testing.T) {
 		assert.NoError(t, err, "must sync simplefin successfully")
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		assert.Equal(t, models.SimpleFinLinkStatusActive, simpleFinLink.Status, "link should be active again")
-		assert.Empty(t, simpleFinLink.LastErrors, "old errors should be cleared")
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must record the successful update")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusActive,
+			simpleFinLink.Status,
+			"link should be active again",
+		)
+		assert.Empty(
+			t,
+			simpleFinLink.LastErrors,
+			"old errors should be cleared",
+		)
+		require.NotNil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must record the successful update",
+		)
 	})
 
 	t.Run("pending link", func(t *testing.T) {
@@ -891,11 +1121,24 @@ func TestSyncSimpleFin(t *testing.T) {
 			},
 		)
 		assert.NoError(t, err, "should skip the pending link without an error")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "must not make any simplefin API calls for a pending link")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"must not make any simplefin API calls for a pending link",
+		)
 
 		simpleFinLink := testutils.MustDBRead(t, *link.SimpleFinLink)
-		assert.Equal(t, models.SimpleFinLinkStatusPending, simpleFinLink.Status, "link should still be pending")
-		assert.Nil(t, simpleFinLink.LastSuccessfulUpdate, "must not record a successful update")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusPending,
+			simpleFinLink.Status,
+			"link should still be pending",
+		)
+		assert.Nil(
+			t,
+			simpleFinLink.LastSuccessfulUpdate,
+			"must not record a successful update",
+		)
 	})
 
 	t.Run("progress messages", func(t *testing.T) {
@@ -925,7 +1168,10 @@ func TestSyncSimpleFin(t *testing.T) {
 		listener, err := publisher.Subscribe(
 			t.Context(),
 			bankAccount.AccountId,
-			simplefin_jobs.SimpleFinSyncNotificationChannel(bankAccount.AccountId, bankAccount.LinkId),
+			simplefin_jobs.SimpleFinSyncNotificationChannel(
+				bankAccount.AccountId,
+				bankAccount.LinkId,
+			),
 		)
 		require.NoError(t, err, "must be able to subscribe to sync progress")
 		defer listener.Close()
@@ -1030,7 +1276,10 @@ func TestSyncSimpleFin(t *testing.T) {
 		listener, err := publisher.Subscribe(
 			t.Context(),
 			bankAccount.AccountId,
-			simplefin_jobs.SimpleFinSyncNotificationChannel(bankAccount.AccountId, bankAccount.LinkId),
+			simplefin_jobs.SimpleFinSyncNotificationChannel(
+				bankAccount.AccountId,
+				bankAccount.LinkId,
+			),
 		)
 		require.NoError(t, err, "must be able to subscribe to sync progress")
 		defer listener.Close()
@@ -1072,7 +1321,11 @@ func TestSyncSimpleFin(t *testing.T) {
 				LinkId:    bankAccount.LinkId,
 			},
 		)
-		assert.NoError(t, err, "should not return an error so the job is not retried")
+		assert.NoError(
+			t,
+			err,
+			"should not return an error so the job is not retried",
+		)
 
 		statuses := make([]string, 0)
 		deadline := time.After(10 * time.Second)
@@ -1094,57 +1347,122 @@ func TestSyncSimpleFin(t *testing.T) {
 		}, statuses, "should announce the error so the client stops waiting")
 	})
 
-	t.Run("last successful update only moves when data changes", func(t *testing.T) {
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
+	t.Run(
+		"last successful update only moves when data changes",
+		func(t *testing.T) {
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
 
-		enqueuer := givenAnyClusterEnqueue(ctrl, 4)
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
+			enqueuer := givenAnyClusterEnqueue(ctrl, 4)
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+				t,
+				clock,
+				&link,
+			)
 
-		sync := func(account simplefin.Account) models.SimpleFinLink {
-			httpmock.Activate()
-			defer httpmock.DeactivateAndReset()
-			mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(account))
-			runSimpleFinSync(t, ctrl, clock, enqueuer, bankAccount)
-			return testutils.MustDBRead(t, *link.SimpleFinLink)
-		}
+			sync := func(account simplefin.Account) models.SimpleFinLink {
+				httpmock.Activate()
+				defer httpmock.DeactivateAndReset()
+				mock_simplefin.MockFetchAccounts(
+					t,
+					simpleFinAccountSet(account),
+				)
+				runSimpleFinSync(t, ctrl, clock, enqueuer, bankAccount)
+				return testutils.MustDBRead(t, *link.SimpleFinLink)
+			}
 
-		account := simpleFinAccountFor(bankAccount)
+			account := simpleFinAccountFor(bankAccount)
 
-		// The first sync always sets it so the link doesn't look like it has never
-		// synced.
-		firstSyncAt := clock.Now()
-		simpleFinLink := sync(account)
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must record the first successful update")
-		assert.WithinDuration(t, firstSyncAt, *simpleFinLink.LastSuccessfulUpdate, 0, "first sync should set the last successful update")
+			// The first sync always sets it so the link doesn't look like it has never
+			// synced.
+			firstSyncAt := clock.Now()
+			simpleFinLink := sync(account)
+			require.NotNil(
+				t,
+				simpleFinLink.LastSuccessfulUpdate,
+				"must record the first successful update",
+			)
+			assert.WithinDuration(
+				t,
+				firstSyncAt,
+				*simpleFinLink.LastSuccessfulUpdate,
+				0,
+				"first sync should set the last successful update",
+			)
 
-		// Same balances and no transactions, nothing changed.
-		clock.Add(time.Hour)
-		simpleFinLink = sync(account)
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must still have the last successful update")
-		require.NotNil(t, simpleFinLink.LastAttemptedUpdate, "must record the attempted update")
-		assert.WithinDuration(t, firstSyncAt, *simpleFinLink.LastSuccessfulUpdate, 0, "should not move when nothing changed")
-		assert.WithinDuration(t, clock.Now(), *simpleFinLink.LastAttemptedUpdate, 0, "last attempted update should still move")
+			// Same balances and no transactions, nothing changed.
+			clock.Add(time.Hour)
+			simpleFinLink = sync(account)
+			require.NotNil(
+				t,
+				simpleFinLink.LastSuccessfulUpdate,
+				"must still have the last successful update",
+			)
+			require.NotNil(
+				t,
+				simpleFinLink.LastAttemptedUpdate,
+				"must record the attempted update",
+			)
+			assert.WithinDuration(
+				t,
+				firstSyncAt,
+				*simpleFinLink.LastSuccessfulUpdate,
+				0,
+				"should not move when nothing changed",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*simpleFinLink.LastAttemptedUpdate,
+				0,
+				"last attempted update should still move",
+			)
 
-		// Only the balance changed.
-		clock.Add(time.Hour)
-		account.Balance = "1300.00"
-		simpleFinLink = sync(account)
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must still have the last successful update")
-		assert.WithinDuration(t, clock.Now(), *simpleFinLink.LastSuccessfulUpdate, 0, "should move when the balance changes")
+			// Only the balance changed.
+			clock.Add(time.Hour)
+			account.Balance = "1300.00"
+			simpleFinLink = sync(account)
+			require.NotNil(
+				t,
+				simpleFinLink.LastSuccessfulUpdate,
+				"must still have the last successful update",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*simpleFinLink.LastSuccessfulUpdate,
+				0,
+				"should move when the balance changes",
+			)
 
-		// Only a new transaction, the balances are the same as the last sync.
-		clock.Add(time.Hour)
-		account.Transactions = []simplefin.Transaction{
-			{Id: "TRN-1", Posted: clock.Now().Unix(), Amount: "-19.99", Description: "TACO BELL"},
-		}
-		simpleFinLink = sync(account)
-		require.NotNil(t, simpleFinLink.LastSuccessfulUpdate, "must still have the last successful update")
-		assert.WithinDuration(t, clock.Now(), *simpleFinLink.LastSuccessfulUpdate, 0, "should move when there is a new transaction")
-	})
+			// Only a new transaction, the balances are the same as the last sync.
+			clock.Add(time.Hour)
+			account.Transactions = []simplefin.Transaction{
+				{
+					Id:          "TRN-1",
+					Posted:      clock.Now().Unix(),
+					Amount:      "-19.99",
+					Description: "TACO BELL",
+				},
+			}
+			simpleFinLink = sync(account)
+			require.NotNil(
+				t,
+				simpleFinLink.LastSuccessfulUpdate,
+				"must still have the last successful update",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*simpleFinLink.LastSuccessfulUpdate,
+				0,
+				"should move when there is a new transaction",
+			)
+		},
+	)
 }
 
 func TestSyncSimpleFinCron(t *testing.T) {
@@ -1294,6 +1612,7 @@ func TestSyncSimpleFinCron(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestSyncSimpleFinTransactions(t *testing.T) {
 	// 2026-10-15 03:00 UTC is still 2026-10-14 in Chicago, so the dates in these
 	// tests only line up if the account's timezone is actually used.
@@ -1341,24 +1660,97 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		require.Len(t, transactions, 2, "should create both transactions")
 
 		spent := transactions[0]
-		assert.EqualValues(t, 1999, spent.Amount, "money spent should be positive in monetr")
-		assert.Equal(t, time.Date(2026, 10, 14, 0, 0, 0, 0, timezone), spent.Date.In(timezone), "date should be midnight of the posted day in the account timezone")
-		assert.Equal(t, "TACO BELL", spent.Name, "name should be the description")
-		assert.Equal(t, "TACO BELL", spent.OriginalName, "original name should be the description")
-		assert.Equal(t, models.TransactionSourceSimpleFin, spent.Source, "source should be simplefin")
+		assert.EqualValues(
+			t,
+			1999,
+			spent.Amount,
+			"money spent should be positive in monetr",
+		)
+		assert.Equal(
+			t,
+			time.Date(2026, 10, 14, 0, 0, 0, 0, timezone),
+			spent.Date.In(timezone),
+			"date should be midnight of the posted day in the account timezone",
+		)
+		assert.Equal(
+			t,
+			"TACO BELL",
+			spent.Name,
+			"name should be the description",
+		)
+		assert.Equal(
+			t,
+			"TACO BELL",
+			spent.OriginalName,
+			"original name should be the description",
+		)
+		assert.Equal(
+			t,
+			models.TransactionSourceSimpleFin,
+			spent.Source,
+			"source should be simplefin",
+		)
 		assert.False(t, spent.IsPending, "should not be pending")
-		require.NotNil(t, spent.SimpleFinTransaction, "must be linked to the simplefin transaction")
-		assert.Equal(t, "TRN-1", spent.SimpleFinTransaction.SimpleFinId, "should store the simplefin id")
-		assert.Equal(t, *bankAccount.SimpleFinBankAccountId, spent.SimpleFinTransaction.SimpleFinBankAccountId, "should be on the simplefin bank account")
-		assert.WithinDuration(t, now, spent.SimpleFinTransaction.Posted, 0, "should store the posted timestamp")
-		require.NotNil(t, spent.SimpleFinTransaction.TransactedAt, "should store transacted at when it is sent")
-		assert.WithinDuration(t, time.Unix(transactedAt, 0), *spent.SimpleFinTransaction.TransactedAt, 0, "should store transacted at")
+		require.NotNil(
+			t,
+			spent.SimpleFinTransaction,
+			"must be linked to the simplefin transaction",
+		)
+		assert.Equal(
+			t,
+			"TRN-1",
+			spent.SimpleFinTransaction.SimpleFinId,
+			"should store the simplefin id",
+		)
+		assert.Equal(
+			t,
+			*bankAccount.SimpleFinBankAccountId,
+			spent.SimpleFinTransaction.SimpleFinBankAccountId,
+			"should be on the simplefin bank account",
+		)
+		assert.WithinDuration(
+			t,
+			now,
+			spent.SimpleFinTransaction.Posted,
+			0,
+			"should store the posted timestamp",
+		)
+		require.NotNil(
+			t,
+			spent.SimpleFinTransaction.TransactedAt,
+			"should store transacted at when it is sent",
+		)
+		assert.WithinDuration(
+			t,
+			time.Unix(transactedAt, 0),
+			*spent.SimpleFinTransaction.TransactedAt,
+			0,
+			"should store transacted at",
+		)
 
 		deposit := transactions[1]
-		assert.EqualValues(t, -200000, deposit.Amount, "deposits should be negative in monetr")
-		assert.Equal(t, time.Date(2026, 10, 13, 0, 0, 0, 0, timezone), deposit.Date.In(timezone), "date should be midnight of the posted day in the account timezone")
-		require.NotNil(t, deposit.SimpleFinTransaction, "must be linked to the simplefin transaction")
-		assert.Nil(t, deposit.SimpleFinTransaction.TransactedAt, "transacted at should be empty when it isn't sent")
+		assert.EqualValues(
+			t,
+			-200000,
+			deposit.Amount,
+			"deposits should be negative in monetr",
+		)
+		assert.Equal(
+			t,
+			time.Date(2026, 10, 13, 0, 0, 0, 0, timezone),
+			deposit.Date.In(timezone),
+			"date should be midnight of the posted day in the account timezone",
+		)
+		require.NotNil(
+			t,
+			deposit.SimpleFinTransaction,
+			"must be linked to the simplefin transaction",
+		)
+		assert.Nil(
+			t,
+			deposit.SimpleFinTransaction.TransactedAt,
+			"transacted at should be empty when it isn't sent",
+		)
 	})
 
 	t.Run("same response twice creates nothing new", func(t *testing.T) {
@@ -1373,9 +1765,20 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		bankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
 
 		accountSet := simpleFinAccountSet(
-			simpleFinAccountFor(bankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-19.99", Description: "TACO BELL"},
-				simplefin.Transaction{Id: "TRN-2", Posted: now.Unix(), Amount: "-5.00", Description: "COFFEE"},
+			simpleFinAccountFor(
+				bankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-19.99",
+					Description: "TACO BELL",
+				},
+				simplefin.Transaction{
+					Id:          "TRN-2",
+					Posted:      now.Unix(),
+					Amount:      "-5.00",
+					Description: "COFFEE",
+				},
 			),
 		)
 
@@ -1389,7 +1792,12 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 			clock.Add(time.Hour)
 		}
 
-		assert.EqualValues(t, 2, fixtures.CountAllTransactions(t, user.AccountId), "second sync should not create anything")
+		assert.EqualValues(
+			t,
+			2,
+			fixtures.CountAllTransactions(t, user.AccountId),
+			"second sync should not create anything",
+		)
 	})
 
 	t.Run("second sync creates only the new transaction", func(t *testing.T) {
@@ -1403,13 +1811,26 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
 		bankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
 
-		first := simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-19.99", Description: "TACO BELL"}
-		second := simplefin.Transaction{Id: "TRN-2", Posted: now.Unix(), Amount: "-5.00", Description: "COFFEE"}
+		first := simplefin.Transaction{
+			Id:          "TRN-1",
+			Posted:      now.Unix(),
+			Amount:      "-19.99",
+			Description: "TACO BELL",
+		}
+		second := simplefin.Transaction{
+			Id:          "TRN-2",
+			Posted:      now.Unix(),
+			Amount:      "-5.00",
+			Description: "COFFEE",
+		}
 
 		func() {
 			httpmock.Activate()
 			defer httpmock.DeactivateAndReset()
-			mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(simpleFinAccountFor(bankAccount, first)))
+			mock_simplefin.MockFetchAccounts(
+				t,
+				simpleFinAccountSet(simpleFinAccountFor(bankAccount, first)),
+			)
 			runSimpleFinSync(t, ctrl, clock, enqueuer, bankAccount)
 		}()
 		original := readSimpleFinTransactions(t, bankAccount)
@@ -1419,14 +1840,34 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		func() {
 			httpmock.Activate()
 			defer httpmock.DeactivateAndReset()
-			mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(simpleFinAccountFor(bankAccount, second, first)))
+			mock_simplefin.MockFetchAccounts(
+				t,
+				simpleFinAccountSet(
+					simpleFinAccountFor(bankAccount, second, first),
+				),
+			)
 			runSimpleFinSync(t, ctrl, clock, enqueuer, bankAccount)
 		}()
 
 		transactions := readSimpleFinTransactions(t, bankAccount)
-		require.Len(t, transactions, 2, "second sync should only add the new transaction")
-		assert.Equal(t, original[0].TransactionId, transactions[0].TransactionId, "existing transaction should be left alone")
-		assert.Equal(t, "TRN-2", transactions[1].SimpleFinTransaction.SimpleFinId, "new transaction should be created")
+		require.Len(
+			t,
+			transactions,
+			2,
+			"second sync should only add the new transaction",
+		)
+		assert.Equal(
+			t,
+			original[0].TransactionId,
+			transactions[0].TransactionId,
+			"existing transaction should be left alone",
+		)
+		assert.Equal(
+			t,
+			"TRN-2",
+			transactions[1].SimpleFinTransaction.SimpleFinId,
+			"new transaction should be created",
+		)
 	})
 
 	t.Run("two connections land on the right accounts", func(t *testing.T) {
@@ -1439,33 +1880,77 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
 		// The fixture gives each bank account its own connection.
-		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
-		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
-		require.NotEqual(t, firstBankAccount.SimpleFinBankAccount.ConnectionId, secondBankAccount.SimpleFinBankAccount.ConnectionId, "bank accounts should be on different connections")
+		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
+		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
+		require.NotEqual(
+			t,
+			firstBankAccount.SimpleFinBankAccount.ConnectionId,
+			secondBankAccount.SimpleFinBankAccount.ConnectionId,
+			"bank accounts should be on different connections",
+		)
 
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 		mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(
-			simpleFinAccountFor(firstBankAccount,
-				simplefin.Transaction{Id: "TRN-A1", Posted: now.Unix(), Amount: "-1.00", Description: "FIRST ONE"},
-				simplefin.Transaction{Id: "TRN-A2", Posted: now.Unix(), Amount: "-2.00", Description: "FIRST TWO"},
+			simpleFinAccountFor(
+				firstBankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-A1",
+					Posted:      now.Unix(),
+					Amount:      "-1.00",
+					Description: "FIRST ONE",
+				},
+				simplefin.Transaction{
+					Id:          "TRN-A2",
+					Posted:      now.Unix(),
+					Amount:      "-2.00",
+					Description: "FIRST TWO",
+				},
 			),
-			simpleFinAccountFor(secondBankAccount,
-				simplefin.Transaction{Id: "TRN-B1", Posted: now.Unix(), Amount: "-3.00", Description: "SECOND ONE"},
+			simpleFinAccountFor(
+				secondBankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-B1",
+					Posted:      now.Unix(),
+					Amount:      "-3.00",
+					Description: "SECOND ONE",
+				},
 			),
 		))
 
 		runSimpleFinSync(t, ctrl, clock, enqueuer, firstBankAccount)
 
 		first := readSimpleFinTransactions(t, firstBankAccount)
-		require.Len(t, first, 2, "first bank account should have its two transactions")
+		require.Len(
+			t,
+			first,
+			2,
+			"first bank account should have its two transactions",
+		)
 		assert.Equal(t, "TRN-A1", first[0].SimpleFinTransaction.SimpleFinId)
 		assert.Equal(t, "TRN-A2", first[1].SimpleFinTransaction.SimpleFinId)
 
 		second := readSimpleFinTransactions(t, secondBankAccount)
-		require.Len(t, second, 1, "second bank account should have its one transaction")
+		require.Len(
+			t,
+			second,
+			1,
+			"second bank account should have its one transaction",
+		)
 		assert.Equal(t, "TRN-B1", second[0].SimpleFinTransaction.SimpleFinId)
-		assert.Equal(t, *secondBankAccount.SimpleFinBankAccountId, second[0].SimpleFinTransaction.SimpleFinBankAccountId)
+		assert.Equal(
+			t,
+			*secondBankAccount.SimpleFinBankAccountId,
+			second[0].SimpleFinTransaction.SimpleFinBankAccountId,
+		)
 	})
 
 	t.Run("same account id on different connections", func(t *testing.T) {
@@ -1477,8 +1962,16 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		enqueuer := givenAnyClusterEnqueue(ctrl, 1)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
-		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
-		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
+		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
+		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
 		// SimpleFIN only promises an account id is unique within its connection.
 		secondBankAccount.SimpleFinBankAccount.SimpleFinId = firstBankAccount.SimpleFinBankAccount.SimpleFinId
 		testutils.MustDBUpdate(t, secondBankAccount.SimpleFinBankAccount)
@@ -1488,24 +1981,56 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		// The transaction ids are the same too since those are only unique within
 		// an account.
 		mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(
-			simpleFinAccountFor(firstBankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-1.00", Description: "FIRST"},
+			simpleFinAccountFor(
+				firstBankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-1.00",
+					Description: "FIRST",
+				},
 			),
-			simpleFinAccountFor(secondBankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-2.00", Description: "SECOND"},
+			simpleFinAccountFor(
+				secondBankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-2.00",
+					Description: "SECOND",
+				},
 			),
 		))
 
 		runSimpleFinSync(t, ctrl, clock, enqueuer, firstBankAccount)
 
 		first := readSimpleFinTransactions(t, firstBankAccount)
-		require.Len(t, first, 1, "first bank account should have one transaction")
-		assert.EqualValues(t, 100, first[0].Amount, "first bank account should get its own transaction")
+		require.Len(
+			t,
+			first,
+			1,
+			"first bank account should have one transaction",
+		)
+		assert.EqualValues(
+			t,
+			100,
+			first[0].Amount,
+			"first bank account should get its own transaction",
+		)
 		assert.Equal(t, "FIRST", first[0].Name)
 
 		second := readSimpleFinTransactions(t, secondBankAccount)
-		require.Len(t, second, 1, "second bank account should have one transaction")
-		assert.EqualValues(t, 200, second[0].Amount, "second bank account should get its own transaction")
+		require.Len(
+			t,
+			second,
+			1,
+			"second bank account should have one transaction",
+		)
+		assert.EqualValues(
+			t,
+			200,
+			second[0].Amount,
+			"second bank account should get its own transaction",
+		)
 		assert.Equal(t, "SECOND", second[0].Name)
 	})
 
@@ -1521,8 +2046,14 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		bankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
 
 		accountSet := simpleFinAccountSet(
-			simpleFinAccountFor(bankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-19.99", Description: "TACO BELL"},
+			simpleFinAccountFor(
+				bankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-19.99",
+					Description: "TACO BELL",
+				},
 			),
 		)
 
@@ -1534,11 +2065,21 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		}()
 
 		transactions := readSimpleFinTransactions(t, bankAccount)
-		require.Len(t, transactions, 1, "first sync should create the transaction")
+		require.Len(
+			t,
+			transactions,
+			1,
+			"first sync should create the transaction",
+		)
 		transaction := transactions[0]
 		transaction.DeletedAt = new(clock.Now())
 		testutils.MustDBUpdate(t, &transaction)
-		require.EqualValues(t, 0, fixtures.CountNonDeletedTransactions(t, user.AccountId), "transaction should be deleted")
+		require.EqualValues(
+			t,
+			0,
+			fixtures.CountNonDeletedTransactions(t, user.AccountId),
+			"transaction should be deleted",
+		)
 
 		clock.Add(time.Hour)
 		func() {
@@ -1548,8 +2089,18 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 			runSimpleFinSync(t, ctrl, clock, enqueuer, bankAccount)
 		}()
 
-		assert.EqualValues(t, 0, fixtures.CountNonDeletedTransactions(t, user.AccountId), "deleted transaction should not come back")
-		assert.EqualValues(t, 1, fixtures.CountAllTransactions(t, user.AccountId), "should not create a new copy of the transaction")
+		assert.EqualValues(
+			t,
+			0,
+			fixtures.CountNonDeletedTransactions(t, user.AccountId),
+			"deleted transaction should not come back",
+		)
+		assert.EqualValues(
+			t,
+			1,
+			fixtures.CountAllTransactions(t, user.AccountId),
+			"should not create a new copy of the transaction",
+		)
 	})
 
 	t.Run("empty description uses the fallback name", func(t *testing.T) {
@@ -1568,8 +2119,14 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 		mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(
-			simpleFinAccountFor(bankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-12.34", Description: ""},
+			simpleFinAccountFor(
+				bankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-12.34",
+					Description: "",
+				},
 			),
 		))
 
@@ -1578,9 +2135,24 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		transactions := readSimpleFinTransactions(t, bankAccount)
 		require.Len(t, transactions, 1, "should create the transaction")
 		// The date is the local date, not the UTC one.
-		assert.Equal(t, "Transaction 2026-10-14 -12.34 USD", transactions[0].Name, "should use the fallback name")
-		assert.Equal(t, "Transaction 2026-10-14 -12.34 USD", transactions[0].OriginalName, "should use the fallback original name")
-		assert.Equal(t, "Transaction 2026-10-14 -12.34 USD", transactions[0].SimpleFinTransaction.Description, "should use the fallback description")
+		assert.Equal(
+			t,
+			"Transaction 2026-10-14 -12.34 USD",
+			transactions[0].Name,
+			"should use the fallback name",
+		)
+		assert.Equal(
+			t,
+			"Transaction 2026-10-14 -12.34 USD",
+			transactions[0].OriginalName,
+			"should use the fallback original name",
+		)
+		assert.Equal(
+			t,
+			"Transaction 2026-10-14 -12.34 USD",
+			transactions[0].SimpleFinTransaction.Description,
+			"should use the fallback description",
+		)
 	})
 
 	t.Run("JPY has no decimals", func(t *testing.T) {
@@ -1598,8 +2170,14 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		bankAccount.SimpleFinBankAccount.Currency = "JPY"
 		testutils.MustDBUpdate(t, bankAccount.SimpleFinBankAccount)
 
-		account := simpleFinAccountFor(bankAccount,
-			simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-1500", Description: "RAMEN"},
+		account := simpleFinAccountFor(
+			bankAccount,
+			simplefin.Transaction{
+				Id:          "TRN-1",
+				Posted:      now.Unix(),
+				Amount:      "-1500",
+				Description: "RAMEN",
+			},
 		)
 		account.Currency = "JPY"
 		account.Balance = "150000"
@@ -1613,10 +2191,20 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 
 		transactions := readSimpleFinTransactions(t, bankAccount)
 		require.Len(t, transactions, 1, "should create the transaction")
-		assert.EqualValues(t, 1500, transactions[0].Amount, "JPY amounts should not be scaled")
+		assert.EqualValues(
+			t,
+			1500,
+			transactions[0].Amount,
+			"JPY amounts should not be scaled",
+		)
 
 		updatedBankAccount := testutils.MustDBRead(t, bankAccount)
-		assert.EqualValues(t, 150000, updatedBankAccount.CurrentBalance, "JPY balance should not be scaled")
+		assert.EqualValues(
+			t,
+			150000,
+			updatedBankAccount.CurrentBalance,
+			"JPY balance should not be scaled",
+		)
 	})
 
 	t.Run("pending transaction is skipped", func(t *testing.T) {
@@ -1633,17 +2221,39 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 		mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(
-			simpleFinAccountFor(bankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-19.99", Description: "TACO BELL"},
-				simplefin.Transaction{Id: "TRN-2", Posted: now.Unix(), Amount: "-5.00", Description: "COFFEE", Pending: true},
+			simpleFinAccountFor(
+				bankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-19.99",
+					Description: "TACO BELL",
+				},
+				simplefin.Transaction{
+					Id:          "TRN-2",
+					Posted:      now.Unix(),
+					Amount:      "-5.00",
+					Description: "COFFEE",
+					Pending:     true,
+				},
 			),
 		))
 
 		runSimpleFinSync(t, ctrl, clock, enqueuer, bankAccount)
 
 		transactions := readSimpleFinTransactions(t, bankAccount)
-		require.Len(t, transactions, 1, "should only create the posted transaction")
-		assert.Equal(t, "TRN-1", transactions[0].SimpleFinTransaction.SimpleFinId, "pending transaction should be skipped")
+		require.Len(
+			t,
+			transactions,
+			1,
+			"should only create the posted transaction",
+		)
+		assert.Equal(
+			t,
+			"TRN-1",
+			transactions[0].SimpleFinTransaction.SimpleFinId,
+			"pending transaction should be skipped",
+		)
 	})
 
 	t.Run("enqueues clusters once per bank account", func(t *testing.T) {
@@ -1654,8 +2264,16 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
-		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
-		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
+		firstBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
+		secondBankAccount := fixtures.GivenIHaveASimpleFinBankAccount(
+			t,
+			clock,
+			&link,
+		)
 
 		// Both bank accounts should go out in one bulk enqueue.
 		enqueuer := mockgen.NewMockProcessor(ctrl)
@@ -1681,11 +2299,23 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 		mock_simplefin.MockFetchAccounts(t, simpleFinAccountSet(
-			simpleFinAccountFor(firstBankAccount,
-				simplefin.Transaction{Id: "TRN-1", Posted: now.Unix(), Amount: "-1.00", Description: "FIRST"},
+			simpleFinAccountFor(
+				firstBankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-1",
+					Posted:      now.Unix(),
+					Amount:      "-1.00",
+					Description: "FIRST",
+				},
 			),
-			simpleFinAccountFor(secondBankAccount,
-				simplefin.Transaction{Id: "TRN-2", Posted: now.Unix(), Amount: "-2.00", Description: "SECOND"},
+			simpleFinAccountFor(
+				secondBankAccount,
+				simplefin.Transaction{
+					Id:          "TRN-2",
+					Posted:      now.Unix(),
+					Amount:      "-2.00",
+					Description: "SECOND",
+				},
 			),
 		))
 
@@ -1696,7 +2326,10 @@ func TestSyncSimpleFinTransactions(t *testing.T) {
 // givenAnyClusterEnqueue is for the tests that don't care which bank accounts
 // the cluster jobs are queued for. Each successful sync with at least one bank
 // account does one bulk enqueue, so times is the number of syncs.
-func givenAnyClusterEnqueue(ctrl *gomock.Controller, times int) *mockgen.MockProcessor {
+func givenAnyClusterEnqueue(
+	ctrl *gomock.Controller,
+	times int,
+) *mockgen.MockProcessor {
 	enqueuer := mockgen.NewMockProcessor(ctrl)
 	enqueuer.EXPECT().
 		BulkEnqueueAt(
@@ -1736,7 +2369,10 @@ func runSimpleFinSync(
 	context.EXPECT().DB().Return(db).AnyTimes()
 	context.EXPECT().Log().Return(log).AnyTimes()
 	context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
-	context.EXPECT().Publisher().Return(pubsub.NewPostgresPubSub(log, db)).AnyTimes()
+	context.EXPECT().
+		Publisher().
+		Return(pubsub.NewPostgresPubSub(log, db)).
+		AnyTimes()
 	context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
 
 	err := simplefin_jobs.SyncSimpleFin(
@@ -1782,7 +2418,10 @@ func simpleFinAccountFor(
 
 // readSimpleFinTransactions returns every transaction on the bank account,
 // deleted or not, ordered by their SimpleFIN Id.
-func readSimpleFinTransactions(t *testing.T, bankAccount models.BankAccount) []models.Transaction {
+func readSimpleFinTransactions(
+	t *testing.T,
+	bankAccount models.BankAccount,
+) []models.Transaction {
 	db := testutils.GetPgDatabase(t)
 	transactions := make([]models.Transaction, 0)
 	err := db.NewSelect().

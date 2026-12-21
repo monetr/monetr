@@ -51,9 +51,11 @@ func GivenIHaveAPlaidLink(t *testing.T, clock clock.Clock, user User) Link {
 	require.NoError(t, err, "must be able to see plaid token secret")
 
 	plaidLink := PlaidLink{
-		AccountId:            user.AccountId,
-		SecretId:             secret.SecretId,
-		PlaidId:              gofakeit.Lexify("???????????????????????????????????"),
+		AccountId: user.AccountId,
+		SecretId:  secret.SecretId,
+		PlaidId: gofakeit.Lexify(
+			"???????????????????????????????????",
+		),
 		Products:             consts.PlaidProductStrings(),
 		Status:               PlaidLinkStatusSetup,
 		ErrorCode:            nil,
@@ -118,9 +120,12 @@ func GivenIHaveALunchFlowLink(t *testing.T, clock clock.Clock, user User) Link {
 	require.NoError(t, err, "must be able to store lunch flow token secret")
 
 	lunchFlowLink := LunchFlowLink{
-		AccountId:            user.AccountId,
-		SecretId:             secret.SecretId,
-		Name:                 fmt.Sprintf("Lunch Flow Budget %s", gofakeit.City()),
+		AccountId: user.AccountId,
+		SecretId:  secret.SecretId,
+		Name: fmt.Sprintf(
+			"Lunch Flow Budget %s",
+			gofakeit.City(),
+		),
 		ApiUrl:               config.DefaultLunchFlowAPIURL,
 		Status:               LunchFlowLinkStatusActive,
 		LastManualSync:       nil,

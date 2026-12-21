@@ -39,15 +39,40 @@ func (s *stripeLeveledLogger) Warnf(format string, v ...interface{}) {
 
 type Stripe interface {
 	GetPriceById(ctx context.Context, id string) (*stripe.Price, error)
-	GetProductsById(ctx context.Context, stripeProductIds []string) ([]stripe.Product, error)
-	CreateCustomer(ctx context.Context, customer stripe.CustomerParams) (*stripe.Customer, error)
-	UpdateCustomer(ctx context.Context, id string, customer stripe.CustomerParams) (*stripe.Customer, error)
+	GetProductsById(
+		ctx context.Context,
+		stripeProductIds []string,
+	) ([]stripe.Product, error)
+	CreateCustomer(
+		ctx context.Context,
+		customer stripe.CustomerParams,
+	) (*stripe.Customer, error)
+	UpdateCustomer(
+		ctx context.Context,
+		id string,
+		customer stripe.CustomerParams,
+	) (*stripe.Customer, error)
 	GetCustomer(ctx context.Context, id string) (*stripe.Customer, error)
-	CreateSubscription(ctx context.Context, subscription stripe.SubscriptionParams) (*stripe.Subscription, error)
-	GetSubscription(ctx context.Context, stripeSubscriptionId string) (*stripe.Subscription, error)
-	NewCheckoutSession(ctx context.Context, params *stripe.CheckoutSessionParams) (*stripe.CheckoutSession, error)
-	GetCheckoutSession(ctx context.Context, checkoutSessionId string) (*stripe.CheckoutSession, error)
-	NewPortalSession(ctx context.Context, params *stripe.BillingPortalSessionParams) (*stripe.BillingPortalSession, error)
+	CreateSubscription(
+		ctx context.Context,
+		subscription stripe.SubscriptionParams,
+	) (*stripe.Subscription, error)
+	GetSubscription(
+		ctx context.Context,
+		stripeSubscriptionId string,
+	) (*stripe.Subscription, error)
+	NewCheckoutSession(
+		ctx context.Context,
+		params *stripe.CheckoutSessionParams,
+	) (*stripe.CheckoutSession, error)
+	GetCheckoutSession(
+		ctx context.Context,
+		checkoutSessionId string,
+	) (*stripe.CheckoutSession, error)
+	NewPortalSession(
+		ctx context.Context,
+		params *stripe.BillingPortalSessionParams,
+	) (*stripe.BillingPortalSession, error)
 
 	CancelSubscription(ctx context.Context, id string) error
 	RemoveCustomer(ctx context.Context, id string) error
@@ -90,7 +115,11 @@ func NewStripeHelper(log *slog.Logger, apiKey string) Stripe {
 	return base
 }
 
-func NewStripeHelperWithCache(log *slog.Logger, apiKey string, cacheClient cache.Cache) Stripe {
+func NewStripeHelperWithCache(
+	log *slog.Logger,
+	apiKey string,
+	cacheClient cache.Cache,
+) Stripe {
 	base := &stripeBase{
 		log:    log,
 		client: nil,
@@ -144,7 +173,10 @@ func (*stripeBase) stripeRoundTripper(
 	)
 }
 
-func (s *stripeBase) GetPriceById(ctx context.Context, id string) (*stripe.Price, error) {
+func (s *stripeBase) GetPriceById(
+	ctx context.Context,
+	id string,
+) (*stripe.Price, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -161,9 +193,19 @@ func (s *stripeBase) GetPriceById(ctx context.Context, id string) (*stripe.Price
 	})
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
-			log.WarnContext(span.Context(), "failed to retrieve stripe price", "err", err)
+			log.WarnContext(
+				span.Context(),
+				"failed to retrieve stripe price",
+				"err",
+				err,
+			)
 		} else {
-			log.ErrorContext(span.Context(), "failed to retrieve stripe price", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"failed to retrieve stripe price",
+				"err",
+				err,
+			)
 		}
 		return nil, errors.Wrap(err, "failed to retrieve stripe price")
 	}
@@ -173,7 +215,10 @@ func (s *stripeBase) GetPriceById(ctx context.Context, id string) (*stripe.Price
 	return result, nil
 }
 
-func (s *stripeBase) GetProductsById(ctx context.Context, stripeProductIds []string) ([]stripe.Product, error) {
+func (s *stripeBase) GetProductsById(
+	ctx context.Context,
+	stripeProductIds []string,
+) ([]stripe.Product, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -207,15 +252,21 @@ func (s *stripeBase) GetProductsById(ctx context.Context, stripeProductIds []str
 	return products, nil
 }
 
-func (s *stripeBase) GetSubscription(ctx context.Context, stripeSubscriptionId string) (*stripe.Subscription, error) {
+func (s *stripeBase) GetSubscription(
+	ctx context.Context,
+	stripeSubscriptionId string,
+) (*stripe.Subscription, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
-	result, err := s.client.Subscriptions.Get(stripeSubscriptionId, &stripe.SubscriptionParams{
-		Params: stripe.Params{
-			Context: span.Context(),
+	result, err := s.client.Subscriptions.Get(
+		stripeSubscriptionId,
+		&stripe.SubscriptionParams{
+			Params: stripe.Params{
+				Context: span.Context(),
+			},
 		},
-	})
+	)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to retrieve subscription")
 	}
@@ -223,7 +274,10 @@ func (s *stripeBase) GetSubscription(ctx context.Context, stripeSubscriptionId s
 	return result, nil
 }
 
-func (s *stripeBase) CreateCustomer(ctx context.Context, customer stripe.CustomerParams) (*stripe.Customer, error) {
+func (s *stripeBase) CreateCustomer(
+	ctx context.Context,
+	customer stripe.CustomerParams,
+) (*stripe.Customer, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -240,7 +294,10 @@ func (s *stripeBase) CreateCustomer(ctx context.Context, customer stripe.Custome
 	return result, err
 }
 
-func (s *stripeBase) CreateSubscription(ctx context.Context, subscription stripe.SubscriptionParams) (*stripe.Subscription, error) {
+func (s *stripeBase) CreateSubscription(
+	ctx context.Context,
+	subscription stripe.SubscriptionParams,
+) (*stripe.Subscription, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 	span.Status = sentry.SpanStatusOK
@@ -256,7 +313,11 @@ func (s *stripeBase) CreateSubscription(ctx context.Context, subscription stripe
 	return result, err
 }
 
-func (s *stripeBase) UpdateCustomer(ctx context.Context, id string, customer stripe.CustomerParams) (*stripe.Customer, error) {
+func (s *stripeBase) UpdateCustomer(
+	ctx context.Context,
+	id string,
+	customer stripe.CustomerParams,
+) (*stripe.Customer, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -270,7 +331,10 @@ func (s *stripeBase) UpdateCustomer(ctx context.Context, id string, customer str
 	return result, nil
 }
 
-func (s *stripeBase) GetCustomer(ctx context.Context, id string) (*stripe.Customer, error) {
+func (s *stripeBase) GetCustomer(
+	ctx context.Context,
+	id string,
+) (*stripe.Customer, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -286,7 +350,10 @@ func (s *stripeBase) GetCustomer(ctx context.Context, id string) (*stripe.Custom
 	return result, nil
 }
 
-func (s *stripeBase) NewPortalSession(ctx context.Context, params *stripe.BillingPortalSessionParams) (*stripe.BillingPortalSession, error) {
+func (s *stripeBase) NewPortalSession(
+	ctx context.Context,
+	params *stripe.BillingPortalSessionParams,
+) (*stripe.BillingPortalSession, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -300,7 +367,10 @@ func (s *stripeBase) NewPortalSession(ctx context.Context, params *stripe.Billin
 	return result, nil
 }
 
-func (s *stripeBase) NewCheckoutSession(ctx context.Context, params *stripe.CheckoutSessionParams) (*stripe.CheckoutSession, error) {
+func (s *stripeBase) NewCheckoutSession(
+	ctx context.Context,
+	params *stripe.CheckoutSessionParams,
+) (*stripe.CheckoutSession, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -327,7 +397,10 @@ func (s *stripeBase) NewCheckoutSession(ctx context.Context, params *stripe.Chec
 	return result, err
 }
 
-func (s *stripeBase) GetCheckoutSession(ctx context.Context, checkoutSessionId string) (*stripe.CheckoutSession, error) {
+func (s *stripeBase) GetCheckoutSession(
+	ctx context.Context,
+	checkoutSessionId string,
+) (*stripe.CheckoutSession, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -337,14 +410,20 @@ func (s *stripeBase) GetCheckoutSession(ctx context.Context, checkoutSessionId s
 
 	span.Status = sentry.SpanStatusOK
 
-	result, err := s.client.CheckoutSessions.Get(checkoutSessionId, &stripe.CheckoutSessionParams{
-		Params: stripe.Params{
-			Context: span.Context(),
+	result, err := s.client.CheckoutSessions.Get(
+		checkoutSessionId,
+		&stripe.CheckoutSessionParams{
+			Params: stripe.Params{
+				Context: span.Context(),
+			},
 		},
-	})
+	)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve stripe checkout session")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve stripe checkout session",
+		)
 	}
 
 	return result, err
@@ -359,13 +438,16 @@ func (s *stripeBase) CancelSubscription(ctx context.Context, id string) error {
 	}
 
 	span.Status = sentry.SpanStatusOK
-	_, err := s.client.Subscriptions.Cancel(id, &stripe.SubscriptionCancelParams{
-		InvoiceNow: new(true),
-		Prorate:    new(false),
-		Params: stripe.Params{
-			Context: span.Context(),
+	_, err := s.client.Subscriptions.Cancel(
+		id,
+		&stripe.SubscriptionCancelParams{
+			InvoiceNow: new(true),
+			Prorate:    new(false),
+			Params: stripe.Params{
+				Context: span.Context(),
+			},
 		},
-	})
+	)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
 		return errors.Wrap(err, "failed to remove subscription")

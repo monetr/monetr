@@ -37,22 +37,22 @@ const (
 type LunchFlowLink struct {
 	bun.BaseModel `bun:"table:lunch_flow_links,alias:lunch_flow_link"`
 
-	LunchFlowLinkId      ID[LunchFlowLink]   `json:"lunchFlowLinkId" bun:"lunch_flow_link_id,notnull,pk"`
-	AccountId            ID[Account]         `json:"-" bun:"account_id,pk,notnull"`
-	Account              *Account            `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	SecretId             ID[Secret]          `json:"-" bun:"secret_id,notnull,nullzero"`
-	Secret               *Secret             `json:"-" bun:"rel:belongs-to,join:secret_id=secret_id,join:account_id=account_id"`
-	Name                 string              `json:"name" bun:"name,notnull,nullzero"`
-	ApiUrl               string              `json:"apiUrl" bun:"api_url,notnull,nullzero"`
-	Status               LunchFlowLinkStatus `json:"status" bun:"status,notnull,nullzero"`
-	LastManualSync       *time.Time          `json:"lastManualSync" bun:"last_manual_sync"`
+	LunchFlowLinkId      ID[LunchFlowLink]   `json:"lunchFlowLinkId"      bun:"lunch_flow_link_id,notnull,pk"`
+	AccountId            ID[Account]         `json:"-"                    bun:"account_id,pk,notnull"`
+	Account              *Account            `json:"-"                    bun:"rel:belongs-to,join:account_id=account_id"`
+	SecretId             ID[Secret]          `json:"-"                    bun:"secret_id,notnull,nullzero"`
+	Secret               *Secret             `json:"-"                    bun:"rel:belongs-to,join:secret_id=secret_id,join:account_id=account_id"`
+	Name                 string              `json:"name"                 bun:"name,notnull,nullzero"`
+	ApiUrl               string              `json:"apiUrl"               bun:"api_url,notnull,nullzero"`
+	Status               LunchFlowLinkStatus `json:"status"               bun:"status,notnull,nullzero"`
+	LastManualSync       *time.Time          `json:"lastManualSync"       bun:"last_manual_sync"`
 	LastSuccessfulUpdate *time.Time          `json:"lastSuccessfulUpdate" bun:"last_successful_update"`
-	LastAttemptedUpdate  *time.Time          `json:"lastAttemptedUpdate" bun:"last_attempted_update"`
-	UpdatedAt            time.Time           `json:"updatedAt" bun:"updated_at,notnull,nullzero"`
-	CreatedAt            time.Time           `json:"createdAt" bun:"created_at,notnull,nullzero"`
-	CreatedBy            ID[User]            `json:"createdBy" bun:"created_by,notnull,nullzero"`
-	CreatedByUser        *User               `json:"-" bun:"rel:belongs-to,join:created_by=user_id"`
-	DeletedAt            *time.Time          `json:"deletedAt,omitempty" bun:"deleted_at"`
+	LastAttemptedUpdate  *time.Time          `json:"lastAttemptedUpdate"  bun:"last_attempted_update"`
+	UpdatedAt            time.Time           `json:"updatedAt"            bun:"updated_at,notnull,nullzero"`
+	CreatedAt            time.Time           `json:"createdAt"            bun:"created_at,notnull,nullzero"`
+	CreatedBy            ID[User]            `json:"createdBy"            bun:"created_by,notnull,nullzero"`
+	CreatedByUser        *User               `json:"-"                    bun:"rel:belongs-to,join:created_by=user_id"`
+	DeletedAt            *time.Time          `json:"deletedAt,omitempty"  bun:"deleted_at"`
 }
 
 func (LunchFlowLink) IdentityPrefix() string {
@@ -63,7 +63,10 @@ var (
 	_ bun.BeforeAppendModelHook = (*LunchFlowLink)(nil)
 )
 
-func (o *LunchFlowLink) BeforeAppendModel(ctx context.Context, query bun.Query) error {
+func (o *LunchFlowLink) BeforeAppendModel(
+	ctx context.Context,
+	query bun.Query,
+) error {
 	switch query.(type) {
 	case *bun.InsertQuery:
 		if o.LunchFlowLinkId.IsZero() {

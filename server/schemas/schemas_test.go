@@ -24,7 +24,12 @@ func TestParse(t *testing.T) {
 			schemas.LoginSchema,
 		)
 		assert.Error(t, err, "a null body must be rejected")
-		assert.ErrorIs(t, errors.Cause(err), schemas.ErrBodyMustBeObject, "must be rejected because the body is not an object")
+		assert.ErrorIs(
+			t,
+			errors.Cause(err),
+			schemas.ErrBodyMustBeObject,
+			"must be rejected because the body is not an object",
+		)
 		assert.Nil(t, result, "must not return a result for a null body")
 	})
 }

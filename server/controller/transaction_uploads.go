@@ -40,9 +40,16 @@ func (c *Controller) postTransactionUpload(ctx *echo.Context) error {
 	upload.File = file
 
 	// TODO Just build a content type equal function?
-	if !strings.EqualFold(string(file.ContentType), string(IntuitQFXContentType)) {
-		c.getLog(ctx).DebugContext(c.getContext(ctx), "could not create transaction upload because the file is not the expected content type: OFX", "contentType", file.ContentType)
-		return c.badRequest(ctx, "File is not a OFX file, and cannot be used for transaction imports")
+	if !strings.EqualFold(
+		string(file.ContentType),
+		string(IntuitQFXContentType),
+	) {
+		c.getLog(ctx).
+			DebugContext(c.getContext(ctx), "could not create transaction upload because the file is not the expected content type: OFX", "contentType", file.ContentType)
+		return c.badRequest(
+			ctx,
+			"File is not a OFX file, and cannot be used for transaction imports",
+		)
 	}
 
 	if err := repo.CreateTransactionUpload(
@@ -50,7 +57,12 @@ func (c *Controller) postTransactionUpload(ctx *echo.Context) error {
 		bankAccountId,
 		&upload,
 	); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to create transaction upload")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to create transaction upload",
+		)
 	}
 
 	if err := queue.Enqueue(
@@ -90,7 +102,9 @@ func (c *Controller) getTransactionUploadById(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	transactionUploadId, err := ParseID[TransactionUpload](ctx.Param("transactionUploadId"))
+	transactionUploadId, err := ParseID[TransactionUpload](
+		ctx.Param("transactionUploadId"),
+	)
 	if err != nil || transactionUploadId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid transaction upload Id")
 	}
@@ -102,7 +116,11 @@ func (c *Controller) getTransactionUploadById(ctx *echo.Context) error {
 		transactionUploadId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve transaction upload by ID")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve transaction upload by ID",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, upload)
@@ -114,7 +132,9 @@ func (c *Controller) getTransactionUploadProgress(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	transactionUploadId, err := ParseID[TransactionUpload](ctx.Param("transactionUploadId"))
+	transactionUploadId, err := ParseID[TransactionUpload](
+		ctx.Param("transactionUploadId"),
+	)
 	if err != nil || transactionUploadId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid transaction upload Id")
 	}
@@ -128,7 +148,11 @@ func (c *Controller) getTransactionUploadProgress(ctx *echo.Context) error {
 		transactionUploadId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve transaction upload by ID")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve transaction upload by ID",
+		)
 	}
 
 	channel := fmt.Sprintf(
@@ -141,7 +165,12 @@ func (c *Controller) getTransactionUploadProgress(ctx *echo.Context) error {
 		channel,
 	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to subscribe to transaction upload changes")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to subscribe to transaction upload changes",
+		)
 	}
 	defer listener.Close()
 
@@ -160,7 +189,8 @@ func (c *Controller) getTransactionUploadProgress(ctx *echo.Context) error {
 
 		switch upload.Status {
 		case TransactionUploadStatusComplete, TransactionUploadStatusFailed:
-			log.With("status", upload.Status).DebugContext(c.getContext(ctx), "upload is already in a final status, sending message then closing")
+			log.With("status", upload.Status).
+				DebugContext(c.getContext(ctx), "upload is already in a final status, sending message then closing")
 			_ = c.sendWebsocketMessage(ctx, ws, map[string]any{
 				"status": upload.Status,
 			})
@@ -222,15 +252,33 @@ func (c *Controller) getTransactionUploadProgress(ctx *echo.Context) error {
 	return nil
 }
 
-func (c *Controller) sendWebsocketMessage(ctx *echo.Context, ws *websocket.Conn, message any) error {
+func (c *Controller) sendWebsocketMessage(
+	ctx *echo.Context,
+	ws *websocket.Conn,
+	message any,
+) error {
 	log := c.getLog(ctx)
 	msg, err := json.Marshal(message)
 	if err != nil {
-		log.ErrorContext(c.getContext(ctx), "failed to encode websocket message", "message", message, "err", err)
+		log.ErrorContext(
+			c.getContext(ctx),
+			"failed to encode websocket message",
+			"message",
+			message,
+			"err",
+			err,
+		)
 		return err
 	}
 	if err := websocket.Message.Send(ws, string(msg)); err != nil {
-		log.ErrorContext(c.getContext(ctx), "failed to send websocket message", "message", message, "err", err)
+		log.ErrorContext(
+			c.getContext(ctx),
+			"failed to send websocket message",
+			"message",
+			message,
+			"err",
+			err,
+		)
 		return err
 	}
 

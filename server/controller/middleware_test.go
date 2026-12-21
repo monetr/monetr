@@ -24,10 +24,20 @@ type captureTransport struct {
 	events []*sentry.Event
 }
 
-func (t *captureTransport) Configure(_ sentry.ClientOptions)        {}
-func (t *captureTransport) Flush(_ time.Duration) bool              { return true }
-func (t *captureTransport) FlushWithContext(_ context.Context) bool { return true }
-func (t *captureTransport) Close()                                  {}
+func (t *captureTransport) Configure(_ sentry.ClientOptions) {}
+
+func (t *captureTransport) Flush(
+	_ time.Duration,
+) bool {
+	return true
+}
+
+func (t *captureTransport) FlushWithContext(
+	_ context.Context,
+) bool {
+	return true
+}
+func (t *captureTransport) Close() {}
 
 func (t *captureTransport) SendEvent(event *sentry.Event) {
 	t.lock.Lock()
@@ -79,10 +89,20 @@ func authenticationBreadcrumbs(event *sentry.Event) []*sentry.Breadcrumb {
 
 // givenIHaveABankAccountAndToken seeds an account with a manual link and a bank
 // account, and logs in, returning the bank account and the session token.
-func givenIHaveABankAccountAndToken(t *testing.T, app *TestApp, e *httpexpect.Expect) (BankAccount, string) {
+func givenIHaveABankAccountAndToken(
+	t *testing.T,
+	app *TestApp,
+	e *httpexpect.Expect,
+) (BankAccount, string) {
 	user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 	link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-	bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+	bank := fixtures.GivenIHaveABankAccount(
+		t,
+		app.Clock,
+		&link,
+		DepositoryBankAccountType,
+		CheckingBankAccountSubType,
+	)
 	token := GivenILogin(t, e, user.Login.Email, password)
 	return bank, token
 }
@@ -92,9 +112,9 @@ func givenIHaveABankAccountAndToken(t *testing.T, app *TestApp, e *httpexpect.Ex
 // to an event if they were added to the hub's scope *before* the event was
 // captured, so an upload that fails inside the handler is used to force an
 // error to be reported after authentication has already happened.
+//
+//nolint:paralleltest // binds a client to the global sentry hub
 func TestAuthenticationBreadcrumbs(t *testing.T) {
-	t.Parallel()
-
 	// failTheUpload makes the file storage reject the upload, which makes the
 	// handler report an error to sentry and return a 500.
 	failTheUpload := func(app *TestApp) {
@@ -104,33 +124,55 @@ func TestAuthenticationBreadcrumbs(t *testing.T) {
 			Return(errors.New("no space available"))
 	}
 
-	t.Run("api key auth is recorded before the handler runs", func(t *testing.T) {
-		transport := GivenSentryIsCapturing(t)
-		app, e := NewTestApplication(t)
-		bank, token := givenIHaveABankAccountAndToken(t, app, e)
-		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
-		failTheUpload(app)
+	t.Run(
+		"api key auth is recorded before the handler runs",
+		func(t *testing.T) {
+			transport := GivenSentryIsCapturing(t)
+			app, e := NewTestApplication(t)
+			bank, token := givenIHaveABankAccountAndToken(t, app, e)
+			apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
+			failTheUpload(app)
 
-		e.POST("/api/bank_accounts/{bankAccountId}/transactions/upload").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithMultipart().
-			WithFileBytes("data", "transactions.ofx", fixtures.LoadFile(t, "sample-part-one.ofx")).
-			WithBasicAuth(apiKeyId, apiKeySecret).
-			Expect().
-			Status(http.StatusInternalServerError)
+			e.POST("/api/bank_accounts/{bankAccountId}/transactions/upload").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithMultipart().
+				WithFileBytes("data", "transactions.ofx", fixtures.LoadFile(t, "sample-part-one.ofx")).
+				WithBasicAuth(apiKeyId, apiKeySecret).
+				Expect().
+				Status(http.StatusInternalServerError)
 
-		events := transport.Events()
-		require.NotEmpty(t, events, "the failed upload must have been reported to sentry")
+			events := transport.Events()
+			require.NotEmpty(
+				t,
+				events,
+				"the failed upload must have been reported to sentry",
+			)
 
-		// The breadcrumb is added by a defer, so if that defer is registered in the
-		// closure that calls next(ctx) then it does not run until after the handler
-		// has already captured its event, and the event arrives with no
-		// authentication breadcrumb at all.
-		crumbs := authenticationBreadcrumbs(events[len(events)-1])
-		require.Len(t, crumbs, 1, "the reported event must carry the authentication breadcrumb")
-		assert.Equal(t, "Auth is valid", crumbs[0].Message, "a valid api key must not be reported as invalid auth")
-		assert.Equal(t, "key", crumbs[0].Data["source"], "the auth source should be the api key")
-	})
+			// The breadcrumb is added by a defer, so if that defer is registered in the
+			// closure that calls next(ctx) then it does not run until after the handler
+			// has already captured its event, and the event arrives with no
+			// authentication breadcrumb at all.
+			crumbs := authenticationBreadcrumbs(events[len(events)-1])
+			require.Len(
+				t,
+				crumbs,
+				1,
+				"the reported event must carry the authentication breadcrumb",
+			)
+			assert.Equal(
+				t,
+				"Auth is valid",
+				crumbs[0].Message,
+				"a valid api key must not be reported as invalid auth",
+			)
+			assert.Equal(
+				t,
+				"key",
+				crumbs[0].Data["source"],
+				"the auth source should be the api key",
+			)
+		},
+	)
 
 	t.Run("cookie auth is not reported as invalid", func(t *testing.T) {
 		transport := GivenSentryIsCapturing(t)
@@ -147,11 +189,30 @@ func TestAuthenticationBreadcrumbs(t *testing.T) {
 			Status(http.StatusInternalServerError)
 
 		events := transport.Events()
-		require.NotEmpty(t, events, "the failed upload must have been reported to sentry")
+		require.NotEmpty(
+			t,
+			events,
+			"the failed upload must have been reported to sentry",
+		)
 
 		crumbs := authenticationBreadcrumbs(events[len(events)-1])
-		require.Len(t, crumbs, 1, "the reported event must carry the authentication breadcrumb")
-		assert.Equal(t, "Auth is valid", crumbs[0].Message, "a valid session cookie must not be reported as invalid auth")
-		assert.Equal(t, "cookie", crumbs[0].Data["source"], "the auth source should be the cookie")
+		require.Len(
+			t,
+			crumbs,
+			1,
+			"the reported event must carry the authentication breadcrumb",
+		)
+		assert.Equal(
+			t,
+			"Auth is valid",
+			crumbs[0].Message,
+			"a valid session cookie must not be reported as invalid auth",
+		)
+		assert.Equal(
+			t,
+			"cookie",
+			crumbs[0].Data["source"],
+			"the auth source should be the cookie",
+		)
 	})
 }

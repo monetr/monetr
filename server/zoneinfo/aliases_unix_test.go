@@ -26,7 +26,17 @@ func TestParseAliasesFromFile(t *testing.T) {
 		target := map[string]string{}
 		err = zoneinfo.ParseAliasesFromFile(path, target)
 		assert.NoError(t, err, "should not have an error parsing the file")
-		assert.Contains(t, target, "Asia/Calcutta", "should have a known timezone that changed names")
-		assert.Equal(t, "Asia/Kolkata", target["Asia/Calcutta"], "should have the expected new timezone name")
+		assert.Contains(
+			t,
+			target,
+			"Asia/Calcutta",
+			"should have a known timezone that changed names",
+		)
+		assert.Equal(
+			t,
+			"Asia/Kolkata",
+			target["Asia/Calcutta"],
+			"should have the expected new timezone name",
+		)
 	})
 }

@@ -20,7 +20,10 @@ import (
 	"github.com/xlzd/gotp"
 )
 
-func GivenIHaveLogin(t *testing.T, clock clock.Clock) (_ models.Login, password string) {
+func GivenIHaveLogin(
+	t *testing.T,
+	clock clock.Clock,
+) (_ models.Login, password string) {
 	db := testutils.GetPgDatabase(t)
 
 	repo := repository.NewUnauthenticatedRepository(clock, db)
@@ -30,20 +33,37 @@ func GivenIHaveLogin(t *testing.T, clock clock.Clock) (_ models.Login, password 
 	firstName := gofakeit.FirstName()
 	lastName := gofakeit.LastName()
 
-	login, err := repo.CreateLogin(context.Background(), email, password, firstName, lastName)
+	login, err := repo.CreateLogin(
+		context.Background(),
+		email,
+		password,
+		firstName,
+		lastName,
+	)
 	require.NoError(t, err, "must be able to seed login")
 
 	return *login, password
 }
 
-func GivenIHaveTOTPForLogin(t *testing.T, clock clock.Clock, login *models.Login) *gotp.TOTP {
+func GivenIHaveTOTPForLogin(
+	t *testing.T,
+	clock clock.Clock,
+	login *models.Login,
+) *gotp.TOTP {
 	db := testutils.GetPgDatabase(t)
 
 	secureRepo := repository.NewSecurityRepository(db, clock)
-	uri, recoveryCodes, err := secureRepo.SetupTOTP(context.Background(), login.LoginId)
+	uri, recoveryCodes, err := secureRepo.SetupTOTP(
+		context.Background(),
+		login.LoginId,
+	)
 	require.NoError(t, err, "Must be able to setup TOTP on login")
 	require.NotEmpty(t, uri, "Must return a TOTP URI")
-	require.NotEmpty(t, recoveryCodes, "Must return an array of TOTP recovery codes")
+	require.NotEmpty(
+		t,
+		recoveryCodes,
+		"Must return an array of TOTP recovery codes",
+	)
 
 	parsed, err := url.Parse(uri)
 	require.NoError(t, err, "Must be able to parse the TOTP URI")
@@ -69,7 +89,11 @@ func GivenIHaveTOTPForLogin(t *testing.T, clock clock.Clock, login *models.Login
 	return loginTotp
 }
 
-func GivenIHaveTOTPCodeForLogin(t *testing.T, clock clock.Clock, login *models.Login) string {
+func GivenIHaveTOTPCodeForLogin(
+	t *testing.T,
+	clock clock.Clock,
+	login *models.Login,
+) string {
 	loginTotp := GivenIHaveTOTPForLogin(t, clock, login)
 	code := loginTotp.Now()
 	// If the code would change very soon, then use the next code instead.
@@ -81,13 +105,20 @@ func GivenIHaveTOTPCodeForLogin(t *testing.T, clock clock.Clock, login *models.L
 	return code
 }
 
-func GivenIHaveABasicAccount(t *testing.T, clock clock.Clock) (_ models.User, password string) {
+func GivenIHaveABasicAccount(
+	t *testing.T,
+	clock clock.Clock,
+) (_ models.User, password string) {
 	login, password := GivenIHaveLogin(t, clock)
 	user := GivenIHaveAnAccount(t, clock, login)
 	return user, password
 }
 
-func GivenIHaveAnAccount(t *testing.T, clock clock.Clock, login models.Login) models.User {
+func GivenIHaveAnAccount(
+	t *testing.T,
+	clock clock.Clock,
+	login models.Login,
+) models.User {
 	db := testutils.GetPgDatabase(t)
 	repo := repository.NewUnauthenticatedRepository(clock, db)
 	subStatus := stripe.SubscriptionStatusActive
@@ -97,9 +128,11 @@ func GivenIHaveAnAccount(t *testing.T, clock clock.Clock, login models.Login) mo
 			os.Getenv("MONETR_TIMEZONE"),
 			gofakeit.TimeZoneRegion(),
 		),
-		Locale:                       "en_US",
-		StripeCustomerId:             new(mock_stripe.FakeStripeCustomerId(t)),
-		StripeSubscriptionId:         new(mock_stripe.FakeStripeSubscriptionId(t)),
+		Locale:           "en_US",
+		StripeCustomerId: new(mock_stripe.FakeStripeCustomerId(t)),
+		StripeSubscriptionId: new(
+			mock_stripe.FakeStripeSubscriptionId(t),
+		),
 		StripeWebhookLatestTimestamp: new(clock.Now().Add(-4 * time.Minute)),
 		SubscriptionActiveUntil:      new(clock.Now().Add(10 * time.Minute)),
 		SubscriptionStatus:           &subStatus,
@@ -136,7 +169,11 @@ func GivenIHaveAnAccount(t *testing.T, clock clock.Clock, login models.Login) mo
 	return user
 }
 
-func GivenIHaveATrialingAccount(t *testing.T, clock clock.Clock, login models.Login) models.User {
+func GivenIHaveATrialingAccount(
+	t *testing.T,
+	clock clock.Clock,
+	login models.Login,
+) models.User {
 	db := testutils.GetPgDatabase(t)
 	repo := repository.NewUnauthenticatedRepository(clock, db)
 	account := models.Account{
@@ -165,7 +202,11 @@ func GivenIHaveATrialingAccount(t *testing.T, clock clock.Clock, login models.Lo
 	return user
 }
 
-func GivenAccountIsInTimezone(t *testing.T, account *models.Account, location *time.Location) {
+func GivenAccountIsInTimezone(
+	t *testing.T,
+	account *models.Account,
+	location *time.Location,
+) {
 	db := testutils.GetPgDatabase(t)
 	result, err := db.NewUpdate().Model(account).
 		WherePK().

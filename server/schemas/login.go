@@ -57,7 +57,8 @@ func EmailAddress() validation.Rule {
 func Password() validation.Rule {
 	return validation.AllOf(
 		is.PrintableUnicode.Error("Password must be printable characters"),
-		validation.Length(8, 72).Error("Password must be between 8 and 72 characters"),
+		validation.Length(8, 72).
+			Error("Password must be between 8 and 72 characters"),
 		validation.Required,
 	)
 }

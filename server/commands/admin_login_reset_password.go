@@ -56,7 +56,13 @@ func adminLoginResetPassword(parent *cobra.Command) {
 
 			repo := repository.NewUnauthenticatedRepository(clock.New(), db)
 
-			login, err := resolveLoginForReset(ctx, db, repo, arguments.LoginID, arguments.Email)
+			login, err := resolveLoginForReset(
+				ctx,
+				db,
+				repo,
+				arguments.LoginID,
+				arguments.Email,
+			)
 			if err != nil {
 				return err
 			}
@@ -65,10 +71,14 @@ func adminLoginResetPassword(parent *cobra.Command) {
 				fmt.Println("WARNING: this login is currently disabled.")
 			}
 			if login.TOTPEnabledAt != nil {
-				fmt.Println("WARNING: TOTP is still enabled; the user will need their authenticator to sign in.")
+				fmt.Println(
+					"WARNING: TOTP is still enabled; the user will need their authenticator to sign in.",
+				)
 			}
 			if !login.IsEmailVerified {
-				fmt.Println("WARNING: this login's email is not verified; sign-in may be blocked depending on configuration.")
+				fmt.Println(
+					"WARNING: this login's email is not verified; sign-in may be blocked depending on configuration.",
+				)
 			}
 
 			// The link's reset token has to be created from the same Ed25519 key the
@@ -77,10 +87,17 @@ func adminLoginResetPassword(parent *cobra.Command) {
 			// back to a fresh in-memory key (useful for first boot serve, useless
 			// here), so require a real key path before we go any further.
 			if configuration.Security.PrivateKey == "" {
-				return errors.New("Security.PrivateKey must be configured: the running server's signing key is needed to mint a token it will accept")
+				return errors.New(
+					"Security.PrivateKey must be configured: the running server's signing key is needed to mint a token it will accept",
+				)
 			}
-			if _, err := os.Stat(configuration.Security.PrivateKey); err != nil {
-				return errors.Wrap(err, "configured signing key is not readable; tokens minted now will not validate against the running server")
+			if _, err := os.Stat(
+				configuration.Security.PrivateKey,
+			); err != nil {
+				return errors.Wrap(
+					err,
+					"configured signing key is not readable; tokens minted now will not validate against the running server",
+				)
 			}
 
 			privateKey, err := loadCertificates(configuration, log, false)
@@ -96,7 +113,11 @@ func adminLoginResetPassword(parent *cobra.Command) {
 				privateKey,
 			)
 			if err != nil {
-				log.Error("failed to init paseto client tokens interface", "err", err)
+				log.Error(
+					"failed to init paseto client tokens interface",
+					"err",
+					err,
+				)
 				return err
 			}
 
@@ -116,12 +137,19 @@ func adminLoginResetPassword(parent *cobra.Command) {
 				return errors.Wrap(err, "failed to mint password reset token")
 			}
 
-			resetURL := configuration.Server.GetURL("/password/reset", map[string]string{
-				"token": token,
-			})
+			resetURL := configuration.Server.GetURL(
+				"/password/reset",
+				map[string]string{
+					"token": token,
+				},
+			)
 
 			fmt.Println()
-			fmt.Println("Login:     ", login.LoginId, fmt.Sprintf("(%s)", login.Email))
+			fmt.Println(
+				"Login:     ",
+				login.LoginId,
+				fmt.Sprintf("(%s)", login.Email),
+			)
 			fmt.Println("Expires in:", tokenLifetime)
 			fmt.Println()
 			fmt.Println("PASSWORD RESET LINK:")
@@ -133,33 +161,50 @@ func adminLoginResetPassword(parent *cobra.Command) {
 			// deployment where forgot-password is intentionally disabled. The link
 			// itself is always printed so the operator can hand-deliver it.
 			if arguments.Silent {
-				fmt.Println("Email not sent to user because --silent was specified!")
+				fmt.Println(
+					"Email not sent to user because --silent was specified!",
+				)
 			} else if configuration.Email.AllowPasswordReset() {
 				email := communication.NewEmailCommunication(log, configuration)
-				if err := email.SendEmail(ctx, communication.PasswordResetParams{
-					BaseURL:      configuration.Server.GetBaseURL().String(),
-					Email:        login.Email,
-					FirstName:    login.FirstName,
-					LastName:     login.LastName,
-					SupportEmail: "support@monetr.app",
-					ResetURL:     resetURL,
-				}); err != nil {
-					log.Warn("failed to send password reset email; the printed link is still valid", "err", err)
-					fmt.Println("WARNING: failed to send the reset email; relay the link above out-of-band.")
+				if err := email.SendEmail(
+					ctx,
+					communication.PasswordResetParams{
+						BaseURL: configuration.Server.GetBaseURL().
+							String(),
+						Email:        login.Email,
+						FirstName:    login.FirstName,
+						LastName:     login.LastName,
+						SupportEmail: "support@monetr.app",
+						ResetURL:     resetURL,
+					},
+				); err != nil {
+					log.Warn(
+						"failed to send password reset email; the printed link is still valid",
+						"err",
+						err,
+					)
+					fmt.Println(
+						"WARNING: failed to send the reset email; relay the link above out-of-band.",
+					)
 				} else {
 					fmt.Println("A reset email has also been sent to the user.")
 				}
 			} else {
-				fmt.Println("Email is not configured on this deployment; relay the link above to user directly.")
+				fmt.Println(
+					"Email is not configured on this deployment; relay the link above to user directly.",
+				)
 			}
 
 			return nil
 		},
 	}
 
-	command.PersistentFlags().StringVar(&arguments.LoginID, "login-id", "", "The login ID (e.g. lgn_...) of the login to reset.")
-	command.PersistentFlags().StringVar(&arguments.Email, "email", "", "The email address of the login to reset.")
-	command.PersistentFlags().BoolVar(&arguments.Silent, "silent", false, "Silent determines whether or not a password reset email is sent (when SMTP is configured). Defaults to: false")
+	command.PersistentFlags().
+		StringVar(&arguments.LoginID, "login-id", "", "The login ID (e.g. lgn_...) of the login to reset.")
+	command.PersistentFlags().
+		StringVar(&arguments.Email, "email", "", "The email address of the login to reset.")
+	command.PersistentFlags().
+		BoolVar(&arguments.Silent, "silent", false, "Silent determines whether or not a password reset email is sent (when SMTP is configured). Defaults to: false")
 	command.MarkFlagsMutuallyExclusive("login-id", "email")
 	command.MarkFlagsOneRequired("login-id", "email")
 
@@ -176,7 +221,10 @@ func resolveLoginForReset(
 		login, err := repo.GetLoginForEmail(ctx, emailArg)
 		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
-				return nil, errors.Errorf("no login found for email %q", emailArg)
+				return nil, errors.Errorf(
+					"no login found for email %q",
+					emailArg,
+				)
 			}
 			return nil, errors.Wrap(err, "failed to find login by email")
 		}
@@ -196,7 +244,10 @@ func resolveLoginForReset(
 		Scan(ctx)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, errors.Errorf("no login found for login id %q", loginIDArg)
+			return nil, errors.Errorf(
+				"no login found for login id %q",
+				loginIDArg,
+			)
 		}
 		return nil, errors.Wrap(err, "failed to find login by id")
 	}

@@ -132,7 +132,11 @@ func TestGetCurrencyForLocale(t *testing.T) {
 
 		// 419 is Latin America which isn't a single country
 		code, err := currency.GetCurrencyForLocale("es-419")
-		assert.EqualError(t, err, "no currency found for locale [es-419] region [419]")
+		assert.EqualError(
+			t,
+			err,
+			"no currency found for locale [es-419] region [419]",
+		)
 		assert.Empty(t, code)
 	})
 
@@ -141,7 +145,11 @@ func TestGetCurrencyForLocale(t *testing.T) {
 
 		// 150 is Europe, which isn't a single country either
 		code, err := currency.GetCurrencyForLocale("en-150")
-		assert.EqualError(t, err, "no currency found for locale [en-150] region [150]")
+		assert.EqualError(
+			t,
+			err,
+			"no currency found for locale [en-150] region [150]",
+		)
 		assert.Empty(t, code)
 	})
 
@@ -169,7 +177,13 @@ func TestMatchLocale(t *testing.T) {
 		t.Parallel()
 
 		for _, header := range []string{"", "!!", "*", "xx", "en;q=0"} {
-			assert.Equal(t, "en", currency.MatchLocale(header), "should fall back to en for %q", header)
+			assert.Equal(
+				t,
+				"en",
+				currency.MatchLocale(header),
+				"should fall back to en for %q",
+				header,
+			)
 		}
 	})
 
@@ -185,7 +199,13 @@ func TestMatchLocale(t *testing.T) {
 			"zh-TW":          "zh-Hant",
 		}
 		for header, expected := range cases {
-			assert.Equal(t, expected, currency.MatchLocale(header), "wrong locale for %q", header)
+			assert.Equal(
+				t,
+				expected,
+				currency.MatchLocale(header),
+				"wrong locale for %q",
+				header,
+			)
 		}
 	})
 }
@@ -282,18 +302,37 @@ func TestGetCurrencyList(t *testing.T) {
 
 		codes := currency.GetCurrencies()
 		result := currency.GetCurrencyList("en")
-		assert.Len(t, result, len(codes), "should have every supported currency")
-		assert.True(t, slices.IsSortedFunc(result, func(a, b currency.Currency) int {
-			if a.Code < b.Code {
-				return -1
-			} else if a.Code > b.Code {
-				return 1
-			}
-			return 0
-		}), "should be sorted by code")
+		assert.Len(
+			t,
+			result,
+			len(codes),
+			"should have every supported currency",
+		)
+		assert.True(
+			t,
+			slices.IsSortedFunc(result, func(a, b currency.Currency) int {
+				if a.Code < b.Code {
+					return -1
+				} else if a.Code > b.Code {
+					return 1
+				}
+				return 0
+			}),
+			"should be sorted by code",
+		)
 		for _, item := range result {
-			assert.NotEmpty(t, item.Name, "should always have a name for %s", item.Code)
-			assert.NotEmpty(t, item.Symbol, "should always have a symbol for %s", item.Code)
+			assert.NotEmpty(
+				t,
+				item.Name,
+				"should always have a name for %s",
+				item.Code,
+			)
+			assert.NotEmpty(
+				t,
+				item.Symbol,
+				"should always have a symbol for %s",
+				item.Code,
+			)
 		}
 	})
 }
@@ -311,7 +350,12 @@ func TestGetFractionalDigits(t *testing.T) {
 			"BHD": 3,
 		}
 		for code, expected := range cases {
-			assert.True(t, currency.IsSupportedCurrency(code), "%s should be supported", code)
+			assert.True(
+				t,
+				currency.IsSupportedCurrency(code),
+				"%s should be supported",
+				code,
+			)
 			digits, err := currency.GetFractionalDigits(code)
 			assert.NoError(t, err)
 			assert.EqualValues(t, expected, digits, "wrong digits for %s", code)
@@ -321,7 +365,11 @@ func TestGetFractionalDigits(t *testing.T) {
 	t.Run("retired currency", func(t *testing.T) {
 		t.Parallel()
 
-		assert.False(t, currency.IsSupportedCurrency("DEM"), "DEM should not be supported")
+		assert.False(
+			t,
+			currency.IsSupportedCurrency("DEM"),
+			"DEM should not be supported",
+		)
 		digits, err := currency.GetFractionalDigits("DEM")
 		assert.EqualError(t, err, "currency not supported")
 		assert.Zero(t, digits)
@@ -343,7 +391,13 @@ func TestGetMinusSign(t *testing.T) {
 			"fa":    "\u200e\u2212",
 		}
 		for locale, expected := range cases {
-			assert.Equal(t, expected, currency.GetMinusSign(locale), "wrong minus sign for %s", locale)
+			assert.Equal(
+				t,
+				expected,
+				currency.GetMinusSign(locale),
+				"wrong minus sign for %s",
+				locale,
+			)
 		}
 	})
 }
@@ -370,8 +424,22 @@ func TestGetSeparators(t *testing.T) {
 		}
 		for _, item := range cases {
 			decimal, group := currency.GetSeparators(item.locale, item.code)
-			assert.Equal(t, item.decimal, decimal, "wrong decimal for %s %s", item.locale, item.code)
-			assert.Equal(t, item.group, group, "wrong group for %s %s", item.locale, item.code)
+			assert.Equal(
+				t,
+				item.decimal,
+				decimal,
+				"wrong decimal for %s %s",
+				item.locale,
+				item.code,
+			)
+			assert.Equal(
+				t,
+				item.group,
+				group,
+				"wrong group for %s %s",
+				item.locale,
+				item.code,
+			)
 		}
 	})
 

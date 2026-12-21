@@ -72,11 +72,19 @@ func newPGMigrationsManager(
 	// the pin for setup; CurrentVersion and friends are fine on the pool.
 	conn, err := db.Conn(ctx)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to acquire migration setup connection")
+		return nil, errors.Wrap(
+			err,
+			"failed to acquire migration setup connection",
+		)
 	}
 	defer func() {
 		if closeErr := conn.Close(); closeErr != nil {
-			m.log.WarnContext(ctx, "failed to release migration setup connection", "err", closeErr)
+			m.log.WarnContext(
+				ctx,
+				"failed to release migration setup connection",
+				"err",
+				closeErr,
+			)
 		}
 	}()
 	if err := m.ensureSchemaTable(ctx, newBunExecutor(conn)); err != nil {
@@ -88,7 +96,9 @@ func newPGMigrationsManager(
 
 // CurrentVersion returns the highest version recorded in schema_migrations,
 // or 0 if no migrations have been applied yet.
-func (m *PGMigrationsManager) CurrentVersion(ctx context.Context) (int64, error) {
+func (m *PGMigrationsManager) CurrentVersion(
+	ctx context.Context,
+) (int64, error) {
 	var v int64
 	err := m.exec.Get(ctx, &v,
 		"SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
@@ -105,14 +115,21 @@ func (m *PGMigrationsManager) LatestVersion() int64 {
 // Up applies every pending migration in ascending version order. Pins a single
 // backend connection for the run so the advisory lock actually serves its
 // purpose, and returns the version before and after.
-func (m *PGMigrationsManager) Up(ctx context.Context) (oldVersion, newVersion int64, err error) {
+func (m *PGMigrationsManager) Up(
+	ctx context.Context,
+) (oldVersion, newVersion int64, err error) {
 	conn, err := m.db.Conn(ctx)
 	if err != nil {
 		return 0, 0, errors.Wrap(err, "failed to acquire migration connection")
 	}
 	defer func() {
 		if closeErr := conn.Close(); closeErr != nil {
-			m.log.WarnContext(ctx, "failed to release migration connection", "err", closeErr)
+			m.log.WarnContext(
+				ctx,
+				"failed to release migration connection",
+				"err",
+				closeErr,
+			)
 		}
 	}()
 
@@ -133,12 +150,28 @@ func (m *PGMigrationsManager) applyMigrations(
 	fsys fs.FS,
 	files []migrationFile,
 ) (oldVersion, newVersion int64, err error) {
-	if err := exec.Exec(ctx, "SELECT pg_advisory_lock(?)", advisoryLockKey); err != nil {
-		return 0, 0, errors.Wrap(err, "failed to acquire migration advisory lock")
+	if err := exec.Exec(
+		ctx,
+		"SELECT pg_advisory_lock(?)",
+		advisoryLockKey,
+	); err != nil {
+		return 0, 0, errors.Wrap(
+			err,
+			"failed to acquire migration advisory lock",
+		)
 	}
 	defer func() {
-		if unlockErr := exec.Exec(ctx, "SELECT pg_advisory_unlock(?)", advisoryLockKey); unlockErr != nil {
-			m.log.WarnContext(ctx, "failed to release migration advisory lock", "err", unlockErr)
+		if unlockErr := exec.Exec(
+			ctx,
+			"SELECT pg_advisory_unlock(?)",
+			advisoryLockKey,
+		); unlockErr != nil {
+			m.log.WarnContext(
+				ctx,
+				"failed to release migration advisory lock",
+				"err",
+				unlockErr,
+			)
 		}
 	}()
 
@@ -159,11 +192,15 @@ func (m *PGMigrationsManager) applyMigrations(
 	for _, f := range files {
 		if f.Version <= oldVersion {
 			if _, ok := applied[f.Version]; !ok {
-				m.log.WarnContext(ctx,
+				m.log.WarnContext(
+					ctx,
 					"migration file present but skipped because its version is at or below the currently applied max",
-					"version", f.Version,
-					"name", f.Name,
-					"current", oldVersion,
+					"version",
+					f.Version,
+					"name",
+					f.Name,
+					"current",
+					oldVersion,
 				)
 			}
 			continue
@@ -178,7 +215,11 @@ func (m *PGMigrationsManager) applyMigrations(
 
 		content, err := fs.ReadFile(fsys, f.Filename)
 		if err != nil {
-			return oldVersion, newVersion, errors.Wrapf(err, "failed to read migration %q", f.Filename)
+			return oldVersion, newVersion, errors.Wrapf(
+				err,
+				"failed to read migration %q",
+				f.Filename,
+			)
 		}
 		sqlText := string(content)
 
@@ -187,8 +228,15 @@ func (m *PGMigrationsManager) applyMigrations(
 				if err := tx.Exec(ctx, sqlText); err != nil {
 					return errors.Wrap(err, "migration body failed")
 				}
-				if err := tx.Exec(ctx, "INSERT INTO schema_migrations (version) VALUES (?)", f.Version); err != nil {
-					return errors.Wrap(err, "failed to record migration version")
+				if err := tx.Exec(
+					ctx,
+					"INSERT INTO schema_migrations (version) VALUES (?)",
+					f.Version,
+				); err != nil {
+					return errors.Wrap(
+						err,
+						"failed to record migration version",
+					)
 				}
 				return nil
 			})
@@ -196,11 +244,19 @@ func (m *PGMigrationsManager) applyMigrations(
 			if err = exec.Exec(ctx, sqlText); err != nil {
 				err = errors.Wrap(err, "migration body failed")
 			} else if err = exec.Exec(ctx, "INSERT INTO schema_migrations (version) VALUES (?)", f.Version); err != nil {
-				err = errors.Wrap(err, "failed to record non-transactional migration version after a successful body")
+				err = errors.Wrap(
+					err,
+					"failed to record non-transactional migration version after a successful body",
+				)
 			}
 		}
 		if err != nil {
-			return oldVersion, newVersion, errors.Wrapf(err, "failed to apply migration %d (%s)", f.Version, f.Name)
+			return oldVersion, newVersion, errors.Wrapf(
+				err,
+				"failed to apply migration %d (%s)",
+				f.Version,
+				f.Name,
+			)
 		}
 
 		newVersion = f.Version
@@ -212,10 +268,20 @@ func (m *PGMigrationsManager) applyMigrations(
 // loadAppliedVersions returns the set of versions currently recorded in
 // schema_migrations. The set is small (low hundreds), so reading the whole
 // thing and stuffing it into a map is cheaper than re-querying per file.
-func loadAppliedVersions(ctx context.Context, exec Executor) (map[int64]struct{}, error) {
+func loadAppliedVersions(
+	ctx context.Context,
+	exec Executor,
+) (map[int64]struct{}, error) {
 	var versions []int64
-	if err := exec.Query(ctx, &versions, "SELECT version FROM schema_migrations"); err != nil {
-		return nil, errors.Wrap(err, "failed to read applied migration versions")
+	if err := exec.Query(
+		ctx,
+		&versions,
+		"SELECT version FROM schema_migrations",
+	); err != nil {
+		return nil, errors.Wrap(
+			err,
+			"failed to read applied migration versions",
+		)
 	}
 	out := make(map[int64]struct{}, len(versions))
 	for _, v := range versions {
@@ -267,13 +333,29 @@ ON CONFLICT (version) DO NOTHING`
 // from gopg_migrations at the same time. The lock makes them take turns
 // instead. exec MUST therefore be pinned to a single backend connection or the
 // lock gates nothing past acquisition.
-func (m *PGMigrationsManager) ensureSchemaTable(ctx context.Context, exec Executor) error {
-	if err := exec.Exec(ctx, "SELECT pg_advisory_lock(?)", advisoryLockKey); err != nil {
+func (m *PGMigrationsManager) ensureSchemaTable(
+	ctx context.Context,
+	exec Executor,
+) error {
+	if err := exec.Exec(
+		ctx,
+		"SELECT pg_advisory_lock(?)",
+		advisoryLockKey,
+	); err != nil {
 		return errors.Wrap(err, "failed to acquire migration advisory lock")
 	}
 	defer func() {
-		if unlockErr := exec.Exec(ctx, "SELECT pg_advisory_unlock(?)", advisoryLockKey); unlockErr != nil {
-			m.log.WarnContext(ctx, "failed to release migration advisory lock", "err", unlockErr)
+		if unlockErr := exec.Exec(
+			ctx,
+			"SELECT pg_advisory_unlock(?)",
+			advisoryLockKey,
+		); unlockErr != nil {
+			m.log.WarnContext(
+				ctx,
+				"failed to release migration advisory lock",
+				"err",
+				unlockErr,
+			)
 		}
 	}()
 
@@ -283,15 +365,24 @@ func (m *PGMigrationsManager) ensureSchemaTable(ctx context.Context, exec Execut
 
 	var gopgExists bool
 	if err := exec.Get(ctx, &gopgExists, gopgExistsSQL); err != nil {
-		return errors.Wrap(err, "failed to check for legacy gopg_migrations table")
+		return errors.Wrap(
+			err,
+			"failed to check for legacy gopg_migrations table",
+		)
 	}
 	if !gopgExists {
 		return nil
 	}
 
-	m.log.InfoContext(ctx, "legacy gopg_migrations table found, seeding schema_migrations from it")
+	m.log.InfoContext(
+		ctx,
+		"legacy gopg_migrations table found, seeding schema_migrations from it",
+	)
 	if err := exec.Exec(ctx, seedFromGopgSQL); err != nil {
-		return errors.Wrap(err, "failed to seed schema_migrations from gopg_migrations")
+		return errors.Wrap(
+			err,
+			"failed to seed schema_migrations from gopg_migrations",
+		)
 	}
 	return nil
 }

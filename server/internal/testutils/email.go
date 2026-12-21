@@ -9,5 +9,8 @@ import (
 )
 
 func GetUniqueEmail(_ *testing.T) string {
-	return fmt.Sprintf("%s@monetr.mini", strings.ReplaceAll(gofakeit.UUID(), "-", ""))
+	return fmt.Sprintf(
+		"%s@monetr.mini",
+		strings.ReplaceAll(gofakeit.UUID(), "-", ""),
+	)
 }

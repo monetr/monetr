@@ -12,6 +12,6 @@ func TestGetHealth(t *testing.T) {
 	response := e.GET("/api/health").Expect()
 
 	response.Status(http.StatusOK)
-	response.JSON().Path("$.dbHealthy").Boolean().True()
-	response.JSON().Path("$.apiHealthy").Boolean().True()
+	response.JSON().Path("$.dbHealthy").Boolean().IsTrue()
+	response.JSON().Path("$.apiHealthy").Boolean().IsTrue()
 }

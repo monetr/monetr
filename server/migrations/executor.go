@@ -30,20 +30,37 @@ func newBunExecutor(db bun.IDB) Executor {
 	return &bunExecutor{db: db}
 }
 
-func (e *bunExecutor) Exec(ctx context.Context, query string, args ...any) error {
+func (e *bunExecutor) Exec(
+	ctx context.Context,
+	query string,
+	args ...any,
+) error {
 	_, err := e.db.ExecContext(ctx, query, args...)
 	return err
 }
 
-func (e *bunExecutor) Get(ctx context.Context, dst any, query string, args ...any) error {
+func (e *bunExecutor) Get(
+	ctx context.Context,
+	dst any,
+	query string,
+	args ...any,
+) error {
 	return e.db.NewRaw(query, args...).Scan(ctx, dst)
 }
 
-func (e *bunExecutor) Query(ctx context.Context, dst any, query string, args ...any) error {
+func (e *bunExecutor) Query(
+	ctx context.Context,
+	dst any,
+	query string,
+	args ...any,
+) error {
 	return e.db.NewRaw(query, args...).Scan(ctx, dst)
 }
 
-func (e *bunExecutor) RunInTransaction(ctx context.Context, fn func(Executor) error) error {
+func (e *bunExecutor) RunInTransaction(
+	ctx context.Context,
+	fn func(Executor) error,
+) error {
 	return e.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		return fn(&bunExecutor{db: tx})
 	})

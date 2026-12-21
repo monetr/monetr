@@ -52,7 +52,11 @@ func TestCleanupLunchFlowCron(t *testing.T) {
 		err := lunch_flow_jobs.CleanupLunchFlowCron(
 			mockqueue.NewMockContext(context),
 		)
-		assert.NoError(t, err, "should return without error when lunch flow is disabled")
+		assert.NoError(
+			t,
+			err,
+			"should return without error when lunch flow is disabled",
+		)
 	})
 
 	t.Run("enqueues cleanup for stale link", func(t *testing.T) {
@@ -143,88 +147,91 @@ func TestCleanupLunchFlowCron(t *testing.T) {
 		assert.NoError(t, err, "cleanup lunch flow cron should succeed")
 	})
 
-	t.Run("does not enqueue for a link that is not yet stale", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"does not enqueue for a link that is not yet stale",
+		func(t *testing.T) {
+			t.Parallel()
 
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
-		kms := secrets.NewPlaintextKMS()
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+			kms := secrets.NewPlaintextKMS()
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 
-		repo := repository.NewRepositoryFromSession(
-			clock,
-			user.UserId,
-			user.AccountId,
-			db,
-			log,
-		)
-		secretsRepo := repository.NewSecretsRepository(
-			log,
-			clock,
-			db,
-			kms,
-			user.AccountId,
-		)
+			repo := repository.NewRepositoryFromSession(
+				clock,
+				user.UserId,
+				user.AccountId,
+				db,
+				log,
+			)
+			secretsRepo := repository.NewSecretsRepository(
+				log,
+				clock,
+				db,
+				kms,
+				user.AccountId,
+			)
 
-		secret := repository.SecretData{
-			Kind:  models.SecretKindLunchFlow,
-			Value: "test-secret",
-		}
-		assert.NoError(
-			t,
-			secretsRepo.Store(t.Context(), &secret),
-			"must be able to create lunch flow secret",
-		)
+			secret := repository.SecretData{
+				Kind:  models.SecretKindLunchFlow,
+				Value: "test-secret",
+			}
+			assert.NoError(
+				t,
+				secretsRepo.Store(t.Context(), &secret),
+				"must be able to create lunch flow secret",
+			)
 
-		lunchFlowLink := models.LunchFlowLink{
-			AccountId: user.AccountId,
-			SecretId:  secret.SecretId,
-			Name:      "Test Lunch Flow Link",
-			ApiUrl:    config.DefaultLunchFlowAPIURL,
-			Status:    models.LunchFlowLinkStatusPending,
-			CreatedBy: user.UserId,
-		}
-		assert.NoError(
-			t,
-			repo.CreateLunchFlowLink(t.Context(), &lunchFlowLink),
-			"must be able to create lunch flow link",
-		)
+			lunchFlowLink := models.LunchFlowLink{
+				AccountId: user.AccountId,
+				SecretId:  secret.SecretId,
+				Name:      "Test Lunch Flow Link",
+				ApiUrl:    config.DefaultLunchFlowAPIURL,
+				Status:    models.LunchFlowLinkStatusPending,
+				CreatedBy: user.UserId,
+			}
+			assert.NoError(
+				t,
+				repo.CreateLunchFlowLink(t.Context(), &lunchFlowLink),
+				"must be able to create lunch flow link",
+			)
 
-		// Do not advance the clock past 24 hours, so the link is not yet stale.
-		clock.Add(1 * time.Hour)
+			// Do not advance the clock past 24 hours, so the link is not yet stale.
+			clock.Add(1 * time.Hour)
 
-		enqueuer := mockgen.NewMockProcessor(ctrl)
+			enqueuer := mockgen.NewMockProcessor(ctrl)
 
-		enqueuer.EXPECT().
-			BulkEnqueueAt(
-				gomock.Any(),
-				gomock.Any(),
-				gomock.Any(),
-				gomock.Any(),
-			).
-			Return(nil).
-			Times(0)
+			enqueuer.EXPECT().
+				BulkEnqueueAt(
+					gomock.Any(),
+					gomock.Any(),
+					gomock.Any(),
+					gomock.Any(),
+				).
+				Return(nil).
+				Times(0)
 
-		context := mockgen.NewMockContext(ctrl)
-		context.EXPECT().Clock().Return(clock).MinTimes(1)
-		context.EXPECT().Configuration().Return(config.Configuration{
-			LunchFlow: config.LunchFlow{
-				Enabled: true,
-			},
-		}).MinTimes(1)
-		context.EXPECT().DB().Return(db).MinTimes(1)
-		context.EXPECT().Enqueuer().Return(enqueuer).Times(0)
-		context.EXPECT().Log().Return(log).MinTimes(1)
+			context := mockgen.NewMockContext(ctrl)
+			context.EXPECT().Clock().Return(clock).MinTimes(1)
+			context.EXPECT().Configuration().Return(config.Configuration{
+				LunchFlow: config.LunchFlow{
+					Enabled: true,
+				},
+			}).MinTimes(1)
+			context.EXPECT().DB().Return(db).MinTimes(1)
+			context.EXPECT().Enqueuer().Return(enqueuer).Times(0)
+			context.EXPECT().Log().Return(log).MinTimes(1)
 
-		err := lunch_flow_jobs.CleanupLunchFlowCron(
-			mockqueue.NewMockContext(context),
-		)
-		assert.NoError(t, err, "cleanup lunch flow cron should succeed")
-	})
+			err := lunch_flow_jobs.CleanupLunchFlowCron(
+				mockqueue.NewMockContext(context),
+			)
+			assert.NoError(t, err, "cleanup lunch flow cron should succeed")
+		},
+	)
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
 		t.Parallel()
@@ -379,7 +386,10 @@ func TestCleanupLunchFlow(t *testing.T) {
 		}
 		assert.NoError(
 			t,
-			repo.CreateLunchFlowBankAccount(t.Context(), &firstLunchFlowBankAccount),
+			repo.CreateLunchFlowBankAccount(
+				t.Context(),
+				&firstLunchFlowBankAccount,
+			),
 			"must be able to create first lunch flow bank account",
 		)
 
@@ -398,7 +408,10 @@ func TestCleanupLunchFlow(t *testing.T) {
 		}
 		assert.NoError(
 			t,
-			repo.CreateLunchFlowBankAccount(t.Context(), &secondLunchFlowBankAccount),
+			repo.CreateLunchFlowBankAccount(
+				t.Context(),
+				&secondLunchFlowBankAccount,
+			),
 			"must be able to create second lunch flow bank account",
 		)
 

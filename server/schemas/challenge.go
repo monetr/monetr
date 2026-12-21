@@ -17,9 +17,17 @@ type ChallengeRequest struct {
 
 var (
 	ChallengeSchema = validation.Map(
-		validation.Key("purpose",
+		validation.Key(
+			"purpose",
 			// Corelates to [powchallenge.Purpose]
-			validation.In("register", "login", "forgot", "resend", "create_api_key", "delete_api_key"),
+			validation.In(
+				"register",
+				"login",
+				"forgot",
+				"resend",
+				"create_api_key",
+				"delete_api_key",
+			),
 			validation.Required,
 		).Required(Require),
 	)
@@ -31,7 +39,10 @@ func Challenge() validation.Rule {
 		// Our tokens are a fixed size so they always encode to the exact same
 		// length. This is just a cheap fail-fast, powchallenge.Verify is what
 		// actually proves the token is one we issued.
-		validation.Length(powchallenge.EncodedTokenLength, powchallenge.EncodedTokenLength),
+		validation.Length(
+			powchallenge.EncodedTokenLength,
+			powchallenge.EncodedTokenLength,
+		),
 		validation.Required,
 	).Error("Challenge must be valid")
 }
@@ -64,7 +75,10 @@ func Nonce() validation.Rule {
 				// UseNumber so the nonce lands here as a json.Number.
 				parsed, err := value.Int64()
 				if err != nil {
-					return errors.Wrap(err, "nonce must be a non negative integer")
+					return errors.Wrap(
+						err,
+						"nonce must be a non negative integer",
+					)
 				}
 				nonce = parsed
 			case int64:

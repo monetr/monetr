@@ -17,6 +17,13 @@ GOTOOLCHAIN = "local"
 node = "24.22.3"
 gotestsum = "1.13.0"
 babashka = "1.13.231"
+# Built from source with the Go from go.mod. The prebuilt release binaries are
+# built with whatever Go was current when they were released, and golangci-lint
+# refuses to lint a module that targets a newer Go than it was built with. mise
+# keeps the build for as long as this version doesn't change, so after a minor
+# Go bump in go.mod (patch bumps are fine) it has to be rebuilt with
+# `mise install --force go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint`.
+"go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "2.16.0"
 # monetr's forks, used for the local TLS certificate and /etc/hosts entries.
 "github:monetr/mkcert" = "1.4.6"
 "github:monetr/hostess" = "0.6.0"
@@ -143,9 +150,10 @@ run = [{ parallel = [
 ] }]
 
 [tasks.lint]
-description = "Format Go code, lint the frontend with biome and check go.mod is tidy"
-depends = ["deps:node"]
-usage = 'flag "--all" help="Lint every file, not just the ones changed since linting was introduced"'
+description = "Format and lint Go code with golangci-lint, lint the frontend with biome and check go.mod is tidy"
+# golangci-lint type checks server/, which embeds the generated CLDR data.
+depends = ["deps:node", "gen:cldr"]
+usage = 'flag "--all" help="Lint everything, not just what changed since linting was introduced"'
 run = "bb scripts/lint.clj"
 
 [tasks.test]

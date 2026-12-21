@@ -26,37 +26,82 @@ email:
 `
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader(yamlData)), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader(yamlData)),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Len(t, conf.Email.BlockedDomains, 2, "both domains from the yaml list should be loaded")
-		assert.True(t, conf.Email.BlockedDomains.Has("mailinator.com"), "should contain the first domain")
-		assert.True(t, conf.Email.BlockedDomains.Has("guerrillamail.com"), "should contain the second domain")
+		assert.Len(
+			t,
+			conf.Email.BlockedDomains,
+			2,
+			"both domains from the yaml list should be loaded",
+		)
+		assert.True(
+			t,
+			conf.Email.BlockedDomains.Has("mailinator.com"),
+			"should contain the first domain",
+		)
+		assert.True(
+			t,
+			conf.Email.BlockedDomains.Has("guerrillamail.com"),
+			"should contain the second domain",
+		)
 	})
 
 	t.Run("loads a comma separated env var into the set", func(t *testing.T) {
 		// The MONETR_EMAIL_BLOCKED_DOMAINS env var comes through as a single comma
 		// separated string rather than a list, so the hook has to split it.
-		t.Setenv("MONETR_EMAIL_BLOCKED_DOMAINS", "mailinator.com, guerrillamail.com")
+		t.Setenv(
+			"MONETR_EMAIL_BLOCKED_DOMAINS",
+			"mailinator.com, guerrillamail.com",
+		)
 
 		v := viper.New()
 		v.SetConfigType("yaml")
 		v.MustBindEnv("Email.BlockedDomains", "MONETR_EMAIL_BLOCKED_DOMAINS")
-		require.NoError(t, v.ReadConfig(strings.NewReader("")), "must be able to read empty config")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader("")),
+			"must be able to read empty config",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Len(t, conf.Email.BlockedDomains, 2, "both domains from the env var should be loaded")
-		assert.True(t, conf.Email.BlockedDomains.Has("mailinator.com"), "should contain the first domain")
-		assert.True(t, conf.Email.BlockedDomains.Has("guerrillamail.com"), "and should trim the whitespace after the comma")
+		assert.Len(
+			t,
+			conf.Email.BlockedDomains,
+			2,
+			"both domains from the env var should be loaded",
+		)
+		assert.True(
+			t,
+			conf.Email.BlockedDomains.Has("mailinator.com"),
+			"should contain the first domain",
+		)
+		assert.True(
+			t,
+			conf.Email.BlockedDomains.Has("guerrillamail.com"),
+			"and should trim the whitespace after the comma",
+		)
 	})
 
 	t.Run("an absent blocklist loads as an empty set", func(t *testing.T) {
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader("email:\n  enabled: true\n")), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader("email:\n  enabled: true\n")),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Empty(t, conf.Email.BlockedDomains, "a config without a blocklist should load an empty set, not panic")
+		assert.Empty(
+			t,
+			conf.Email.BlockedDomains,
+			"a config without a blocklist should load an empty set, not panic",
+		)
 	})
 }
 
@@ -74,7 +119,11 @@ func TestLoadConfigurationEx(t *testing.T) {
 
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader("allowSignUp: true\n")), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader("allowSignUp: true\n")),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
 		assert.True(t, conf.AllowSignUp, "the bool should load from the yaml")
@@ -89,10 +138,19 @@ postgreSql:
 `
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader(yamlData)), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader(yamlData)),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Equal(t, 6000, conf.PostgreSQL.Port, "the integer should load from the yaml")
+		assert.Equal(
+			t,
+			6000,
+			conf.PostgreSQL.Port,
+			"the integer should load from the yaml",
+		)
 	})
 
 	t.Run("a string loads", func(t *testing.T) {
@@ -100,10 +158,19 @@ postgreSql:
 
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader("environment: production\n")), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader("environment: production\n")),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Equal(t, "production", conf.Environment, "the string should load from the yaml")
+		assert.Equal(
+			t,
+			"production",
+			conf.Environment,
+			"the string should load from the yaml",
+		)
 	})
 
 	t.Run("a float loads", func(t *testing.T) {
@@ -115,10 +182,19 @@ sentry:
 `
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader(yamlData)), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader(yamlData)),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Equal(t, 0.25, conf.Sentry.SampleRate, "the float should load from the yaml")
+		assert.Equal(
+			t,
+			0.25,
+			conf.Sentry.SampleRate,
+			"the float should load from the yaml",
+		)
 	})
 
 	t.Run("a duration loads", func(t *testing.T) {
@@ -133,10 +209,19 @@ proofOfWork:
 `
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader(yamlData)), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader(yamlData)),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
-		assert.Equal(t, "30s", conf.ProofOfWork.Lifetime.String(), "the duration should still parse")
+		assert.Equal(
+			t,
+			"30s",
+			conf.ProofOfWork.Lifetime.String(),
+			"the duration should still parse",
+		)
 	})
 
 	t.Run("a string slice loads", func(t *testing.T) {
@@ -152,7 +237,11 @@ cors:
 `
 		v := viper.New()
 		v.SetConfigType("yaml")
-		require.NoError(t, v.ReadConfig(strings.NewReader(yamlData)), "must be able to read the yaml")
+		require.NoError(
+			t,
+			v.ReadConfig(strings.NewReader(yamlData)),
+			"must be able to read the yaml",
+		)
 
 		conf := config.LoadConfigurationEx(v)
 		assert.ElementsMatch(t, []string{

@@ -15,7 +15,11 @@ const (
 	DoNotRequireAccessToken = false
 )
 
-func ValidatePlaidAuthentication(t *testing.T, request *http.Request, requireAccessToken bool) (accessToken string) {
+func ValidatePlaidAuthentication(
+	t *testing.T,
+	request *http.Request,
+	requireAccessToken bool,
+) (accessToken string) {
 	split := bytes.NewBuffer(nil)
 	bodyReader := io.TeeReader(request.Body, split)
 	request.Body = io.NopCloser(split)
@@ -25,18 +29,34 @@ func ValidatePlaidAuthentication(t *testing.T, request *http.Request, requireAcc
 		Secret      string `json:"secret"`
 		AccessToken string `json:"access_token"`
 	}
-	require.NoError(t, json.NewDecoder(bodyReader).Decode(&authenticationInBody), "must decode request")
+	require.NoError(
+		t,
+		json.NewDecoder(bodyReader).Decode(&authenticationInBody),
+		"must decode request",
+	)
 
 	if strings.TrimSpace(authenticationInBody.ClientId) == "" {
-		require.NotEmpty(t, request.Header.Get("Plaid-Client-Id"), "client Id cannot be missing")
+		require.NotEmpty(
+			t,
+			request.Header.Get("Plaid-Client-Id"),
+			"client Id cannot be missing",
+		)
 	}
 
 	if strings.TrimSpace(authenticationInBody.Secret) == "" {
-		require.NotEmpty(t, request.Header.Get("Plaid-Secret"), "secret cannot be missing")
+		require.NotEmpty(
+			t,
+			request.Header.Get("Plaid-Secret"),
+			"secret cannot be missing",
+		)
 	}
 
 	if requireAccessToken {
-		require.NotEmpty(t, authenticationInBody.AccessToken, "access token is required")
+		require.NotEmpty(
+			t,
+			authenticationInBody.AccessToken,
+			"access token is required",
+		)
 	}
 
 	return authenticationInBody.AccessToken

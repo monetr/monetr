@@ -14,20 +14,34 @@ import (
 )
 
 func TestRepositoryBase_CreateSimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		kms := secrets.NewPlaintextKMS()
 		db := testutils.GetPgDatabase(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		secretsRepo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		secretsRepo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindSimpleFin,
 			Value: mock_simplefin.AccessUrl(t),
 		}
 		err := secretsRepo.Store(t.Context(), &secret)
-		assert.NoError(t, err, "should be able to store the secret successfully")
+		assert.NoError(
+			t,
+			err,
+			"should be able to store the secret successfully",
+		)
 		assert.NotZero(t, secret.SecretId, "secret Id should now be set")
 
 		repo := repository.NewRepositoryFromSession(
@@ -46,10 +60,29 @@ func TestRepositoryBase_CreateSimpleFinLink(t *testing.T) {
 		}
 		err = repo.CreateSimpleFinLink(t.Context(), &link)
 		assert.NoError(t, err, "should be able to create a simplefin link")
-		assert.NotZero(t, link.SimpleFinLinkId, "should have generated a simplefin link Id")
-		assert.Equal(t, user.AccountId, link.AccountId, "account Id should be set by the repository")
-		assert.Equal(t, user.UserId, link.CreatedBy, "created by should be set by the repository")
-		assert.Equal(t, clock.Now().UTC(), link.CreatedAt, "created at should come from the clock")
+		assert.NotZero(
+			t,
+			link.SimpleFinLinkId,
+			"should have generated a simplefin link Id",
+		)
+		assert.Equal(
+			t,
+			user.AccountId,
+			link.AccountId,
+			"account Id should be set by the repository",
+		)
+		assert.Equal(
+			t,
+			user.UserId,
+			link.CreatedBy,
+			"created by should be set by the repository",
+		)
+		assert.Equal(
+			t,
+			clock.Now().UTC(),
+			link.CreatedAt,
+			"created at should come from the clock",
+		)
 	})
 }
 
@@ -87,11 +120,24 @@ func TestRepositoryBase_UpdateSimpleFinLink(t *testing.T) {
 		err := repo.UpdateSimpleFinLink(t.Context(), simpleFinLink)
 		assert.NoError(t, err, "should be able to update the simplefin link")
 
-		result, err := repo.GetSimpleFinLink(t.Context(), simpleFinLink.SimpleFinLinkId)
+		result, err := repo.GetSimpleFinLink(
+			t.Context(),
+			simpleFinLink.SimpleFinLinkId,
+		)
 		assert.NoError(t, err, "should be able to read the simplefin link back")
 		assert.Equal(t, "Updated name", result.Name, "name should be updated")
-		assert.Equal(t, models.SimpleFinLinkStatusError, result.Status, "status should be updated")
-		assert.Equal(t, simpleFinLink.LastErrors, result.LastErrors, "errors should survive the round trip")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkStatusError,
+			result.Status,
+			"status should be updated",
+		)
+		assert.Equal(
+			t,
+			simpleFinLink.LastErrors,
+			result.LastErrors,
+			"errors should survive the round trip",
+		)
 	})
 
 	t.Run("cant update someone elses link", func(t *testing.T) {
@@ -115,18 +161,33 @@ func TestRepositoryBase_UpdateSimpleFinLink(t *testing.T) {
 		simpleFinLink := *link.SimpleFinLink
 		simpleFinLink.Name = "Updated name"
 		err := repo.UpdateSimpleFinLink(t.Context(), &simpleFinLink)
-		assert.EqualError(t, err, "no rows updated", "should not update another account's link")
+		assert.EqualError(
+			t,
+			err,
+			"no rows updated",
+			"should not update another account's link",
+		)
 	})
 }
 
 func TestRepositoryBase_RemoveSimpleFinLink(t *testing.T) {
+	t.Parallel()
+
 	t.Run("pending link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		kms := secrets.NewPlaintextKMS()
 		db := testutils.GetPgDatabase(t)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		secretsRepo := repository.NewSecretsRepository(log, clock, db, kms, user.AccountId)
+		secretsRepo := repository.NewSecretsRepository(
+			log,
+			clock,
+			db,
+			kms,
+			user.AccountId,
+		)
 
 		secret := repository.SecretData{
 			Kind:  models.SecretKindSimpleFin,
@@ -160,6 +221,8 @@ func TestRepositoryBase_RemoveSimpleFinLink(t *testing.T) {
 	})
 
 	t.Run("monetr link becomes manual", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -179,13 +242,32 @@ func TestRepositoryBase_RemoveSimpleFinLink(t *testing.T) {
 		testutils.MustDBNotExist(t, *link.SimpleFinLink)
 
 		result, err := repo.GetLink(t.Context(), link.LinkId)
-		assert.NoError(t, err, "should still be able to retrieve the monetr link")
-		assert.Equal(t, models.ManualLinkType, result.LinkType, "link should now be manual")
-		assert.Nil(t, result.SimpleFinLinkId, "simplefin link Id should be cleared")
-		assert.Nil(t, result.SimpleFinLink, "simplefin link should not be loaded")
+		assert.NoError(
+			t,
+			err,
+			"should still be able to retrieve the monetr link",
+		)
+		assert.Equal(
+			t,
+			models.ManualLinkType,
+			result.LinkType,
+			"link should now be manual",
+		)
+		assert.Nil(
+			t,
+			result.SimpleFinLinkId,
+			"simplefin link Id should be cleared",
+		)
+		assert.Nil(
+			t,
+			result.SimpleFinLink,
+			"simplefin link should not be loaded",
+		)
 	})
 
 	t.Run("cant remove someone elses link", func(t *testing.T) {
+		t.Parallel()
+
 		clock := clock.NewMock()
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t)
@@ -202,12 +284,26 @@ func TestRepositoryBase_RemoveSimpleFinLink(t *testing.T) {
 		)
 
 		err := repo.RemoveSimpleFinLink(t.Context(), *link.SimpleFinLinkId)
-		assert.NoError(t, err, "removing a link that isnt ours should not error")
+		assert.NoError(
+			t,
+			err,
+			"removing a link that isnt ours should not error",
+		)
 		testutils.MustDBExist(t, *link.SimpleFinLink)
 
 		result := testutils.MustDBRead(t, link)
-		assert.Equal(t, models.SimpleFinLinkType, result.LinkType, "link should still be a simplefin link")
-		assert.Equal(t, link.SimpleFinLinkId, result.SimpleFinLinkId, "simplefin link Id should not change")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkType,
+			result.LinkType,
+			"link should still be a simplefin link",
+		)
+		assert.Equal(
+			t,
+			link.SimpleFinLinkId,
+			result.SimpleFinLinkId,
+			"simplefin link Id should not change",
+		)
 	})
 }
 
@@ -318,9 +414,24 @@ func TestRepositoryBase_GetSimpleFinLink(t *testing.T) {
 
 		result, err := repo.GetSimpleFinLink(t.Context(), *link.SimpleFinLinkId)
 		assert.NoError(t, err, "should be able to retrieve the simplefin link")
-		assert.Equal(t, *link.SimpleFinLinkId, result.SimpleFinLinkId, "should return the right link")
-		assert.Equal(t, link.SimpleFinLink.SecretId, result.SecretId, "secret Id should be stored")
-		assert.Equal(t, "https://bridge.simplefin.org/simplefin", result.ApiUrl, "api url should not have credentials")
+		assert.Equal(
+			t,
+			*link.SimpleFinLinkId,
+			result.SimpleFinLinkId,
+			"should return the right link",
+		)
+		assert.Equal(
+			t,
+			link.SimpleFinLink.SecretId,
+			result.SecretId,
+			"secret Id should be stored",
+		)
+		assert.Equal(
+			t,
+			"https://bridge.simplefin.org/simplefin",
+			result.ApiUrl,
+			"api url should not have credentials",
+		)
 	})
 
 	t.Run("cant read someone elses link", func(t *testing.T) {
@@ -342,7 +453,12 @@ func TestRepositoryBase_GetSimpleFinLink(t *testing.T) {
 		)
 
 		result, err := repo.GetSimpleFinLink(t.Context(), *link.SimpleFinLinkId)
-		assert.EqualError(t, err, "failed to retrieve SimpleFIN link: sql: no rows in result set", "should not find another account's link")
+		assert.EqualError(
+			t,
+			err,
+			"failed to retrieve SimpleFIN link: sql: no rows in result set",
+			"should not find another account's link",
+		)
 		assert.Nil(t, result, "should not return a link")
 	})
 
@@ -365,9 +481,23 @@ func TestRepositoryBase_GetSimpleFinLink(t *testing.T) {
 
 		result, err := repo.GetLink(t.Context(), link.LinkId)
 		assert.NoError(t, err, "should be able to retrieve the link")
-		assert.Equal(t, models.SimpleFinLinkType, result.LinkType, "should be a simplefin link")
-		if assert.NotNil(t, result.SimpleFinLink, "simplefin link should be loaded") {
-			assert.Equal(t, *link.SimpleFinLinkId, result.SimpleFinLink.SimpleFinLinkId, "should load the right simplefin link")
+		assert.Equal(
+			t,
+			models.SimpleFinLinkType,
+			result.LinkType,
+			"should be a simplefin link",
+		)
+		if assert.NotNil(
+			t,
+			result.SimpleFinLink,
+			"simplefin link should be loaded",
+		) {
+			assert.Equal(
+				t,
+				*link.SimpleFinLinkId,
+				result.SimpleFinLink.SimpleFinLinkId,
+				"should load the right simplefin link",
+			)
 		}
 	})
 }

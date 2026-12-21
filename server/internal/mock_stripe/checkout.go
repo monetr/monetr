@@ -40,7 +40,11 @@ func (m *MockStripeHelper) MockNewCheckoutSession(t *testing.T) {
 				lineItems = make([]*stripe.LineItem, len(lineItemsForm))
 				for indexStr, tupleRaw := range lineItemsForm {
 					var index int64
-					if index, err = strconv.ParseInt(indexStr, 10, 64); err != nil {
+					if index, err = strconv.ParseInt(
+						indexStr,
+						10,
+						64,
+					); err != nil {
 						// We need to be able to parse these keys as indexes to an array.
 						panic(err)
 					}
@@ -54,7 +58,11 @@ func (m *MockStripeHelper) MockNewCheckoutSession(t *testing.T) {
 					}
 
 					tuple, ok := tupleRaw.(map[string]any)
-					require.True(t, ok, "must be able to convert tupleRaw into a map")
+					require.True(
+						t,
+						ok,
+						"must be able to convert tupleRaw into a map",
+					)
 
 					// If a price ID is provided, then include that on the line item object.
 					if price, ok := tuple["price"].(string); ok {
@@ -66,7 +74,11 @@ func (m *MockStripeHelper) MockNewCheckoutSession(t *testing.T) {
 					// If a quantity is included then include that.
 					if qtyStr, ok := tuple["quantity"].(string); ok {
 						qty, err := strconv.ParseInt(qtyStr, 10, 64)
-						require.NoError(t, err, "must be able to parse quantity string")
+						require.NoError(
+							t,
+							err,
+							"must be able to parse quantity string",
+						)
 						item.Quantity = qty
 					}
 				}
@@ -121,7 +133,12 @@ func (m *MockStripeHelper) MockGetCheckoutSession(t *testing.T) {
 	mock_http_helper.NewHttpMockJsonResponder(t,
 		"GET", RegexPath(t, `/v1/checkout/sessions/.*\z`),
 		func(t *testing.T, request *http.Request) (any, int) {
-			checkoutSessionId := strings.TrimSpace(strings.TrimPrefix(request.URL.String(), Path(t, "/v1/checkout/sessions/")))
+			checkoutSessionId := strings.TrimSpace(
+				strings.TrimPrefix(
+					request.URL.String(),
+					Path(t, "/v1/checkout/sessions/"),
+				),
+			)
 
 			if checkoutSessionId == "" {
 				return map[string]any{
@@ -136,8 +153,11 @@ func (m *MockStripeHelper) MockGetCheckoutSession(t *testing.T) {
 			if !ok {
 				return map[string]any{
 					"error": map[string]any{
-						"message": fmt.Sprintf("Invalid checkout.session id: %s", checkoutSessionId),
-						"type":    "invalid_request_error",
+						"message": fmt.Sprintf(
+							"Invalid checkout.session id: %s",
+							checkoutSessionId,
+						),
+						"type": "invalid_request_error",
 					},
 				}, http.StatusNotFound
 			}
@@ -148,7 +168,10 @@ func (m *MockStripeHelper) MockGetCheckoutSession(t *testing.T) {
 	)
 }
 
-func (m *MockStripeHelper) CreateCheckoutSession(t *testing.T, checkoutSession *stripe.CheckoutSession) {
+func (m *MockStripeHelper) CreateCheckoutSession(
+	t *testing.T,
+	checkoutSession *stripe.CheckoutSession,
+) {
 	for { // Make sure the checkout session ID is unique
 		checkoutSession.ID = FakeStripeCheckoutSessionId(t)
 		if _, ok := m.checkoutSessions[checkoutSession.ID]; !ok {
@@ -157,14 +180,25 @@ func (m *MockStripeHelper) CreateCheckoutSession(t *testing.T, checkoutSession *
 	}
 
 	// Store a URL on the object as well.
-	checkoutSession.URL = fmt.Sprintf("https://checkout.stripe.bogus/checkout/%s", checkoutSession.ID)
+	checkoutSession.URL = fmt.Sprintf(
+		"https://checkout.stripe.bogus/checkout/%s",
+		checkoutSession.ID,
+	)
 
 	m.checkoutSessions[checkoutSession.ID] = *checkoutSession
 }
 
-func (m *MockStripeHelper) CompleteCheckoutSession(t *testing.T, checkoutSessionId string) {
+func (m *MockStripeHelper) CompleteCheckoutSession(
+	t *testing.T,
+	checkoutSessionId string,
+) {
 	checkoutSession, ok := m.checkoutSessions[checkoutSessionId]
-	assert.Truef(t, ok, "checkout session with ID (%s) not in mock helper", checkoutSessionId)
+	assert.Truef(
+		t,
+		ok,
+		"checkout session with ID (%s) not in mock helper",
+		checkoutSessionId,
+	)
 
 	customer := m.customers[checkoutSession.Customer.ID]
 

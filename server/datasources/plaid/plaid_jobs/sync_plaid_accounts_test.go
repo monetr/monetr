@@ -229,9 +229,13 @@ func TestSyncPlaidAccounts(t *testing.T) {
 				[]platypus.BankAccount{
 					// Since we only return the checking account, the savings account should
 					// get deactivated.
-					testutils.Must(t, platypus.NewPlaidBankAccount, &plaid.AccountBase{
-						AccountID: checkingAccount.PlaidBankAccount.PlaidId,
-					}),
+					testutils.Must(
+						t,
+						platypus.NewPlaidBankAccount,
+						&plaid.AccountBase{
+							AccountID: checkingAccount.PlaidBankAccount.PlaidId,
+						},
+					),
 				},
 				nil,
 			).
@@ -239,9 +243,17 @@ func TestSyncPlaidAccounts(t *testing.T) {
 
 		{ // Checking account and savings account should be active before the job
 			checkingAccountBefore := testutils.MustRetrieve(t, checkingAccount)
-			assert.Equal(t, checkingAccountBefore.Status, models.BankAccountStatusActive)
+			assert.Equal(
+				t,
+				checkingAccountBefore.Status,
+				models.BankAccountStatusActive,
+			)
 			savingsAccountBefore := testutils.MustRetrieve(t, savingsAccount)
-			assert.Equal(t, savingsAccountBefore.Status, models.BankAccountStatusActive)
+			assert.Equal(
+				t,
+				savingsAccountBefore.Status,
+				models.BankAccountStatusActive,
+			)
 		}
 
 		{
@@ -251,7 +263,9 @@ func TestSyncPlaidAccounts(t *testing.T) {
 			context.EXPECT().DB().Return(db).AnyTimes()
 			context.EXPECT().Log().Return(log).AnyTimes()
 			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 			err := plaid_jobs.SyncPlaidAccounts(
 				mockqueue.NewMockContext(context),
 				plaid_jobs.SyncPlaidAccountsArguments{
@@ -264,9 +278,17 @@ func TestSyncPlaidAccounts(t *testing.T) {
 
 		{ // Now the checking is active but the savings is inactive
 			checkingAccountBefore := testutils.MustRetrieve(t, checkingAccount)
-			assert.Equal(t, checkingAccountBefore.Status, models.BankAccountStatusActive)
+			assert.Equal(
+				t,
+				checkingAccountBefore.Status,
+				models.BankAccountStatusActive,
+			)
 			savingsAccountBefore := testutils.MustRetrieve(t, savingsAccount)
-			assert.Equal(t, savingsAccountBefore.Status, models.BankAccountStatusInactive)
+			assert.Equal(
+				t,
+				savingsAccountBefore.Status,
+				models.BankAccountStatusInactive,
+			)
 		}
 	})
 
@@ -324,12 +346,20 @@ func TestSyncPlaidAccounts(t *testing.T) {
 			).
 			Return(
 				[]platypus.BankAccount{
-					testutils.Must(t, platypus.NewPlaidBankAccount, &plaid.AccountBase{
-						AccountID: checkingAccount.PlaidBankAccount.PlaidId,
-					}),
-					testutils.Must(t, platypus.NewPlaidBankAccount, &plaid.AccountBase{
-						AccountID: savingsAccount.PlaidBankAccount.PlaidId,
-					}),
+					testutils.Must(
+						t,
+						platypus.NewPlaidBankAccount,
+						&plaid.AccountBase{
+							AccountID: checkingAccount.PlaidBankAccount.PlaidId,
+						},
+					),
+					testutils.Must(
+						t,
+						platypus.NewPlaidBankAccount,
+						&plaid.AccountBase{
+							AccountID: savingsAccount.PlaidBankAccount.PlaidId,
+						},
+					),
 				},
 				nil,
 			).
@@ -337,9 +367,17 @@ func TestSyncPlaidAccounts(t *testing.T) {
 
 		{ // Only checking should be active befre the job runs
 			checkingAccountBefore := testutils.MustRetrieve(t, checkingAccount)
-			assert.Equal(t, checkingAccountBefore.Status, models.BankAccountStatusActive)
+			assert.Equal(
+				t,
+				checkingAccountBefore.Status,
+				models.BankAccountStatusActive,
+			)
 			savingsAccountBefore := testutils.MustRetrieve(t, savingsAccount)
-			assert.Equal(t, savingsAccountBefore.Status, models.BankAccountStatusInactive)
+			assert.Equal(
+				t,
+				savingsAccountBefore.Status,
+				models.BankAccountStatusInactive,
+			)
 		}
 
 		{
@@ -349,7 +387,9 @@ func TestSyncPlaidAccounts(t *testing.T) {
 			context.EXPECT().DB().Return(db).AnyTimes()
 			context.EXPECT().Log().Return(log).AnyTimes()
 			context.EXPECT().Platypus().Return(plaidPlatypus).MinTimes(1)
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 			err := plaid_jobs.SyncPlaidAccounts(
 				mockqueue.NewMockContext(context),
 				plaid_jobs.SyncPlaidAccountsArguments{
@@ -362,9 +402,17 @@ func TestSyncPlaidAccounts(t *testing.T) {
 
 		{ // Now both accounts should be active
 			checkingAccountBefore := testutils.MustRetrieve(t, checkingAccount)
-			assert.Equal(t, checkingAccountBefore.Status, models.BankAccountStatusActive)
+			assert.Equal(
+				t,
+				checkingAccountBefore.Status,
+				models.BankAccountStatusActive,
+			)
 			savingsAccountBefore := testutils.MustRetrieve(t, savingsAccount)
-			assert.Equal(t, savingsAccountBefore.Status, models.BankAccountStatusActive)
+			assert.Equal(
+				t,
+				savingsAccountBefore.Status,
+				models.BankAccountStatusActive,
+			)
 		}
 	})
 }

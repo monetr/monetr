@@ -60,13 +60,15 @@ func (c *Controller) configEndpoint(ctx *echo.Context) error {
 	}
 
 	configuration.BillingEnabled = c.Configuration.Stripe.IsBillingEnabled()
-	if c.Configuration.Stripe.IsBillingEnabled() && c.Configuration.Stripe.InitialPlan != nil {
+	if c.Configuration.Stripe.IsBillingEnabled() &&
+		c.Configuration.Stripe.InitialPlan != nil {
 		price, err := c.Stripe.GetPriceById(
 			c.getContext(ctx),
 			c.Configuration.Stripe.InitialPlan.StripePriceId,
 		)
 		if err != nil {
-			c.getLog(ctx).Warn("failed to retrieve stripe price for initial plan")
+			c.getLog(ctx).
+				Warn("failed to retrieve stripe price for initial plan")
 		} else {
 			configuration.InitialPlan = &InitialPlan{
 				Price: price.UnitAmount,

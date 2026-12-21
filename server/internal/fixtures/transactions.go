@@ -15,10 +15,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func GivenIHaveATransactionName(t *testing.T, clock clock.Clock) (name, company string) {
+func GivenIHaveATransactionName(
+	t *testing.T,
+	clock clock.Clock,
+) (name, company string) {
 	date := util.Midnight(clock.Now(), time.UTC)
 	prefix := gofakeit.RandomString([]string{
-		fmt.Sprintf("DEBIT FOR CHECKCARD XXXXXX1234 %s", date.Format("01/02/06")),
+		fmt.Sprintf(
+			"DEBIT FOR CHECKCARD XXXXXX1234 %s",
+			date.Format("01/02/06"),
+		),
 		"DEBIT FOR PAYPAL INST XFER CO REF- ",
 		"CHECKCARD PURCHASE - ",
 		"POS Debit - Visa Check Card 1234 -\n\t\t\t\t\t",
@@ -35,17 +41,38 @@ func GivenIHaveATransactionName(t *testing.T, clock clock.Clock) (name, company 
 	return name, company
 }
 
-func GivenIHaveATransaction(t *testing.T, clock clock.Clock, bankAccount BankAccount) Transaction {
+func GivenIHaveATransaction(
+	t *testing.T,
+	clock clock.Clock,
+	bankAccount BankAccount,
+) Transaction {
 	transactions := GivenIHaveNTransactions(t, clock, bankAccount, 1)
 	require.Len(t, transactions, 1, "must have one transaction")
 
 	return transactions[0]
 }
 
-func GivenIHaveNTransactions(t *testing.T, clock clock.Clock, bankAccount BankAccount, n int) []Transaction {
-	require.NotZero(t, bankAccount.BankAccountId, "bank account Id must be included")
-	require.NotZero(t, bankAccount.AccountId, "bank account Id must be included")
-	require.NotNil(t, bankAccount.Account, "bank account must include account object")
+func GivenIHaveNTransactions(
+	t *testing.T,
+	clock clock.Clock,
+	bankAccount BankAccount,
+	n int,
+) []Transaction {
+	require.NotZero(
+		t,
+		bankAccount.BankAccountId,
+		"bank account Id must be included",
+	)
+	require.NotZero(
+		t,
+		bankAccount.AccountId,
+		"bank account Id must be included",
+	)
+	require.NotNil(
+		t,
+		bankAccount.Account,
+		"bank account must include account object",
+	)
 
 	log := testutils.GetLog(t)
 	db := testutils.GetPgDatabase(t)
@@ -67,7 +94,7 @@ func GivenIHaveNTransactions(t *testing.T, clock clock.Clock, bankAccount BankAc
 		name, company := GivenIHaveATransactionName(t, clock)
 		amount := int64(gofakeit.Number(100, 10000))
 
-		var source TransactionSource = TransactionSourceUpload
+		var source = TransactionSourceUpload
 		var plaidTransaction *PlaidTransaction
 		if plaidBankAccount := bankAccount.PlaidBankAccount; plaidBankAccount != nil {
 			plaidTransaction = &PlaidTransaction{
@@ -120,7 +147,11 @@ func GivenIHaveNTransactions(t *testing.T, clock clock.Clock, bankAccount BankAc
 			transaction.PlaidTransaction = plaidTransaction
 		}
 
-		err = repo.CreateTransaction(t.Context(), bankAccount.BankAccountId, &transaction)
+		err = repo.CreateTransaction(
+			t.Context(),
+			bankAccount.BankAccountId,
+			&transaction,
+		)
 		require.NoError(t, err, "must be able to seed transaction")
 
 		transactions[i] = transaction
@@ -131,7 +162,10 @@ func GivenIHaveNTransactions(t *testing.T, clock clock.Clock, bankAccount BankAc
 
 func AssertThatIHaveZeroTransactions(t *testing.T, accountId ID[Account]) {
 	db := testutils.GetPgDatabase(t)
-	exists, err := db.NewSelect().Model(&Transaction{}).Where(`"transaction"."account_id" = ?`, accountId).Exists(t.Context())
+	exists, err := db.NewSelect().
+		Model(&Transaction{}).
+		Where(`"transaction"."account_id" = ?`, accountId).
+		Exists(t.Context())
 	require.NoError(t, err, "must be able to query transactions successfully")
 	if exists {
 		panic("account has transactions")

@@ -62,7 +62,14 @@ func RunMigrations(ctx context.Context, log *slog.Logger, db *bun.DB) error {
 	if oldVersion == newVersion {
 		log.InfoContext(ctx, "no database updates")
 	} else {
-		log.InfoContext(ctx, "database upgraded", "from", oldVersion, "to", newVersion)
+		log.InfoContext(
+			ctx,
+			"database upgraded",
+			"from",
+			oldVersion,
+			"to",
+			newVersion,
+		)
 	}
 
 	return nil

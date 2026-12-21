@@ -91,8 +91,16 @@ type currencyLocaleData struct {
 }
 
 func main() {
-	cldrPath := flag.String("cldr", "", "path to the root of the cldr-json checkout")
-	outputPath := flag.String("output", "", "path to write the generated json file to")
+	cldrPath := flag.String(
+		"cldr",
+		"",
+		"path to the root of the cldr-json checkout",
+	)
+	outputPath := flag.String(
+		"output",
+		"",
+		"path to write the generated json file to",
+	)
 	flag.Parse()
 	if *cldrPath == "" || *outputPath == "" {
 		flag.Usage()
@@ -108,7 +116,10 @@ func main() {
 func run(cldrPath, outputPath string) error {
 	var supplemental currencyData
 	if err := readJSON(
-		filepath.Join(cldrPath, "cldr-json/cldr-core/supplemental/currencyData.json"),
+		filepath.Join(
+			cldrPath,
+			"cldr-json/cldr-core/supplemental/currencyData.json",
+		),
 		&supplemental,
 	); err != nil {
 		return err
@@ -120,7 +131,8 @@ func run(cldrPath, outputPath string) error {
 	for _, entries := range supplemental.Supplemental.CurrencyData.Region {
 		for _, entry := range entries {
 			for code, details := range entry {
-				if details.To == nil && (details.Tender == nil || *details.Tender != "false") {
+				if details.To == nil &&
+					(details.Tender == nil || *details.Tender != "false") {
 					supported[code] = true
 				}
 			}
@@ -129,14 +141,20 @@ func run(cldrPath, outputPath string) error {
 
 	var parents parentLocales
 	if err := readJSON(
-		filepath.Join(cldrPath, "cldr-json/cldr-core/supplemental/parentLocales.json"),
+		filepath.Join(
+			cldrPath,
+			"cldr-json/cldr-core/supplemental/parentLocales.json",
+		),
 		&parents,
 	); err != nil {
 		return err
 	}
 	var likely likelySubtags
 	if err := readJSON(
-		filepath.Join(cldrPath, "cldr-json/cldr-core/supplemental/likelySubtags.json"),
+		filepath.Join(
+			cldrPath,
+			"cldr-json/cldr-core/supplemental/likelySubtags.json",
+		),
 		&likely,
 	); err != nil {
 		return err
@@ -153,7 +171,10 @@ func run(cldrPath, outputPath string) error {
 	for _, dir := range dirs {
 		locale := dir.Name()
 		var data localeCurrencies
-		if err := readJSON(filepath.Join(mainPath, locale, "currencies.json"), &data); err != nil {
+		if err := readJSON(
+			filepath.Join(mainPath, locale, "currencies.json"),
+			&data,
+		); err != nil {
 			return err
 		}
 		values := map[string]currencyLocaleData{}
@@ -172,7 +193,10 @@ func run(cldrPath, outputPath string) error {
 		raw[locale] = values
 
 		var numbers localeNumbers
-		if err := readJSON(filepath.Join(mainPath, locale, "numbers.json"), &numbers); err != nil {
+		if err := readJSON(
+			filepath.Join(mainPath, locale, "numbers.json"),
+			&numbers,
+		); err != nil {
 			return err
 		}
 		rawSymbols[locale] = currencyLocale{

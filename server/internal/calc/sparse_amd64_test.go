@@ -61,9 +61,15 @@ func TestSparseDot32Scalar_AVX(t *testing.T) {
 
 			rng := rand.New(rand.NewSource(int64(nnz)))
 			dense, indices, values := buildSparseVector(rng, 2048, nnz)
-			require.Len(t, indices, nnz, "must have built the requested number of entries")
+			require.Len(
+				t,
+				indices,
+				nnz,
+				"must have built the requested number of entries",
+			)
 
-			assert.InDelta(t,
+			assert.InDelta(
+				t,
 				sparseDot32Go(dense, indices, values),
 				__sparseDot32Scalar_AVX(
 					unsafe.SliceData(dense),
@@ -90,7 +96,11 @@ func TestSparseDot32_MatchesEuclideanDistance32(t *testing.T) {
 	rng := rand.New(rand.NewSource(9))
 	for range 500 {
 		aDense, _, aValues := buildSparseVector(rng, 2048, 1+rng.Intn(12))
-		bDense, bIndices, bValues := buildSparseVector(rng, 2048, 1+rng.Intn(12))
+		bDense, bIndices, bValues := buildSparseVector(
+			rng,
+			2048,
+			1+rng.Intn(12),
+		)
 
 		var aNorm2, bNorm2 float32
 		for _, value := range aValues {

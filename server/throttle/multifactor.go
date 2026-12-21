@@ -72,7 +72,10 @@ func ThrottleMultifactor(
 		multifactorHourlyAttemptWindow,
 	)
 	if err != nil {
-		return errors.Wrap(err, "failed to increment hourly mfa attempt counter")
+		return errors.Wrap(
+			err,
+			"failed to increment hourly mfa attempt counter",
+		)
 	}
 
 	// If they are over the limit then don't even check the code, even a correct

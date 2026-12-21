@@ -51,11 +51,18 @@ func TestUnique_Strings(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := rule.Validate(tc.input)
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "slice must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "slice must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"slice must be rejected with the expected message",
+				)
 			}
 		})
 	}
@@ -67,7 +74,12 @@ func TestUnique_Ints(t *testing.T) {
 	rule := validators.Unique[int]()
 
 	assert.NoError(t, rule.Validate([]int{1, 2, 3}), "unique ints accepted")
-	assert.EqualError(t, rule.Validate([]int{1, 2, 1}), "fields[2] is a duplicate of an earlier entry", "repeated int flagged")
+	assert.EqualError(
+		t,
+		rule.Validate([]int{1, 2, 1}),
+		"fields[2] is a duplicate of an earlier entry",
+		"repeated int flagged",
+	)
 }
 
 func TestUnique_ComparableStruct(t *testing.T) {
@@ -112,8 +124,17 @@ func TestUnique_PointerToSlice(t *testing.T) {
 	duplicate := []string{"a", "b", "a"}
 	var missing *[]string
 
-	assert.NoError(t, rule.Validate(&unique), "pointer to unique slice accepted")
-	assert.EqualError(t, rule.Validate(&duplicate), "fields[2] is a duplicate of an earlier entry", "pointer to slice with repeat flagged")
+	assert.NoError(
+		t,
+		rule.Validate(&unique),
+		"pointer to unique slice accepted",
+	)
+	assert.EqualError(
+		t,
+		rule.Validate(&duplicate),
+		"fields[2] is a duplicate of an earlier entry",
+		"pointer to slice with repeat flagged",
+	)
 	assert.NoError(t, rule.Validate(missing), "nil pointer to slice is skipped")
 }
 
@@ -125,9 +146,23 @@ func TestUnique_DecodedJSONArray(t *testing.T) {
 	rule := validators.Unique[string]()
 
 	assert.NoError(t, rule.Validate([]any{}), "empty decoded array accepted")
-	assert.NoError(t, rule.Validate([]any{"a", "b", "c"}), "unique decoded array accepted")
-	assert.EqualError(t, rule.Validate([]any{"a", "b", "a"}), "fields[2] is a duplicate of an earlier entry", "decoded array with repeat flagged")
-	assert.EqualError(t, rule.Validate([]any{"a", 1}), "fields[1] is not a valid value", "element of the wrong type rejected")
+	assert.NoError(
+		t,
+		rule.Validate([]any{"a", "b", "c"}),
+		"unique decoded array accepted",
+	)
+	assert.EqualError(
+		t,
+		rule.Validate([]any{"a", "b", "a"}),
+		"fields[2] is a duplicate of an earlier entry",
+		"decoded array with repeat flagged",
+	)
+	assert.EqualError(
+		t,
+		rule.Validate([]any{"a", 1}),
+		"fields[1] is not a valid value",
+		"element of the wrong type rejected",
+	)
 }
 
 func TestUnique_NotASlice(t *testing.T) {
@@ -138,5 +173,9 @@ func TestUnique_NotASlice(t *testing.T) {
 
 	assert.NoError(t, rule.Validate(nil), "nil is skipped")
 	assert.NoError(t, rule.Validate("a"), "non-slice value is skipped")
-	assert.NoError(t, rule.Validate([]int{1, 1}), "slice of another type is skipped")
+	assert.NoError(
+		t,
+		rule.Validate([]int{1, 1}),
+		"slice of another type is skipped",
+	)
 }

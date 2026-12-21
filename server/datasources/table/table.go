@@ -108,7 +108,9 @@ func (t *Table) Read() (*Row, error) {
 
 		t.headers = data
 		if !slices.Equal(t.headers, t.mapping.Headers) {
-			return nil, errors.New("headers in file do not match headers in mapping!")
+			return nil, errors.New(
+				"headers in file do not match headers in mapping!",
+			)
 		}
 		t.index++
 	} else if !t.firstRowHeaders && len(t.headers) == 0 {
@@ -206,7 +208,11 @@ func (t *Table) parseAmount(value string) (int64, error) {
 	// assume amounts use . for the decimal like en does.
 	amountCurrency, err := currency.GetCurrency("en", t.currency)
 	if err != nil {
-		return 0, errors.Wrapf(err, "failed to get currency information [%s]", t.currency)
+		return 0, errors.Wrapf(
+			err,
+			"failed to get currency information [%s]",
+			t.currency,
+		)
 	}
 
 	return currency.ParseCurrency(value, amountCurrency)
@@ -247,9 +253,15 @@ func (t *Table) getAmount(data []string) (int64, error) {
 		case debit == "" && credit != "":
 			amount, err = t.parseAmount(credit)
 		case debit == "" && credit == "":
-			return 0, errors.Errorf("invalid amount row %d, both debit and credit columns are empty", t.index)
+			return 0, errors.Errorf(
+				"invalid amount row %d, both debit and credit columns are empty",
+				t.index,
+			)
 		default:
-			return 0, errors.Errorf("invalid amount row %d, both debit and credit columns are populated", t.index)
+			return 0, errors.Errorf(
+				"invalid amount row %d, both debit and credit columns are populated",
+				t.index,
+			)
 		}
 	default:
 		panic("invalid amount spec")

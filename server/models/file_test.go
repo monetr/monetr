@@ -27,7 +27,8 @@ func TestGetContentTypeIsValid(t *testing.T) {
 			},
 		}
 		for _, test := range data {
-			assert.Equal(t,
+			assert.Equal(
+				t,
 				models.GetContentTypeIsValid(test.ContentType),
 				test.Valid,
 				"Should match the expectation for whether the content type is valid",
@@ -43,24 +44,38 @@ func TestFile_GetStorePath(t *testing.T) {
 		t.Parallel()
 
 		file := models.File{
-			FileId:      models.ID[models.File]("file_01kheqbr884scw3wt8v70g95yk"),
-			AccountId:   models.ID[models.Account]("acct_01kheqbr884scw3wt8vacxg1sd"),
+			FileId: models.ID[models.File](
+				"file_01kheqbr884scw3wt8v70g95yk",
+			),
+			AccountId: models.ID[models.Account](
+				"acct_01kheqbr884scw3wt8vacxg1sd",
+			),
 			Kind:        "transactions/uploads",
 			Name:        "transactions (10).ofx",
 			ContentType: models.IntuitQFXContentType,
 			Size:        100,
 		}
 		path, err := file.GetStorePath()
-		assert.NoError(t, err, "must not return an error generating a path for a valid file")
-		assert.Equal(t, "data/transactions/uploads/64/01kheqbr884scw3wt8vacxg1sd/63/01kheqbr884scw3wt8v70g95yk", path)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error generating a path for a valid file",
+		)
+		assert.Equal(
+			t,
+			"data/transactions/uploads/64/01kheqbr884scw3wt8vacxg1sd/63/01kheqbr884scw3wt8v70g95yk",
+			path,
+		)
 	})
 
 	t.Run("will fail if the file ID is not valid", func(t *testing.T) {
 		t.Parallel()
 
 		file := models.File{
-			FileId:      models.ID[models.File](""),
-			AccountId:   models.ID[models.Account]("acct_01kheqbr884scw3wt8vacxg1sd"),
+			FileId: models.ID[models.File](""),
+			AccountId: models.ID[models.Account](
+				"acct_01kheqbr884scw3wt8vacxg1sd",
+			),
 			Kind:        "transactions/uploads",
 			Name:        "transactions (10).ofx",
 			ContentType: models.IntuitQFXContentType,
@@ -75,7 +90,9 @@ func TestFile_GetStorePath(t *testing.T) {
 		t.Parallel()
 
 		file := models.File{
-			FileId:      models.ID[models.File]("file_01kheqbr884scw3wt8v70g95yk"),
+			FileId: models.ID[models.File](
+				"file_01kheqbr884scw3wt8v70g95yk",
+			),
 			AccountId:   models.ID[models.Account](""),
 			Kind:        "transactions/uploads",
 			Name:        "transactions (10).ofx",

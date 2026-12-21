@@ -24,7 +24,8 @@ func Name(required OptionalOrRequire) *validation.KeyRules[string] {
 		"name",
 		validation.Required.When(required).Error("Name is required"),
 		is.PrintableUnicode,
-		validation.Length(1, 300).Error("Name must be between 1 and 300 characters"),
+		validation.Length(1, 300).
+			Error("Name must be between 1 and 300 characters"),
 	).Required(required)
 }
 
@@ -35,7 +36,8 @@ func Description() *validation.KeyRules[string] {
 	return validation.Key(
 		"description",
 		is.PrintableUnicode,
-		validation.Length(1, 300).Error("Description must be between 1 and 300 characters"),
+		validation.Length(1, 300).
+			Error("Description must be between 1 and 300 characters"),
 	).Required(Optional)
 }
 
@@ -45,7 +47,8 @@ func Description() *validation.KeyRules[string] {
 func Mask() *validation.KeyRules[string] {
 	return validation.Key(
 		"mask",
-		validation.Match(regexp.MustCompile(`\d{4}`)).Error("Mask must be a 4 digit string"),
+		validation.Match(regexp.MustCompile(`\d{4}`)).
+			Error("Mask must be a 4 digit string"),
 	).Required(Optional)
 }
 

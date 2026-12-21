@@ -23,7 +23,9 @@ func TestParse(t *testing.T) {
 	t.Run("goldman sachs US v2 with wires sample file", func(t *testing.T) {
 		t.Parallel()
 
-		reader := bytes.NewReader(GetFixtures(t, "goldman-us-camt053-wire-v2.xml"))
+		reader := bytes.NewReader(
+			GetFixtures(t, "goldman-us-camt053-wire-v2.xml"),
+		)
 		result, err := camt.Parse(reader)
 		assert.NoError(t, err, "must succeed in parsing valid sample file")
 		assert.NotEmpty(t, result)

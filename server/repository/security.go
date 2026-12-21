@@ -38,7 +38,9 @@ var (
 	// tell which emails have an account just by timing the response. It was
 	// generated from random bytes at consts.BcryptCost, nothing will ever match
 	// it, and a test makes sure its cost stays in sync with that constant.
-	dummyPasswordHash = []byte("$2b$10$S7j3gCW/X1PIAbY643pi/ur68D/EKMumYG6rHmQOFpt.dqXfX/2J2")
+	dummyPasswordHash = []byte(
+		"$2b$10$S7j3gCW/X1PIAbY643pi/ur68D/EKMumYG6rHmQOFpt.dqXfX/2J2",
+	)
 )
 
 type SecurityRepository interface {
@@ -51,7 +53,10 @@ type SecurityRepository interface {
 	// their password requires changing. If the provided credentials are invalid
 	// then ErrInvalidCredentials is returned. NOTE: ErrRequirePasswordChange is
 	// no longer returned.
-	Login(ctx context.Context, email, password string) (_ *Login, requiresPasswordChange bool, err error)
+	Login(
+		ctx context.Context,
+		email, password string,
+	) (_ *Login, requiresPasswordChange bool, err error)
 
 	// ChangePassword accepts a login ID and the old hashed password and the new
 	// hashed password. The two passwords should be hashed from the user's input.
@@ -62,14 +67,21 @@ type SecurityRepository interface {
 	// will return false if the oldHashedPassword is incorrect and/or if the
 	// update fail. If the oldHashedPassword provided is not valid for the login
 	// ID, then ErrInvalidCredentials will be returned.
-	ChangePassword(ctx context.Context, loginId ID[Login], oldHashedPassword, newHashedPassword string) error
+	ChangePassword(
+		ctx context.Context,
+		loginId ID[Login],
+		oldHashedPassword, newHashedPassword string,
+	) error
 
 	// SetupTOTP takes a login ID and begins the process of enabling TOTP for that
 	// login. If the login already has TOTP enabled then an error will be
 	// returned. Otherwise the TOTP URI and several recovery codes will be
 	// returned. Calling this function does not require TOTP upon login, the TOTP
 	// must be enabled by having the user confirm their code on the frontend.
-	SetupTOTP(ctx context.Context, loginId ID[Login]) (secret string, recoveryCodes []string, err error)
+	SetupTOTP(
+		ctx context.Context,
+		loginId ID[Login],
+	) (secret string, recoveryCodes []string, err error)
 	// EnableTOTP takes a login ID and a TOTP code. If the login does not yet have
 	// TOTP enabled but is currently in the setup process then this will validate
 	// the code provided against the current TOTP settings and if they are valid
@@ -92,7 +104,10 @@ func NewSecurityRepository(db bun.IDB, clock clock.Clock) SecurityRepository {
 	}
 }
 
-func (b *baseSecurityRepository) Login(ctx context.Context, email, password string) (*Login, bool, error) {
+func (b *baseSecurityRepository) Login(
+	ctx context.Context,
+	email, password string,
+) (*Login, bool, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -113,21 +128,36 @@ func (b *baseSecurityRepository) Login(ctx context.Context, email, password stri
 		// as a wrong password.
 		_ = bcrypt.CompareHashAndPassword(dummyPasswordHash, []byte(password))
 		span.Status = sentry.SpanStatusNotFound
-		return nil, requiresPasswordChange, errors.WithStack(ErrInvalidCredentials)
+		return nil, requiresPasswordChange, errors.WithStack(
+			ErrInvalidCredentials,
+		)
 	default:
 		span.Status = sentry.SpanStatusInternalError
-		return nil, requiresPasswordChange, crumbs.WrapError(span.Context(), err, "failed to verify credentials")
+		return nil, requiresPasswordChange, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to verify credentials",
+		)
 	}
 
-	if err = bcrypt.CompareHashAndPassword(login.Crypt, []byte(password)); err != nil {
-		return nil, requiresPasswordChange, errors.WithStack(ErrInvalidCredentials)
+	if err = bcrypt.CompareHashAndPassword(
+		login.Crypt,
+		[]byte(password),
+	); err != nil {
+		return nil, requiresPasswordChange, errors.WithStack(
+			ErrInvalidCredentials,
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
 	return &login.Login, requiresPasswordChange, nil
 }
 
-func (b *baseSecurityRepository) ChangePassword(ctx context.Context, loginId ID[Login], oldPassword, newPassword string) error {
+func (b *baseSecurityRepository) ChangePassword(
+	ctx context.Context,
+	loginId ID[Login],
+	oldPassword, newPassword string,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -138,16 +168,30 @@ func (b *baseSecurityRepository) ChangePassword(ctx context.Context, loginId ID[
 		Limit(1).
 		Scan(span.Context())
 	if err != nil {
-		return crumbs.WrapError(span.Context(), err, "failed to find login record to change password")
+		return crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to find login record to change password",
+		)
 	}
 
-	if err = bcrypt.CompareHashAndPassword(login.Crypt, []byte(oldPassword)); err != nil {
+	if err = bcrypt.CompareHashAndPassword(
+		login.Crypt,
+		[]byte(oldPassword),
+	); err != nil {
 		return errors.WithStack(ErrInvalidCredentials)
 	}
 
-	newPasswordHash, err := bcrypt.GenerateFromPassword([]byte(newPassword), consts.BcryptCost)
+	newPasswordHash, err := bcrypt.GenerateFromPassword(
+		[]byte(newPassword),
+		consts.BcryptCost,
+	)
 	if err != nil {
-		return crumbs.WrapError(span.Context(), err, "failed to encrypt new password for change")
+		return crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to encrypt new password for change",
+		)
 	}
 
 	_, err = b.db.NewUpdate().
@@ -158,7 +202,11 @@ func (b *baseSecurityRepository) ChangePassword(ctx context.Context, loginId ID[
 		Returning("*").
 		Exec(span.Context())
 	if err != nil {
-		return crumbs.WrapError(span.Context(), err, "failed to update password")
+		return crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to update password",
+		)
 	}
 
 	return nil
@@ -177,7 +225,11 @@ func (b *baseSecurityRepository) SetupTOTP(
 		Where(`"login"."login_id" = ?`, loginId).
 		Scan(span.Context())
 	if err != nil {
-		return "", nil, crumbs.WrapError(span.Context(), err, "failed to retrieve login details")
+		return "", nil, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to retrieve login details",
+		)
 	}
 
 	if login.TOTPEnabledAt != nil {
@@ -204,7 +256,10 @@ func (b *baseSecurityRepository) SetupTOTP(
 			for x := 0; x < digits; x++ {
 				digit, err := rand.Int(rand.Reader, big.NewInt(10))
 				if err != nil {
-					return "", nil, errors.Wrap(err, "failed to generate recovery codes")
+					return "", nil, errors.Wrap(
+						err,
+						"failed to generate recovery codes",
+					)
 				}
 				code += digit.String()
 			}

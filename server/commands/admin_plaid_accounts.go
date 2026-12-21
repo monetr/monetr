@@ -104,7 +104,8 @@ func adminPlaidAccounts(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().StringVar(&arguments.LinkID, "link", "", "Link Id to retrieve the Plaid accounts for")
+	command.PersistentFlags().
+		StringVar(&arguments.LinkID, "link", "", "Link Id to retrieve the Plaid accounts for")
 
 	parent.AddCommand(command)
 }

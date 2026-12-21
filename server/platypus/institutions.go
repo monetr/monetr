@@ -12,7 +12,10 @@ import (
 )
 
 type PlaidInstitutions interface {
-	GetInstitution(ctx context.Context, institutionId string) (PlaidInstitution, error)
+	GetInstitution(
+		ctx context.Context,
+		institutionId string,
+	) (PlaidInstitution, error)
 }
 
 var (
@@ -69,7 +72,11 @@ type plaidInstitutionsBase struct {
 	caching  cache.Cache
 }
 
-func NewPlaidInstitutionWrapper(log *slog.Logger, platypus Platypus, caching cache.Cache) PlaidInstitutions {
+func NewPlaidInstitutionWrapper(
+	log *slog.Logger,
+	platypus Platypus,
+	caching cache.Cache,
+) PlaidInstitutions {
 	return &plaidInstitutionsBase{
 		log:      log,
 		platypus: platypus,
@@ -77,7 +84,10 @@ func NewPlaidInstitutionWrapper(log *slog.Logger, platypus Platypus, caching cac
 	}
 }
 
-func (p *plaidInstitutionsBase) GetInstitution(ctx context.Context, institutionId string) (PlaidInstitution, error) {
+func (p *plaidInstitutionsBase) GetInstitution(
+	ctx context.Context,
+	institutionId string,
+) (PlaidInstitution, error) {
 	span := sentry.StartSpan(ctx, "GetInstitution")
 	defer span.Finish()
 
@@ -87,7 +97,12 @@ func (p *plaidInstitutionsBase) GetInstitution(ctx context.Context, institutionI
 
 	var institution PlaidInstitution
 	{ // Check to see if the institution is in the cache.
-		if err := p.caching.GetEz(span.Context(), p.cacheKey(institutionId), &institution); err == nil && institution.InstitutionId != "" {
+		if err := p.caching.GetEz(
+			span.Context(),
+			p.cacheKey(institutionId),
+			&institution,
+		); err == nil &&
+			institution.InstitutionId != "" {
 			return institution, nil
 		}
 	}
@@ -99,8 +114,20 @@ func (p *plaidInstitutionsBase) GetInstitution(ctx context.Context, institutionI
 
 	institution = NewPlaidInstitution(result)
 
-	if err = p.caching.SetEzTTL(span.Context(), p.cacheKey(institutionId), institution, 30*time.Minute); err != nil {
-		p.log.WarnContext(span.Context(), "failed to cache institution details", "institutionId", institutionId, "err", err)
+	if err = p.caching.SetEzTTL(
+		span.Context(),
+		p.cacheKey(institutionId),
+		institution,
+		30*time.Minute,
+	); err != nil {
+		p.log.WarnContext(
+			span.Context(),
+			"failed to cache institution details",
+			"institutionId",
+			institutionId,
+			"err",
+			err,
+		)
 	}
 
 	return institution, nil

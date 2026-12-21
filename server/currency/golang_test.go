@@ -84,12 +84,28 @@ func TestCurrencyParity(t *testing.T) {
 		for i := range currencies {
 			localeCurrency := currencies[i]
 			goCurrency, err := gocurrency.ParseISO(localeCurrency)
-			assert.NoError(t, err, "currency %s is not available in golang", localeCurrency)
+			assert.NoError(
+				t,
+				err,
+				"currency %s is not available in golang",
+				localeCurrency,
+			)
 			scale, increment := gocurrency.Accounting.Rounding(goCurrency)
 			assert.Equal(t, 1, increment, "increment should always be 1")
 			localeScale, err := currency.GetFractionalDigits(localeCurrency)
-			assert.NoError(t, err, "CLDR could not return fractional digits for %s", localeCurrency)
-			assert.EqualValues(t, localeScale, scale, "golang currency and locale currency scale differ for %s", localeCurrency)
+			assert.NoError(
+				t,
+				err,
+				"CLDR could not return fractional digits for %s",
+				localeCurrency,
+			)
+			assert.EqualValues(
+				t,
+				localeScale,
+				scale,
+				"golang currency and locale currency scale differ for %s",
+				localeCurrency,
+			)
 		}
 	})
 }

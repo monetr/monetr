@@ -60,7 +60,13 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		expense.CurrentAmount = 800
 		testutils.MustDBUpdate(t, &expense)
 		cluster, _ := givenIHaveARecurringExpense(t, clock, bankAccount)
@@ -76,26 +82,63 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 			TransactionClusterId:   &cluster.TransactionClusterId,
 			TransactionRecurringId: &recurring.TransactionRecurringId,
 			Amount:                 800,
-			Date:                   time.Date(2026, 7, 8, 0, 0, 0, 0, accountTimezone(t, bankAccount)),
-			Name:                   "GITHUB INC",
-			OriginalName:           "GITHUB INC",
-			MerchantName:           "GITHUB INC",
-			OriginalMerchantName:   "GITHUB INC",
-			Source:                 models.TransactionSourceUpload,
-			CreatedAt:              clock.Now(),
+			Date: time.Date(
+				2026,
+				7,
+				8,
+				0,
+				0,
+				0,
+				0,
+				accountTimezone(t, bankAccount),
+			),
+			Name:                 "GITHUB INC",
+			OriginalName:         "GITHUB INC",
+			MerchantName:         "GITHUB INC",
+			OriginalMerchantName: "GITHUB INC",
+			Source:               models.TransactionSourceUpload,
+			CreatedAt:            clock.Now(),
 		})
 
-		err := runAutoAssignRecurringTransactions(t, clock, bankAccount, transaction.TransactionId)
+		err := runAutoAssignRecurringTransactions(
+			t,
+			clock,
+			bankAccount,
+			transaction.TransactionId,
+		)
 		require.NoError(t, err, "job must succeed")
 
 		stored := testutils.MustDBRead(t, transaction)
-		if assert.NotNil(t, stored.SpendingId, "should have been spent from the expense") {
-			assert.Equal(t, expense.SpendingId, *stored.SpendingId, "should be spent from the linked expense")
+		if assert.NotNil(
+			t,
+			stored.SpendingId,
+			"should have been spent from the expense",
+		) {
+			assert.Equal(
+				t,
+				expense.SpendingId,
+				*stored.SpendingId,
+				"should be spent from the linked expense",
+			)
 		}
-		if assert.NotNil(t, stored.SpendingAmount, "should have a spending amount") {
-			assert.EqualValues(t, 800, *stored.SpendingAmount, "should have spent the whole transaction")
+		if assert.NotNil(
+			t,
+			stored.SpendingAmount,
+			"should have a spending amount",
+		) {
+			assert.EqualValues(
+				t,
+				800,
+				*stored.SpendingAmount,
+				"should have spent the whole transaction",
+			)
 		}
-		assert.EqualValues(t, 0, testutils.MustDBRead(t, expense).CurrentAmount, "the expense should have been used up")
+		assert.EqualValues(
+			t,
+			0,
+			testutils.MustDBRead(t, expense).CurrentAmount,
+			"the expense should have been used up",
+		)
 	})
 
 	t.Run("already spent", func(t *testing.T) {
@@ -112,10 +155,22 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		expense.CurrentAmount = 800
 		testutils.MustDBUpdate(t, &expense)
-		other := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Something Else")
+		other := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Something Else",
+		)
 		cluster, _ := givenIHaveARecurringExpense(t, clock, bankAccount)
 		recurring := readRecurringByCluster(t, clock, cluster)[0]
 		recurring.SpendingId = &expense.SpendingId
@@ -129,24 +184,52 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 			TransactionClusterId:   &cluster.TransactionClusterId,
 			TransactionRecurringId: &recurring.TransactionRecurringId,
 			Amount:                 800,
-			Date:                   time.Date(2026, 7, 8, 0, 0, 0, 0, accountTimezone(t, bankAccount)),
-			Name:                   "GITHUB INC",
-			OriginalName:           "GITHUB INC",
-			MerchantName:           "GITHUB INC",
-			OriginalMerchantName:   "GITHUB INC",
-			Source:                 models.TransactionSourceUpload,
-			CreatedAt:              clock.Now(),
+			Date: time.Date(
+				2026,
+				7,
+				8,
+				0,
+				0,
+				0,
+				0,
+				accountTimezone(t, bankAccount),
+			),
+			Name:                 "GITHUB INC",
+			OriginalName:         "GITHUB INC",
+			MerchantName:         "GITHUB INC",
+			OriginalMerchantName: "GITHUB INC",
+			Source:               models.TransactionSourceUpload,
+			CreatedAt:            clock.Now(),
 		})
 		givenTheTransactionsWereSpentFrom(t, other, transaction)
 
-		err := runAutoAssignRecurringTransactions(t, clock, bankAccount, transaction.TransactionId)
+		err := runAutoAssignRecurringTransactions(
+			t,
+			clock,
+			bankAccount,
+			transaction.TransactionId,
+		)
 		require.NoError(t, err, "job must succeed")
 
 		stored := testutils.MustDBRead(t, transaction)
-		if assert.NotNil(t, stored.SpendingId, "should still be spent from something") {
-			assert.Equal(t, other.SpendingId, *stored.SpendingId, "should still be spent from what it was before")
+		if assert.NotNil(
+			t,
+			stored.SpendingId,
+			"should still be spent from something",
+		) {
+			assert.Equal(
+				t,
+				other.SpendingId,
+				*stored.SpendingId,
+				"should still be spent from what it was before",
+			)
 		}
-		assert.EqualValues(t, 800, testutils.MustDBRead(t, expense).CurrentAmount, "the linked expense should not have been touched")
+		assert.EqualValues(
+			t,
+			800,
+			testutils.MustDBRead(t, expense).CurrentAmount,
+			"the linked expense should not have been touched",
+		)
 	})
 
 	t.Run("before the spending existed", func(t *testing.T) {
@@ -165,21 +248,45 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 		)
 		// The expense is created July 1st, the recurring charges are all on the 8th
 		// of January through June.
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		expense.CurrentAmount = 800
 		testutils.MustDBUpdate(t, &expense)
-		cluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
+		cluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
 		recurring := readRecurringByCluster(t, clock, cluster)[0]
 		recurring.SpendingId = &expense.SpendingId
 		recurring.AutoAssign = true
 		testutils.MustDBUpdate(t, &recurring)
 
-		err := runAutoAssignRecurringTransactions(t, clock, bankAccount, transactions[5].TransactionId)
+		err := runAutoAssignRecurringTransactions(
+			t,
+			clock,
+			bankAccount,
+			transactions[5].TransactionId,
+		)
 		require.NoError(t, err, "job must succeed")
 
 		stored := testutils.MustDBRead(t, transactions[5])
-		assert.Nil(t, stored.SpendingId, "should not be spent from an expense that didnt exist yet")
-		assert.EqualValues(t, 800, testutils.MustDBRead(t, expense).CurrentAmount, "the expense should not have been touched")
+		assert.Nil(
+			t,
+			stored.SpendingId,
+			"should not be spent from an expense that didnt exist yet",
+		)
+		assert.EqualValues(
+			t,
+			800,
+			testutils.MustDBRead(t, expense).CurrentAmount,
+			"the expense should not have been touched",
+		)
 	})
 
 	t.Run("auto assign is off", func(t *testing.T) {
@@ -196,7 +303,13 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		expense.CurrentAmount = 800
 		testutils.MustDBUpdate(t, &expense)
 		cluster, _ := givenIHaveARecurringExpense(t, clock, bankAccount)
@@ -211,20 +324,43 @@ func TestAutoAssignRecurringTransactions(t *testing.T) {
 			TransactionClusterId:   &cluster.TransactionClusterId,
 			TransactionRecurringId: &recurring.TransactionRecurringId,
 			Amount:                 800,
-			Date:                   time.Date(2026, 7, 8, 0, 0, 0, 0, accountTimezone(t, bankAccount)),
-			Name:                   "GITHUB INC",
-			OriginalName:           "GITHUB INC",
-			MerchantName:           "GITHUB INC",
-			OriginalMerchantName:   "GITHUB INC",
-			Source:                 models.TransactionSourceUpload,
-			CreatedAt:              clock.Now(),
+			Date: time.Date(
+				2026,
+				7,
+				8,
+				0,
+				0,
+				0,
+				0,
+				accountTimezone(t, bankAccount),
+			),
+			Name:                 "GITHUB INC",
+			OriginalName:         "GITHUB INC",
+			MerchantName:         "GITHUB INC",
+			OriginalMerchantName: "GITHUB INC",
+			Source:               models.TransactionSourceUpload,
+			CreatedAt:            clock.Now(),
 		})
 
-		err := runAutoAssignRecurringTransactions(t, clock, bankAccount, transaction.TransactionId)
+		err := runAutoAssignRecurringTransactions(
+			t,
+			clock,
+			bankAccount,
+			transaction.TransactionId,
+		)
 		require.NoError(t, err, "job must succeed")
 
 		stored := testutils.MustDBRead(t, transaction)
-		assert.Nil(t, stored.SpendingId, "should not be spent when auto assign is off")
-		assert.EqualValues(t, 800, testutils.MustDBRead(t, expense).CurrentAmount, "the expense should not have been touched")
+		assert.Nil(
+			t,
+			stored.SpendingId,
+			"should not be spent when auto assign is off",
+		)
+		assert.EqualValues(
+			t,
+			800,
+			testutils.MustDBRead(t, expense).CurrentAmount,
+			"the expense should not have been touched",
+		)
 	})
 }

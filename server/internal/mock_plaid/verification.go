@@ -17,17 +17,34 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func MockGetWebhookVerificationKey(t *testing.T, clk clock.Clock, kid string, publicKey *ecdsa.PublicKey) {
+func MockGetWebhookVerificationKey(
+	t *testing.T,
+	clk clock.Clock,
+	kid string,
+	publicKey *ecdsa.PublicKey,
+) {
 	mock_http_helper.NewHttpMockJsonResponder(t,
 		"POST", Path(t, "/webhook_verification_key/get"),
 		func(t *testing.T, request *http.Request) (any, int) {
 			ValidatePlaidAuthentication(t, request, DoNotRequireAccessToken)
 			var requestBody plaid.WebhookVerificationKeyGetRequest
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&requestBody), "must decode request")
-			require.Equal(t, kid, requestBody.KeyID, "key ID in request must match expected kid")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&requestBody),
+				"must decode request",
+			)
+			require.Equal(
+				t,
+				kid,
+				requestBody.KeyID,
+				"key ID in request must match expected kid",
+			)
 
-			x := base64.RawURLEncoding.EncodeToString(publicKey.X.Bytes())
-			y := base64.RawURLEncoding.EncodeToString(publicKey.Y.Bytes())
+			// Uncompressed point, 0x04 followed by the 32 byte x and y.
+			point, err := publicKey.Bytes()
+			require.NoError(t, err, "must encode public key")
+			x := base64.RawURLEncoding.EncodeToString(point[1:33])
+			y := base64.RawURLEncoding.EncodeToString(point[33:])
 
 			return &plaid.WebhookVerificationKeyGetResponse{
 				Key: &plaid.JwkPublicKey{
@@ -54,7 +71,11 @@ func MockGetWebhookVerificationKeyFailure(t *testing.T) {
 		func(t *testing.T, request *http.Request) (any, int) {
 			ValidatePlaidAuthentication(t, request, DoNotRequireAccessToken)
 			var requestBody plaid.WebhookVerificationKeyGetRequest
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&requestBody), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&requestBody),
+				"must decode request",
+			)
 
 			return &plaid.PlaidError{
 				ErrorType:      "API_ERROR",

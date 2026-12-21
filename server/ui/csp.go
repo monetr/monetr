@@ -87,7 +87,9 @@ func (c *UIController) ApplyContentSecurityPolicy(ctx *echo.Context) {
 	}
 
 	ctx.Response().Header().Set("Content-Security-Policy", cspPolicy)
-	ctx.Response().Header().Set("Content-Security-Policy-Report-Only", trustedTypesPolicy)
+	ctx.Response().
+		Header().
+		Set("Content-Security-Policy-Report-Only", trustedTypesPolicy)
 }
 
 // buildPolicies assembles the Content-Security-Policy and the report-only
@@ -138,7 +140,9 @@ func (c *UIController) buildPolicies() (csp, trustedTypes string) {
 	if c.configuration.Sentry.Enabled {
 		if c.configuration.Sentry.ExternalDSN != "" {
 			policies["connect-src"]["https://sentry.io"] = noop
-			if dsn, err := url.Parse(c.configuration.Sentry.ExternalDSN); err == nil {
+			if dsn, err := url.Parse(
+				c.configuration.Sentry.ExternalDSN,
+			); err == nil {
 				policies["connect-src"][fmt.Sprintf("%s://%s", dsn.Scheme, dsn.Hostname())] = noop
 				policies["script-src-elem"][fmt.Sprintf("%s://%s", dsn.Scheme, dsn.Hostname())] = noop
 			}

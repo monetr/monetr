@@ -63,7 +63,14 @@ func NewVaultTransit(
 	log := config.Log
 	host, err := url.Parse(config.Address)
 	if err != nil {
-		log.ErrorContext(ctx, "failed to parse vault URL", "url", config.Address, "err", err)
+		log.ErrorContext(
+			ctx,
+			"failed to parse vault URL",
+			"url",
+			config.Address,
+			"err",
+			err,
+		)
 		return nil, errors.Wrap(err, "failed to parse vault URL")
 	}
 
@@ -123,7 +130,15 @@ func NewVaultTransit(
 			log.ErrorContext(ctx, "failed to configure TLS", "err", err)
 			return nil, errors.Wrap(err, "failed to configure TLS")
 		}
-		helper.certificates.Start()
+		if err := helper.certificates.Start(); err != nil {
+			log.ErrorContext(
+				ctx,
+				"failed to watch TLS certificates",
+				"err",
+				err,
+			)
+			return nil, errors.Wrap(err, "failed to watch TLS certificates")
+		}
 		// Set the TLS config on the inner transport so requests still go through
 		// the observability round tripper.
 		transport.TLSClientConfig = helper.certificates.ClientConfig()
@@ -169,12 +184,18 @@ func (v *VaultTransit) authenticationWorker() {
 	v.tokenTTL.Do(func() {
 		log := v.log
 		if atomic.LoadInt64(&v.tokenExpiration) == math.MaxInt64 {
-			log.InfoContext(context.Background(), "vault token will never expire, background token refresher will not be started")
+			log.InfoContext(
+				context.Background(),
+				"vault token will never expire, background token refresher will not be started",
+			)
 			return
 		}
 
 		go func() {
-			log.DebugContext(context.Background(), "vault token refresh worker has started, tokens will be refreshed before they expire")
+			log.DebugContext(
+				context.Background(),
+				"vault token refresh worker has started, tokens will be refreshed before they expire",
+			)
 			v.tokenCloser = make(chan chan error, 1)
 
 			// Check to see if the token is going to expire every minute
@@ -184,19 +205,37 @@ func (v *VaultTransit) authenticationWorker() {
 				select {
 				case <-ticker.C:
 					// If the token will expire before we check it next, then refresh the token.
-					if atomic.LoadInt64(&v.tokenExpiration) < time.Now().Add(frequency).Unix() {
-						log.DebugContext(context.Background(), "token will expire before the next check, refreshing token")
+					if atomic.LoadInt64(
+						&v.tokenExpiration,
+					) < time.Now().
+						Add(frequency).
+						Unix() {
+						log.DebugContext(
+							context.Background(),
+							"token will expire before the next check, refreshing token",
+						)
 						err := func() error {
-							ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+							ctx, cancel := context.WithTimeout(
+								context.Background(),
+								10*time.Second,
+							)
 							defer cancel()
 							return v.authenticate(ctx)
 						}()
 						if err != nil {
-							log.ErrorContext(context.Background(), "failed to refresh vault token", "err", err)
+							log.ErrorContext(
+								context.Background(),
+								"failed to refresh vault token",
+								"err",
+								err,
+							)
 						}
 					}
 				case promise := <-v.tokenCloser:
-					log.InfoContext(context.Background(), "stopping refresh token worker")
+					log.InfoContext(
+						context.Background(),
+						"stopping refresh token worker",
+					)
 					promise <- nil
 					return
 				}
@@ -243,10 +282,11 @@ func (v *VaultTransit) authenticate(ctx context.Context) error {
 	switch v.config.AuthMethod {
 	case "userpass":
 		log.Log(ctx, logging.LevelTrace, "authenticating to vault")
-		result, err := v.client.Logical().WriteWithContext(ctx, "auth/userpass/login/"+v.config.Username, map[string]any{
-			"password": v.config.Password,
-			"role":     v.config.Role,
-		})
+		result, err := v.client.Logical().
+			WriteWithContext(ctx, "auth/userpass/login/"+v.config.Username, map[string]any{
+				"password": v.config.Password,
+				"role":     v.config.Role,
+			})
 		if err != nil {
 			log.ErrorContext(ctx, "failed to authenticate to vault", "err", err)
 			return errors.Wrap(err, "failed to authenticate to vault")
@@ -270,11 +310,27 @@ func (v *VaultTransit) authenticate(ctx context.Context) error {
 			tokenPath = v.config.TokenFile
 			fallthrough
 		default:
-			log.Log(ctx, logging.LevelTrace, "reading token from specified file", "file", tokenPath)
+			log.Log(
+				ctx,
+				logging.LevelTrace,
+				"reading token from specified file",
+				"file",
+				tokenPath,
+			)
 			data, err := os.ReadFile(tokenPath)
 			if err != nil {
-				log.ErrorContext(ctx, "failed to read token from specified file", "file", tokenPath, "err", err)
-				return errors.Wrap(err, "failed to read token from specified file")
+				log.ErrorContext(
+					ctx,
+					"failed to read token from specified file",
+					"file",
+					tokenPath,
+					"err",
+					err,
+				)
+				return errors.Wrap(
+					err,
+					"failed to read token from specified file",
+				)
 			}
 			token = string(data)
 		}
@@ -294,7 +350,10 @@ func (v *VaultTransit) authenticate(ctx context.Context) error {
 		}
 		auth = result.Auth
 	default:
-		return errors.Errorf("%s authentication not implemented", v.config.AuthMethod)
+		return errors.Errorf(
+			"%s authentication not implemented",
+			v.config.AuthMethod,
+		)
 	}
 
 	if auth == nil {
@@ -308,8 +367,16 @@ func (v *VaultTransit) authenticate(ctx context.Context) error {
 		nextExpiration = math.MaxInt64
 	} else {
 		// If the token does expire, store the expiration time (minus 1 minute) to have a safe buffer.
-		nextExpiration = time.Now().Add(time.Duration(auth.LeaseDuration)*time.Second - 1*time.Minute).Unix()
-		log.DebugContext(ctx, fmt.Sprintf("vault authentication will refresh by %s", time.Unix(nextExpiration, 0)))
+		nextExpiration = time.Now().
+			Add(time.Duration(auth.LeaseDuration)*time.Second - 1*time.Minute).
+			Unix()
+		log.DebugContext(
+			ctx,
+			fmt.Sprintf(
+				"vault authentication will refresh by %s",
+				time.Unix(nextExpiration, 0),
+			),
+		)
 	}
 
 	atomic.StoreInt64(&v.tokenExpiration, nextExpiration)
@@ -339,7 +406,12 @@ func (v *VaultTransit) Write(
 		value,
 	)
 	if err != nil {
-		log.ErrorContext(span.Context(), "failed to write secret to vault", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to write secret to vault",
+			"err",
+			err,
+		)
 		return nil, errors.Wrap(err, "failed to write secret")
 	}
 
@@ -359,7 +431,12 @@ func (v *VaultTransit) Read(
 	log := v.log.With("key", key)
 	secret, err := v.client.Logical().ReadWithContext(span.Context(), key)
 	if err != nil {
-		log.ErrorContext(span.Context(), "failed to read secret from vault", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to read secret from vault",
+			"err",
+			err,
+		)
 		return nil, errors.Wrap(err, "failed to read secret")
 	}
 
@@ -379,7 +456,12 @@ func (v *VaultTransit) Delete(ctx context.Context, key string) error {
 
 	_, err := v.client.Logical().DeleteWithContext(span.Context(), key)
 	if err != nil {
-		log.ErrorContext(span.Context(), "failed to delete secret from vault", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to delete secret from vault",
+			"err",
+			err,
+		)
 		return errors.Wrap(err, "failed to delete secret")
 	}
 
@@ -407,7 +489,9 @@ func (v *VaultTransit) Decrypt(
 		return "", errors.Wrap(err, "vault failed to decrypt secret")
 	}
 
-	value, err := base64.StdEncoding.DecodeString(secret.Data["plaintext"].(string))
+	value, err := base64.StdEncoding.DecodeString(
+		secret.Data["plaintext"].(string),
+	)
 	if err != nil {
 		return "", errors.Wrap(err, "failed to decode decrypted secret")
 	}
@@ -444,7 +528,12 @@ func (v *VaultTransit) Close() error {
 	if v.certificates != nil {
 		err = v.certificates.Stop()
 		if err != nil {
-			v.log.ErrorContext(context.Background(), "failed to close TLS worker", "err", err)
+			v.log.ErrorContext(
+				context.Background(),
+				"failed to close TLS worker",
+				"err",
+				err,
+			)
 		}
 	}
 
@@ -454,7 +543,12 @@ func (v *VaultTransit) Close() error {
 
 		err = <-promise
 		if err != nil {
-			v.log.ErrorContext(context.Background(), "failed to close token refresh worker", "err", err)
+			v.log.ErrorContext(
+				context.Background(),
+				"failed to close token refresh worker",
+				"err",
+				err,
+			)
 		}
 	}
 

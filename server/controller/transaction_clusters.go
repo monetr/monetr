@@ -35,19 +35,27 @@ func (c *Controller) getSimilarTransactions(ctx *echo.Context) error {
 		offset,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve similar transactions")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve similar transactions",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, items)
 }
 
-func (c *Controller) getSimilarTransactionsByClusterId(ctx *echo.Context) error {
+func (c *Controller) getSimilarTransactionsByClusterId(
+	ctx *echo.Context,
+) error {
 	bankAccountId, err := ParseID[BankAccount](ctx.Param("bankAccountId"))
 	if err != nil || bankAccountId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	transactionClusterId, err := ParseID[TransactionCluster](ctx.Param("transactionClusterId"))
+	transactionClusterId, err := ParseID[TransactionCluster](
+		ctx.Param("transactionClusterId"),
+	)
 	if err != nil || transactionClusterId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid transaction cluster Id")
 	}
@@ -87,7 +95,9 @@ func (c *Controller) getSimilarTransactionCluster(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	transactionClusterId, err := ParseID[TransactionCluster](ctx.Param("transactionClusterId"))
+	transactionClusterId, err := ParseID[TransactionCluster](
+		ctx.Param("transactionClusterId"),
+	)
 	if err != nil || transactionClusterId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid transaction cluster Id")
 	}

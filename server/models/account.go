@@ -19,24 +19,27 @@ var (
 type Account struct {
 	bun.BaseModel `bun:"table:accounts,alias:account"`
 
-	AccountId                     ID[Account]                `json:"accountId" bun:"account_id,notnull,pk"`
-	Timezone                      string                     `json:"timezone" bun:"timezone,notnull,default:'UTC',nullzero"`
-	Locale                        string                     `json:"locale" bun:"locale,notnull,nullzero"`
-	StripeCustomerId              *string                    `json:"-" bun:"stripe_customer_id"`
-	StripeSubscriptionId          *string                    `json:"-" bun:"stripe_subscription_id"`
-	StripeWebhookLatestTimestamp  *time.Time                 `json:"-" bun:"stripe_webhook_latest_timestamp"`
+	AccountId                     ID[Account]                `json:"accountId"               bun:"account_id,notnull,pk"`
+	Timezone                      string                     `json:"timezone"                bun:"timezone,notnull,default:'UTC',nullzero"`
+	Locale                        string                     `json:"locale"                  bun:"locale,notnull,nullzero"`
+	StripeCustomerId              *string                    `json:"-"                       bun:"stripe_customer_id"`
+	StripeSubscriptionId          *string                    `json:"-"                       bun:"stripe_subscription_id"`
+	StripeWebhookLatestTimestamp  *time.Time                 `json:"-"                       bun:"stripe_webhook_latest_timestamp"`
 	SubscriptionActiveUntil       *time.Time                 `json:"subscriptionActiveUntil" bun:"subscription_active_until"`
-	SubscriptionStatus            *stripe.SubscriptionStatus `json:"subscriptionStatus" bun:"subscription_status"`
-	TrialEndsAt                   *time.Time                 `json:"trialEndsAt" bun:"trial_ends_at"`
-	TrialExpiryNotificationSentAt *time.Time                 `json:"-" bun:"trial_expiry_notification_sent_at"`
-	CreatedAt                     time.Time                  `json:"createdAt" bun:"created_at,notnull,nullzero"`
+	SubscriptionStatus            *stripe.SubscriptionStatus `json:"subscriptionStatus"      bun:"subscription_status"`
+	TrialEndsAt                   *time.Time                 `json:"trialEndsAt"             bun:"trial_ends_at"`
+	TrialExpiryNotificationSentAt *time.Time                 `json:"-"                       bun:"trial_expiry_notification_sent_at"`
+	CreatedAt                     time.Time                  `json:"createdAt"               bun:"created_at,notnull,nullzero"`
 }
 
 func (Account) IdentityPrefix() string {
 	return "acct"
 }
 
-func (o *Account) BeforeAppendModel(ctx context.Context, query bun.Query) error {
+func (o *Account) BeforeAppendModel(
+	ctx context.Context,
+	query bun.Query,
+) error {
 	switch query.(type) {
 	case *bun.InsertQuery:
 		if o.AccountId.IsZero() {
@@ -55,7 +58,10 @@ func (o *Account) BeforeAppendModel(ctx context.Context, query bun.Query) error 
 func (a *Account) GetTimezone() (*time.Location, error) {
 	location, err := zoneinfo.Timezone(a.Timezone)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to parse account timezone as location")
+		return nil, errors.Wrap(
+			err,
+			"failed to parse account timezone as location",
+		)
 	}
 
 	return location, nil

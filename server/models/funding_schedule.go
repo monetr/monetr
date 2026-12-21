@@ -13,20 +13,20 @@ import (
 type FundingSchedule struct {
 	bun.BaseModel `bun:"table:funding_schedules,alias:funding_schedule"`
 
-	FundingScheduleId      ID[FundingSchedule] `json:"fundingScheduleId" bun:"funding_schedule_id,notnull,pk"`
-	AccountId              ID[Account]         `json:"-" bun:"account_id,notnull,pk"`
-	Account                *Account            `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	BankAccountId          ID[BankAccount]     `json:"bankAccountId" bun:"bank_account_id,notnull,pk,unique:per_bank"`
-	BankAccount            *BankAccount        `json:"bankAccount,omitempty" bun:"rel:belongs-to,join:bank_account_id=bank_account_id,join:account_id=account_id"`
-	Name                   string              `json:"name" bun:"name,notnull,unique:per_bank,nullzero"`
-	Description            string              `json:"description,omitempty" bun:"description,nullzero"`
-	RuleSet                *RuleSet            `json:"ruleset" bun:"ruleset,notnull,type:text"`
-	ExcludeWeekends        bool                `json:"excludeWeekends" bun:"exclude_weekends,notnull"`
-	WaitForDeposit         bool                `json:"waitForDeposit" bun:"wait_for_deposit,notnull"`
-	AutoCreateTransaction  bool                `json:"autoCreateTransaction" bun:"auto_create_transaction,notnull"`
-	EstimatedDeposit       *int64              `json:"estimatedDeposit" bun:"estimated_deposit"`
-	LastRecurrence         *time.Time          `json:"lastRecurrence" bun:"last_recurrence"`
-	NextRecurrence         time.Time           `json:"nextRecurrence" bun:"next_recurrence,notnull,nullzero"`
+	FundingScheduleId      ID[FundingSchedule] `json:"fundingScheduleId"      bun:"funding_schedule_id,notnull,pk"`
+	AccountId              ID[Account]         `json:"-"                      bun:"account_id,notnull,pk"`
+	Account                *Account            `json:"-"                      bun:"rel:belongs-to,join:account_id=account_id"`
+	BankAccountId          ID[BankAccount]     `json:"bankAccountId"          bun:"bank_account_id,notnull,pk,unique:per_bank"`
+	BankAccount            *BankAccount        `json:"bankAccount,omitempty"  bun:"rel:belongs-to,join:bank_account_id=bank_account_id,join:account_id=account_id"`
+	Name                   string              `json:"name"                   bun:"name,notnull,unique:per_bank,nullzero"`
+	Description            string              `json:"description,omitempty"  bun:"description,nullzero"`
+	RuleSet                *RuleSet            `json:"ruleset"                bun:"ruleset,notnull,type:text"`
+	ExcludeWeekends        bool                `json:"excludeWeekends"        bun:"exclude_weekends,notnull"`
+	WaitForDeposit         bool                `json:"waitForDeposit"         bun:"wait_for_deposit,notnull"`
+	AutoCreateTransaction  bool                `json:"autoCreateTransaction"  bun:"auto_create_transaction,notnull"`
+	EstimatedDeposit       *int64              `json:"estimatedDeposit"       bun:"estimated_deposit"`
+	LastRecurrence         *time.Time          `json:"lastRecurrence"         bun:"last_recurrence"`
+	NextRecurrence         time.Time           `json:"nextRecurrence"         bun:"next_recurrence,notnull,nullzero"`
 	NextRecurrenceOriginal time.Time           `json:"nextRecurrenceOriginal" bun:"next_recurrence_original,notnull,nullzero"`
 }
 
@@ -38,7 +38,10 @@ var (
 	_ bun.BeforeAppendModelHook = (*FundingSchedule)(nil)
 )
 
-func (o *FundingSchedule) BeforeAppendModel(ctx context.Context, query bun.Query) error {
+func (o *FundingSchedule) BeforeAppendModel(
+	ctx context.Context,
+	query bun.Query,
+) error {
 	switch query.(type) {
 	case *bun.InsertQuery:
 		if o.FundingScheduleId.IsZero() {
@@ -95,7 +98,10 @@ func (o *FundingSchedule) GetNextContributionDateAfter(
 	if !o.NextRecurrence.IsZero() {
 		nextContributionDate = util.Midnight(o.NextRecurrence, timezone)
 	} else {
-		nextContributionDate = util.Midnight(nextContributionRule.Before(now, false), timezone)
+		nextContributionDate = util.Midnight(
+			nextContributionRule.Before(now, false),
+			timezone,
+		)
 	}
 	if now.Before(nextContributionDate) {
 		// If now is before the already established next occurrence, then just
@@ -111,7 +117,10 @@ func (o *FundingSchedule) GetNextContributionDateAfter(
 	actualNextContributionDate := nextContributionDate
 	for !nextContributionDate.After(now) {
 		// If the next contribution date is not after now, then increment it.
-		nextContributionDate = nextContributionRule.After(actualNextContributionDate, false)
+		nextContributionDate = nextContributionRule.After(
+			actualNextContributionDate,
+			false,
+		)
 		// Store the real contribution date for later use.
 		actualNextContributionDate = nextContributionDate
 
@@ -153,31 +162,42 @@ func (o *FundingSchedule) CalculateNextOccurrence(
 	}
 
 	if now.Before(o.NextRecurrence) {
-		crumbs.Debug(span.Context(), "Skipping processing funding schedule, it does not occur yet", map[string]any{
-			"fundingScheduleId": o.FundingScheduleId,
-			"now":               now,
-			"nextOccurrence":    o.NextRecurrence,
-		})
+		crumbs.Debug(
+			span.Context(),
+			"Skipping processing funding schedule, it does not occur yet",
+			map[string]any{
+				"fundingScheduleId": o.FundingScheduleId,
+				"now":               now,
+				"nextOccurrence":    o.NextRecurrence,
+			},
+		)
 		return false
 	}
 
-	nextFundingOccurrence, originalNextFundingOccurrence := o.GetNextContributionDateAfter(now, timezone)
+	nextFundingOccurrence, originalNextFundingOccurrence := o.GetNextContributionDateAfter(
+		now,
+		timezone,
+	)
 
-	crumbs.Debug(span.Context(), "Calculated next recurrence for funding schedule", map[string]any{
-		"fundingScheduleId": o.FundingScheduleId,
-		"excludeWeekends":   o.ExcludeWeekends,
-		"ruleset":           o.RuleSet,
-		"before": map[string]any{
-			"lastRecurrence":         o.LastRecurrence,
-			"nextRecurrence":         o.NextRecurrence,
-			"nextRecurrenceOriginal": o.NextRecurrenceOriginal,
+	crumbs.Debug(
+		span.Context(),
+		"Calculated next recurrence for funding schedule",
+		map[string]any{
+			"fundingScheduleId": o.FundingScheduleId,
+			"excludeWeekends":   o.ExcludeWeekends,
+			"ruleset":           o.RuleSet,
+			"before": map[string]any{
+				"lastRecurrence":         o.LastRecurrence,
+				"nextRecurrence":         o.NextRecurrence,
+				"nextRecurrenceOriginal": o.NextRecurrenceOriginal,
+			},
+			"after": map[string]any{
+				"lastRecurrence":         o.NextRecurrence,
+				"nextRecurrence":         nextFundingOccurrence,
+				"nextRecurrenceOriginal": originalNextFundingOccurrence,
+			},
 		},
-		"after": map[string]any{
-			"lastRecurrence":         o.NextRecurrence,
-			"nextRecurrence":         nextFundingOccurrence,
-			"nextRecurrenceOriginal": originalNextFundingOccurrence,
-		},
-	})
+	)
 
 	current := o.NextRecurrence
 	o.LastRecurrence = &current

@@ -28,7 +28,11 @@ func TestMerge(t *testing.T) {
 			"bar": "this is a string",
 		}
 		err := merge.Merge(&dst, src)
-		assert.EqualError(t, err, "cannot build field map for destination of type: int")
+		assert.EqualError(
+			t,
+			err,
+			"cannot build field map for destination of type: int",
+		)
 	})
 
 	t.Run("cannot merge into nil", func(t *testing.T) {
@@ -60,7 +64,12 @@ func TestMerge(t *testing.T) {
 
 		err := merge.Merge(&dst, src)
 		assert.NoError(t, err, "Must be able to merge simple structures")
-		assert.Equal(t, src["bar"], dst.Bar, "the source and destination fields should now match!")
+		assert.Equal(
+			t,
+			src["bar"],
+			dst.Bar,
+			"the source and destination fields should now match!",
+		)
 	})
 
 	t.Run("merge pointer", func(t *testing.T) {
@@ -76,8 +85,17 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge with pointers in the struct")
-		assert.Equal(t, src["bar"], *dst.Bar, "the source and destination fields should now match!")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge with pointers in the struct",
+		)
+		assert.Equal(
+			t,
+			src["bar"],
+			*dst.Bar,
+			"the source and destination fields should now match!",
+		)
 	})
 
 	t.Run("null clears a pointer field", func(t *testing.T) {
@@ -127,9 +145,23 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "a null on a non nullable field should not error")
-		assert.Equal(t, "do not clobber me", dst.Name, "the null should not have changed the string field")
-		assert.EqualValues(t, 1234, dst.Balance, "the null should not have changed the integer field")
+		assert.NoError(
+			t,
+			err,
+			"a null on a non nullable field should not error",
+		)
+		assert.Equal(
+			t,
+			"do not clobber me",
+			dst.Name,
+			"the null should not have changed the string field",
+		)
+		assert.EqualValues(
+			t,
+			1234,
+			dst.Balance,
+			"the null should not have changed the integer field",
+		)
 	})
 
 	t.Run("null skips when skipping zero values", func(t *testing.T) {
@@ -151,9 +183,22 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src, merge.SkipZeroValues)
-		assert.NoError(t, err, "must be able to merge an explicit null while skipping zero values")
-		assert.NotNil(t, dst.Bar, "the pointer should be left alone when skipping zero values")
-		assert.Equal(t, existing, *dst.Bar, "the existing value should be untouched")
+		assert.NoError(
+			t,
+			err,
+			"must be able to merge an explicit null while skipping zero values",
+		)
+		assert.NotNil(
+			t,
+			dst.Bar,
+			"the pointer should be left alone when skipping zero values",
+		)
+		assert.Equal(
+			t,
+			existing,
+			*dst.Bar,
+			"the existing value should be untouched",
+		)
 	})
 
 	t.Run("merge embedded struct fields", func(t *testing.T) {
@@ -173,10 +218,28 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge into the promoted fields of an embedded struct")
-		assert.Equal(t, src["name"], dst.Name, "the promoted name field should be merged")
-		assert.EqualValues(t, 12345, dst.Amount, "the promoted amount field should be merged")
-		assert.True(t, dst.AdjustsBalance, "the wrapper's own field should be merged")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge into the promoted fields of an embedded struct",
+		)
+		assert.Equal(
+			t,
+			src["name"],
+			dst.Name,
+			"the promoted name field should be merged",
+		)
+		assert.EqualValues(
+			t,
+			12345,
+			dst.Amount,
+			"the promoted amount field should be merged",
+		)
+		assert.True(
+			t,
+			dst.AdjustsBalance,
+			"the wrapper's own field should be merged",
+		)
 	})
 
 	t.Run("merge embedded struct fields handle duplicate", func(t *testing.T) {
@@ -211,13 +274,22 @@ func TestMerge(t *testing.T) {
 
 		dst := Foo{}
 		src := map[string]any{
-			"ruleset": testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", time.Now()).String(),
+			"ruleset": testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", time.Now()).
+				String(),
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge with pointers in the struct")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge with pointers in the struct",
+		)
 		// Make sure that we parsed it properly!
-		assert.EqualValues(t, rrule.MONTHLY, dst.RuleSet.GetRRule().Options.Freq)
+		assert.EqualValues(
+			t,
+			rrule.MONTHLY,
+			dst.RuleSet.GetRRule().Options.Freq,
+		)
 		assert.EqualValues(t, 1, dst.RuleSet.GetRRule().Options.Interval)
 	})
 
@@ -232,14 +304,23 @@ func TestMerge(t *testing.T) {
 		dst := Foo{}
 		src := map[string]any{
 			"spendingId": "spnd_12345",
-			"ruleset":    testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", time.Now()).String(),
+			"ruleset": testutils.RuleToSet(t, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", time.Now()).
+				String(),
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge with odd destination type aliases")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge with odd destination type aliases",
+		)
 		// Make sure that we parsed it properly!
 		assert.EqualValues(t, src["spendingId"], dst.SpendingId)
-		assert.EqualValues(t, rrule.MONTHLY, dst.RuleSet.GetRRule().Options.Freq)
+		assert.EqualValues(
+			t,
+			rrule.MONTHLY,
+			dst.RuleSet.GetRRule().Options.Freq,
+		)
 		assert.EqualValues(t, 1, dst.RuleSet.GetRRule().Options.Interval)
 	})
 
@@ -256,7 +337,11 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge with odd destination type aliases")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge with odd destination type aliases",
+		)
 		// Make sure that we parsed it properly!
 		assert.EqualValues(t, src["spendingId"], *dst.SpendingId)
 	})
@@ -274,8 +359,17 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge with json numbers in the source")
-		assert.EqualValues(t, 12345, dst.Amount, "amount should be merged properly!")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge with json numbers in the source",
+		)
+		assert.EqualValues(
+			t,
+			12345,
+			dst.Amount,
+			"amount should be merged properly!",
+		)
 	})
 
 	t.Run("handle json pointer numbers", func(t *testing.T) {
@@ -291,8 +385,17 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge with json numbers in the source")
-		assert.EqualValues(t, 12345, *dst.Amount, "amount should be merged properly!")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge with json numbers in the source",
+		)
+		assert.EqualValues(
+			t,
+			12345,
+			*dst.Amount,
+			"amount should be merged properly!",
+		)
 	})
 
 	t.Run("handle unsigned json numbers", func(t *testing.T) {
@@ -308,8 +411,17 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge a json number into an unsigned field")
-		assert.EqualValues(t, 12345, dst.Amount, "amount should be merged properly!")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge a json number into an unsigned field",
+		)
+		assert.EqualValues(
+			t,
+			12345,
+			dst.Amount,
+			"amount should be merged properly!",
+		)
 	})
 
 	t.Run("handle unsigned json pointer numbers", func(t *testing.T) {
@@ -325,29 +437,50 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge a json number into an unsigned pointer field")
-		assert.EqualValues(t, 12345, *dst.Amount, "amount should be merged properly!")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge a json number into an unsigned pointer field",
+		)
+		assert.EqualValues(
+			t,
+			12345,
+			*dst.Amount,
+			"amount should be merged properly!",
+		)
 	})
 
-	t.Run("handle unsigned json numbers larger than the max int64", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"handle unsigned json numbers larger than the max int64",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// This is the whole reason we parse the string as a uint instead of going
-		// through Int64. A value like this fits just fine in a uint64 but Int64
-		// would choke on it, so make sure the full range actually works.
-		type Foo struct {
-			Amount uint64 `json:"amount"`
-		}
+			// This is the whole reason we parse the string as a uint instead of going
+			// through Int64. A value like this fits just fine in a uint64 but Int64
+			// would choke on it, so make sure the full range actually works.
+			type Foo struct {
+				Amount uint64 `json:"amount"`
+			}
 
-		dst := Foo{}
-		src := map[string]any{
-			"amount": json.Number("18446744073709551615"), // math.MaxUint64
-		}
+			dst := Foo{}
+			src := map[string]any{
+				"amount": json.Number("18446744073709551615"), // math.MaxUint64
+			}
 
-		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge a uint64 value that does not fit in an int64")
-		assert.EqualValues(t, uint64(18446744073709551615), dst.Amount, "the max uint64 should merge properly")
-	})
+			err := merge.Merge(&dst, src)
+			assert.NoError(
+				t,
+				err,
+				"Must be able to merge a uint64 value that does not fit in an int64",
+			)
+			assert.EqualValues(
+				t,
+				uint64(18446744073709551615),
+				dst.Amount,
+				"the max uint64 should merge properly",
+			)
+		},
+	)
 
 	t.Run("handle timestamps", func(t *testing.T) {
 		t.Parallel()
@@ -364,7 +497,12 @@ func TestMerge(t *testing.T) {
 
 		err := merge.Merge(&dst, src)
 		assert.NoError(t, err, "Must be able to merge with dates and strings")
-		assert.EqualValues(t, now.Unix(), dst.Timestamp.Unix(), "timestamp should merge properly")
+		assert.EqualValues(
+			t,
+			now.Unix(),
+			dst.Timestamp.Unix(),
+			"timestamp should merge properly",
+		)
 	})
 
 	t.Run("handle slices of custom string types", func(t *testing.T) {
@@ -385,8 +523,17 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge a decoded array into a slice of IDs")
-		assert.Equal(t, []models.ID[models.Link]{first, second}, dst.LinkOrder, "IDs should merge in order")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge a decoded array into a slice of IDs",
+		)
+		assert.Equal(
+			t,
+			[]models.ID[models.Link]{first, second},
+			dst.LinkOrder,
+			"IDs should merge in order",
+		)
 	})
 
 	t.Run("handle slices of json numbers", func(t *testing.T) {
@@ -402,8 +549,17 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.NoError(t, err, "Must be able to merge a decoded array of numbers")
-		assert.Equal(t, []int64{1, -2}, dst.Amounts, "numbers should merge in order")
+		assert.NoError(
+			t,
+			err,
+			"Must be able to merge a decoded array of numbers",
+		)
+		assert.Equal(
+			t,
+			[]int64{1, -2},
+			dst.Amounts,
+			"numbers should merge in order",
+		)
 	})
 
 	t.Run("empty slice replaces existing values", func(t *testing.T) {
@@ -422,7 +578,11 @@ func TestMerge(t *testing.T) {
 
 		err := merge.Merge(&dst, src)
 		assert.NoError(t, err, "Must be able to merge an empty array")
-		assert.Empty(t, dst.Names, "existing values should be replaced by the empty array")
+		assert.Empty(
+			t,
+			dst.Names,
+			"existing values should be replaced by the empty array",
+		)
 	})
 
 	t.Run("slice with an element of the wrong type", func(t *testing.T) {
@@ -438,7 +598,11 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.EqualError(t, err, "cannot assign field 'names[1]', source is bool and destination is string")
+		assert.EqualError(
+			t,
+			err,
+			"cannot assign field 'names[1]', source is bool and destination is string",
+		)
 	})
 
 	t.Run("slice with a null element", func(t *testing.T) {
@@ -454,6 +618,10 @@ func TestMerge(t *testing.T) {
 		}
 
 		err := merge.Merge(&dst, src)
-		assert.EqualError(t, err, "cannot assign field 'names[1]', source is null")
+		assert.EqualError(
+			t,
+			err,
+			"cannot assign field 'names[1]', source is null",
+		)
 	})
 }

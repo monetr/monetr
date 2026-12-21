@@ -34,7 +34,11 @@ func (o *ObservabilityRoundTripper) RoundTrip(
 ) (*http.Response, error) {
 	span := sentry.StartSpan(request.Context(), "http.client")
 	defer span.Finish()
-	span.Description = fmt.Sprintf("%s %s", strings.ToUpper(request.Method), request.URL.String())
+	span.Description = fmt.Sprintf(
+		"%s %s",
+		strings.ToUpper(request.Method),
+		request.URL.String(),
+	)
 	span.SetTag("http.url", request.URL.String())
 	span.SetData("http.url", request.URL.String())
 	if request.URL.RawQuery != "" {
@@ -54,13 +58,25 @@ func (o *ObservabilityRoundTripper) RoundTrip(
 	response, err := o.inner.RoundTrip(request)
 	duration := time.Since(start)
 	if response != nil {
-		span.SetTag("http.response.status_code", fmt.Sprint(response.StatusCode))
-		span.SetData("http.response.status_code", fmt.Sprint(response.StatusCode))
+		span.SetTag(
+			"http.response.status_code",
+			fmt.Sprint(response.StatusCode),
+		)
+		span.SetData(
+			"http.response.status_code",
+			fmt.Sprint(response.StatusCode),
+		)
 		// Both of these are the same, one is for opentelemetry, one is for sentry.
 		span.SetData("http.response.body.size", response.ContentLength)
 		span.SetData("http.response_content_length", response.ContentLength)
-		span.SetTag("http.response.body.size", fmt.Sprint(response.ContentLength))
-		span.SetTag("http.response_content_length", fmt.Sprint(response.ContentLength))
+		span.SetTag(
+			"http.response.body.size",
+			fmt.Sprint(response.ContentLength),
+		)
+		span.SetTag(
+			"http.response_content_length",
+			fmt.Sprint(response.ContentLength),
+		)
 
 		span.Status = sentry.HTTPtoSpanStatus(response.StatusCode)
 
@@ -72,7 +88,13 @@ func (o *ObservabilityRoundTripper) RoundTrip(
 	} else {
 		if !errors.Is(err, context.Canceled) {
 			span.Status = sentry.SpanStatusInternalError
-			crumbs.ReportError(span.Context(), err, "Unknown round tripper error", "http", map[string]any{})
+			crumbs.ReportError(
+				span.Context(),
+				err,
+				"Unknown round tripper error",
+				"http",
+				map[string]any{},
+			)
 		} else {
 			span.Status = sentry.SpanStatusCanceled
 		}

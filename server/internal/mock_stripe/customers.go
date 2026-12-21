@@ -57,7 +57,10 @@ func (m *MockStripeHelper) MockStripeCreateCustomerSuccess(t *testing.T) {
 	)
 }
 
-func (m *MockStripeHelper) CreateCustomer(t *testing.T, customer *stripe.Customer) {
+func (m *MockStripeHelper) CreateCustomer(
+	t *testing.T,
+	customer *stripe.Customer,
+) {
 	for { // Make sure the customer ID is unique
 		customer.ID = FakeStripeCustomerId(t)
 		if _, ok := m.customers[customer.ID]; !ok {

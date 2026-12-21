@@ -47,19 +47,33 @@ func DiffTransactionRecurring(
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
-	existingByDirection := make(map[models.Direction]models.TransactionRecurring, len(existing))
+	existingByDirection := make(
+		map[models.Direction]models.TransactionRecurring,
+		len(existing),
+	)
 	for _, item := range existing {
 		existingByDirection[item.Direction] = item
 	}
 
 	diff := RecurringDiff{
-		UpsertRecurring:    make([]models.TransactionRecurring, 0, len(results)),
-		DeleteRecurringIds: make([]models.ID[models.TransactionRecurring], 0, len(existing)),
-		InsertMembers:      make([]models.Transaction, 0, len(transactions)),
-		UpdateMembers:      make([]models.Transaction, 0, len(transactions)),
+		UpsertRecurring: make(
+			[]models.TransactionRecurring,
+			0,
+			len(results),
+		),
+		DeleteRecurringIds: make(
+			[]models.ID[models.TransactionRecurring],
+			0,
+			len(existing),
+		),
+		InsertMembers: make([]models.Transaction, 0, len(transactions)),
+		UpdateMembers: make([]models.Transaction, 0, len(transactions)),
 	}
 	// Which recurring transaction each member should point at.
-	newOwner := make(map[models.ID[models.Transaction]]models.ID[models.TransactionRecurring], len(transactions))
+	newOwner := make(
+		map[models.ID[models.Transaction]]models.ID[models.TransactionRecurring],
+		len(transactions),
+	)
 	for _, result := range results {
 		// A direction that doesn't recur has no recurring transaction, if there was
 		// one before then it gets deleted below.
@@ -93,7 +107,10 @@ func DiffTransactionRecurring(
 
 	// Anything left didn't match a direction that still recurs.
 	for _, item := range existingByDirection {
-		diff.DeleteRecurringIds = append(diff.DeleteRecurringIds, item.TransactionRecurringId)
+		diff.DeleteRecurringIds = append(
+			diff.DeleteRecurringIds,
+			item.TransactionRecurringId,
+		)
 	}
 
 	// Map iteration is random, keep the order stable.
@@ -108,7 +125,8 @@ func DiffTransactionRecurring(
 		}
 
 		current := txn.TransactionRecurringId
-		if (expected == nil && current == nil) || (expected != nil && current != nil && *expected == *current) {
+		if (expected == nil && current == nil) ||
+			(expected != nil && current != nil && *expected == *current) {
 			continue
 		}
 
@@ -139,7 +157,10 @@ func newTransactionRecurring(
 ) models.TransactionRecurring {
 	// Members are sorted by date already, but the same transaction can show up
 	// more than once.
-	seen := make(map[models.ID[models.Transaction]]struct{}, len(result.Members))
+	seen := make(
+		map[models.ID[models.Transaction]]struct{},
+		len(result.Members),
+	)
 	amounts := make(map[int64]int, len(result.Members))
 	var first, last models.Transaction
 	for _, member := range result.Members {
@@ -193,7 +214,10 @@ func windowType(result recurring.RecurringTransactionResult) models.WindowType {
 	case 15:
 		// Twice a month is either the 1st and 15th or the 15th and the last day of
 		// the month, the ruleset has the last day as -1.
-		if slices.Contains(result.RuleSet.GetRRule().OrigOptions.Bymonthday, -1) {
+		if slices.Contains(
+			result.RuleSet.GetRRule().OrigOptions.Bymonthday,
+			-1,
+		) {
 			return models.FifteenthAndLastWindowType
 		}
 

@@ -74,7 +74,10 @@ func monthlyDates(timezone *time.Location, months int) []time.Time {
 	return result
 }
 
-func accountTimezone(t *testing.T, bankAccount models.BankAccount) *time.Location {
+func accountTimezone(
+	t *testing.T,
+	bankAccount models.BankAccount,
+) *time.Location {
 	timezone, err := bankAccount.Account.GetTimezone()
 	require.NoError(t, err, "must be able to get the timezone from the account")
 	return timezone
@@ -180,7 +183,10 @@ func readTransactions(
 		Scan(t.Context())
 	require.NoError(t, err, "must be able to read transactions")
 
-	byId := make(map[models.ID[models.Transaction]]models.Transaction, len(result))
+	byId := make(
+		map[models.ID[models.Transaction]]models.Transaction,
+		len(result),
+	)
 	for _, item := range result {
 		byId[item.TransactionId] = item
 	}
@@ -213,18 +219,51 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 		)
 
 		err := runCalculateRecurringTransactions(t, clock, bankAccount)
-		require.NoError(t, err, "must be able to calculate recurring transactions")
+		require.NoError(
+			t,
+			err,
+			"must be able to calculate recurring transactions",
+		)
 
 		recurring := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, recurring, 1, "should have a single recurring transaction for the debits")
-		assert.Equal(t, models.DebitDirection, recurring[0].Direction, "should be a debit")
-		assert.Equal(t, models.MonthlyWindowType, recurring[0].Window, "should be monthly")
-		assert.EqualValues(t, 800, recurring[0].LastAmount, "last amount should match")
+		require.Len(
+			t,
+			recurring,
+			1,
+			"should have a single recurring transaction for the debits",
+		)
+		assert.Equal(
+			t,
+			models.DebitDirection,
+			recurring[0].Direction,
+			"should be a debit",
+		)
+		assert.Equal(
+			t,
+			models.MonthlyWindowType,
+			recurring[0].Window,
+			"should be monthly",
+		)
+		assert.EqualValues(
+			t,
+			800,
+			recurring[0].LastAmount,
+			"last amount should match",
+		)
 		assert.False(t, recurring[0].Ended, "should not have ended")
 
 		for _, item := range readTransactions(t, transactions) {
-			require.NotNil(t, item.TransactionRecurringId, "every member should point at the recurring transaction")
-			assert.Equal(t, recurring[0].TransactionRecurringId, *item.TransactionRecurringId, "should be the same recurring transaction")
+			require.NotNil(
+				t,
+				item.TransactionRecurringId,
+				"every member should point at the recurring transaction",
+			)
+			assert.Equal(
+				t,
+				recurring[0].TransactionRecurringId,
+				*item.TransactionRecurringId,
+				"should be the same recurring transaction",
+			)
 		}
 	})
 
@@ -250,16 +289,38 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			monthlyDates(accountTimezone(t, bankAccount), 6),
 		)
 
-		require.NoError(t, runCalculateRecurringTransactions(t, clock, bankAccount), "first run must succeed")
+		require.NoError(
+			t,
+			runCalculateRecurringTransactions(t, clock, bankAccount),
+			"first run must succeed",
+		)
 		first := readRecurringByCluster(t, clock, cluster)
 		require.Len(t, first, 1, "should have a single recurring transaction")
 
 		clock.Add(24 * time.Hour)
-		require.NoError(t, runCalculateRecurringTransactions(t, clock, bankAccount), "second run must succeed")
+		require.NoError(
+			t,
+			runCalculateRecurringTransactions(t, clock, bankAccount),
+			"second run must succeed",
+		)
 		second := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, second, 1, "should still have a single recurring transaction")
-		assert.Equal(t, first[0].TransactionRecurringId, second[0].TransactionRecurringId, "should keep the same ID")
-		assert.True(t, second[0].UpdatedAt.After(first[0].UpdatedAt), "should have been updated")
+		require.Len(
+			t,
+			second,
+			1,
+			"should still have a single recurring transaction",
+		)
+		assert.Equal(
+			t,
+			first[0].TransactionRecurringId,
+			second[0].TransactionRecurringId,
+			"should keep the same ID",
+		)
+		assert.True(
+			t,
+			second[0].UpdatedAt.After(first[0].UpdatedAt),
+			"should have been updated",
+		)
 	})
 
 	t.Run("keeps linked expense", func(t *testing.T) {
@@ -276,8 +337,18 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, clock, &bankAccount, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15", false)
-		spendingRule := testutils.Must(t, models.NewRuleSet, "DTSTART:20260101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			clock,
+			&bankAccount,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+			false,
+		)
+		spendingRule := testutils.Must(
+			t,
+			models.NewRuleSet,
+			"DTSTART:20260101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+		)
 		spending := testutils.MustInsert(t, models.Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -297,19 +368,45 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			monthlyDates(accountTimezone(t, bankAccount), 6),
 		)
 
-		require.NoError(t, runCalculateRecurringTransactions(t, clock, bankAccount), "first run must succeed")
+		require.NoError(
+			t,
+			runCalculateRecurringTransactions(t, clock, bankAccount),
+			"first run must succeed",
+		)
 		first := readRecurringByCluster(t, clock, cluster)
 		require.Len(t, first, 1, "should have a single recurring transaction")
 		first[0].SpendingId = &spending.SpendingId
 		testutils.MustDBUpdate(t, &first[0])
 
 		clock.Add(24 * time.Hour)
-		require.NoError(t, runCalculateRecurringTransactions(t, clock, bankAccount), "second run must succeed")
+		require.NoError(
+			t,
+			runCalculateRecurringTransactions(t, clock, bankAccount),
+			"second run must succeed",
+		)
 		second := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, second, 1, "should still have a single recurring transaction")
-		assert.True(t, second[0].UpdatedAt.After(first[0].UpdatedAt), "should have been recalculated")
-		require.NotNil(t, second[0].SpendingId, "the linked expense must survive recalculation")
-		assert.Equal(t, spending.SpendingId, *second[0].SpendingId, "should still be linked to the same expense")
+		require.Len(
+			t,
+			second,
+			1,
+			"should still have a single recurring transaction",
+		)
+		assert.True(
+			t,
+			second[0].UpdatedAt.After(first[0].UpdatedAt),
+			"should have been recalculated",
+		)
+		require.NotNil(
+			t,
+			second[0].SpendingId,
+			"the linked expense must survive recalculation",
+		)
+		assert.Equal(
+			t,
+			spending.SpendingId,
+			*second[0].SpendingId,
+			"should still be linked to the same expense",
+		)
 	})
 
 	t.Run("direction no longer recurs", func(t *testing.T) {
@@ -334,7 +431,10 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			clock,
 			bankAccount,
 			append(repeatAmount(800, 6), -800),
-			append(monthlyDates(timezone, 6), time.Date(2026, 3, 12, 0, 0, 0, 0, timezone)),
+			append(
+				monthlyDates(timezone, 6),
+				time.Date(2026, 3, 12, 0, 0, 0, 0, timezone),
+			),
 		)
 		refund := transactions[6]
 
@@ -362,18 +462,40 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			Set(`"transaction_recurring_id" = ?`, stale.TransactionRecurringId).
 			Where(`"transaction"."transaction_id" = ?`, refund.TransactionId).
 			Exec(t.Context())
-		require.NoError(t, err, "must be able to link the refund to the stale recurring transaction")
+		require.NoError(
+			t,
+			err,
+			"must be able to link the refund to the stale recurring transaction",
+		)
 
 		err = runCalculateRecurringTransactions(t, clock, bankAccount)
-		require.NoError(t, err, "must be able to calculate recurring transactions")
+		require.NoError(
+			t,
+			err,
+			"must be able to calculate recurring transactions",
+		)
 
 		recurring := readRecurringByCluster(t, clock, cluster)
 		require.Len(t, recurring, 1, "only the debits should still recur")
-		assert.Equal(t, models.DebitDirection, recurring[0].Direction, "should be the debits")
-		assert.NotEqual(t, stale.TransactionRecurringId, recurring[0].TransactionRecurringId, "the stale credit should be gone")
+		assert.Equal(
+			t,
+			models.DebitDirection,
+			recurring[0].Direction,
+			"should be the debits",
+		)
+		assert.NotEqual(
+			t,
+			stale.TransactionRecurringId,
+			recurring[0].TransactionRecurringId,
+			"the stale credit should be gone",
+		)
 
 		updated := readTransactions(t, transactions)
-		assert.Nil(t, updated[refund.TransactionId].TransactionRecurringId, "the refund should not point at anything")
+		assert.Nil(
+			t,
+			updated[refund.TransactionId].TransactionRecurringId,
+			"the refund should not point at anything",
+		)
 	})
 
 	t.Run("invalid timezone", func(t *testing.T) {
@@ -404,7 +526,12 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 		require.NoError(t, err, "an invalid timezone should not fail the job")
 
 		recurring := readRecurringByCluster(t, clock, cluster)
-		assert.Len(t, recurring, 1, "should still detect the recurring transaction")
+		assert.Len(
+			t,
+			recurring,
+			1,
+			"should still detect the recurring transaction",
+		)
 	})
 
 	t.Run("cluster without transactions", func(t *testing.T) {
@@ -421,11 +548,21 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		cluster, _ := givenIHaveAClusterWithTransactions(t, clock, bankAccount, nil, nil)
+		cluster, _ := givenIHaveAClusterWithTransactions(
+			t,
+			clock,
+			bankAccount,
+			nil,
+			nil,
+		)
 
 		err := runCalculateRecurringTransactions(t, clock, bankAccount)
 		require.NoError(t, err, "must be able to calculate an empty cluster")
-		assert.Empty(t, readRecurringByCluster(t, clock, cluster), "nothing should recur")
+		assert.Empty(
+			t,
+			readRecurringByCluster(t, clock, cluster),
+			"nothing should recur",
+		)
 	})
 
 	t.Run("bank account without clusters", func(t *testing.T) {
@@ -478,10 +615,24 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 		)
 
 		err := runCalculateRecurringTransactions(t, clock, bankAccount)
-		require.NoError(t, err, "must be able to calculate recurring transactions")
+		require.NoError(
+			t,
+			err,
+			"must be able to calculate recurring transactions",
+		)
 
-		assert.Len(t, readRecurringByCluster(t, clock, first), 1, "the first cluster should recur")
-		assert.Len(t, readRecurringByCluster(t, clock, second), 1, "the second cluster should recur")
+		assert.Len(
+			t,
+			readRecurringByCluster(t, clock, first),
+			1,
+			"the first cluster should recur",
+		)
+		assert.Len(
+			t,
+			readRecurringByCluster(t, clock, second),
+			1,
+			"the second cluster should recur",
+		)
 	})
 
 	t.Run("enqueues auto assign", func(t *testing.T) {
@@ -498,7 +649,13 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		cluster, _ := givenIHaveARecurringExpense(t, clock, bankAccount)
 		recurring := readRecurringByCluster(t, clock, cluster)[0]
 		recurring.SpendingId = &expense.SpendingId
@@ -514,7 +671,16 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 			BankAccountId:        bankAccount.BankAccountId,
 			TransactionClusterId: &cluster.TransactionClusterId,
 			Amount:               800,
-			Date:                 time.Date(2026, 7, 8, 0, 0, 0, 0, accountTimezone(t, bankAccount)),
+			Date: time.Date(
+				2026,
+				7,
+				8,
+				0,
+				0,
+				0,
+				0,
+				accountTimezone(t, bankAccount),
+			),
 			Name:                 "GITHUB INC",
 			OriginalName:         "GITHUB INC",
 			MerchantName:         "GITHUB INC",
@@ -569,11 +735,28 @@ func TestCalculateRecurringTransactions(t *testing.T) {
 				BankAccountId: bankAccount.BankAccountId,
 			},
 		)
-		require.NoError(t, err, "must be able to calculate recurring transactions")
+		require.NoError(
+			t,
+			err,
+			"must be able to calculate recurring transactions",
+		)
 
 		stored := readTransactions(t, []models.Transaction{transaction})[transaction.TransactionId]
-		require.NotNil(t, stored.TransactionRecurringId, "new charge should be part of the recurring transaction")
-		assert.Equal(t, recurring.TransactionRecurringId, *stored.TransactionRecurringId, "new charge should be in the existing recurring transaction")
-		assert.Nil(t, stored.SpendingId, "calculating should not spend anything, the auto assign job does that")
+		require.NotNil(
+			t,
+			stored.TransactionRecurringId,
+			"new charge should be part of the recurring transaction",
+		)
+		assert.Equal(
+			t,
+			recurring.TransactionRecurringId,
+			*stored.TransactionRecurringId,
+			"new charge should be in the existing recurring transaction",
+		)
+		assert.Nil(
+			t,
+			stored.SpendingId,
+			"calculating should not spend anything, the auto assign job does that",
+		)
 	})
 }

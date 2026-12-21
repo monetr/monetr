@@ -127,72 +127,81 @@ func TestRemoveFileJob_Run(t *testing.T) {
 				FileId:    "file_bogus",
 			},
 		)
-		assert.EqualError(t, err, "failed to retrieve file record: sql: no rows in result set")
+		assert.EqualError(
+			t,
+			err,
+			"failed to retrieve file record: sql: no rows in result set",
+		)
 	})
 
-	t.Run("storage error rolls back so file can be retried", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"storage error rolls back so file can be retried",
+		func(t *testing.T) {
+			t.Parallel()
 
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveAManualLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(
-			t,
-			clock,
-			&link,
-			models.DepositoryBankAccountType,
-			models.CheckingBankAccountSubType,
-		)
-
-		file := testutils.MustInsert(t, models.File{
-			AccountId:   bankAccount.AccountId,
-			Name:        "will-fail-storage.ofx",
-			Kind:        "transactions/uploads",
-			ContentType: models.IntuitQFXContentType,
-			Size:        uint64(10),
-			CreatedBy:   user.UserId,
-			CreatedAt:   clock.Now().UTC(),
-		})
-
-		store := mockgen.NewMockStorage(ctrl)
-		store.EXPECT().
-			Remove(
-				gomock.Any(),
-				gomock.Any(),
-			).
-			Times(1).
-			Return(
-				errors.New("storage backend unavailable"),
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveAManualLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveABankAccount(
+				t,
+				clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
 			)
 
-		context := mockgen.NewMockContext(ctrl)
-		context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-		context.EXPECT().Clock().Return(clock).AnyTimes()
-		context.EXPECT().DB().Return(db).AnyTimes()
-		context.EXPECT().Log().Return(log).AnyTimes()
-		context.EXPECT().Storage().Return(store).AnyTimes()
+			file := testutils.MustInsert(t, models.File{
+				AccountId:   bankAccount.AccountId,
+				Name:        "will-fail-storage.ofx",
+				Kind:        "transactions/uploads",
+				ContentType: models.IntuitQFXContentType,
+				Size:        uint64(10),
+				CreatedBy:   user.UserId,
+				CreatedAt:   clock.Now().UTC(),
+			})
 
-		err := storage_jobs.RemoveFile(
-			mockqueue.NewMockContext(context),
-			storage_jobs.RemoveFileArguments{
-				AccountId: file.AccountId,
-				FileId:    file.FileId,
-			},
-		)
-		assert.Error(t, err, "should return an error when storage fails")
+			store := mockgen.NewMockStorage(ctrl)
+			store.EXPECT().
+				Remove(
+					gomock.Any(),
+					gomock.Any(),
+				).
+				Times(1).
+				Return(
+					errors.New("storage backend unavailable"),
+				)
 
-		// The transaction should have been rolled back, so the file record in
-		// the database should still have ReconciledAt and DeletedAt as nil.
-		// This means the cleanup cron can pick it up again on a subsequent run.
-		updatedFile := testutils.MustDBRead(t, file)
-		assert.Nil(t, updatedFile.ReconciledAt,
-			"reconciled at should still be nil after rollback")
-		assert.Nil(t, updatedFile.DeletedAt,
-			"deleted at should still be nil after rollback")
-	})
+			context := mockgen.NewMockContext(ctrl)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
+			context.EXPECT().Clock().Return(clock).AnyTimes()
+			context.EXPECT().DB().Return(db).AnyTimes()
+			context.EXPECT().Log().Return(log).AnyTimes()
+			context.EXPECT().Storage().Return(store).AnyTimes()
+
+			err := storage_jobs.RemoveFile(
+				mockqueue.NewMockContext(context),
+				storage_jobs.RemoveFileArguments{
+					AccountId: file.AccountId,
+					FileId:    file.FileId,
+				},
+			)
+			assert.Error(t, err, "should return an error when storage fails")
+
+			// The transaction should have been rolled back, so the file record in
+			// the database should still have ReconciledAt and DeletedAt as nil.
+			// This means the cleanup cron can pick it up again on a subsequent run.
+			updatedFile := testutils.MustDBRead(t, file)
+			assert.Nil(t, updatedFile.ReconciledAt,
+				"reconciled at should still be nil after rollback")
+			assert.Nil(t, updatedFile.DeletedAt,
+				"deleted at should still be nil after rollback")
+		},
+	)
 }

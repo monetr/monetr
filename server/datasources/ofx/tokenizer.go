@@ -42,7 +42,13 @@ func (f Field) Token() []byte {
 }
 
 func (f Field) writeXML(buf *bytes.Buffer) {
-	fmt.Fprintf(buf, "<%s>%s</%s>", f.Name, string(bytes.TrimSpace(f.Value)), f.Name)
+	fmt.Fprintf(
+		buf,
+		"<%s>%s</%s>",
+		f.Name,
+		string(bytes.TrimSpace(f.Value)),
+		f.Name,
+	)
 }
 
 type Array struct {
@@ -96,7 +102,11 @@ func Tokenize(ctx context.Context, ofxData []byte) (Token, error) {
 		switch getItemType(item) {
 		case ArrayStartItemType:
 			if len(stack) >= maxDepth {
-				return nil, errors.Errorf("OFX data is nested too deep, more than [%d] levels at index [%d]", maxDepth, index)
+				return nil, errors.Errorf(
+					"OFX data is nested too deep, more than [%d] levels at index [%d]",
+					maxDepth,
+					index,
+				)
 			}
 			array := &Array{
 				Name:  cleanName(item[1]),

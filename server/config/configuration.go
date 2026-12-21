@@ -382,7 +382,8 @@ func LoadConfigurationEx(v *viper.Viper) (config Configuration) {
 
 	// Can't use a viper default for this one, it would make the new postgresql
 	// block always be non-nil and we need nil to know nothing was configured
-	if config.Database.PostgreSQL != nil && config.Database.PostgreSQL.Port == 0 {
+	if config.Database.PostgreSQL != nil &&
+		config.Database.PostgreSQL.Port == 0 {
 		config.Database.PostgreSQL.Port = 5432
 	}
 
@@ -393,7 +394,12 @@ func LoadConfigurationEx(v *viper.Viper) (config Configuration) {
 		switch strings.ToLower(config.Cache.Kind) {
 		case "", "valkey", "memory": // Blank is valid too for now
 		default:
-			panic(fmt.Sprintf("invalid value for cache.kind: %s", config.Cache.Kind))
+			panic(
+				fmt.Sprintf(
+					"invalid value for cache.kind: %s",
+					config.Cache.Kind,
+				),
+			)
 		}
 	}
 
@@ -445,7 +451,10 @@ func setupDefaults(v *viper.Viper) {
 	v.SetDefault("Server.ClientIPHeader", "X-Forwarded-For")
 	// SimpleFIN is enabled by default for self-hosted deployments too!
 	v.SetDefault("SimpleFin.Enabled", true)
-	v.SetDefault("SimpleFin.AllowedHosts", []string{DefaultSimpleFinHost, BetaSimpleFinHost})
+	v.SetDefault(
+		"SimpleFin.AllowedHosts",
+		[]string{DefaultSimpleFinHost, BetaSimpleFinHost},
+	)
 	v.SetDefault("Storage.Enabled", false)
 	v.SetDefault("Storage.Provider", "filesystem")
 	v.SetDefault("Storage.Filesystem.BasePath", "/etc/monetr/storage")
@@ -465,7 +474,10 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("Cache.Valkey.Username", "MONETR_VALKEY_USERNAME")
 	v.MustBindEnv("Cache.Valkey.Password", "MONETR_VALKEY_PASSWORD")
 	v.MustBindEnv("Cache.Valkey.TLS", "MONETR_VALKEY_TLS")
-	v.MustBindEnv("Cache.Valkey.InsecureSkipVerify", "MONETR_VALKEY_INSECURE_SKIP_VERIFY")
+	v.MustBindEnv(
+		"Cache.Valkey.InsecureSkipVerify",
+		"MONETR_VALKEY_INSECURE_SKIP_VERIFY",
+	)
 	v.MustBindEnv("Cache.Valkey.CACertificatePath", "MONETR_VALKEY_CA_PATH")
 	v.MustBindEnv("Cache.Valkey.CertificatePath", "MONETR_VALKEY_CERT_PATH")
 	v.MustBindEnv("Cache.Valkey.KeyPath", "MONETR_VALKEY_KEY_PATH")
@@ -475,10 +487,22 @@ func setupEnv(v *viper.Viper) {
 
 	v.MustBindEnv("Email.Enabled", "MONETR_EMAIL_ENABLED")
 	v.MustBindEnv("Email.Domain", "MONETR_EMAIL_DOMAIN")
-	v.MustBindEnv("Email.Verification.Enabled", "MONETR_EMAIL_VERIFICATION_ENABLED")
-	v.MustBindEnv("Email.Verification.TokenLifetime", "MONETR_EMAIL_VERIFICATION_TOKEN_LIFETIME")
-	v.MustBindEnv("Email.ForgotPassword.Enabled", "MONETR_EMAIL_FORGOT_PASSWORD_ENABLED")
-	v.MustBindEnv("Email.ForgotPassword.TokenLifetime", "MONETR_EMAIL_FORGOT_PASSWORD_TOKEN_LIFETIME")
+	v.MustBindEnv(
+		"Email.Verification.Enabled",
+		"MONETR_EMAIL_VERIFICATION_ENABLED",
+	)
+	v.MustBindEnv(
+		"Email.Verification.TokenLifetime",
+		"MONETR_EMAIL_VERIFICATION_TOKEN_LIFETIME",
+	)
+	v.MustBindEnv(
+		"Email.ForgotPassword.Enabled",
+		"MONETR_EMAIL_FORGOT_PASSWORD_ENABLED",
+	)
+	v.MustBindEnv(
+		"Email.ForgotPassword.TokenLifetime",
+		"MONETR_EMAIL_FORGOT_PASSWORD_TOKEN_LIFETIME",
+	)
 	v.MustBindEnv("Email.SMTP.Username", "MONETR_EMAIL_SMTP_USERNAME")
 	v.MustBindEnv("Email.SMTP.Password", "MONETR_EMAIL_SMTP_PASSWORD")
 	v.MustBindEnv("Email.SMTP.Host", "MONETR_EMAIL_SMTP_HOST")
@@ -490,9 +514,16 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("KeyManagement.AWS.AccessKey", "AWS_ACCESS_KEY_ID")
 	// AWS_SECRET_ACCESS_KEY is the standard name. AWS_ACCESS_KEY is what this was
 	// bound to before, kept as a fallback so existing deployments keep working.
-	v.MustBindEnv("KeyManagement.AWS.SecretKey", "AWS_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY")
+	v.MustBindEnv(
+		"KeyManagement.AWS.SecretKey",
+		"AWS_SECRET_ACCESS_KEY",
+		"AWS_ACCESS_KEY",
+	)
 	v.MustBindEnv("KeyManagement.AWS.SessionToken", "AWS_SESSION_TOKEN")
-	v.MustBindEnv("KeyManagement.OpenBao.AuthMethod", "MONETR_OPENBAO_AUTH_METHOD")
+	v.MustBindEnv(
+		"KeyManagement.OpenBao.AuthMethod",
+		"MONETR_OPENBAO_AUTH_METHOD",
+	)
 	v.MustBindEnv("KeyManagement.OpenBao.Token", "MONETR_OPENBAO_TOKEN")
 	v.MustBindEnv("KeyManagement.OpenBao.Endpoint", "MONETR_OPENBAO_ENDPOINT")
 	v.MustBindEnv("KeyManagement.Vault.AuthMethod", "MONETR_VAULT_AUTH_METHOD")
@@ -501,8 +532,14 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("Plaid.ClientID", "MONETR_PLAID_CLIENT_ID")
 	v.MustBindEnv("Plaid.ClientSecret", "MONETR_PLAID_CLIENT_SECRET")
 	v.MustBindEnv("Plaid.Environment", "MONETR_PLAID_ENVIRONMENT")
-	v.MustBindEnv("Plaid.EnableBirthdatePrompt", "MONETR_PLAID_BIRTHDATE_PROMPT")
-	v.MustBindEnv("Plaid.EnableReturningUserExperience", "MONETR_PLAID_RETURNING_EXPERIENCE")
+	v.MustBindEnv(
+		"Plaid.EnableBirthdatePrompt",
+		"MONETR_PLAID_BIRTHDATE_PROMPT",
+	)
+	v.MustBindEnv(
+		"Plaid.EnableReturningUserExperience",
+		"MONETR_PLAID_RETURNING_EXPERIENCE",
+	)
 	v.MustBindEnv("Plaid.WebhooksEnabled", "MONETR_PLAID_WEBHOOKS_ENABLED")
 	v.MustBindEnv("Plaid.WebhooksDomain", "MONETR_PLAID_WEBHOOKS_DOMAIN")
 	v.MustBindEnv("Plaid.OAuthDomain", "MONETR_PLAID_OAUTH_DOMAIN")
@@ -514,7 +551,10 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("Database.PostgreSQL.Password", "MONETR_PG_PASSWORD")
 	v.MustBindEnv("Database.PostgreSQL.Database", "MONETR_PG_DATABASE")
 	v.MustBindEnv("Database.PostgreSQL.TLS", "MONETR_PG_TLS")
-	v.MustBindEnv("Database.PostgreSQL.InsecureSkipVerify", "MONETR_PG_INSECURE_SKIP_VERIFY")
+	v.MustBindEnv(
+		"Database.PostgreSQL.InsecureSkipVerify",
+		"MONETR_PG_INSECURE_SKIP_VERIFY",
+	)
 	v.MustBindEnv("Database.PostgreSQL.CACertificatePath", "MONETR_PG_CA_PATH")
 	v.MustBindEnv("Database.PostgreSQL.CertificatePath", "MONETR_PG_CERT_PATH")
 	v.MustBindEnv("Database.PostgreSQL.KeyPath", "MONETR_PG_KEY_PATH")
@@ -525,7 +565,10 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("PostgreSQL.Password", "MONETR_PG_PASSWORD")
 	v.MustBindEnv("PostgreSQL.Database", "MONETR_PG_DATABASE")
 	v.MustBindEnv("PostgreSQL.TLS", "MONETR_PG_TLS")
-	v.MustBindEnv("PostgreSQL.InsecureSkipVerify", "MONETR_PG_INSECURE_SKIP_VERIFY")
+	v.MustBindEnv(
+		"PostgreSQL.InsecureSkipVerify",
+		"MONETR_PG_INSECURE_SKIP_VERIFY",
+	)
 	v.MustBindEnv("PostgreSQL.CACertificatePath", "MONETR_PG_CA_PATH")
 	v.MustBindEnv("PostgreSQL.CertificatePath", "MONETR_PG_CERT_PATH")
 	v.MustBindEnv("PostgreSQL.KeyPath", "MONETR_PG_KEY_PATH")
@@ -539,7 +582,10 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("Redis.Username", "MONETR_REDIS_USERNAME")
 	v.MustBindEnv("Redis.Password", "MONETR_REDIS_PASSWORD")
 	v.MustBindEnv("Redis.TLS", "MONETR_REDIS_TLS")
-	v.MustBindEnv("Redis.InsecureSkipVerify", "MONETR_REDIS_INSECURE_SKIP_VERIFY")
+	v.MustBindEnv(
+		"Redis.InsecureSkipVerify",
+		"MONETR_REDIS_INSECURE_SKIP_VERIFY",
+	)
 	v.MustBindEnv("Redis.CACertificatePath", "MONETR_REDIS_CA_PATH")
 	v.MustBindEnv("Redis.CertificatePath", "MONETR_REDIS_CERT_PATH")
 	v.MustBindEnv("Redis.KeyPath", "MONETR_REDIS_KEY_PATH")
@@ -562,6 +608,9 @@ func setupEnv(v *viper.Viper) {
 	v.MustBindEnv("Stripe.WebhookSecret", "MONETR_STRIPE_WEBHOOK_SECRET")
 	v.MustBindEnv("Stripe.BillingEnabled", "MONETR_STRIPE_BILLING_ENABLED")
 	v.MustBindEnv("Stripe.TaxesEnabled", "MONETR_STRIPE_TAXES_ENABLED")
-	v.MustBindEnv("Stripe.InitialPlan.StripePriceId", "MONETR_STRIPE_DEFAULT_PRICE_ID")
+	v.MustBindEnv(
+		"Stripe.InitialPlan.StripePriceId",
+		"MONETR_STRIPE_DEFAULT_PRICE_ID",
+	)
 	v.AutomaticEnv()
 }

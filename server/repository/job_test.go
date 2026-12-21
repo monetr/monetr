@@ -25,10 +25,21 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 		jobRepo := repository.NewJobRepository(db, clock)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 
 		fundingSchedule := testutils.MustInsert(t, FundingSchedule{
 			AccountId:              bankAccount.AccountId,
@@ -40,8 +51,15 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
 		})
 
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
+		spendingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+			clock.Now(),
+		)
+		spendingRule.DTStart(
+			clock.Now().Add(-8 * 24 * time.Hour),
+		) // Allow past times.
 		spending := testutils.MustInsert(t, Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -51,8 +69,11 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 			TargetAmount:      5000,
 			CurrentAmount:     5000,
 			RuleSet:           spendingRule,
-			NextRecurrence:    spendingRule.Before(clock.Now(), true), // Make it so it recurs next in the past. (STALE)
-			CreatedAt:         clock.Now(),
+			NextRecurrence: spendingRule.Before(
+				clock.Now(),
+				true,
+			), // Make it so it recurs next in the past. (STALE)
+			CreatedAt: clock.Now(),
 		})
 
 		result, err := jobRepo.GetBankAccountsWithStaleSpending(t.Context())
@@ -70,10 +91,21 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 		jobRepo := repository.NewJobRepository(db, clock)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 
 		fundingSchedule := testutils.MustInsert(t, FundingSchedule{
 			AccountId:              bankAccount.AccountId,
@@ -85,8 +117,15 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
 		})
 
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
+		spendingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+			clock.Now(),
+		)
+		spendingRule.DTStart(
+			clock.Now().Add(-8 * 24 * time.Hour),
+		) // Allow past times.
 		testutils.MustInsert(t, Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -96,14 +135,22 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 			TargetAmount:      5000,
 			CurrentAmount:     5000,
 			RuleSet:           spendingRule,
-			NextRecurrence:    spendingRule.Before(clock.Now(), true), // Make it so it recurs next in the past. (STALE)
-			CreatedAt:         clock.Now(),
+			NextRecurrence: spendingRule.Before(
+				clock.Now(),
+				true,
+			), // Make it so it recurs next in the past. (STALE)
+			CreatedAt: clock.Now(),
 		})
 
 		{ // Before the bank account is deleted it should be picked up.
 			result, err := jobRepo.GetBankAccountsWithStaleSpending(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Len(t, result, 1, "should return the bank account with the stale expense")
+			assert.Len(
+				t,
+				result,
+				1,
+				"should return the bank account with the stale expense",
+			)
 		}
 
 		bankAccount.DeletedAt = new(clock.Now())
@@ -112,7 +159,11 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 		{ // Once it is deleted it should no longer be processed.
 			result, err := jobRepo.GetBankAccountsWithStaleSpending(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Empty(t, result, "deleted bank accounts should not be returned")
+			assert.Empty(
+				t,
+				result,
+				"deleted bank accounts should not be returned",
+			)
 		}
 	})
 
@@ -125,10 +176,21 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 		jobRepo := repository.NewJobRepository(db, clock)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 
 		fundingSchedule := testutils.MustInsert(t, FundingSchedule{
 			AccountId:              bankAccount.AccountId,
@@ -157,7 +219,11 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 
 		result, err := jobRepo.GetBankAccountsWithStaleSpending(t.Context())
 		assert.NoError(t, err, "must not return an error")
-		assert.Empty(t, result, "a past due goal alone should not make the bank account stale")
+		assert.Empty(
+			t,
+			result,
+			"a past due goal alone should not make the bank account stale",
+		)
 	})
 
 	t.Run("past due goal with stale expense", func(t *testing.T) {
@@ -169,10 +235,21 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 		jobRepo := repository.NewJobRepository(db, clock)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 
 		fundingSchedule := testutils.MustInsert(t, FundingSchedule{
 			AccountId:              bankAccount.AccountId,
@@ -196,8 +273,15 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 			CreatedAt:         clock.Now(),
 		})
 
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
+		spendingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+			clock.Now(),
+		)
+		spendingRule.DTStart(
+			clock.Now().Add(-8 * 24 * time.Hour),
+		) // Allow past times.
 		expense := testutils.MustInsert(t, Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -207,15 +291,23 @@ func TestJobRepository_GetBankAccountsWithStaleSpending(t *testing.T) {
 			TargetAmount:      5000,
 			CurrentAmount:     5000,
 			RuleSet:           spendingRule,
-			NextRecurrence:    spendingRule.Before(clock.Now(), true), // Make it so it recurs next in the past. (STALE)
-			CreatedAt:         clock.Now(),
+			NextRecurrence: spendingRule.Before(
+				clock.Now(),
+				true,
+			), // Make it so it recurs next in the past. (STALE)
+			CreatedAt: clock.Now(),
 		})
 
 		// The goal being excluded must not hide the stale expense on the same bank
 		// account.
 		result, err := jobRepo.GetBankAccountsWithStaleSpending(t.Context())
 		assert.NoError(t, err, "must not return an error")
-		assert.Len(t, result, 1, "should return the bank account for the stale expense")
+		assert.Len(
+			t,
+			result,
+			1,
+			"should return the bank account for the stale expense",
+		)
 		assert.Equal(t, expense.BankAccountId, result[0].BankAccountId)
 	})
 }
@@ -232,10 +324,21 @@ func TestJobRepository_GetFundingSchedulesToProcess(t *testing.T) {
 		jobRepo := repository.NewJobRepository(db, clock)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 
 		fundingSchedule := testutils.MustInsert(t, FundingSchedule{
 			AccountId:              bankAccount.AccountId,
@@ -253,9 +356,18 @@ func TestJobRepository_GetFundingSchedulesToProcess(t *testing.T) {
 		{ // Before the bank account is deleted it should be picked up.
 			result, err := jobRepo.GetFundingSchedulesToProcess(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Len(t, result, 1, "should return the bank account with the due funding schedule")
+			assert.Len(
+				t,
+				result,
+				1,
+				"should return the bank account with the due funding schedule",
+			)
 			assert.Equal(t, bankAccount.BankAccountId, result[0].BankAccountId)
-			assert.Equal(t, []ID[FundingSchedule]{fundingSchedule.FundingScheduleId}, result[0].FundingScheduleIds)
+			assert.Equal(
+				t,
+				[]ID[FundingSchedule]{fundingSchedule.FundingScheduleId},
+				result[0].FundingScheduleIds,
+			)
 		}
 
 		bankAccount.DeletedAt = new(clock.Now())
@@ -264,7 +376,11 @@ func TestJobRepository_GetFundingSchedulesToProcess(t *testing.T) {
 		{ // Once it is deleted it should no longer be processed.
 			result, err := jobRepo.GetFundingSchedulesToProcess(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Empty(t, result, "deleted bank accounts should not be returned")
+			assert.Empty(
+				t,
+				result,
+				"deleted bank accounts should not be returned",
+			)
 		}
 	})
 }
@@ -284,8 +400,16 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 
 		{ // Before updating the subscription
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		account := user.Account
@@ -294,8 +418,16 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 
 		{ // After gaining a subscription, we should still not remove the account.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		// But if the subscription has not been updated in 100 days, then we should.
@@ -303,9 +435,18 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 
 		{ // After updating the subscription
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
 			assert.Len(t, result, 1, "should have one link that is expired")
-			assert.EqualValues(t, link.LinkId, result[0].LinkId, "expired link should be the one created for this test")
+			assert.EqualValues(
+				t,
+				link.LinkId,
+				result[0].LinkId,
+				"expired link should be the one created for this test",
+			)
 		}
 	})
 
@@ -330,16 +471,32 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 
 		{ // Then check to make sure that we don't consider this an expired account.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		// Move the clock forward 31 days. The trial has now expired.
 		clock.Add(31 * 24 * time.Hour)
 		{ // But the account is not yet eligible for removal.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		// Move the clock forward 100 days, now the account should be eligible.
@@ -347,9 +504,18 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 
 		{ // 131 days after signup the account is now eligible for removal.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
 			assert.Len(t, result, 1, "should have one link that is expired")
-			assert.EqualValues(t, link.LinkId, result[0].LinkId, "expired link should be the one created for this test")
+			assert.EqualValues(
+				t,
+				link.LinkId,
+				result[0].LinkId,
+				"expired link should be the one created for this test",
+			)
 		}
 	})
 
@@ -376,16 +542,32 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 		// delete the data.
 		{ // Then check to make sure that we don't consider this an expired account.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		// Move the clock forward 31 days. The trial has now expired.
 		clock.Add(31 * 24 * time.Hour)
 		{ // But the account is not yet eligible for removal.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		// On the 31st day the account becomes a subscriber. So we push their active
@@ -398,8 +580,16 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 		clock.Add(31 * 24 * time.Hour)
 		{ // But the account is not yet eligible for removal.
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
-			assert.Empty(t, result, "there should not be any expired links at the moment")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
+			assert.Empty(
+				t,
+				result,
+				"there should not be any expired links at the moment",
+			)
 		}
 
 		// But 100 days after the subscription expires, or 162 days after the
@@ -407,9 +597,18 @@ func TestJobRepository_GetLinksForExpiredAccounts(t *testing.T) {
 		clock.Add(100 * 24 * time.Hour)
 		{
 			result, err := jobRepo.GetLinksForExpiredAccounts(t.Context())
-			assert.NoError(t, err, "should not have an error retrieving links for expired accounts")
+			assert.NoError(
+				t,
+				err,
+				"should not have an error retrieving links for expired accounts",
+			)
 			assert.Len(t, result, 1, "should have one link that is expired")
-			assert.EqualValues(t, link.LinkId, result[0].LinkId, "expired link should be the one created for this test")
+			assert.EqualValues(
+				t,
+				link.LinkId,
+				result[0].LinkId,
+				"expired link should be the one created for this test",
+			)
 		}
 	})
 }
@@ -426,14 +625,28 @@ func TestJobRepository_GetAccountsWithTooManyFiles(t *testing.T) {
 		jobRepo := repository.NewJobRepository(db, clock)
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		{
 			// Check before we create the files, there shouldn't be any accounts right
 			// now.
 			tooMany, err := jobRepo.GetAccountsWithTooManyFiles(t.Context())
-			assert.NoError(t, err, "should not return an error looking for too many files")
-			assert.Empty(t, tooMany, "there should not be any accounts with too many files")
+			assert.NoError(
+				t,
+				err,
+				"should not return an error looking for too many files",
+			)
+			assert.Empty(
+				t,
+				tooMany,
+				"there should not be any accounts with too many files",
+			)
 		}
 
 		// Create a ton of files in a single account
@@ -452,7 +665,11 @@ func TestJobRepository_GetAccountsWithTooManyFiles(t *testing.T) {
 		{
 			// Now that some files exist we check again.
 			tooMany, err := jobRepo.GetAccountsWithTooManyFiles(t.Context())
-			assert.NoError(t, err, "should not return an error looking for too many files")
+			assert.NoError(
+				t,
+				err,
+				"should not return an error looking for too many files",
+			)
 			assert.EqualValues(t, []repository.AccountWithTooManyFiles{
 				{
 					AccountId: bankAccount.AccountId,
@@ -480,8 +697,18 @@ func TestJobRepository_GetLunchFlowAccountsToSync(t *testing.T) {
 		{
 			result, err := jobRepo.GetLunchFlowAccountsToSync(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Len(t, result, 1, "should return one lunch flow bank account")
-			assert.EqualValues(t, bankAccount.BankAccountId, result[0].BankAccountId, "returned bank account must match")
+			assert.Len(
+				t,
+				result,
+				1,
+				"should return one lunch flow bank account",
+			)
+			assert.EqualValues(
+				t,
+				bankAccount.BankAccountId,
+				result[0].BankAccountId,
+				"returned bank account must match",
+			)
 		}
 
 		// Once an attempt is made recently, it should not be returned.
@@ -491,7 +718,11 @@ func TestJobRepository_GetLunchFlowAccountsToSync(t *testing.T) {
 		{
 			result, err := jobRepo.GetLunchFlowAccountsToSync(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Empty(t, result, "should not return bank accounts updated in the past 6 hours")
+			assert.Empty(
+				t,
+				result,
+				"should not return bank accounts updated in the past 6 hours",
+			)
 		}
 
 		// After 6+ hours the link should be eligible again.
@@ -500,8 +731,18 @@ func TestJobRepository_GetLunchFlowAccountsToSync(t *testing.T) {
 		{
 			result, err := jobRepo.GetLunchFlowAccountsToSync(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Len(t, result, 1, "should return one lunch flow bank account after waiting")
-			assert.EqualValues(t, bankAccount.BankAccountId, result[0].BankAccountId, "returned bank account must match")
+			assert.Len(
+				t,
+				result,
+				1,
+				"should return one lunch flow bank account after waiting",
+			)
+			assert.EqualValues(
+				t,
+				bankAccount.BankAccountId,
+				result[0].BankAccountId,
+				"returned bank account must match",
+			)
 		}
 	})
 }
@@ -526,7 +767,12 @@ func TestJobRepository_GetStaleSimpleFinLinks(t *testing.T) {
 		result, err := jobRepo.GetStaleSimpleFinLinks(t.Context())
 		assert.NoError(t, err, "must not return an error")
 		assert.Len(t, result, 1, "should return the stale simplefin link")
-		assert.Equal(t, *link.SimpleFinLinkId, result[0].SimpleFinLinkId, "returned simplefin link must match")
+		assert.Equal(
+			t,
+			*link.SimpleFinLinkId,
+			result[0].SimpleFinLinkId,
+			"returned simplefin link must match",
+		)
 	})
 
 	t.Run("pending newer than a day", func(t *testing.T) {
@@ -545,7 +791,11 @@ func TestJobRepository_GetStaleSimpleFinLinks(t *testing.T) {
 
 		result, err := jobRepo.GetStaleSimpleFinLinks(t.Context())
 		assert.NoError(t, err, "must not return an error")
-		assert.Empty(t, result, "should not return a pending link that is not stale yet")
+		assert.Empty(
+			t,
+			result,
+			"should not return a pending link that is not stale yet",
+		)
 	})
 
 	t.Run("active older than a day", func(t *testing.T) {
@@ -583,8 +833,18 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 		result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
 		assert.NoError(t, err, "must not return an error")
 		assert.Len(t, result, 1, "should return the simplefin link")
-		assert.EqualValues(t, link.AccountId, result[0].AccountId, "returned account must match")
-		assert.EqualValues(t, link.LinkId, result[0].LinkId, "returned link must match")
+		assert.EqualValues(
+			t,
+			link.AccountId,
+			result[0].AccountId,
+			"returned account must match",
+		)
+		assert.EqualValues(
+			t,
+			link.LinkId,
+			result[0].LinkId,
+			"returned link must match",
+		)
 	})
 
 	t.Run("recently attempted", func(t *testing.T) {
@@ -606,7 +866,11 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 		{
 			result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Empty(t, result, "should not return links attempted in the past 6 hours")
+			assert.Empty(
+				t,
+				result,
+				"should not return links attempted in the past 6 hours",
+			)
 		}
 
 		// After 6+ hours the link should be eligible again.
@@ -615,8 +879,18 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 		{
 			result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Len(t, result, 1, "should return the simplefin link after waiting")
-			assert.EqualValues(t, link.LinkId, result[0].LinkId, "returned link must match")
+			assert.Len(
+				t,
+				result,
+				1,
+				"should return the simplefin link after waiting",
+			)
+			assert.EqualValues(
+				t,
+				link.LinkId,
+				result[0].LinkId,
+				"returned link must match",
+			)
 		}
 	})
 
@@ -641,7 +915,12 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 
 			result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
 			assert.NoError(t, err, "must not return an error")
-			assert.Empty(t, result, "should not return a link with status %s", status)
+			assert.Empty(
+				t,
+				result,
+				"should not return a link with status %s",
+				status,
+			)
 		}
 	})
 
@@ -661,26 +940,38 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 
 		result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
 		assert.NoError(t, err, "must not return an error")
-		assert.Empty(t, result, "should not return a link with no active bank accounts")
+		assert.Empty(
+			t,
+			result,
+			"should not return a link with no active bank accounts",
+		)
 	})
 
-	t.Run("one row for a link with two active bank accounts", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"one row for a link with two active bank accounts",
+		func(t *testing.T) {
+			t.Parallel()
 
-		clock := clock.NewMock()
-		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+			clock := clock.NewMock()
+			db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
-		jobRepo := repository.NewJobRepository(db, clock)
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
-		fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
-		fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
+			jobRepo := repository.NewJobRepository(db, clock)
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveASimpleFinLink(t, clock, user)
+			fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
+			fixtures.GivenIHaveASimpleFinBankAccount(t, clock, &link)
 
-		result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
-		assert.NoError(t, err, "must not return an error")
-		assert.Len(t, result, 1, "should only return the link once")
-		assert.EqualValues(t, link.LinkId, result[0].LinkId, "returned link must match")
-	})
+			result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
+			assert.NoError(t, err, "must not return an error")
+			assert.Len(t, result, 1, "should only return the link once")
+			assert.EqualValues(
+				t,
+				link.LinkId,
+				result[0].LinkId,
+				"returned link must match",
+			)
+		},
+	)
 
 	t.Run("link converted to manual", func(t *testing.T) {
 		t.Parallel()
@@ -698,6 +989,10 @@ func TestJobRepository_GetSimpleFinLinksToSync(t *testing.T) {
 
 		result, err := jobRepo.GetSimpleFinLinksToSync(t.Context())
 		assert.NoError(t, err, "must not return an error")
-		assert.Empty(t, result, "should not return a link that was converted to manual")
+		assert.Empty(
+			t,
+			result,
+			"should not return a link that was converted to manual",
+		)
 	})
 }

@@ -69,7 +69,11 @@ func MockStripeGetPriceNotFound(t *testing.T) {
 			priceId := strings.SplitAfter(request.URL.String(), basePath)[1]
 			require.NotEmpty(t, priceId, "priceId from URL cannot be empty")
 
-			return NewResourceMissingError(t, priceId, "price"), http.StatusNotFound
+			return NewResourceMissingError(
+				t,
+				priceId,
+				"price",
+			), http.StatusNotFound
 		},
 		StripeHeaders,
 	)

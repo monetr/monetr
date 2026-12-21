@@ -17,7 +17,12 @@ import (
 // coefficients span several orders of magnitude.
 func worstDelta(t testing.TB, expected, actual []complex128) float64 {
 	t.Helper()
-	require.Equal(t, len(expected), len(actual), "both transforms must be the same length")
+	require.Equal(
+		t,
+		len(expected),
+		len(actual),
+		"both transforms must be the same length",
+	)
 
 	var worst, peak float64
 	for i := range expected {
@@ -52,7 +57,12 @@ func TestFastFourierTransformFixedGo(t *testing.T) {
 
 	delta := worstDelta(t, expected, actual)
 	t.Logf("worst relative delta %.3e", delta)
-	assert.Less(t, delta, 1e-13, "go implementation must agree with the recursive implementation")
+	assert.Less(
+		t,
+		delta,
+		1e-13,
+		"go implementation must agree with the recursive implementation",
+	)
 }
 
 // TestFastFourierTransformExported covers the dispatch in init() and the length
@@ -60,19 +70,32 @@ func TestFastFourierTransformFixedGo(t *testing.T) {
 func TestFastFourierTransformExported(t *testing.T) {
 	t.Parallel()
 
-	t.Run("transforms through whichever implementation init picked", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"transforms through whichever implementation init picked",
+		func(t *testing.T) {
+			t.Parallel()
 
-		series := randomSeries(5)
-		expected := FastFourierTransformSlow(series)
+			series := randomSeries(5)
+			expected := FastFourierTransformSlow(series)
 
-		actual := FastFourierTransform(series)
+			actual := FastFourierTransform(series)
 
-		require.Len(t, actual, FourierSize, "must return a full length transform")
-		delta := worstDelta(t, expected, actual)
-		t.Logf("worst relative delta %.3e", delta)
-		assert.Less(t, delta, 1e-13, "the dispatched implementation must be correct")
-	})
+			require.Len(
+				t,
+				actual,
+				FourierSize,
+				"must return a full length transform",
+			)
+			delta := worstDelta(t, expected, actual)
+			t.Logf("worst relative delta %.3e", delta)
+			assert.Less(
+				t,
+				delta,
+				1e-13,
+				"the dispatched implementation must be correct",
+			)
+		},
+	)
 
 	t.Run("does not modify the input", func(t *testing.T) {
 		t.Parallel()
@@ -116,7 +139,12 @@ func TestInverseFastFourierTransformFixedGo(t *testing.T) {
 
 		delta := worstDelta(t, expected, actual)
 		t.Logf("worst relative delta %.3e", delta)
-		assert.Less(t, delta, 1e-13, "go implementation must agree with the recursive implementation")
+		assert.Less(
+			t,
+			delta,
+			1e-13,
+			"go implementation must agree with the recursive implementation",
+		)
 	})
 
 	t.Run("undoes the forward transform", func(t *testing.T) {
@@ -132,7 +160,12 @@ func TestInverseFastFourierTransformFixedGo(t *testing.T) {
 
 		delta := worstDelta(t, series, actual)
 		t.Logf("worst relative delta after a round trip %.3e", delta)
-		assert.Less(t, delta, 1e-14, "the inverse must give back the original series")
+		assert.Less(
+			t,
+			delta,
+			1e-14,
+			"the inverse must give back the original series",
+		)
 	})
 }
 
@@ -141,19 +174,32 @@ func TestInverseFastFourierTransformFixedGo(t *testing.T) {
 func TestInverseFastFourierTransformExported(t *testing.T) {
 	t.Parallel()
 
-	t.Run("transforms through whichever implementation init picked", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"transforms through whichever implementation init picked",
+		func(t *testing.T) {
+			t.Parallel()
 
-		spectrum := randomSeries(5)
-		expected := InverseFastFourierTransformSlow(spectrum)
+			spectrum := randomSeries(5)
+			expected := InverseFastFourierTransformSlow(spectrum)
 
-		actual := InverseFastFourierTransform(spectrum)
+			actual := InverseFastFourierTransform(spectrum)
 
-		require.Len(t, actual, FourierSize, "must return a full length transform")
-		delta := worstDelta(t, expected, actual)
-		t.Logf("worst relative delta %.3e", delta)
-		assert.Less(t, delta, 1e-13, "the dispatched implementation must be correct")
-	})
+			require.Len(
+				t,
+				actual,
+				FourierSize,
+				"must return a full length transform",
+			)
+			delta := worstDelta(t, expected, actual)
+			t.Logf("worst relative delta %.3e", delta)
+			assert.Less(
+				t,
+				delta,
+				1e-13,
+				"the dispatched implementation must be correct",
+			)
+		},
+	)
 
 	t.Run("undoes FastFourierTransform", func(t *testing.T) {
 		t.Parallel()
@@ -164,7 +210,12 @@ func TestInverseFastFourierTransformExported(t *testing.T) {
 
 		delta := worstDelta(t, series, actual)
 		t.Logf("worst relative delta after a round trip %.3e", delta)
-		assert.Less(t, delta, 1e-14, "the inverse must give back the original series")
+		assert.Less(
+			t,
+			delta,
+			1e-14,
+			"the inverse must give back the original series",
+		)
 	})
 
 	t.Run("does not modify the input", func(t *testing.T) {
@@ -209,7 +260,10 @@ func TestInverseFastFourierTransformStaysInBounds(t *testing.T) {
 	assertTransformStaysInBounds(t, inverseFastFourierTransform)
 }
 
-func assertTransformStaysInBounds(t *testing.T, transform func(dst, src []complex128)) {
+func assertTransformStaysInBounds(
+	t *testing.T,
+	transform func(dst, src []complex128),
+) {
 	t.Helper()
 	const padding = 512
 
@@ -229,10 +283,24 @@ func assertTransformStaysInBounds(t *testing.T, transform func(dst, src []comple
 	assertPaddingIntact := func(t *testing.T, whole []complex128, what string) {
 		t.Helper()
 		for i := 0; i < padding; i++ {
-			require.Equalf(t, sentinel, whole[i], "%s was written %d elements before its start", what, padding-i)
+			require.Equalf(
+				t,
+				sentinel,
+				whole[i],
+				"%s was written %d elements before its start",
+				what,
+				padding-i,
+			)
 		}
 		for i := padding + FourierSize; i < len(whole); i++ {
-			require.Equalf(t, sentinel, whole[i], "%s was written %d elements past its end", what, i-(padding+FourierSize)+1)
+			require.Equalf(
+				t,
+				sentinel,
+				whole[i],
+				"%s was written %d elements past its end",
+				what,
+				i-(padding+FourierSize)+1,
+			)
 		}
 	}
 
@@ -253,6 +321,12 @@ func assertTransformStaysInBounds(t *testing.T, transform func(dst, src []comple
 
 	// Make sure every bin was actually written too.
 	for i := range destination {
-		require.NotEqualf(t, sentinel, destination[i], "bin %d was never written", i)
+		require.NotEqualf(
+			t,
+			sentinel,
+			destination[i],
+			"bin %d was never written",
+			i,
+		)
 	}
 }

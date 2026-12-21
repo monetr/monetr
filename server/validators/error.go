@@ -118,7 +118,10 @@ func FlattenValidationError(err error) error {
 			switch item := errors.Cause(item).(type) {
 			case validation.Errors:
 				for key, problem := range item {
-					errs[key] = append(errs[key], FlattenValidationError(problem))
+					errs[key] = append(
+						errs[key],
+						FlattenValidationError(problem),
+					)
 				}
 			default:
 				return err

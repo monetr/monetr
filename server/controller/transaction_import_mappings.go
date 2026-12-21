@@ -44,7 +44,11 @@ func (c *Controller) getTransactionImportMappings(ctx *echo.Context) error {
 		)
 	}
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to retrieve transaction import mappings")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to retrieve transaction import mappings",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, mappings)
@@ -75,8 +79,15 @@ func (c *Controller) postTransactionImportMapping(ctx *echo.Context) error {
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
-	if err := repo.CreateTransactionImportMapping(c.getContext(ctx), &mapping); err != nil {
-		return c.wrapPgError(ctx, err, "failed to create transaction import mapping")
+	if err := repo.CreateTransactionImportMapping(
+		c.getContext(ctx),
+		&mapping,
+	); err != nil {
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to create transaction import mapping",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, mapping)

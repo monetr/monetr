@@ -32,10 +32,14 @@ const maxClaimResponseSize = 4 * 1024
 
 var (
 	ErrInvalidSetupToken = errors.New("invalid SimpleFIN setup token")
-	ErrSetupTokenClaimed = errors.New("SimpleFIN setup token has already been claimed")
-	ErrHostNotAllowed    = errors.New("SimpleFIN host is not in the configured allowlist")
-	ErrPaymentRequired   = errors.New("SimpleFIN requires payment")
-	ErrForbidden         = errors.New("SimpleFIN access was denied")
+	ErrSetupTokenClaimed = errors.New(
+		"SimpleFIN setup token has already been claimed",
+	)
+	ErrHostNotAllowed = errors.New(
+		"SimpleFIN host is not in the configured allowlist",
+	)
+	ErrPaymentRequired = errors.New("SimpleFIN requires payment")
+	ErrForbidden       = errors.New("SimpleFIN access was denied")
 )
 
 type AccountSet struct {
@@ -105,7 +109,10 @@ type GetAccountsOptions struct {
 }
 
 type SimpleFinClient interface {
-	GetAccounts(ctx context.Context, options GetAccountsOptions) (*AccountSet, error)
+	GetAccounts(
+		ctx context.Context,
+		options GetAccountsOptions,
+	) (*AccountSet, error)
 }
 
 type simpleFinClient struct {
@@ -131,8 +138,10 @@ func ClaimSetupToken(
 	defer span.Finish()
 
 	if !configuration.Enabled {
-		log.Error("simplefin is not enabled on this server but a setup token is being claimed!",
-			"bug", true,
+		log.Error(
+			"simplefin is not enabled on this server but a setup token is being claimed!",
+			"bug",
+			true,
 		)
 		return "", errors.New("SimpleFIN is not enabled on this server")
 	}
@@ -156,8 +165,11 @@ func ClaimSetupToken(
 	// fails for some other reason then it could still be claimed by whoever can
 	// read our logs.
 	if !configuration.IsAllowedUrl(claimUrl.String()) {
-		log.WarnContext(span.Context(), "rejected SimpleFIN setup token for a host that is not in the configured allowlist, please update your configuration if this host is valid!",
-			"host", claimUrl.Host,
+		log.WarnContext(
+			span.Context(),
+			"rejected SimpleFIN setup token for a host that is not in the configured allowlist, please update your configuration if this host is valid!",
+			"host",
+			claimUrl.Host,
 		)
 		return "", errors.WithStack(ErrHostNotAllowed)
 	}
@@ -165,7 +177,10 @@ func ClaimSetupToken(
 	httpClient := &http.Client{
 		Timeout: 30 * time.Second,
 		CheckRedirect: func(request *http.Request, _ []*http.Request) error {
-			return errors.Errorf("blocked SimpleFIN redirect to %s", request.URL.Host)
+			return errors.Errorf(
+				"blocked SimpleFIN redirect to %s",
+				request.URL.Host,
+			)
 		},
 	}
 
@@ -207,7 +222,11 @@ func ClaimSetupToken(
 	case http.StatusForbidden:
 		return "", errors.WithStack(ErrSetupTokenClaimed)
 	default:
-		return "", errors.Errorf("SimpleFIN claim request failed [%d]: %s", response.StatusCode, string(body))
+		return "", errors.Errorf(
+			"SimpleFIN claim request failed [%d]: %s",
+			response.StatusCode,
+			string(body),
+		)
 	}
 
 	// Don't include the parse error here, it would have the credentials in it.
@@ -220,9 +239,11 @@ func ClaimSetupToken(
 	// The access URL could point somewhere other than where we claimed the token,
 	// so it needs to be checked against the allowlist too.
 	if !configuration.IsAllowedUrl(accessUrl) {
-		log.WarnContext(span.Context(),
+		log.WarnContext(
+			span.Context(),
 			"rejected SimpleFIN access URL for a host that is not in the configured allowlist, please update your configuration if this host is valid!",
-			"host", parsedAccessUrl.Host,
+			"host",
+			parsedAccessUrl.Host,
 		)
 		return "", errors.WithStack(ErrHostNotAllowed)
 	}
@@ -242,7 +263,8 @@ func NewSimpleFinClient(
 	if !configuration.Enabled {
 		log.Error(
 			"simplefin is not enabled on this server but the client is being instantiated!",
-			"bug", true,
+			"bug",
+			true,
 		)
 		return nil, errors.New("SimpleFIN is not enabled on this server")
 	}
@@ -256,7 +278,8 @@ func NewSimpleFinClient(
 	if !configuration.IsAllowedUrl(accessUrl) {
 		log.Warn(
 			"rejected SimpleFIN access URL for a host that is not in the configured allowlist, please update your configuration if this host is valid!",
-			"host", parsedUrl.Host,
+			"host",
+			parsedUrl.Host,
 		)
 		return nil, errors.WithStack(ErrHostNotAllowed)
 	}
@@ -285,7 +308,10 @@ func NewSimpleFinClient(
 				"host", baseUrl.Host,
 				"redirectUrl", request.URL.Redacted(),
 			)
-			return errors.Errorf("blocked SimpleFIN redirect to %s", request.URL.Redacted())
+			return errors.Errorf(
+				"blocked SimpleFIN redirect to %s",
+				request.URL.Redacted(),
+			)
 		},
 		Transport: round.NewObservabilityRoundTripper(http.DefaultTransport,
 			func(
@@ -302,7 +328,10 @@ func NewSimpleFinClient(
 				var statusCode int
 				if response != nil {
 					statusCode = response.StatusCode
-					requestLog = requestLog.With("simplefin_statusCode", statusCode)
+					requestLog = requestLog.With(
+						"simplefin_statusCode",
+						statusCode,
+					)
 				}
 
 				crumbs.HTTP(ctx,
@@ -377,12 +406,22 @@ func (s *simpleFinClient) GetAccounts(
 		return nil, errors.WithStack(ErrForbidden)
 	default:
 		bodyStr, _ := io.ReadAll(body)
-		return nil, errors.Errorf("SimpleFIN request failed %s [%d]: %s", requestUrl.String(), response.StatusCode, string(bodyStr))
+		return nil, errors.Errorf(
+			"SimpleFIN request failed %s [%d]: %s",
+			requestUrl.String(),
+			response.StatusCode,
+			string(bodyStr),
+		)
 	}
 
 	var result AccountSet
 	if err := json.NewDecoder(body).Decode(&result); err != nil {
-		return nil, errors.Wrapf(err, "failed to decode response for request %s [%d]", requestUrl.String(), response.StatusCode)
+		return nil, errors.Wrapf(
+			err,
+			"failed to decode response for request %s [%d]",
+			requestUrl.String(),
+			response.StatusCode,
+		)
 	}
 
 	return &result, nil

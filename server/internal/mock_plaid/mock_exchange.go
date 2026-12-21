@@ -25,7 +25,11 @@ func MockExchangePublicToken(t *testing.T) string {
 			var exchangeRequest struct {
 				PublicToken string `json:"public_token"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&exchangeRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&exchangeRequest),
+				"must decode request",
+			)
 
 			requestId := gofakeit.UUID()
 			if exchangeRequest.PublicToken != publicToken {

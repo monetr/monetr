@@ -37,7 +37,13 @@ func TestNormalizeVector64_AVX(t *testing.T) {
 		__normalizeVector64_AVX(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -59,7 +65,13 @@ func TestNormalizeVector64_AVX(t *testing.T) {
 		__normalizeVector64_AVX(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 }
 
@@ -89,7 +101,13 @@ func TestNormalizeVector64_AVX_FMA(t *testing.T) {
 		__normalizeVector64_AVX_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -111,7 +129,13 @@ func TestNormalizeVector64_AVX_FMA(t *testing.T) {
 		__normalizeVector64_AVX_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 }
 
@@ -141,7 +165,13 @@ func TestNormalizeVector64_AVX512(t *testing.T) {
 		__normalizeVector64_AVX512(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -163,7 +193,13 @@ func TestNormalizeVector64_AVX512(t *testing.T) {
 		__normalizeVector64_AVX512(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 }
 
@@ -193,7 +229,13 @@ func TestNormalizeVector64_AVX512_FMA(t *testing.T) {
 		__normalizeVector64_AVX512_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -215,7 +257,13 @@ func TestNormalizeVector64_AVX512_FMA(t *testing.T) {
 		__normalizeVector64_AVX512_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-16, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-16,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 }
 
@@ -245,7 +293,13 @@ func TestNormalizeVector32_AVX(t *testing.T) {
 		__normalizeVector32_AVX(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -267,7 +321,13 @@ func TestNormalizeVector32_AVX(t *testing.T) {
 		__normalizeVector32_AVX(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal",
+		)
 	})
 }
 
@@ -297,7 +357,13 @@ func TestNormalizeVector32_AVX_FMA(t *testing.T) {
 		__normalizeVector32_AVX_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -319,7 +385,13 @@ func TestNormalizeVector32_AVX_FMA(t *testing.T) {
 		__normalizeVector32_AVX_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal",
+		)
 	})
 }
 
@@ -349,7 +421,13 @@ func TestNormalizeVector32_AVX512(t *testing.T) {
 		__normalizeVector32_AVX512(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -371,7 +449,13 @@ func TestNormalizeVector32_AVX512(t *testing.T) {
 		__normalizeVector32_AVX512(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 }
 
@@ -401,7 +485,13 @@ func TestNormalizeVector32_AVX512_FMA(t *testing.T) {
 		__normalizeVector32_AVX512_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 
 	t.Run("random-1024", func(t *testing.T) {
@@ -423,7 +513,13 @@ func TestNormalizeVector32_AVX512_FMA(t *testing.T) {
 		__normalizeVector32_AVX512_FMA(avxData)
 		fmt.Println("AVX:", avxData)
 
-		assert.InDeltaSlice(t, goData, avxData, 1e-7, "both resulting vectors should be equal-ish")
+		assert.InDeltaSlice(
+			t,
+			goData,
+			avxData,
+			1e-7,
+			"both resulting vectors should be equal-ish",
+		)
 	})
 }
 

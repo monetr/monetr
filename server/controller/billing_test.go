@@ -10,6 +10,7 @@ import (
 	"github.com/monetr/monetr/server/internal/mock_stripe"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestGetAfterCheckout(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		httpmock.Activate()
@@ -116,7 +117,10 @@ func TestGetAfterCheckout(t *testing.T) {
 
 			result.Status(http.StatusOK)
 			result.JSON().Path("$.isActive").Boolean().IsFalse()
-			result.JSON().Path("$.nextUrl").String().IsEqual("/account/subscribe")
+			result.JSON().
+				Path("$.nextUrl").
+				String().
+				IsEqual("/account/subscribe")
 		}
 	})
 
@@ -209,7 +213,10 @@ func TestGetAfterCheckout(t *testing.T) {
 				Expect()
 
 			result.Status(http.StatusBadRequest)
-			result.JSON().Path("$.error").String().IsEqual("There is already an active subscription for your account")
+			result.JSON().
+				Path("$.error").
+				String().
+				IsEqual("There is already an active subscription for your account")
 		}
 	})
 
@@ -295,6 +302,7 @@ func TestGetAfterCheckout(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestGetBillingPortal(t *testing.T) {
 	t.Run("cannot create portal without subscription", func(t *testing.T) {
 		httpmock.Activate()
@@ -339,7 +347,10 @@ func TestGetBillingPortal(t *testing.T) {
 				Expect()
 
 			result.Status(http.StatusBadRequest)
-			result.JSON().Path("$.error").String().IsEqual("Account does not have a subscription")
+			result.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Account does not have a subscription")
 		}
 	})
 }

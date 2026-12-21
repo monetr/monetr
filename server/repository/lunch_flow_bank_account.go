@@ -21,7 +21,10 @@ func (r *repositoryBase) CreateLunchFlowBankAccount(
 	bankAccount.UpdatedAt = now
 	bankAccount.CreatedBy = r.UserId()
 
-	_, err := r.txn.NewInsert().Model(bankAccount).Returning("*").Exec(span.Context())
+	_, err := r.txn.NewInsert().
+		Model(bankAccount).
+		Returning("*").
+		Exec(span.Context())
 	return errors.Wrap(err, "failed to create Lunch Flow Bank Account")
 }
 
@@ -97,7 +100,10 @@ func (r *repositoryBase) GetLunchFlowBankAccountsByLunchFlowLink(
 		Order(`lunch_flow_bank_account_id DESC`).
 		Scan(span.Context(), &result)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve Lunch Flow bank account")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve Lunch Flow bank account",
+		)
 	}
 
 	return result, nil
@@ -120,7 +126,10 @@ func (r *repositoryBase) GetAllLunchFlowBankAccountsByLunchFlowLink(
 		Order(`lunch_flow_bank_account_id DESC`).
 		Scan(span.Context(), &result)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve Lunch Flow bank account")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve Lunch Flow bank account",
+		)
 	}
 
 	return result, nil

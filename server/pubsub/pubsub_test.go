@@ -26,8 +26,16 @@ func TestPostgresPubSub_Notify(t *testing.T) {
 		ps := NewPostgresPubSub(log, db)
 
 		accountId := models.NewID[models.Account]()
-		listener, err := ps.Subscribe(context.Background(), accountId, channelName)
-		assert.NoError(t, err, "must not receive an error just trying to subscribe to a channel")
+		listener, err := ps.Subscribe(
+			context.Background(),
+			accountId,
+			channelName,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not receive an error just trying to subscribe to a channel",
+		)
 
 		var wg sync.WaitGroup
 		wg.Add(1)
@@ -38,12 +46,19 @@ func TestPostgresPubSub_Notify(t *testing.T) {
 			defer wg.Done()
 			time.Sleep(1 * time.Second)
 			log.Info("sending test notification")
-			err = ps.Notify(context.Background(), accountId, channelName, "test")
+			err = ps.Notify(
+				context.Background(),
+				accountId,
+				channelName,
+				"test",
+			)
 		}()
 
 		select {
 		case <-deadline.C:
-			log.Error("pubsub deadline was reached before a notification was received")
+			log.Error(
+				"pubsub deadline was reached before a notification was received",
+			)
 			t.FailNow()
 			return
 		case <-listener.Channel():
@@ -52,7 +67,12 @@ func TestPostgresPubSub_Notify(t *testing.T) {
 		}
 
 		assert.NoError(t, listener.Close(), "must close listener gracefully")
-		assert.Equal(t, int64(1), atomic.LoadInt64(&counter), "counter should be incremented")
+		assert.Equal(
+			t,
+			int64(1),
+			atomic.LoadInt64(&counter),
+			"counter should be incremented",
+		)
 		wg.Wait() // Wait for go routine to exit.
 		assert.NoError(t, err, "must be able to notify on channel")
 	})

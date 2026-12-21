@@ -33,7 +33,11 @@ func TestGivenIHaveABasicAccount(t *testing.T) {
 	assert.NoError(t, err, "account must have valid location")
 	assert.NotNil(t, location, "location cannot be nil")
 
-	assert.True(t, user.Account.IsSubscriptionActive(clock.Now()), "account subscription must be active")
+	assert.True(
+		t,
+		user.Account.IsSubscriptionActive(clock.Now()),
+		"account subscription must be active",
+	)
 }
 
 func TestGivenIHaveTOTPForLogin(t *testing.T) {
@@ -47,6 +51,14 @@ func TestGivenIHaveTOTPForLogin(t *testing.T) {
 
 	loginTotp := GivenIHaveTOTPForLogin(t, clock, &login)
 	assert.NotNil(t, loginTotp, "should return a TOTP object")
-	assert.NotEmpty(t, login.TOTP, "should now have a TOTP secret for the login")
-	assert.NotNil(t, login.TOTPEnabledAt, "TOTP enabled at should no longer be nil")
+	assert.NotEmpty(
+		t,
+		login.TOTP,
+		"should now have a TOTP secret for the login",
+	)
+	assert.NotNil(
+		t,
+		login.TOTPEnabledAt,
+		"TOTP enabled at should no longer be nil",
+	)
 }

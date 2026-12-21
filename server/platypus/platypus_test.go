@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPlaid_CreateLinkToken(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		clock := clock.New()
@@ -34,16 +35,23 @@ func TestPlaid_CreateLinkToken(t *testing.T) {
 			OAuthDomain:  "localhost",
 		})
 
-		linkToken, err := platypus.CreateLinkToken(t.Context(), LinkTokenOptions{
-			ClientUserID:             "1234",
-			LegalName:                gofakeit.Name(),
-			PhoneNumber:              nil,
-			PhoneNumberVerifiedTime:  nil,
-			EmailAddress:             gofakeit.Email(),
-			EmailAddressVerifiedTime: nil,
-			UpdateMode:               false,
-		})
-		assert.NoError(t, err, "should not return an error creating a link token")
+		linkToken, err := platypus.CreateLinkToken(
+			t.Context(),
+			LinkTokenOptions{
+				ClientUserID:             "1234",
+				LegalName:                gofakeit.Name(),
+				PhoneNumber:              nil,
+				PhoneNumberVerifiedTime:  nil,
+				EmailAddress:             gofakeit.Email(),
+				EmailAddressVerifiedTime: nil,
+				UpdateMode:               false,
+			},
+		)
+		assert.NoError(
+			t,
+			err,
+			"should not return an error creating a link token",
+		)
 		assert.NotEmpty(t, linkToken.Token(), "must not be empty")
 		assert.Equal(t, map[string]int{
 			"POST https://sandbox.plaid.com/link/token/create": 1,
@@ -71,16 +79,23 @@ func TestPlaid_CreateLinkToken(t *testing.T) {
 			WebhooksDomain:  "monetr.mini",
 		})
 
-		linkToken, err := platypus.CreateLinkToken(t.Context(), LinkTokenOptions{
-			ClientUserID:             "1234",
-			LegalName:                gofakeit.Name(),
-			PhoneNumber:              nil,
-			PhoneNumberVerifiedTime:  nil,
-			EmailAddress:             gofakeit.Email(),
-			EmailAddressVerifiedTime: nil,
-			UpdateMode:               false,
-		})
-		assert.NoError(t, err, "should not return an error creating a link token")
+		linkToken, err := platypus.CreateLinkToken(
+			t.Context(),
+			LinkTokenOptions{
+				ClientUserID:             "1234",
+				LegalName:                gofakeit.Name(),
+				PhoneNumber:              nil,
+				PhoneNumberVerifiedTime:  nil,
+				EmailAddress:             gofakeit.Email(),
+				EmailAddressVerifiedTime: nil,
+				UpdateMode:               false,
+			},
+		)
+		assert.NoError(
+			t,
+			err,
+			"should not return an error creating a link token",
+		)
 		assert.NotEmpty(t, linkToken.Token(), "must not be empty")
 		assert.Equal(t, map[string]int{
 			"POST https://sandbox.plaid.com/link/token/create": 1,
@@ -106,17 +121,28 @@ func TestPlaid_CreateLinkToken(t *testing.T) {
 			OAuthDomain:  "localhost",
 		})
 
-		linkToken, err := platypus.CreateLinkToken(t.Context(), LinkTokenOptions{
-			ClientUserID:             "1234",
-			LegalName:                gofakeit.Name(),
-			PhoneNumber:              nil,
-			PhoneNumberVerifiedTime:  nil,
-			EmailAddress:             gofakeit.Email(),
-			EmailAddressVerifiedTime: nil,
-			UpdateMode:               false,
-		})
-		assert.EqualError(t, err, "failed to create link token: plaid API call failed with [API_ERROR - INTERNAL_SERVER_ERROR]")
-		assert.Nil(t, linkToken, "link token should be nil in the event of an error")
+		linkToken, err := platypus.CreateLinkToken(
+			t.Context(),
+			LinkTokenOptions{
+				ClientUserID:             "1234",
+				LegalName:                gofakeit.Name(),
+				PhoneNumber:              nil,
+				PhoneNumberVerifiedTime:  nil,
+				EmailAddress:             gofakeit.Email(),
+				EmailAddressVerifiedTime: nil,
+				UpdateMode:               false,
+			},
+		)
+		assert.EqualError(
+			t,
+			err,
+			"failed to create link token: plaid API call failed with [API_ERROR - INTERNAL_SERVER_ERROR]",
+		)
+		assert.Nil(
+			t,
+			linkToken,
+			"link token should be nil in the event of an error",
+		)
 		assert.Equal(t, map[string]int{
 			"POST https://sandbox.plaid.com/link/token/create": 1,
 		}, httpmock.GetCallCountInfo(), "API calls should match expected")

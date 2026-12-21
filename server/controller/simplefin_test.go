@@ -19,13 +19,18 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostSimpleFinLink(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/happy")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -41,10 +46,18 @@ func TestPostSimpleFinLink(t *testing.T) {
 		response.JSON().Path("$.simpleFinLinkId").String().IsASCII()
 		response.JSON().Path("$.name").String().IsEqual("SimpleFIN Bridge")
 		response.JSON().Path("$.status").String().IsEqual("pending")
-		response.JSON().Path("$.apiUrl").String().IsEqual("https://bridge.simplefin.org/simplefin")
+		response.JSON().
+			Path("$.apiUrl").
+			String().
+			IsEqual("https://bridge.simplefin.org/simplefin")
 		response.JSON().Object().Keys().NotContainsAll("secretId", "secret")
 		response.Body().NotContains(mock_simplefin.TestPassword)
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should have claimed the setup token once")
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should have claimed the setup token once",
+		)
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
@@ -52,7 +65,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/apikey")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -77,7 +94,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/badkey")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		response := e.POST("/api/simplefin/link").
@@ -89,7 +110,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusUnauthorized)
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have claimed the setup token")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have claimed the setup token",
+		)
 	})
 
 	t.Run("simplefin is disabled", func(t *testing.T) {
@@ -97,7 +122,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/disabled")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		config := NewTestApplicationConfig(t)
 		config.SimpleFin.Enabled = false
@@ -112,8 +141,15 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have claimed the setup token")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN is not enabled on this server")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have claimed the setup token",
+		)
 	})
 
 	t.Run("no allowed hosts", func(t *testing.T) {
@@ -122,7 +158,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/nohosts")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		config := NewTestApplicationConfig(t)
 		config.SimpleFin.Enabled = true
@@ -138,8 +178,15 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have claimed the setup token")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN is not enabled on this server")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have claimed the setup token",
+		)
 	})
 
 	t.Run("invalid setup token", func(t *testing.T) {
@@ -157,8 +204,15 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Invalid SimpleFIN setup token")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have made any requests")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Invalid SimpleFIN setup token")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have made any requests",
+		)
 	})
 
 	t.Run("host not allowed", func(t *testing.T) {
@@ -166,7 +220,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := "https://evil.example.com/simplefin/claim/evil"
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -179,8 +237,15 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN setup token is for a server that is not allowed")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have claimed the setup token")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN setup token is for a server that is not allowed")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have claimed the setup token",
+		)
 	})
 
 	t.Run("http claim url", func(t *testing.T) {
@@ -190,7 +255,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := "http://bridge.simplefin.org/simplefin/claim/http"
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -203,8 +272,15 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN setup token is for a server that is not allowed")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have claimed the setup token")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN setup token is for a server that is not allowed")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have claimed the setup token",
+		)
 	})
 
 	t.Run("already claimed", func(t *testing.T) {
@@ -225,8 +301,16 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN setup token has already been used")
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should have tried to claim the setup token")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN setup token has already been used")
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should have tried to claim the setup token",
+		)
 	})
 
 	t.Run("access url on another host", func(t *testing.T) {
@@ -253,9 +337,17 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN setup token is for a server that is not allowed")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN setup token is for a server that is not allowed")
 		response.Body().NotContains(mock_simplefin.TestPassword)
-		assert.EqualValues(t, 1, httpmock.GetTotalCallCount(), "should have claimed the setup token")
+		assert.EqualValues(
+			t,
+			1,
+			httpmock.GetTotalCallCount(),
+			"should have claimed the setup token",
+		)
 	})
 
 	t.Run("upstream error", func(t *testing.T) {
@@ -266,7 +358,10 @@ func TestPostSimpleFinLink(t *testing.T) {
 		httpmock.RegisterResponder(
 			http.MethodPost,
 			claimUrl,
-			httpmock.NewStringResponder(http.StatusInternalServerError, "something broke upstream"),
+			httpmock.NewStringResponder(
+				http.StatusInternalServerError,
+				"something broke upstream",
+			),
 		)
 
 		_, e := NewTestApplication(t)
@@ -280,7 +375,10 @@ func TestPostSimpleFinLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusInternalServerError)
-		response.JSON().Path("$.error").String().IsEqual("Failed to claim SimpleFIN setup token")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to claim SimpleFIN setup token")
 		response.Body().NotContains("something broke upstream")
 	})
 
@@ -289,7 +387,11 @@ func TestPostSimpleFinLink(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/noname")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -302,8 +404,15 @@ func TestPostSimpleFinLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.name").String().IsEqual("required key is missing")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have claimed the setup token")
+		response.JSON().
+			Path("$.problems.name").
+			String().
+			IsEqual("required key is missing")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have claimed the setup token",
+		)
 	})
 
 	t.Run("missing setup token", func(t *testing.T) {
@@ -321,20 +430,36 @@ func TestPostSimpleFinLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.setupToken").String().IsEqual("required key is missing")
-		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have made any requests")
+		response.JSON().
+			Path("$.problems.setupToken").
+			String().
+			IsEqual("required key is missing")
+		assert.Zero(
+			t,
+			httpmock.GetTotalCallCount(),
+			"should not have made any requests",
+		)
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestGetSimpleFinLinks(t *testing.T) {
 	t.Run("can list simplefin links", func(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
 		firstClaimUrl := mock_simplefin.Path(t, "/simplefin/claim/first")
-		mock_simplefin.MockClaimSetupToken(t, firstClaimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			firstClaimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		secondClaimUrl := mock_simplefin.Path(t, "/simplefin/claim/second")
-		mock_simplefin.MockClaimSetupToken(t, secondClaimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			secondClaimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -347,26 +472,36 @@ func TestGetSimpleFinLinks(t *testing.T) {
 				response := e.POST("/api/simplefin/link").
 					WithCookie(TestCookieName, token).
 					WithJSON(map[string]any{
-						"name":       "SimpleFIN Bridge",
-						"setupToken": mock_simplefin.SetupToken(t, firstClaimUrl),
+						"name": "SimpleFIN Bridge",
+						"setupToken": mock_simplefin.SetupToken(
+							t,
+							firstClaimUrl,
+						),
 					}).
 					Expect()
 
 				response.Status(http.StatusOK)
-				firstLink = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+				firstLink = ID[SimpleFinLink](
+					response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+				)
 			}
 
 			{
 				response := e.POST("/api/simplefin/link").
 					WithCookie(TestCookieName, token).
 					WithJSON(map[string]any{
-						"name":       "Other SimpleFIN Bridge",
-						"setupToken": mock_simplefin.SetupToken(t, secondClaimUrl),
+						"name": "Other SimpleFIN Bridge",
+						"setupToken": mock_simplefin.SetupToken(
+							t,
+							secondClaimUrl,
+						),
 					}).
 					Expect()
 
 				response.Status(http.StatusOK)
-				secondLink = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+				secondLink = ID[SimpleFinLink](
+					response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+				)
 			}
 		}
 
@@ -389,7 +524,11 @@ func TestGetSimpleFinLinks(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/byid")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -405,8 +544,14 @@ func TestGetSimpleFinLinks(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Retrieve it with an API key
@@ -420,7 +565,10 @@ func TestGetSimpleFinLinks(t *testing.T) {
 			response.JSON().Path("$.simpleFinLinkId").IsEqual(id)
 			response.JSON().Path("$.name").String().IsEqual("SimpleFIN Bridge")
 			response.JSON().Path("$.status").String().IsEqual("pending")
-			response.JSON().Path("$.apiUrl").String().IsEqual("https://bridge.simplefin.org/simplefin")
+			response.JSON().
+				Path("$.apiUrl").
+				String().
+				IsEqual("https://bridge.simplefin.org/simplefin")
 			response.Body().NotContains(mock_simplefin.TestPassword)
 		}
 	})
@@ -434,7 +582,10 @@ func TestGetSimpleFinLinks(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
 	})
 
 	t.Run("no cross user reads", func(t *testing.T) {
@@ -442,7 +593,11 @@ func TestGetSimpleFinLinks(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/crossuser")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 
@@ -458,8 +613,14 @@ func TestGetSimpleFinLinks(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		token := GivenIHaveToken(t, e)
@@ -480,7 +641,10 @@ func TestGetSimpleFinLinks(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
 		}
 	})
 
@@ -496,7 +660,10 @@ func TestGetSimpleFinLinks(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("SimpleFIN is not enabled on this server")
 		}
 
 		{
@@ -506,18 +673,26 @@ func TestGetSimpleFinLinks(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("SimpleFIN is not enabled on this server")
 		}
 	})
 }
 
+//nolint:paralleltest // httpmock.Activate swaps http.DefaultTransport
 func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 	t.Run("happy path", func(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/refresh")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Connections: []simplefin.Connection{
 				{
@@ -565,8 +740,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -588,24 +769,45 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(2)
 			// Ordered by ID descending, so the second account comes first
-			response.JSON().Path("$[1].simpleFinBankAccountId").String().IsASCII()
+			response.JSON().
+				Path("$[1].simpleFinBankAccountId").
+				String().
+				IsASCII()
 			response.JSON().Path("$[1].simpleFinLinkId").IsEqual(id)
 			response.JSON().Path("$[1].simpleFinId").String().IsEqual("ACT-1")
 			response.JSON().Path("$[1].connectionId").String().IsEqual("CON-1")
-			response.JSON().Path("$[1].name").String().IsEqual("Primary Checking")
-			response.JSON().Path("$[1].institutionName").String().IsEqual("Lehman Brothers")
+			response.JSON().
+				Path("$[1].name").
+				String().
+				IsEqual("Primary Checking")
+			response.JSON().
+				Path("$[1].institutionName").
+				String().
+				IsEqual("Lehman Brothers")
 			response.JSON().Path("$[1].currency").String().IsEqual("USD")
 			response.JSON().Path("$[1].status").String().IsEqual("inactive")
 			response.JSON().Path("$[1].currentBalance").Number().IsEqual(123456)
-			response.JSON().Path("$[1].availableBalance").Number().IsEqual(120000)
-			response.JSON().Path("$[0].simpleFinBankAccountId").String().IsASCII()
+			response.JSON().
+				Path("$[1].availableBalance").
+				Number().
+				IsEqual(120000)
+			response.JSON().
+				Path("$[0].simpleFinBankAccountId").
+				String().
+				IsASCII()
 			response.JSON().Path("$[0].simpleFinId").String().IsEqual("ACT-2")
 			response.JSON().Path("$[0].connectionId").String().IsEqual("CON-2")
 			response.JSON().Path("$[0].name").String().IsEqual("Savings")
-			response.JSON().Path("$[0].institutionName").String().IsEqual("Washington Mutual")
+			response.JSON().
+				Path("$[0].institutionName").
+				String().
+				IsEqual("Washington Mutual")
 			response.JSON().Path("$[0].status").String().IsEqual("inactive")
 			response.JSON().Path("$[0].currentBalance").Number().IsEqual(50025)
-			response.JSON().Path("$[0].availableBalance").Number().IsEqual(50025)
+			response.JSON().
+				Path("$[0].availableBalance").
+				Number().
+				IsEqual(50025)
 		}
 
 		assert.EqualValues(t, map[string]int{
@@ -619,7 +821,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/errlist")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Errlist: []simplefin.Error{
 				{
@@ -664,8 +870,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -686,10 +898,22 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").String().IsEqual("pending")
 			response.JSON().Path("$.lastErrors").Array().Length().IsEqual(1)
-			response.JSON().Path("$.lastErrors[0].code").String().IsEqual("con.auth")
-			response.JSON().Path("$.lastErrors[0].message").String().IsEqual("Lehman Brothers needs you to log in again")
-			response.JSON().Path("$.lastErrors[0].connectionId").String().IsEqual("CON-1")
-			response.JSON().Path("$.lastErrors[0].simpleFinId").String().IsEqual("ACT-1")
+			response.JSON().
+				Path("$.lastErrors[0].code").
+				String().
+				IsEqual("con.auth")
+			response.JSON().
+				Path("$.lastErrors[0].message").
+				String().
+				IsEqual("Lehman Brothers needs you to log in again")
+			response.JSON().
+				Path("$.lastErrors[0].connectionId").
+				String().
+				IsEqual("CON-1")
+			response.JSON().
+				Path("$.lastErrors[0].simpleFinId").
+				String().
+				IsEqual("ACT-1")
 		}
 	})
 
@@ -698,7 +922,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/twice")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Connections: []simplefin.Connection{
 				{
@@ -746,8 +974,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -789,7 +1023,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/customcurrency")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Connections: []simplefin.Connection{
 				{
@@ -831,8 +1069,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -861,7 +1105,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/available")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Accounts: []simplefin.Account{
 				{
@@ -889,8 +1137,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -911,9 +1165,15 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(1)
 			response.JSON().Path("$[0].currentBalance").Number().IsEqual(123456)
-			response.JSON().Path("$[0].availableBalance").Number().IsEqual(123456)
+			response.JSON().
+				Path("$[0].availableBalance").
+				Number().
+				IsEqual(123456)
 			// No connection was returned so the account name is used instead
-			response.JSON().Path("$[0].institutionName").String().IsEqual("Primary Checking")
+			response.JSON().
+				Path("$[0].institutionName").
+				String().
+				IsEqual("Primary Checking")
 		}
 	})
 
@@ -922,7 +1182,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/payment")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccountsError(t, http.StatusPaymentRequired)
 
 		_, e := NewTestApplication(t)
@@ -939,8 +1203,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -950,7 +1220,10 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("SimpleFIN requires payment, check your SimpleFIN account")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("SimpleFIN requires payment, check your SimpleFIN account")
 		}
 	})
 
@@ -959,7 +1232,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/forbidden")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccountsError(t, http.StatusForbidden)
 
 		_, e := NewTestApplication(t)
@@ -976,8 +1253,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -987,7 +1270,10 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("SimpleFIN access was denied, the token may have been revoked")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("SimpleFIN access was denied, the token may have been revoked")
 		}
 
 		{ // The link status should not have changed
@@ -1006,7 +1292,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/upstream")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccountsError(t, http.StatusInternalServerError)
 
 		_, e := NewTestApplication(t)
@@ -1023,8 +1313,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -1034,9 +1330,18 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusInternalServerError)
-			response.JSON().Path("$.error").String().Contains("Failed to retrieve SimpleFIN accounts:")
-			response.JSON().Path("$.error").String().NotContains(mock_simplefin.TestPassword)
-			response.JSON().Path("$.error").String().NotContains(mock_simplefin.TestUsername)
+			response.JSON().
+				Path("$.error").
+				String().
+				Contains("Failed to retrieve SimpleFIN accounts:")
+			response.JSON().
+				Path("$.error").
+				String().
+				NotContains(mock_simplefin.TestPassword)
+			response.JSON().
+				Path("$.error").
+				String().
+				NotContains(mock_simplefin.TestUsername)
 		}
 
 		{ // No bank accounts should have been created
@@ -1055,7 +1360,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/refreshapikey")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Connections: []simplefin.Connection{
 				{
@@ -1090,8 +1399,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		{ // Refresh the accounts
@@ -1120,7 +1435,11 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/crossrefresh")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Accounts: []simplefin.Account{
 				{
@@ -1148,8 +1467,14 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-			assert.NotZero(t, id, "must be able to extract the SimpleFIN link ID")
+			id = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				id,
+				"must be able to extract the SimpleFIN link ID",
+			)
 		}
 
 		token := GivenIHaveToken(t, e)
@@ -1160,7 +1485,10 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
 		}
 
 		assert.EqualValues(t, map[string]int{
@@ -1180,7 +1508,10 @@ func TestPostSimpleFinLinkBankAccountsRefresh(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN is not enabled on this server")
 	})
 }
 
@@ -1291,7 +1622,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.linkId").String().IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.linkId").
+			String().
+			IsEqual("required key is missing")
 	})
 
 	t.Run("link Id is not a valid Id", func(t *testing.T) {
@@ -1308,7 +1642,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.linkId").String().IsEqual("id does not match format link_...")
+		response.JSON().
+			Path("$.problems.linkId").
+			String().
+			IsEqual("id does not match format link_...")
 	})
 
 	t.Run("link does not exist", func(t *testing.T) {
@@ -1324,7 +1661,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("failed to retrieve link: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to retrieve link: record does not exist")
 	})
 
 	t.Run("cannot sync a non-SimpleFIN link", func(t *testing.T) {
@@ -1343,7 +1683,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Cannot manually sync a non-SimpleFIN link")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Cannot manually sync a non-SimpleFIN link")
 	})
 
 	t.Run("deactivated link will not sync", func(t *testing.T) {
@@ -1365,7 +1708,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Link is not active and will not be synced")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Link is not active and will not be synced")
 	})
 
 	t.Run("pending link will not sync", func(t *testing.T) {
@@ -1387,7 +1733,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Link is not active and will not be synced")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Link is not active and will not be synced")
 	})
 
 	t.Run("error link can be synced", func(t *testing.T) {
@@ -1474,7 +1823,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusTooEarly)
-			response.JSON().Path("$.error").String().IsEqual("Link has been manually synced too recently")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Link has been manually synced too recently")
 		}
 
 		app.Clock.Add(2 * time.Hour)
@@ -1506,7 +1858,10 @@ func TestPostSimpleFinLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN is not enabled on this server")
 	})
 }
 
@@ -1566,7 +1921,10 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Link must be a SimpleFIN link type")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Link must be a SimpleFIN link type")
 	})
 
 	t.Run("link Id is not a valid Id", func(t *testing.T) {
@@ -1580,7 +1938,10 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid link Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid link Id")
 	})
 
 	t.Run("simplefin is disabled", func(t *testing.T) {
@@ -1596,7 +1957,10 @@ func TestGetSimpleFinLinkSyncProgress(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN is not enabled on this server")
 	})
 }
 
@@ -1624,7 +1988,9 @@ func TestGetSimpleFinLinkBankAccounts(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Array().Length().IsEqual(1)
-		response.JSON().Path("$[0].simpleFinBankAccountId").IsEqual(*kept.SimpleFinBankAccountId)
+		response.JSON().
+			Path("$[0].simpleFinBankAccountId").
+			IsEqual(*kept.SimpleFinBankAccountId)
 	})
 
 	t.Run("no cross user reads", func(t *testing.T) {
@@ -1642,7 +2008,10 @@ func TestGetSimpleFinLinkBankAccounts(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to retrieve SimpleFIN link: record does not exist")
 	})
 
 	t.Run("simplefin is disabled", func(t *testing.T) {
@@ -1658,6 +2027,9 @@ func TestGetSimpleFinLinkBankAccounts(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("SimpleFIN is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("SimpleFIN is not enabled on this server")
 	})
 }

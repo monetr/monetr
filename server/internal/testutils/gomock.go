@@ -52,13 +52,13 @@ func (e *equalValuesMatcher) Matches(received any) bool {
 func dereference[T any](input T) any {
 	reflection := reflect.ValueOf(input)
 	switch reflection.Kind() {
-	case reflect.Array, reflect.Ptr:
+	case reflect.Array, reflect.Pointer:
 		if reflection.IsNil() {
 			return nil
 		}
 	}
 
-	if reflection.Kind() == reflect.Ptr {
+	if reflection.Kind() == reflect.Pointer {
 		return dereference(reflection.Elem().Interface())
 	}
 

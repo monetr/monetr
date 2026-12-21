@@ -36,12 +36,42 @@ func testPgOptions(_ *testing.T) []pgdriver.Option {
 	return []pgdriver.Option{
 		pgdriver.WithNetwork("tcp"),
 		pgdriver.WithAddr(net.JoinHostPort(
-			myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_ADDRESS"), os.Getenv("POSTGRES_HOST"), os.Getenv("PGHOST"), "localhost"),
-			myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PORT"), os.Getenv("POSTGRES_PORT"), os.Getenv("PGPORT"), "5432"),
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_ADDRESS"),
+				os.Getenv("POSTGRES_HOST"),
+				os.Getenv("PGHOST"),
+				"localhost",
+			),
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_PORT"),
+				os.Getenv("POSTGRES_PORT"),
+				os.Getenv("PGPORT"),
+				"5432",
+			),
 		)),
-		pgdriver.WithUser(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_USERNAME"), os.Getenv("POSTGRES_USER"), os.Getenv("PGUSER"), "postgres")),
-		pgdriver.WithPassword(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PASSWORD"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("PGPASSWORD"))),
-		pgdriver.WithDatabase(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_DATABASE"), os.Getenv("POSTGRES_DB"), os.Getenv("PGDATABASE"), "postgres")),
+		pgdriver.WithUser(
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_USERNAME"),
+				os.Getenv("POSTGRES_USER"),
+				os.Getenv("PGUSER"),
+				"postgres",
+			),
+		),
+		pgdriver.WithPassword(
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_PASSWORD"),
+				os.Getenv("POSTGRES_PASSWORD"),
+				os.Getenv("PGPASSWORD"),
+			),
+		),
+		pgdriver.WithDatabase(
+			myownsanity.CoalesceStrings(
+				os.Getenv("MONETR_PG_DATABASE"),
+				os.Getenv("POSTGRES_DB"),
+				os.Getenv("PGDATABASE"),
+				"postgres",
+			),
+		),
 		pgdriver.WithApplicationName("monetr - migrations - tests"),
 		pgdriver.WithReadTimeout(0),
 		pgdriver.WithWriteTimeout(0),
@@ -136,7 +166,11 @@ SELECT this_function_does_not_exist();`),
 		 WHERE table_schema = current_schema() AND table_name = 'rollback_marker')`,
 	).Scan(t.Context(), &exists)
 	require.NoError(t, err)
-	assert.False(t, exists, "tx-wrapped failure must roll back the CREATE TABLE")
+	assert.False(
+		t,
+		exists,
+		"tx-wrapped failure must roll back the CREATE TABLE",
+	)
 
 	var count int
 	err = db.NewRaw(
@@ -195,7 +229,9 @@ func TestApplyMigrations_GapWarn(t *testing.T) {
 	pinned := pinnedExecutor(t, db)
 	require.NoError(t, m.ensureSchemaTable(t.Context(), pinned))
 
-	_, err := db.Exec(`INSERT INTO schema_migrations (version) VALUES (99999999999)`)
+	_, err := db.Exec(
+		`INSERT INTO schema_migrations (version) VALUES (99999999999)`,
+	)
 	require.NoError(t, err)
 
 	ups, err := discoverMigrations(pgMigrations)
@@ -206,8 +242,11 @@ func TestApplyMigrations_GapWarn(t *testing.T) {
 	assert.Equal(t, int64(99999999999), oldV)
 	assert.Equal(t, int64(99999999999), newV)
 
-	testlog.MustHaveLogMessage(t, hook,
-		"migration file present but skipped because its version is at or below the currently applied max")
+	testlog.MustHaveLogMessage(
+		t,
+		hook,
+		"migration file present but skipped because its version is at or below the currently applied max",
+	)
 }
 
 func TestNewMigrationsManager_SeedFromGopgMigrations(t *testing.T) {
@@ -249,7 +288,12 @@ func TestNewMigrationsManager_SeedFromGopgMigrations(t *testing.T) {
 	).Scan(t.Context(), &got)
 	require.NoError(t, err)
 
-	require.Len(t, got, 2, "2021050999 (deleted test migration) must be filtered out")
+	require.Len(
+		t,
+		got,
+		2,
+		"2021050999 (deleted test migration) must be filtered out",
+	)
 	assert.Equal(t, int64(2021041100), got[0].Version)
 	assert.True(t, originalCreated.Equal(got[0].AppliedAt),
 		"seeded applied_at must equal original created_at: got %s want %s",

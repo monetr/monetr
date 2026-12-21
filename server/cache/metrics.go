@@ -76,5 +76,6 @@ func recordOperation(operation, result string, start time.Time) {
 	// Cache operations are usually well under a millisecond, so keep the fraction
 	// instead of using Milliseconds() like the other metrics do. Otherwise
 	// everything would just be 0.
-	cacheOperationTime.With(labels).Observe(float64(time.Since(start)) / float64(time.Millisecond))
+	cacheOperationTime.With(labels).
+		Observe(float64(time.Since(start)) / float64(time.Millisecond))
 }

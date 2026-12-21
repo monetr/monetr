@@ -8,19 +8,39 @@ import (
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/monetr/monetr/server/internal/mock_http_helper"
-	"github.com/monetr/monetr/server/internal/myownsanity"
 	plaid "github.com/plaid/plaid-go/v51"
 	"github.com/stretchr/testify/require"
 )
 
-func GenerateTransactions(_ *testing.T, start, end time.Time, numberOfTransactions int, bankAccountIds []string) []*plaid.Transaction {
-	transactions := make([]*plaid.Transaction, numberOfTransactions*len(bankAccountIds))
+func GenerateTransactions(
+	_ *testing.T,
+	start, end time.Time,
+	numberOfTransactions int,
+	bankAccountIds []string,
+) []*plaid.Transaction {
+	transactions := make(
+		[]*plaid.Transaction,
+		numberOfTransactions*len(bankAccountIds),
+	)
 	for i := 0; i < len(transactions); i++ {
 		bankAccountId := bankAccountIds[i%len(bankAccountIds)]
 
 		// Should break down transaction dates evenly over the provided range.
-		down := end.Add(-(end.Sub(start) / time.Duration(numberOfTransactions*len(bankAccountIds))) * time.Duration(i))
-		date := time.Date(down.Year(), down.Month(), down.Day(), 0, 0, 0, 0, time.UTC)
+		down := end.Add(
+			-(end.Sub(start) / time.Duration(numberOfTransactions*len(bankAccountIds))) * time.Duration(
+				i,
+			),
+		)
+		date := time.Date(
+			down.Year(),
+			down.Month(),
+			down.Day(),
+			0,
+			0,
+			0,
+			0,
+			time.UTC,
+		)
 
 		transactions[i] = &plaid.Transaction{
 			Amount: gofakeit.Float64Range(0.99, 100),
@@ -40,8 +60,19 @@ func GenerateTransactions(_ *testing.T, start, end time.Time, numberOfTransactio
 	return transactions
 }
 
-func MockGetRandomTransactions(t *testing.T, start, end time.Time, numberOfTransactions int, bankAccountIds []string) {
-	transactions := GenerateTransactions(t, start, end, numberOfTransactions, bankAccountIds)
+func MockGetRandomTransactions(
+	t *testing.T,
+	start, end time.Time,
+	numberOfTransactions int,
+	bankAccountIds []string,
+) {
+	transactions := GenerateTransactions(
+		t,
+		start,
+		end,
+		numberOfTransactions,
+		bankAccountIds,
+	)
 	MockGetTransactions(t, transactions)
 }
 
@@ -60,12 +91,22 @@ func MockGetTransactions(t *testing.T, transactions []*plaid.Transaction) {
 				StartDate string `json:"start_date"`
 				EndDate   string `json:"end_date"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&getTransactionsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&getTransactionsRequest),
+				"must decode request",
+			)
 
 			// Make sure our request dates are valid.
-			filterStart, err := time.Parse("2006-01-02", getTransactionsRequest.StartDate)
+			filterStart, err := time.Parse(
+				"2006-01-02",
+				getTransactionsRequest.StartDate,
+			)
 			require.NoError(t, err, "must provide a valid start date")
-			filterEnd, err := time.Parse("2006-01-02", getTransactionsRequest.EndDate)
+			filterEnd, err := time.Parse(
+				"2006-01-02",
+				getTransactionsRequest.EndDate,
+			)
 			require.NoError(t, err, "must provide a valid end date")
 
 			if getTransactionsRequest.Options.Offset > len(transactions) {
@@ -75,15 +116,23 @@ func MockGetTransactions(t *testing.T, transactions []*plaid.Transaction) {
 			offset := getTransactionsRequest.Options.Offset
 			count := getTransactionsRequest.Options.Count
 
-			filteredTransactions := make([]*plaid.Transaction, 0, len(transactions))
+			filteredTransactions := make(
+				[]*plaid.Transaction,
+				0,
+				len(transactions),
+			)
 			for _, transaction := range transactions {
 				transactionDate := transaction.Date
-				if transactionDate.Before(filterEnd.Add(1*time.Second)) && transactionDate.After(filterStart.Add(-1*time.Second)) {
-					filteredTransactions = append(filteredTransactions, transaction)
+				if transactionDate.Before(filterEnd.Add(1*time.Second)) &&
+					transactionDate.After(filterStart.Add(-1*time.Second)) {
+					filteredTransactions = append(
+						filteredTransactions,
+						transaction,
+					)
 				}
 			}
 
-			endingOffset := myownsanity.Min(len(filteredTransactions), offset+count)
+			endingOffset := min(len(filteredTransactions), offset+count)
 			data := filteredTransactions[offset:endingOffset]
 
 			return &plaid.TransactionsGetResponse{

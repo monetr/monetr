@@ -33,14 +33,18 @@ type SimilarTransactions_TFIDF_DBSCAN struct {
 	clusters []Cluster
 }
 
-func NewSimilarTransactions_TFIDF_DBSCAN(log *slog.Logger) SimilarTransactionDetection {
+func NewSimilarTransactions_TFIDF_DBSCAN(
+	log *slog.Logger,
+) SimilarTransactionDetection {
 	return &SimilarTransactions_TFIDF_DBSCAN{
 		log:   log,
 		tfidf: NewTransactionTFIDF(),
 	}
 }
 
-func (s *SimilarTransactions_TFIDF_DBSCAN) AddTransaction(txn *models.Transaction) {
+func (s *SimilarTransactions_TFIDF_DBSCAN) AddTransaction(
+	txn *models.Transaction,
+) {
 	s.tfidf.AddTransaction(txn)
 }
 
@@ -89,7 +93,9 @@ func (s *SimilarTransactions_TFIDF_DBSCAN) enrichClusters(
 				// I don't know what kind of information would be helpful to include
 				// here since we cannot find the data associated with the index anyway.
 				// But this would indicate a significant bug.
-				panic("could not find a datum with an index in a resulting cluster")
+				panic(
+					"could not find a datum with an index in a resulting cluster",
+				)
 			}
 
 			// Build the centroid coordinates
@@ -160,7 +166,9 @@ func (s *SimilarTransactions_TFIDF_DBSCAN) enrichClusters(
 		for _, index := range clusterIndicies {
 			datum, ok := s.dbscan.GetDocumentByIndex(index)
 			if !ok {
-				panic("could not find a datum with an index in a resulting cluster")
+				panic(
+					"could not find a datum with an index in a resulting cluster",
+				)
 			}
 
 			distance := calc.EuclideanDistance32(datum.Vector, centroid)
@@ -241,19 +249,26 @@ func (s *SimilarTransactions_TFIDF_DBSCAN) enrichClusters(
 					myownsanity.AbsFloat32(mostValuableIndicies[j].Value)
 			})
 
-			group.Debug = make([]models.TransactionClusterDebugItem, 0, len(mostValuableIndicies))
+			group.Debug = make(
+				[]models.TransactionClusterDebugItem,
+				0,
+				len(mostValuableIndicies),
+			)
 			for _, item := range mostValuableIndicies {
 				if item.Value == 0 {
 					continue
 				}
 
-				group.Debug = append(group.Debug, models.TransactionClusterDebugItem{
-					Word:      item.OriginalWord,
-					Sanitized: item.Word,
-					Order:     item.Placement,
-					Value:     item.Value,
-					Count:     float32(item.Count),
-				})
+				group.Debug = append(
+					group.Debug,
+					models.TransactionClusterDebugItem{
+						Word:      item.OriginalWord,
+						Sanitized: item.Word,
+						Order:     item.Placement,
+						Value:     item.Value,
+						Count:     float32(item.Count),
+					},
+				)
 			}
 
 			calculateRankings(&group)
@@ -264,9 +279,13 @@ func (s *SimilarTransactions_TFIDF_DBSCAN) enrichClusters(
 		// Don't return a transaction cluster with no name, this can happen somehow
 		// but I'm still debugging exactly how.
 		if group.Name == "" {
-			s.log.WarnContext(ctx, "transaction cluster was calculated to not have a name, investigate!",
-				"bug", true,
-				"members", group.Members,
+			s.log.WarnContext(
+				ctx,
+				"transaction cluster was calculated to not have a name, investigate!",
+				"bug",
+				true,
+				"members",
+				group.Members,
 			)
 			continue
 		}
@@ -295,7 +314,9 @@ func (s *SimilarTransactions_TFIDF_DBSCAN) DetectSimilarTransactions(
 // transaction cluster and creates a ranking value that is more normalized in
 // order to better select values.
 func calculateRankings(group *models.TransactionCluster) {
-	vectorSize := len(group.Debug) + (calc.VectorWidthAlignment - (len(group.Debug) % calc.VectorWidthAlignment))
+	vectorSize := len(
+		group.Debug,
+	) + (calc.VectorWidthAlignment - (len(group.Debug) % calc.VectorWidthAlignment))
 	rankings := make([]float32, vectorSize)
 	for i := range group.Debug {
 		rankings[i] = (group.Debug[i].Value / group.Debug[i].Count) * (group.Debug[i].Value / group.Debug[i].Count)
@@ -309,7 +330,12 @@ func calculateRankings(group *models.TransactionCluster) {
 func calculatedMerchantName(group *models.TransactionCluster) {
 	if len(group.Debug) == 0 {
 		j, _ := json.MarshalIndent(group, "", "  ")
-		panic(fmt.Sprintf("Transaction cluster does not contain valuable words?\n%s", string(j)))
+		panic(
+			fmt.Sprintf(
+				"Transaction cluster does not contain valuable words?\n%s",
+				string(j),
+			),
+		)
 	}
 	maximum, minimum := group.Debug[0].Rank, group.Debug[len(group.Debug)-1].Rank
 	var cutoff float32 = 0.60 // I want values in the top 75% of rankings

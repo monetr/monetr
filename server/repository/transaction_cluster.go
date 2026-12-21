@@ -311,7 +311,11 @@ func (r *repositoryBase) GetTransactionsByCluster(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, crumbs.WrapError(span.Context(), err, "failed to retrieve transactions")
+		return nil, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to retrieve transactions",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

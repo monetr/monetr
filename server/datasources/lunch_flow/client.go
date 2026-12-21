@@ -55,8 +55,14 @@ type Transaction struct {
 
 type LunchFlowClient interface {
 	GetAccounts(ctx context.Context) ([]Account, error)
-	GetBalance(ctx context.Context, accountId LunchFlowAccountId) (*Balance, error)
-	GetTransactions(ctx context.Context, accountId LunchFlowAccountId) ([]Transaction, error)
+	GetBalance(
+		ctx context.Context,
+		accountId LunchFlowAccountId,
+	) (*Balance, error)
+	GetTransactions(
+		ctx context.Context,
+		accountId LunchFlowAccountId,
+	) ([]Transaction, error)
 }
 
 type lunchFlowClient struct {
@@ -73,17 +79,23 @@ func NewLunchFlowClient(
 	configuration config.LunchFlow,
 ) (LunchFlowClient, error) {
 	if !configuration.Enabled {
-		log.Error("lunch flow is not enabled on this server but the client is being instantiated!",
-			"bug", true,
+		log.Error(
+			"lunch flow is not enabled on this server but the client is being instantiated!",
+			"bug",
+			true,
 		)
 		return nil, errors.New("Lunch Flow is not enabled on this server")
 	}
 
 	if !configuration.IsAllowedApiUrl(apiUrl) {
-		log.Warn("rejected Lunch Flow API URL that is not in the configured allowlist, please update your configuration if this url is valid!",
-			"apiUrl", apiUrl,
+		log.Warn(
+			"rejected Lunch Flow API URL that is not in the configured allowlist, please update your configuration if this url is valid!",
+			"apiUrl",
+			apiUrl,
 		)
-		return nil, errors.New("Lunch Flow API URL is not in the configured allowlist")
+		return nil, errors.New(
+			"Lunch Flow API URL is not in the configured allowlist",
+		)
 	}
 
 	parsedUrl, err := url.Parse(apiUrl)
@@ -95,11 +107,17 @@ func NewLunchFlowClient(
 		Timeout: 60 * time.Second,
 		CheckRedirect: func(request *http.Request, _ []*http.Request) error {
 			if !isAllowedRedirect(*parsedUrl, request.URL) {
-				log.Warn("blocked Lunch Flow redirect outside the configured API URL",
-					"apiUrl", parsedUrl.String(),
-					"redirectUrl", request.URL.Redacted(),
+				log.Warn(
+					"blocked Lunch Flow redirect outside the configured API URL",
+					"apiUrl",
+					parsedUrl.String(),
+					"redirectUrl",
+					request.URL.Redacted(),
 				)
-				return errors.Errorf("blocked Lunch Flow redirect to %s", request.URL.Redacted())
+				return errors.Errorf(
+					"blocked Lunch Flow redirect to %s",
+					request.URL.Redacted(),
+				)
 			}
 
 			return nil
@@ -119,7 +137,10 @@ func NewLunchFlowClient(
 				var statusCode int
 				if response != nil {
 					statusCode = response.StatusCode
-					requestLog = requestLog.With("lunch_flow_statusCode", statusCode)
+					requestLog = requestLog.With(
+						"lunch_flow_statusCode",
+						statusCode,
+					)
 				}
 
 				// If you get a nil reference panic here during testing, its probably
@@ -167,7 +188,8 @@ func isAllowedRedirect(apiUrl url.URL, redirectUrl *url.URL) bool {
 	if basePath == "/" {
 		return true
 	}
-	return redirectPath == basePath || strings.HasPrefix(redirectPath, basePath+"/")
+	return redirectPath == basePath ||
+		strings.HasPrefix(redirectPath, basePath+"/")
 }
 
 func cleanURLPath(input string) string {
@@ -185,14 +207,23 @@ func cleanURLPath(input string) string {
 	return cleaned
 }
 
-func (l *lunchFlowClient) doRequest(ctx context.Context, relativePath string, result any) error {
+func (l *lunchFlowClient) doRequest(
+	ctx context.Context,
+	relativePath string,
+	result any,
+) error {
 	// This should copy the url object since we arent taking the pointer. This way
 	// we can modify the URL object with our new path and proceed with the actual
 	// request.
 	url := l.apiUrl
 	url.Path = path.Join(url.Path, relativePath)
 	requestUrl := url.String()
-	request, err := http.NewRequestWithContext(ctx, "GET", requestUrl, http.NoBody)
+	request, err := http.NewRequestWithContext(
+		ctx,
+		"GET",
+		requestUrl,
+		http.NoBody,
+	)
 	if err != nil {
 		return errors.Wrap(err, "failed to create HTTP request")
 	}
@@ -207,11 +238,21 @@ func (l *lunchFlowClient) doRequest(ctx context.Context, relativePath string, re
 	body := io.LimitReader(response.Body, maxResponseBodySize)
 	if response.StatusCode != http.StatusOK {
 		bodyStr, _ := io.ReadAll(body)
-		return errors.Errorf("Lunch Flow request failed %s [%d]: %s", requestUrl, response.StatusCode, string(bodyStr))
+		return errors.Errorf(
+			"Lunch Flow request failed %s [%d]: %s",
+			requestUrl,
+			response.StatusCode,
+			string(bodyStr),
+		)
 	}
 
 	if err := json.NewDecoder(body).Decode(result); err != nil {
-		return errors.Wrapf(err, "failed to decode response for request %s [%d]", requestUrl, response.StatusCode)
+		return errors.Wrapf(
+			err,
+			"failed to decode response for request %s [%d]",
+			requestUrl,
+			response.StatusCode,
+		)
 	}
 
 	return nil
@@ -230,13 +271,19 @@ func (l *lunchFlowClient) GetAccounts(ctx context.Context) ([]Account, error) {
 		"/accounts",
 		&result,
 	); err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve accounts from Lunch Flow")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve accounts from Lunch Flow",
+		)
 	}
 
 	return result.Accounts, nil
 }
 
-func (l *lunchFlowClient) GetBalance(ctx context.Context, accountId LunchFlowAccountId) (*Balance, error) {
+func (l *lunchFlowClient) GetBalance(
+	ctx context.Context,
+	accountId LunchFlowAccountId,
+) (*Balance, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -248,13 +295,19 @@ func (l *lunchFlowClient) GetBalance(ctx context.Context, accountId LunchFlowAcc
 		fmt.Sprintf("/accounts/%s/balance", accountId),
 		&result,
 	); err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve account balance from Lunch Flow")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve account balance from Lunch Flow",
+		)
 	}
 
 	return &result.Balance, nil
 }
 
-func (l *lunchFlowClient) GetTransactions(ctx context.Context, accountId LunchFlowAccountId) ([]Transaction, error) {
+func (l *lunchFlowClient) GetTransactions(
+	ctx context.Context,
+	accountId LunchFlowAccountId,
+) ([]Transaction, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -267,7 +320,10 @@ func (l *lunchFlowClient) GetTransactions(ctx context.Context, accountId LunchFl
 		fmt.Sprintf("/accounts/%s/transactions", accountId),
 		&result,
 	); err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve account transactions from Lunch Flow")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve account transactions from Lunch Flow",
+		)
 	}
 
 	return result.Transactions, nil

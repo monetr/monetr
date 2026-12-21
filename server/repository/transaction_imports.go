@@ -56,7 +56,10 @@ func (r *repositoryBase) CreateTransactionImport(
 		return errors.Wrap(err, "failed to create transaction import record")
 	}
 
-	span.SetData("transactionImportId", transactionImport.TransactionImportId.String())
+	span.SetData(
+		"transactionImportId",
+		transactionImport.TransactionImportId.String(),
+	)
 	span.Status = sentry.SpanStatusOK
 
 	return nil

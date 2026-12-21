@@ -9,7 +9,6 @@ import (
 	"github.com/labstack/echo/v5"
 	"github.com/monetr/monetr/server/forecast"
 	"github.com/monetr/monetr/server/logging"
-	"github.com/monetr/monetr/server/models"
 	. "github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/schemas"
 	"github.com/teambition/rrule-go"
@@ -21,21 +20,34 @@ func (c *Controller) getForecast(ctx *echo.Context) error {
 	var endDate time.Time
 	end := ctx.QueryParam("end")
 	if strings.TrimSpace(end) == "" {
-		log.Log(c.getContext(ctx), logging.LevelTrace, "no end date specified for forecast, will default to 31 days")
+		log.Log(
+			c.getContext(ctx),
+			logging.LevelTrace,
+			"no end date specified for forecast, will default to 31 days",
+		)
 		endDate = now.AddDate(0, 0, 90).UTC()
 	} else {
 		var err error
 		endDate, err = time.Parse(time.RFC3339, end)
 		if err != nil {
-			return c.badRequest(ctx, "invalid end time provided, end time must be in RFC3339 format")
+			return c.badRequest(
+				ctx,
+				"invalid end time provided, end time must be in RFC3339 format",
+			)
 		}
 	}
 
 	if endDate.Before(now) {
-		return c.badRequest(ctx, "invalid end time provided, end time must be in the future")
+		return c.badRequest(
+			ctx,
+			"invalid end time provided, end time must be in the future",
+		)
 	}
 	if endDate.After(now.AddDate(0, 12, 0)) {
-		return c.badRequest(ctx, "you are not allowed for forecast more than 12 months into the future")
+		return c.badRequest(
+			ctx,
+			"you are not allowed for forecast more than 12 months into the future",
+		)
 	}
 
 	bankAccountId, err := ParseID[BankAccount](ctx.Param("bankAccountId"))
@@ -45,7 +57,10 @@ func (c *Controller) getForecast(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	fundingSchedules, err := repo.GetFundingSchedules(c.getContext(ctx), bankAccountId)
+	fundingSchedules, err := repo.GetFundingSchedules(
+		c.getContext(ctx),
+		bankAccountId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "could not retrieve funding schedules")
 	}
@@ -72,9 +87,18 @@ func (c *Controller) getForecast(ctx *echo.Context) error {
 		timezone,
 	)
 	if err == context.DeadlineExceeded {
-		return c.returnError(ctx, http.StatusRequestTimeout, "timeout forecasting")
+		return c.returnError(
+			ctx,
+			http.StatusRequestTimeout,
+			"timeout forecasting",
+		)
 	} else if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to forecast")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to forecast",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, result)
@@ -106,10 +130,14 @@ func (c *Controller) postForecastNewSpending(ctx *echo.Context) error {
 		return c.badRequest(ctx, "Expense spending must have a recurrence rule")
 	}
 	if request.SpendingType == SpendingTypeGoal && request.RuleSet != nil {
-		return c.badRequest(ctx, "Goal spending must not have a recurrence rule")
+		return c.badRequest(
+			ctx,
+			"Goal spending must not have a recurrence rule",
+		)
 	}
 	if request.RuleSet != nil {
-		if err := schemas.Ruleset().Validate(request.RuleSet.String()); err != nil {
+		if err := schemas.Ruleset().
+			Validate(request.RuleSet.String()); err != nil {
 			return c.badRequest(ctx, "Recurrence rule must be valid")
 		}
 	}
@@ -121,7 +149,10 @@ func (c *Controller) postForecastNewSpending(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	fundingSchedules, err := repo.GetFundingSchedules(c.getContext(ctx), bankAccountId)
+	fundingSchedules, err := repo.GetFundingSchedules(
+		c.getContext(ctx),
+		bankAccountId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "could not retrieve funding schedules")
 	}
@@ -155,9 +186,18 @@ func (c *Controller) postForecastNewSpending(ctx *echo.Context) error {
 		timezone,
 	)
 	if err == context.DeadlineExceeded {
-		return c.returnError(ctx, http.StatusRequestTimeout, "timeout forecasting")
+		return c.returnError(
+			ctx,
+			http.StatusRequestTimeout,
+			"timeout forecasting",
+		)
 	} else if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to forecast")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to forecast",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{
@@ -184,14 +224,26 @@ func (c *Controller) postForecastNextFunding(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	fundingSchedule, err := repo.GetFundingSchedule(c.getContext(ctx), bankAccountId, request.FundingScheduleId)
+	fundingSchedule, err := repo.GetFundingSchedule(
+		c.getContext(ctx),
+		bankAccountId,
+		request.FundingScheduleId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "could not retrieve funding schedule")
 	}
 
-	spending, err := repo.GetSpendingByFundingSchedule(c.getContext(ctx), bankAccountId, request.FundingScheduleId)
+	spending, err := repo.GetSpendingByFundingSchedule(
+		c.getContext(ctx),
+		bankAccountId,
+		request.FundingScheduleId,
+	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "could not retrieve spending for forecast")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"could not retrieve spending for forecast",
+		)
 	}
 	log := c.getLog(ctx)
 
@@ -212,9 +264,18 @@ func (c *Controller) postForecastNextFunding(ctx *echo.Context) error {
 		timezone,
 	)
 	if err == context.DeadlineExceeded {
-		return c.returnError(ctx, http.StatusRequestTimeout, "timeout forecasting")
+		return c.returnError(
+			ctx,
+			http.StatusRequestTimeout,
+			"timeout forecasting",
+		)
 	} else if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to forecast")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to forecast",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{
@@ -222,15 +283,17 @@ func (c *Controller) postForecastNextFunding(ctx *echo.Context) error {
 	})
 }
 
-func (c *Controller) queryInitialFundingForRecurringTransaction(ctx *echo.Context) error {
+func (c *Controller) queryInitialFundingForRecurringTransaction(
+	ctx *echo.Context,
+) error {
 	bankAccountId, err := ParseID[BankAccount](ctx.Param("bankAccountId"))
 	if err != nil || bankAccountId.IsZero() {
 		return c.badRequest(ctx, "Must specify a valid bank account Id")
 	}
 
 	var request *struct {
-		TransactionRecurringId models.ID[models.TransactionRecurring] `json:"transactionRecurringId"`
-		FundingScheduleId      models.ID[models.FundingSchedule]      `json:"fundingScheduleId"`
+		TransactionRecurringId ID[TransactionRecurring] `json:"transactionRecurringId"`
+		FundingScheduleId      ID[FundingSchedule]      `json:"fundingScheduleId"`
 	}
 	request, err = parse(c, ctx, request, schemas.ForecastInitialFunding)
 	if err != nil {
@@ -247,10 +310,14 @@ func (c *Controller) queryInitialFundingForRecurringTransaction(ctx *echo.Contex
 		request.TransactionRecurringId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve recurring transaction")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve recurring transaction",
+		)
 	}
 
-	if recurring.Direction != models.DebitDirection {
+	if recurring.Direction != DebitDirection {
 		return c.badRequest(ctx, "Recurring transaction must be a debit")
 	}
 
@@ -279,7 +346,10 @@ func (c *Controller) queryInitialFundingForRecurringTransaction(ctx *echo.Contex
 	options := fundingSchedule.RuleSet.GetRRule().OrigOptions
 	// Moving DTSTART back would use up the count before today
 	if options.Count > 0 {
-		return c.badRequest(ctx, "Funding schedules with a count are not supported")
+		return c.badRequest(
+			ctx,
+			"Funding schedules with a count are not supported",
+		)
 	}
 	// OrigOptions is the rule as it was written, so a rule without INTERVAL= has
 	// 0 here. rrule-go treats that as 1 and so do we, otherwise DTSTART never
@@ -309,17 +379,20 @@ func (c *Controller) queryInitialFundingForRecurringTransaction(ctx *echo.Contex
 			// 2 months is Feb 30 which Go turns into Mar 2.
 			dtstart = dtstart.AddDate(-interval, 0, 0)
 		default:
-			return c.badRequest(ctx, "Funding schedule frequency is not supported")
+			return c.badRequest(
+				ctx,
+				"Funding schedule frequency is not supported",
+			)
 		}
 		fundingSchedule.RuleSet.DTStart(dtstart)
 	}
 
 	forecaster := forecast.NewForecaster(
 		c.getLog(ctx),
-		[]models.Spending{
+		[]Spending{
 			{
 				FundingScheduleId: request.FundingScheduleId,
-				SpendingType:      models.SpendingTypeExpense,
+				SpendingType:      SpendingTypeExpense,
 				TargetAmount:      recurring.LastAmount,
 				CurrentAmount:     0,
 				RuleSet:           rule,
@@ -338,9 +411,18 @@ func (c *Controller) queryInitialFundingForRecurringTransaction(ctx *echo.Contex
 		timezone,
 	)
 	if err == context.DeadlineExceeded {
-		return c.returnError(ctx, http.StatusRequestTimeout, "timeout forecasting")
+		return c.returnError(
+			ctx,
+			http.StatusRequestTimeout,
+			"timeout forecasting",
+		)
 	} else if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to forecast")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to forecast",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{

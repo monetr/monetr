@@ -40,7 +40,7 @@ func (r *RuleSet) Value() (driver.Value, error) {
 	if r == nil {
 		return nil, nil
 	}
-	return r.Set.String(), nil
+	return r.String(), nil
 }
 
 // Scan implements sql.Scanner.

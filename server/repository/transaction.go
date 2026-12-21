@@ -18,7 +18,10 @@ type TransactionUpdateId struct {
 	Amount        int64           `bun:"amount"`
 }
 
-func (r *repositoryBase) InsertTransactions(ctx context.Context, transactions []Transaction) error {
+func (r *repositoryBase) InsertTransactions(
+	ctx context.Context,
+	transactions []Transaction,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -27,7 +30,10 @@ func (r *repositoryBase) InsertTransactions(ctx context.Context, transactions []
 		transactions[i].AccountId = r.AccountId()
 		transactions[i].CreatedAt = now
 	}
-	_, err := r.txn.NewInsert().Model(&transactions).Returning("*").Exec(span.Context())
+	_, err := r.txn.NewInsert().
+		Model(&transactions).
+		Returning("*").
+		Exec(span.Context())
 	return errors.Wrap(err, "failed to insert transactions")
 }
 
@@ -62,14 +68,17 @@ func (r *repositoryBase) GetTransactionsByPlaidId(
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"bank_account"."link_id" = ?`, linkId).
 		WhereGroup(" AND ", func(q *bun.SelectQuery) *bun.SelectQuery {
-			q = q.Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.In(plaidTransactionIds)).
-				WhereOr(`"pending_plaid_transaction"."plaid_id" IN (?)`, bun.In(plaidTransactionIds))
+			q = q.Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.List(plaidTransactionIds)).
+				WhereOr(`"pending_plaid_transaction"."plaid_id" IN (?)`, bun.List(plaidTransactionIds))
 			return q
 		}).
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transaction Ids for plaid Ids")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transaction Ids for plaid Ids",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -107,11 +116,14 @@ func (r *repositoryBase) GetTransactionsByLunchFlowId(
 		Relation("LunchFlowTransaction").
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"transaction"."bank_account_id" = ?`, bankAccountId).
-		Where(`"lunch_flow_transaction"."lunch_flow_id" IN (?)`, bun.In(lunchFlowIds)).
+		Where(`"lunch_flow_transaction"."lunch_flow_id" IN (?)`, bun.List(lunchFlowIds)).
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transactions for lunch flow Ids")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transactions for lunch flow Ids",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -153,7 +165,10 @@ func (r *repositoryBase) GetTransactionsBySimpleFinId(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transactions for SimpleFIN Ids")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transactions for SimpleFIN Ids",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -182,10 +197,13 @@ func (r *repositoryBase) GetTransactonsByUploadIdentifier(
 		Model(&items).
 		Where(`"account_id" = ?`, r.AccountId()).
 		Where(`"bank_account_id" = ?`, bankAccountId).
-		Where(`"upload_identifier" IN (?)`, bun.In(uploadIdentifiers)).
+		Where(`"upload_identifier" IN (?)`, bun.List(uploadIdentifiers)).
 		Scan(span.Context())
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retireve transactions by their upload identifier")
+		return nil, errors.Wrap(
+			err,
+			"failed to retireve transactions by their upload identifier",
+		)
 	}
 
 	result := map[string]Transaction{}
@@ -225,7 +243,11 @@ func (r *repositoryBase) GetTransactions(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, crumbs.WrapError(span.Context(), err, "failed to retrieve transactions")
+		return nil, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to retrieve transactions",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -297,7 +319,11 @@ func (r *repositoryBase) GetPendingTransactions(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, crumbs.WrapError(span.Context(), err, "failed to retrieve transactions")
+		return nil, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to retrieve transactions",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -336,7 +362,10 @@ func (r *repositoryBase) GetTransactionsForSpending(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transactions for spending")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transactions for spending",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -375,7 +404,10 @@ func (r *repositoryBase) GetTransactionsForRecurring(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve transactions for recurring transaction")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transactions for recurring transaction",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -417,7 +449,11 @@ func (r *repositoryBase) GetTransaction(
 	return &result, nil
 }
 
-func (r *repositoryBase) CreateTransaction(ctx context.Context, bankAccountId ID[BankAccount], transaction *Transaction) error {
+func (r *repositoryBase) CreateTransaction(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	transaction *Transaction,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -428,7 +464,10 @@ func (r *repositoryBase) CreateTransaction(ctx context.Context, bankAccountId ID
 	transaction.AccountId = r.AccountId()
 	transaction.BankAccountId = bankAccountId
 
-	_, err := r.txn.NewInsert().Model(transaction).Returning("*").Exec(span.Context())
+	_, err := r.txn.NewInsert().
+		Model(transaction).
+		Returning("*").
+		Exec(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
 		return errors.Wrap(err, "failed to create transaction")
@@ -439,7 +478,11 @@ func (r *repositoryBase) CreateTransaction(ctx context.Context, bankAccountId ID
 	return nil
 }
 
-func (r *repositoryBase) UpdateTransaction(ctx context.Context, bankAccountId ID[BankAccount], transaction *Transaction) error {
+func (r *repositoryBase) UpdateTransaction(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	transaction *Transaction,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -501,7 +544,11 @@ func (r *repositoryBase) UpdateTransactions(
 
 	if affected != int64(len(transactions)) {
 		span.Status = sentry.SpanStatusDataLoss
-		return errors.Errorf("not all transactions updated, expected: %d updated: %d", len(transactions), affected)
+		return errors.Errorf(
+			"not all transactions updated, expected: %d updated: %d",
+			len(transactions),
+			affected,
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -563,11 +610,14 @@ func (r *repositoryBase) GetTransactionsByPlaidTransactionId(
 		JoinOn(`"plaid_transaction"."plaid_transaction_id" IN ("transaction"."plaid_transaction_id", "transaction"."pending_plaid_transaction_id") AND "plaid_transaction"."account_id" = "transaction"."account_id"`).
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"bank_account"."link_id" = ?`, linkId).
-		Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.In(plaidTransactionIds)).
+		Where(`"plaid_transaction"."plaid_id" IN (?)`, bun.List(plaidTransactionIds)).
 		DistinctOn(`"transaction"."transaction_id"`).
 		Scan(span.Context())
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve transactions by plaid Id")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve transactions by plaid Id",
+		)
 	}
 
 	return result, nil
@@ -585,12 +635,16 @@ func (r *repositoryBase) GetRecentDepositTransactions(
 		Model(&result).
 		Where(`"transaction"."account_id" = ?`, r.AccountId()).
 		Where(`"transaction"."bank_account_id" = ?`, bankAccountId).
-		Where(`"transaction"."amount" < 0`). // Negative transactions are deposits.
+		Where(`"transaction"."amount" < 0`).
+		// Negative transactions are deposits.
 		Where(`"transaction"."date" >= ?`, time.Now().Add(-24*time.Hour)).
 		Where(`"transaction"."deleted_at" IS NULL`).
 		Scan(span.Context())
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve recent deposit transactions")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve recent deposit transactions",
+		)
 	}
 
 	return result, nil
@@ -687,9 +741,15 @@ func (r *repositoryBase) ProcessTransactionSpentFrom(
 	// we need to stop.
 	switch {
 	case currentErr != nil:
-		return nil, errors.Wrap(currentErr, "failed to retrieve the current expense for the transaction")
+		return nil, errors.Wrap(
+			currentErr,
+			"failed to retrieve the current expense for the transaction",
+		)
 	case newErr != nil:
-		return nil, errors.Wrap(newErr, "failed to retrieve the new expense for the transaction")
+		return nil, errors.Wrap(
+			newErr,
+			"failed to retrieve the new expense for the transaction",
+		)
 	}
 
 	expenseUpdates := make([]Spending, 0)
@@ -729,7 +789,8 @@ func (r *repositoryBase) ProcessTransactionSpentFrom(
 
 		// If this transaction is what set the last spent from date then we need to
 		// roll it back. If some other transaction set it then leave it alone.
-		if currentExpense.LastSpentFrom != nil && currentExpense.LastSpentFrom.Equal(existing.Date) {
+		if currentExpense.LastSpentFrom != nil &&
+			currentExpense.LastSpentFrom.Equal(existing.Date) {
 			switch currentExpense.SpendingType {
 			case SpendingTypeGoal:
 				// Goals don't recur so there isn't anything to roll back to.
@@ -745,7 +806,10 @@ func (r *repositoryBase) ProcessTransactionSpentFrom(
 				rule := currentExpense.RuleSet.InTimezone(timezone)
 				// Transaction dates are just dates, so get them to midnight in the
 				// account's timezone or we could land on the wrong recurrence.
-				paidRecurrence := rule.Before(util.Midnight(existing.Date, timezone), true)
+				paidRecurrence := rule.Before(
+					util.Midnight(existing.Date, timezone),
+					true,
+				)
 				previousRecurrence := rule.Before(paidRecurrence, false)
 				if paidRecurrence.IsZero() || previousRecurrence.IsZero() {
 					// If there is nothing before it then this expense was never spent
@@ -838,7 +902,8 @@ func (r *repositoryBase) AddExpenseToTransaction(
 	// Keep track of the most recent transaction date that this spending was used
 	// for. If this transaction is older than one we've already seen then leave it
 	// alone.
-	if spending.LastSpentFrom == nil || transaction.Date.After(*spending.LastSpentFrom) {
+	if spending.LastSpentFrom == nil ||
+		transaction.Date.After(*spending.LastSpentFrom) {
 		spending.LastSpentFrom = new(transaction.Date)
 	}
 

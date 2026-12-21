@@ -72,9 +72,11 @@ func (s *AmountSpec) Validate(ctx context.Context) error {
 			validation.Field(
 				&s.Fields,
 				validation.Each(
-					validators.By(func(ctx context.Context, field *FieldRef) error {
-						return field.Validate(ctx)
-					}),
+					validators.By(
+						func(ctx context.Context, field *FieldRef) error {
+							return field.Validate(ctx)
+						},
+					),
 				),
 				validation.Required,
 				validation.Length(1, 1),
@@ -82,11 +84,15 @@ func (s *AmountSpec) Validate(ctx context.Context) error {
 			),
 			validation.Field(
 				&s.Credit,
-				validation.Empty.Error(`when kind is "sign" credit cannot be specified`),
+				validation.Empty.Error(
+					`when kind is "sign" credit cannot be specified`,
+				),
 			),
 			validation.Field(
 				&s.Debit,
-				validation.Empty.Error(`when kind is "sign" debit cannot be specified`),
+				validation.Empty.Error(
+					`when kind is "sign" debit cannot be specified`,
+				),
 			),
 		},
 		// When we are [AmountKindType] then [AmountSpec.Credit] and
@@ -105,9 +111,11 @@ func (s *AmountSpec) Validate(ctx context.Context) error {
 			validation.Field(
 				&s.Fields,
 				validation.Each(
-					validators.By(func(ctx context.Context, field *FieldRef) error {
-						return field.Validate(ctx)
-					}),
+					validators.By(
+						func(ctx context.Context, field *FieldRef) error {
+							return field.Validate(ctx)
+						},
+					),
 				),
 				validation.Required,
 				validation.Length(2, 2),
@@ -144,9 +152,11 @@ func (s *AmountSpec) Validate(ctx context.Context) error {
 			validation.Field(
 				&s.Fields,
 				validation.Each(
-					validators.By(func(ctx context.Context, field *FieldRef) error {
-						return field.Validate(ctx)
-					}),
+					validators.By(
+						func(ctx context.Context, field *FieldRef) error {
+							return field.Validate(ctx)
+						},
+					),
 				),
 				validation.Required,
 				validation.Length(2, 2),
@@ -154,11 +164,15 @@ func (s *AmountSpec) Validate(ctx context.Context) error {
 			),
 			validation.Field(
 				&s.Credit,
-				validation.Empty.Error(`when kind is "column" credit cannot be specified`),
+				validation.Empty.Error(
+					`when kind is "column" credit cannot be specified`,
+				),
 			),
 			validation.Field(
 				&s.Debit,
-				validation.Empty.Error(`when kind is "column" debit cannot be specified`),
+				validation.Empty.Error(
+					`when kind is "column" debit cannot be specified`,
+				),
 			),
 		},
 	)

@@ -39,14 +39,17 @@ func TestJobSignature(t *testing.T) {
 		)
 	})
 
-	t.Run("different timestamps produce different signatures", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"different timestamps produce different signatures",
+		func(t *testing.T) {
+			t.Parallel()
 
-		args := []byte(`{"foo":"bar"}`)
-		t1 := time.Now().Truncate(time.Second)
-		t2 := t1.Add(time.Second)
-		assert.NotEqual(t, jobSignature(t1, args), jobSignature(t2, args))
-	})
+			args := []byte(`{"foo":"bar"}`)
+			t1 := time.Now().Truncate(time.Second)
+			t2 := t1.Add(time.Second)
+			assert.NotEqual(t, jobSignature(t1, args), jobSignature(t2, args))
+		},
+	)
 
 	t.Run("timestamp is truncated to the second", func(t *testing.T) {
 		t.Parallel()

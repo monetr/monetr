@@ -54,7 +54,11 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 				"https://bridge.simplefin.org",
 			},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), "SimpleFIN host (https://bridge.simplefin.org) must only be a host and an optional port")
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			"SimpleFIN host (https://bridge.simplefin.org) must only be a host and an optional port",
+		)
 	})
 
 	t.Run("host with a path is rejected", func(t *testing.T) {
@@ -66,7 +70,11 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 				"bridge.simplefin.org/simplefin",
 			},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), "SimpleFIN host (bridge.simplefin.org/simplefin) must only be a host and an optional port")
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			"SimpleFIN host (bridge.simplefin.org/simplefin) must only be a host and an optional port",
+		)
 	})
 
 	t.Run("empty host is rejected", func(t *testing.T) {
@@ -78,7 +86,11 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 				"",
 			},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), "SimpleFIN host () must only be a host and an optional port")
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			"SimpleFIN host () must only be a host and an optional port",
+		)
 	})
 
 	t.Run("invalid port is rejected", func(t *testing.T) {
@@ -90,7 +102,11 @@ func TestSimpleFin_ValidateConfig(t *testing.T) {
 				"bridge.simplefin.org:abc",
 			},
 		}
-		assert.EqualError(t, configuration.ValidateConfig(), `configured SimpleFIN host (bridge.simplefin.org:abc) is not valid: parse "https://bridge.simplefin.org:abc": invalid port ":abc" after host`)
+		assert.EqualError(
+			t,
+			configuration.ValidateConfig(),
+			`configured SimpleFIN host (bridge.simplefin.org:abc) is not valid: parse "https://bridge.simplefin.org:abc": invalid port ":abc" after host`,
+		)
 	})
 }
 
@@ -105,8 +121,20 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 				"bridge.simplefin.org",
 			},
 		}
-		assert.True(t, configuration.IsAllowedUrl("https://bridge.simplefin.org/simplefin/claim/abc123"), "claim url should be allowed")
-		assert.True(t, configuration.IsAllowedUrl("https://user:pass@bridge.simplefin.org/simplefin"), "access url should be allowed")
+		assert.True(
+			t,
+			configuration.IsAllowedUrl(
+				"https://bridge.simplefin.org/simplefin/claim/abc123",
+			),
+			"claim url should be allowed",
+		)
+		assert.True(
+			t,
+			configuration.IsAllowedUrl(
+				"https://user:pass@bridge.simplefin.org/simplefin",
+			),
+			"access url should be allowed",
+		)
 	})
 
 	t.Run("wrong host is rejected", func(t *testing.T) {
@@ -117,10 +145,28 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 				"bridge.simplefin.org",
 			},
 		}
-		assert.False(t, configuration.IsAllowedUrl("https://169.254.169.254/latest/meta-data"))
-		assert.False(t, configuration.IsAllowedUrl("https://127.0.0.1/simplefin"))
-		assert.False(t, configuration.IsAllowedUrl("https://bridge.simplefin.org.example.com/simplefin"))
-		assert.False(t, configuration.IsAllowedUrl("https://beta-bridge.simplefin.org/simplefin"))
+		assert.False(
+			t,
+			configuration.IsAllowedUrl(
+				"https://169.254.169.254/latest/meta-data",
+			),
+		)
+		assert.False(
+			t,
+			configuration.IsAllowedUrl("https://127.0.0.1/simplefin"),
+		)
+		assert.False(
+			t,
+			configuration.IsAllowedUrl(
+				"https://bridge.simplefin.org.example.com/simplefin",
+			),
+		)
+		assert.False(
+			t,
+			configuration.IsAllowedUrl(
+				"https://beta-bridge.simplefin.org/simplefin",
+			),
+		)
 	})
 
 	t.Run("http is rejected", func(t *testing.T) {
@@ -131,7 +177,10 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 				"bridge.simplefin.org",
 			},
 		}
-		assert.False(t, configuration.IsAllowedUrl("http://bridge.simplefin.org/simplefin"))
+		assert.False(
+			t,
+			configuration.IsAllowedUrl("http://bridge.simplefin.org/simplefin"),
+		)
 	})
 
 	t.Run("port mismatch is rejected", func(t *testing.T) {
@@ -142,7 +191,12 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 				"bridge.simplefin.org",
 			},
 		}
-		assert.False(t, configuration.IsAllowedUrl("https://bridge.simplefin.org:8443/simplefin"))
+		assert.False(
+			t,
+			configuration.IsAllowedUrl(
+				"https://bridge.simplefin.org:8443/simplefin",
+			),
+		)
 	})
 
 	t.Run("host is case insensitive", func(t *testing.T) {
@@ -153,13 +207,23 @@ func TestSimpleFin_IsAllowedUrl(t *testing.T) {
 				"bridge.simplefin.org",
 			},
 		}
-		assert.True(t, configuration.IsAllowedUrl("HTTPS://Bridge.SimpleFIN.org/simplefin"))
+		assert.True(
+			t,
+			configuration.IsAllowedUrl(
+				"HTTPS://Bridge.SimpleFIN.org/simplefin",
+			),
+		)
 	})
 
 	t.Run("empty list rejects everything", func(t *testing.T) {
 		t.Parallel()
 
 		configuration := config.SimpleFin{}
-		assert.False(t, configuration.IsAllowedUrl("https://bridge.simplefin.org/simplefin"))
+		assert.False(
+			t,
+			configuration.IsAllowedUrl(
+				"https://bridge.simplefin.org/simplefin",
+			),
+		)
 	})
 }

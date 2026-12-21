@@ -38,7 +38,12 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		transactions := fixtures.GivenIHaveNTransactions(t, clock, bankAccount, 100)
+		transactions := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount,
+			100,
+		)
 
 		context := mockgen.NewMockContext(ctrl)
 		context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
@@ -183,7 +188,12 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		transactions := fixtures.GivenIHaveNTransactions(t, clock, bankAccount, 10)
+		transactions := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount,
+			10,
+		)
 
 		context := mockgen.NewMockContext(ctrl)
 		context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
@@ -231,7 +241,12 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		transactions := fixtures.GivenIHaveNTransactions(t, clock, bankAccount, 10)
+		transactions := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount,
+			10,
+		)
 
 		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
 			t,
@@ -242,7 +257,12 @@ func TestRemoveLink(t *testing.T) {
 		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		rule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1", clock.Now())
+		rule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+			clock.Now(),
+		)
 		spending := testutils.MustInsert(t, models.Spending{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -320,7 +340,12 @@ func TestRemoveLink(t *testing.T) {
 		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		rule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1", clock.Now())
+		rule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+			clock.Now(),
+		)
 		spending := testutils.MustInsert(t, models.Spending{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -618,7 +643,11 @@ func TestRemoveLink(t *testing.T) {
 					LinkId:    models.NewID[models.Link](),
 				},
 			)
-			assert.NoError(t, err, "remove link job should succeed even when link not found")
+			assert.NoError(
+				t,
+				err,
+				"remove link job should succeed even when link not found",
+			)
 		})
 	})
 
@@ -648,8 +677,18 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.SavingsBankAccountSubType,
 		)
-		transactions1 := fixtures.GivenIHaveNTransactions(t, clock, bankAccount1, 10)
-		transactions2 := fixtures.GivenIHaveNTransactions(t, clock, bankAccount2, 10)
+		transactions1 := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount1,
+			10,
+		)
+		transactions2 := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount2,
+			10,
+		)
 
 		context := mockgen.NewMockContext(ctrl)
 		context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
@@ -715,11 +754,26 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		transactions1 := fixtures.GivenIHaveNTransactions(t, clock, bankAccount1, 5)
-		transactions2 := fixtures.GivenIHaveNTransactions(t, clock, bankAccount2, 5)
+		transactions1 := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount1,
+			5,
+		)
+		transactions2 := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount2,
+			5,
+		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		rule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1", clock.Now())
+		rule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+			clock.Now(),
+		)
 		fundingSchedule1 := fixtures.GivenIHaveAFundingSchedule(
 			t,
 			clock,
@@ -843,9 +897,18 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		lfBankAccount := fixtures.GivenIHaveALunchFlowBankAccount(t, clock, &lfLink)
+		lfBankAccount := fixtures.GivenIHaveALunchFlowBankAccount(
+			t,
+			clock,
+			&lfLink,
+		)
 
-		plaidTransactions := fixtures.GivenIHaveNTransactions(t, clock, plaidBankAccount, 5)
+		plaidTransactions := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			plaidBankAccount,
+			5,
+		)
 		lfTxn := testutils.MustInsert(t, models.LunchFlowTransaction{
 			AccountId:              lfBankAccount.AccountId,
 			LunchFlowBankAccountId: lfBankAccount.LunchFlowBankAccount.LunchFlowBankAccountId,
@@ -877,7 +940,10 @@ func TestRemoveLink(t *testing.T) {
 
 		{ // Plaid link data should be removed
 			for i := range plaidTransactions {
-				testutils.MustDBNotExist(t, *plaidTransactions[i].PlaidTransaction)
+				testutils.MustDBNotExist(
+					t,
+					*plaidTransactions[i].PlaidTransaction,
+				)
 				testutils.MustDBNotExist(t, plaidTransactions[i])
 			}
 			testutils.MustDBNotExist(t, *plaidBankAccount.PlaidBankAccount)
@@ -914,7 +980,12 @@ func TestRemoveLink(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		transactions := fixtures.GivenIHaveNTransactions(t, clock, bankAccount, 3)
+		transactions := fixtures.GivenIHaveNTransactions(
+			t,
+			clock,
+			bankAccount,
+			3,
+		)
 
 		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
 			t,
@@ -925,7 +996,12 @@ func TestRemoveLink(t *testing.T) {
 		)
 
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		rule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1", clock.Now())
+		rule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+			clock.Now(),
+		)
 		spending := testutils.MustInsert(t, models.Spending{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -1005,17 +1081,20 @@ func TestRemoveLink(t *testing.T) {
 		)
 		transaction := fixtures.GivenIHaveATransaction(t, clock, bankAccount)
 
-		pendingPlaidTransaction := testutils.MustInsert(t, models.PlaidTransaction{
-			AccountId:          bankAccount.AccountId,
-			PlaidBankAccountId: bankAccount.PlaidBankAccount.PlaidBankAccountId,
-			PlaidId:            "pending-plaid-txn-1",
-			Date:               transaction.Date,
-			Name:               transaction.Name,
-			Amount:             transaction.Amount,
-			Currency:           "USD",
-			IsPending:          true,
-			CreatedAt:          clock.Now(),
-		})
+		pendingPlaidTransaction := testutils.MustInsert(
+			t,
+			models.PlaidTransaction{
+				AccountId:          bankAccount.AccountId,
+				PlaidBankAccountId: bankAccount.PlaidBankAccount.PlaidBankAccountId,
+				PlaidId:            "pending-plaid-txn-1",
+				Date:               transaction.Date,
+				Name:               transaction.Name,
+				Amount:             transaction.Amount,
+				Currency:           "USD",
+				IsPending:          true,
+				CreatedAt:          clock.Now(),
+			},
+		)
 		transaction.PendingPlaidTransactionId = &pendingPlaidTransaction.PlaidTransactionId
 		testutils.MustDBUpdate(t, &transaction)
 
@@ -1048,69 +1127,78 @@ func TestRemoveLink(t *testing.T) {
 		}
 	})
 
-	t.Run("lunch flow transactions referenced by transactions", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"lunch flow transactions referenced by transactions",
+		func(t *testing.T) {
+			t.Parallel()
 
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
-		publisher := pubsub.NewPostgresPubSub(log, db)
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
+			publisher := pubsub.NewPostgresPubSub(log, db)
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveALunchFlowLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveALunchFlowBankAccount(t, clock, &link)
-
-		lfTxn := testutils.MustInsert(t, models.LunchFlowTransaction{
-			AccountId:              bankAccount.AccountId,
-			LunchFlowBankAccountId: bankAccount.LunchFlowBankAccount.LunchFlowBankAccountId,
-			LunchFlowId:            "lf-txn-referenced-1",
-			Merchant:               "Coffee Shop",
-			Description:            "Morning coffee",
-			Date:                   clock.Now(),
-			Currency:               "USD",
-			Amount:                 450,
-		})
-		transaction := testutils.MustInsert(t, models.Transaction{
-			AccountId:              bankAccount.AccountId,
-			BankAccountId:          bankAccount.BankAccountId,
-			LunchFlowTransactionId: &lfTxn.LunchFlowTransactionId,
-			Amount:                 450,
-			Date:                   clock.Now(),
-			Name:                   "Coffee Shop",
-			OriginalName:           "Coffee Shop",
-			Source:                 models.TransactionSourceLunchFlow,
-			CreatedAt:              clock.Now(),
-		})
-
-		context := mockgen.NewMockContext(ctrl)
-		context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-		context.EXPECT().Clock().Return(clock).AnyTimes()
-		context.EXPECT().DB().Return(db).AnyTimes()
-		context.EXPECT().Log().Return(log).AnyTimes()
-		context.EXPECT().Publisher().Return(publisher).AnyTimes()
-
-		assert.NotPanics(t, func() {
-			err := link_jobs.RemoveLink(
-				mockqueue.NewMockContext(context),
-				link_jobs.RemoveLinkArguments{
-					AccountId: user.AccountId,
-					LinkId:    link.LinkId,
-				},
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveALunchFlowLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveALunchFlowBankAccount(
+				t,
+				clock,
+				&link,
 			)
-			assert.NoError(t, err, "remove link job should succeed")
-		})
 
-		{ // Make sure all data has been removed
-			testutils.MustDBNotExist(t, transaction)
-			testutils.MustDBNotExist(t, lfTxn)
-			testutils.MustDBNotExist(t, *bankAccount.LunchFlowBankAccount)
-			testutils.MustDBNotExist(t, bankAccount)
-			testutils.MustDBNotExist(t, *link.LunchFlowLink)
-			testutils.MustDBNotExist(t, link)
-		}
-	})
+			lfTxn := testutils.MustInsert(t, models.LunchFlowTransaction{
+				AccountId:              bankAccount.AccountId,
+				LunchFlowBankAccountId: bankAccount.LunchFlowBankAccount.LunchFlowBankAccountId,
+				LunchFlowId:            "lf-txn-referenced-1",
+				Merchant:               "Coffee Shop",
+				Description:            "Morning coffee",
+				Date:                   clock.Now(),
+				Currency:               "USD",
+				Amount:                 450,
+			})
+			transaction := testutils.MustInsert(t, models.Transaction{
+				AccountId:              bankAccount.AccountId,
+				BankAccountId:          bankAccount.BankAccountId,
+				LunchFlowTransactionId: &lfTxn.LunchFlowTransactionId,
+				Amount:                 450,
+				Date:                   clock.Now(),
+				Name:                   "Coffee Shop",
+				OriginalName:           "Coffee Shop",
+				Source:                 models.TransactionSourceLunchFlow,
+				CreatedAt:              clock.Now(),
+			})
+
+			context := mockgen.NewMockContext(ctrl)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
+			context.EXPECT().Clock().Return(clock).AnyTimes()
+			context.EXPECT().DB().Return(db).AnyTimes()
+			context.EXPECT().Log().Return(log).AnyTimes()
+			context.EXPECT().Publisher().Return(publisher).AnyTimes()
+
+			assert.NotPanics(t, func() {
+				err := link_jobs.RemoveLink(
+					mockqueue.NewMockContext(context),
+					link_jobs.RemoveLinkArguments{
+						AccountId: user.AccountId,
+						LinkId:    link.LinkId,
+					},
+				)
+				assert.NoError(t, err, "remove link job should succeed")
+			})
+
+			{ // Make sure all data has been removed
+				testutils.MustDBNotExist(t, transaction)
+				testutils.MustDBNotExist(t, lfTxn)
+				testutils.MustDBNotExist(t, *bankAccount.LunchFlowBankAccount)
+				testutils.MustDBNotExist(t, bankAccount)
+				testutils.MustDBNotExist(t, *link.LunchFlowLink)
+				testutils.MustDBNotExist(t, link)
+			}
+		},
+	)
 
 	t.Run("lunch flow bank account without a bank account", func(t *testing.T) {
 		t.Parallel()
@@ -1128,20 +1216,23 @@ func TestRemoveLink(t *testing.T) {
 
 		// Inactive Lunch Flow bank accounts are not associated with a monetr bank
 		// account, but they still belong to the link and need to be removed.
-		inactiveLFBankAccount := testutils.MustInsert(t, models.LunchFlowBankAccount{
-			AccountId:       link.AccountId,
-			LunchFlowLinkId: *link.LunchFlowLinkId,
-			LunchFlowId:     "lf-inactive-1",
-			LunchFlowStatus: models.LunchFlowBankAccountExternalStatusActive,
-			Name:            "Savings - 5678",
-			InstitutionName: "Lehman Brothers",
-			Provider:        "Bogus",
-			Currency:        "USD",
-			Status:          models.LunchFlowBankAccountStatusInactive,
-			CreatedBy:       link.CreatedBy,
-			CreatedAt:       clock.Now(),
-			UpdatedAt:       clock.Now(),
-		})
+		inactiveLFBankAccount := testutils.MustInsert(
+			t,
+			models.LunchFlowBankAccount{
+				AccountId:       link.AccountId,
+				LunchFlowLinkId: *link.LunchFlowLinkId,
+				LunchFlowId:     "lf-inactive-1",
+				LunchFlowStatus: models.LunchFlowBankAccountExternalStatusActive,
+				Name:            "Savings - 5678",
+				InstitutionName: "Lehman Brothers",
+				Provider:        "Bogus",
+				Currency:        "USD",
+				Status:          models.LunchFlowBankAccountStatusInactive,
+				CreatedBy:       link.CreatedBy,
+				CreatedAt:       clock.Now(),
+				UpdatedAt:       clock.Now(),
+			},
+		)
 		inactiveLFTxn := testutils.MustInsert(t, models.LunchFlowTransaction{
 			AccountId:              link.AccountId,
 			LunchFlowBankAccountId: inactiveLFBankAccount.LunchFlowBankAccountId,
@@ -1211,19 +1302,22 @@ func TestRemoveLink(t *testing.T) {
 
 		// Inactive SimpleFIN bank accounts don't have a monetr bank account but
 		// still need to be removed with the link
-		inactiveSFBankAccount := testutils.MustInsert(t, models.SimpleFinBankAccount{
-			AccountId:       link.AccountId,
-			SimpleFinLinkId: *link.SimpleFinLinkId,
-			SimpleFinId:     "ACT-inactive-1",
-			ConnectionId:    "CON-1",
-			Name:            "Savings - 5678",
-			InstitutionName: "Lehman Brothers",
-			Currency:        "USD",
-			Status:          models.SimpleFinBankAccountStatusInactive,
-			CreatedBy:       link.CreatedBy,
-			CreatedAt:       clock.Now(),
-			UpdatedAt:       clock.Now(),
-		})
+		inactiveSFBankAccount := testutils.MustInsert(
+			t,
+			models.SimpleFinBankAccount{
+				AccountId:       link.AccountId,
+				SimpleFinLinkId: *link.SimpleFinLinkId,
+				SimpleFinId:     "ACT-inactive-1",
+				ConnectionId:    "CON-1",
+				Name:            "Savings - 5678",
+				InstitutionName: "Lehman Brothers",
+				Currency:        "USD",
+				Status:          models.SimpleFinBankAccountStatusInactive,
+				CreatedBy:       link.CreatedBy,
+				CreatedAt:       clock.Now(),
+				UpdatedAt:       clock.Now(),
+			},
+		)
 		inactiveSFTxn := testutils.MustInsert(t, models.SimpleFinTransaction{
 			AccountId:              link.AccountId,
 			SimpleFinBankAccountId: inactiveSFBankAccount.SimpleFinBankAccountId,
@@ -1305,10 +1399,14 @@ func TestRemoveLink(t *testing.T) {
 			BankAccountId:              bankAccount.BankAccountId,
 			FileId:                     file.FileId,
 			TransactionImportMappingId: &mapping.TransactionImportMappingId,
-			Headers:                    []string{"Date", "Amount", "Description"},
-			Delimeter:                  ",",
-			Status:                     models.TransactionImportStatusComplete,
-			CreatedBy:                  link.CreatedBy,
+			Headers: []string{
+				"Date",
+				"Amount",
+				"Description",
+			},
+			Delimeter: ",",
+			Status:    models.TransactionImportStatusComplete,
+			CreatedBy: link.CreatedBy,
 		})
 
 		context := mockgen.NewMockContext(ctrl)

@@ -48,8 +48,18 @@ func RemoveLink(ctx queue.Context, args RemoveLinkArguments) error {
 
 		link, err := repo.GetLink(ctx, linkId)
 		if err != nil {
-			crumbs.Warn(ctx, "failed to retrieve link to be removed, this job will not be retried", "weirdness", nil)
-			log.ErrorContext(ctx, "failed to retrieve link that to be removed, this job will not be retried", "err", err)
+			crumbs.Warn(
+				ctx,
+				"failed to retrieve link to be removed, this job will not be retried",
+				"weirdness",
+				nil,
+			)
+			log.ErrorContext(
+				ctx,
+				"failed to retrieve link that to be removed, this job will not be retried",
+				"err",
+				err,
+			)
 			return nil
 		}
 
@@ -68,8 +78,16 @@ func RemoveLink(ctx queue.Context, args RemoveLinkArguments) error {
 				Column("bank_account_id").
 				Scan(ctx, &bankAccountIds)
 			if err != nil {
-				log.ErrorContext(ctx, "failed to retrieve bank account Ids for link", "err", err)
-				return errors.Wrap(err, "failed to retrieve bank account Ids for link")
+				log.ErrorContext(
+					ctx,
+					"failed to retrieve bank account Ids for link",
+					"err",
+					err,
+				)
+				return errors.Wrap(
+					err,
+					"failed to retrieve bank account Ids for link",
+				)
 			}
 		}
 
@@ -87,9 +105,15 @@ func RemoveLink(ctx queue.Context, args RemoveLinkArguments) error {
 
 		// Need to find these before we delete the transactions to avoid foreign key
 		// issues and stray data being left behind.
-		plaidTransactionIds := r.getPlaidTransactionsToRemove(ctx, bankAccountIds)
+		plaidTransactionIds := r.getPlaidTransactionsToRemove(
+			ctx,
+			bankAccountIds,
+		)
 		plaidSyncIds := r.getPlaidSyncsToRemove(ctx, bankAccountIds)
-		plaidBankAccountIds := r.getPlaidBankAccountsToRemove(ctx, bankAccountIds)
+		plaidBankAccountIds := r.getPlaidBankAccountsToRemove(
+			ctx,
+			bankAccountIds,
+		)
 		plaidLinkIds := r.getPlaidLinksToRemove(ctx)
 
 		lunchFlowTransactionIds := r.getLunchFlowTransactionsToRemove(ctx)
@@ -153,6 +177,7 @@ func (r *removeLinkJob) getLunchFlowTransactionsToRemove(
 		Join(`INNER JOIN "lunch_flow_bank_accounts" AS "lunch_flow_bank_account"`).
 		JoinOn(`"lunch_flow_bank_account"."lunch_flow_bank_account_id" = "lunch_flow_transaction"."lunch_flow_bank_account_id"`).
 		JoinOn(`"lunch_flow_bank_account"."account_id" = "lunch_flow_transaction"."account_id"`).
+
 		// Lunch Flow bank accounts might not be associated with a monetr bank
 		// account if they are inactive, so we instead need to traverse upwards to
 		// the link instead.
@@ -164,7 +189,12 @@ func (r *removeLinkJob) getLunchFlowTransactionsToRemove(
 		Column("lunch_flow_transaction.lunch_flow_transaction_id").
 		Scan(ctx, &ids)
 	if err != nil {
-		panic(errors.Wrap(err, "failed to find Lunch Flow transactions to be removed"))
+		panic(
+			errors.Wrap(
+				err,
+				"failed to find Lunch Flow transactions to be removed",
+			),
+		)
 	}
 
 	return ids
@@ -180,15 +210,30 @@ func (r *removeLinkJob) removeLunchFlowTransactions(
 
 	result, err := r.db.NewDelete().Model(&models.LunchFlowTransaction{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"lunch_flow_transaction_id" IN (?)`, bun.In(ids)).
+		Where(`"lunch_flow_transaction_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove Lunch Flow transactions for link", "err", err)
-		panic(errors.Wrap(err, "failed to remove Lunch Flow transactions for link"))
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove Lunch Flow transactions for link",
+			"err",
+			err,
+		)
+		panic(
+			errors.Wrap(
+				err,
+				"failed to remove Lunch Flow transactions for link",
+			),
+		)
 	}
 
 	affected, _ := result.RowsAffected()
-	r.log.InfoContext(ctx, "removed Lunch Flow transaction(s)", "removed", affected)
+	r.log.InfoContext(
+		ctx,
+		"removed Lunch Flow transaction(s)",
+		"removed",
+		affected,
+	)
 }
 
 func (r *removeLinkJob) getSimpleFinTransactionsToRemove(
@@ -199,6 +244,7 @@ func (r *removeLinkJob) getSimpleFinTransactionsToRemove(
 		Join(`INNER JOIN "simplefin_bank_accounts" AS "simplefin_bank_account"`).
 		JoinOn(`"simplefin_bank_account"."simplefin_bank_account_id" = "simplefin_transaction"."simplefin_bank_account_id"`).
 		JoinOn(`"simplefin_bank_account"."account_id" = "simplefin_transaction"."account_id"`).
+
 		// Same as Lunch Flow, inactive SimpleFIN bank accounts might not have a
 		// monetr bank account so go through the link instead.
 		Join(`INNER JOIN "links" AS "link"`).
@@ -209,7 +255,12 @@ func (r *removeLinkJob) getSimpleFinTransactionsToRemove(
 		Column("simplefin_transaction.simplefin_transaction_id").
 		Scan(ctx, &ids)
 	if err != nil {
-		panic(errors.Wrap(err, "failed to find SimpleFIN transactions to be removed"))
+		panic(
+			errors.Wrap(
+				err,
+				"failed to find SimpleFIN transactions to be removed",
+			),
+		)
 	}
 
 	return ids
@@ -225,15 +276,30 @@ func (r *removeLinkJob) removeSimpleFinTransactions(
 
 	result, err := r.db.NewDelete().Model(&models.SimpleFinTransaction{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"simplefin_transaction_id" IN (?)`, bun.In(ids)).
+		Where(`"simplefin_transaction_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove SimpleFIN transactions for link", "err", err)
-		panic(errors.Wrap(err, "failed to remove SimpleFIN transactions for link"))
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove SimpleFIN transactions for link",
+			"err",
+			err,
+		)
+		panic(
+			errors.Wrap(
+				err,
+				"failed to remove SimpleFIN transactions for link",
+			),
+		)
 	}
 
 	affected, _ := result.RowsAffected()
-	r.log.InfoContext(ctx, "removed SimpleFIN transaction(s)", "removed", affected)
+	r.log.InfoContext(
+		ctx,
+		"removed SimpleFIN transaction(s)",
+		"removed",
+		affected,
+	)
 }
 
 func (r *removeLinkJob) getPlaidTransactionsToRemove(
@@ -252,11 +318,13 @@ func (r *removeLinkJob) getPlaidTransactionsToRemove(
 		JoinOn(`"bank_account"."plaid_bank_account_id" = "plaid_bank_account"."plaid_bank_account_id"`).
 		JoinOn(`"bank_account"."account_id" = "plaid_bank_account"."account_id"`).
 		Where(`"plaid_transaction"."account_id" = ?`, r.args.AccountId).
-		Where(`"bank_account"."bank_account_id" IN (?)`, bun.In(bankAccountIds)).
+		Where(`"bank_account"."bank_account_id" IN (?)`, bun.List(bankAccountIds)).
 		Column("plaid_transaction.plaid_transaction_id").
 		Scan(ctx, &plaidTransactionIds)
 	if err != nil {
-		panic(errors.Wrap(err, "failed to find plaid transactions to be removed"))
+		panic(
+			errors.Wrap(err, "failed to find plaid transactions to be removed"),
+		)
 	}
 
 	return plaidTransactionIds
@@ -272,10 +340,15 @@ func (r *removeLinkJob) removePlaidTransactions(
 
 	result, err := r.db.NewDelete().Model(&models.PlaidTransaction{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"plaid_transaction_id" IN (?)`, bun.In(ids)).
+		Where(`"plaid_transaction_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove plaid transactions for link", "err", err)
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove plaid transactions for link",
+			"err",
+			err,
+		)
 		panic(errors.Wrap(err, "failed to remove plaid transactions for link"))
 	}
 
@@ -299,7 +372,7 @@ func (r *removeLinkJob) getPlaidSyncsToRemove(
 		JoinOn(`"link"."link_id" = "bank_account"."link_id"`).
 		JoinOn(`"link"."account_id" = "bank_account"."account_id"`).
 		Where(`"plaid_sync"."account_id" = ?`, r.args.AccountId).
-		Where(`"bank_account"."bank_account_id" IN (?)`, bun.In(bankAccountIds)).
+		Where(`"bank_account"."bank_account_id" IN (?)`, bun.List(bankAccountIds)).
 		Column("plaid_sync_id").
 		Scan(ctx, &ids)
 	if err != nil {
@@ -319,10 +392,15 @@ func (r *removeLinkJob) removePlaidSyncs(
 
 	result, err := r.db.NewDelete().Model(&models.PlaidSync{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"plaid_sync_id" IN (?)`, bun.In(ids)).
+		Where(`"plaid_sync_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove plaid syncs for link", "err", err)
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove plaid syncs for link",
+			"err",
+			err,
+		)
 		panic(errors.Wrap(err, "failed to remove plaid syncs for link"))
 	}
 
@@ -344,7 +422,12 @@ func (r *removeLinkJob) getLunchFlowBankAccountsToRemove(
 		Column("lunch_flow_bank_account.lunch_flow_bank_account_id").
 		Scan(ctx, &ids)
 	if err != nil {
-		panic(errors.Wrap(err, "failed to find lunch_flow bank accounts to remove"))
+		panic(
+			errors.Wrap(
+				err,
+				"failed to find lunch_flow bank accounts to remove",
+			),
+		)
 	}
 
 	return ids
@@ -360,15 +443,30 @@ func (r *removeLinkJob) removeLunchFlowBankAccounts(
 
 	result, err := r.db.NewDelete().Model(&models.LunchFlowBankAccount{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"lunch_flow_bank_account_id" IN (?)`, bun.In(ids)).
+		Where(`"lunch_flow_bank_account_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove Lunch Flow bank accounts for link", "err", err)
-		panic(errors.Wrap(err, "failed to remove Lunch Flow bank accounts for link"))
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove Lunch Flow bank accounts for link",
+			"err",
+			err,
+		)
+		panic(
+			errors.Wrap(
+				err,
+				"failed to remove Lunch Flow bank accounts for link",
+			),
+		)
 	}
 
 	affected, _ := result.RowsAffected()
-	r.log.InfoContext(ctx, "removed Lunch Flow bank account(s)", "removed", affected)
+	r.log.InfoContext(
+		ctx,
+		"removed Lunch Flow bank account(s)",
+		"removed",
+		affected,
+	)
 }
 
 func (r *removeLinkJob) getSimpleFinBankAccountsToRemove(
@@ -385,7 +483,12 @@ func (r *removeLinkJob) getSimpleFinBankAccountsToRemove(
 		Column("simplefin_bank_account.simplefin_bank_account_id").
 		Scan(ctx, &ids)
 	if err != nil {
-		panic(errors.Wrap(err, "failed to find SimpleFIN bank accounts to remove"))
+		panic(
+			errors.Wrap(
+				err,
+				"failed to find SimpleFIN bank accounts to remove",
+			),
+		)
 	}
 
 	return ids
@@ -401,15 +504,30 @@ func (r *removeLinkJob) removeSimpleFinBankAccounts(
 
 	result, err := r.db.NewDelete().Model(&models.SimpleFinBankAccount{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"simplefin_bank_account_id" IN (?)`, bun.In(ids)).
+		Where(`"simplefin_bank_account_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove SimpleFIN bank accounts for link", "err", err)
-		panic(errors.Wrap(err, "failed to remove SimpleFIN bank accounts for link"))
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove SimpleFIN bank accounts for link",
+			"err",
+			err,
+		)
+		panic(
+			errors.Wrap(
+				err,
+				"failed to remove SimpleFIN bank accounts for link",
+			),
+		)
 	}
 
 	affected, _ := result.RowsAffected()
-	r.log.InfoContext(ctx, "removed SimpleFIN bank account(s)", "removed", affected)
+	r.log.InfoContext(
+		ctx,
+		"removed SimpleFIN bank account(s)",
+		"removed",
+		affected,
+	)
 }
 
 func (r *removeLinkJob) getPlaidBankAccountsToRemove(
@@ -425,7 +543,7 @@ func (r *removeLinkJob) getPlaidBankAccountsToRemove(
 		JoinOn(`"plaid_bank_account"."plaid_bank_account_id" = "bank_account"."plaid_bank_account_id"`).
 		JoinOn(`"plaid_bank_account"."account_id" = "bank_account"."account_id"`).
 		Where(`"plaid_bank_account"."account_id" = ?`, r.args.AccountId).
-		Where(`"bank_account"."bank_account_id" IN (?)`, bun.In(bankAccountIds)).
+		Where(`"bank_account"."bank_account_id" IN (?)`, bun.List(bankAccountIds)).
 		Column("plaid_bank_account.plaid_bank_account_id").
 		Scan(ctx, &ids)
 	if err != nil {
@@ -445,10 +563,15 @@ func (r *removeLinkJob) removePlaidBankAccounts(
 
 	result, err := r.db.NewDelete().Model(&models.PlaidBankAccount{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"plaid_bank_account_id" IN (?)`, bun.In(ids)).
+		Where(`"plaid_bank_account_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove plaid bank accounts for link", "err", err)
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove plaid bank accounts for link",
+			"err",
+			err,
+		)
 		panic(errors.Wrap(err, "failed to remove plaid bank accounts for link"))
 	}
 
@@ -485,10 +608,15 @@ func (r *removeLinkJob) removePlaidLinks(
 
 	result, err := r.db.NewDelete().Model(&models.PlaidLink{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"plaid_link_id" IN (?)`, bun.In(ids)).
+		Where(`"plaid_link_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove plaid links for link", "err", err)
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove plaid links for link",
+			"err",
+			err,
+		)
 		panic(errors.Wrap(err, "failed to remove plaid links for link"))
 	}
 
@@ -525,10 +653,15 @@ func (r *removeLinkJob) removeLunchFlowLinks(
 
 	result, err := r.db.NewDelete().Model(&models.LunchFlowLink{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"lunch_flow_link_id" IN (?)`, bun.In(ids)).
+		Where(`"lunch_flow_link_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove Lunch Flow links for link", "err", err)
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove Lunch Flow links for link",
+			"err",
+			err,
+		)
 		panic(errors.Wrap(err, "failed to remove Lunch Flow links for link"))
 	}
 
@@ -565,10 +698,15 @@ func (r *removeLinkJob) removeSimpleFinLinks(
 
 	result, err := r.db.NewDelete().Model(&models.SimpleFinLink{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"simplefin_link_id" IN (?)`, bun.In(ids)).
+		Where(`"simplefin_link_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
-		r.log.ErrorContext(ctx, "failed to remove SimpleFIN links for link", "err", err)
+		r.log.ErrorContext(
+			ctx,
+			"failed to remove SimpleFIN links for link",
+			"err",
+			err,
+		)
 		panic(errors.Wrap(err, "failed to remove SimpleFIN links for link"))
 	}
 
@@ -616,7 +754,7 @@ func (r *removeLinkJob) removeSecrets(
 
 	result, err := r.db.NewDelete().Model(&models.Secret{}).
 		Where(`"account_id" = ?`, r.args.AccountId).
-		Where(`"secret_id" IN (?)`, bun.In(ids)).
+		Where(`"secret_id" IN (?)`, bun.List(ids)).
 		Exec(ctx)
 	if err != nil {
 		r.log.ErrorContext(ctx, "failed to remove secrets for link", "err", err)

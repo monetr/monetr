@@ -59,9 +59,21 @@ func TestValidXMLOutput(t *testing.T) {
 		assert.NotEmpty(t, convertedToXml, "must produce an xml string")
 
 		var ofx gofx.OFX
-		assert.NoError(t, xml.Unmarshal(convertedToXml, &ofx), "should unmarshal an error")
-		assert.NotNil(t, ofx.SIGNONMSGSRSV1, "sign on message response must not be nil")
-		assert.NotNil(t, ofx.BANKMSGSRSV1, "bank message response must not be nil")
+		assert.NoError(
+			t,
+			xml.Unmarshal(convertedToXml, &ofx),
+			"should unmarshal an error",
+		)
+		assert.NotNil(
+			t,
+			ofx.SIGNONMSGSRSV1,
+			"sign on message response must not be nil",
+		)
+		assert.NotNil(
+			t,
+			ofx.BANKMSGSRSV1,
+			"bank message response must not be nil",
+		)
 	})
 
 	t.Run("nfcu wrapped", func(t *testing.T) {
@@ -75,9 +87,21 @@ func TestValidXMLOutput(t *testing.T) {
 		assert.NotEmpty(t, convertedToXml, "must produce an xml string")
 
 		var ofx gofx.OFX
-		assert.NoError(t, xml.Unmarshal(convertedToXml, &ofx), "should unmarshal an error")
-		assert.NotNil(t, ofx.SIGNONMSGSRSV1, "sign on message response must not be nil")
-		assert.NotNil(t, ofx.BANKMSGSRSV1, "bank message response must not be nil")
+		assert.NoError(
+			t,
+			xml.Unmarshal(convertedToXml, &ofx),
+			"should unmarshal an error",
+		)
+		assert.NotNil(
+			t,
+			ofx.SIGNONMSGSRSV1,
+			"sign on message response must not be nil",
+		)
+		assert.NotNil(
+			t,
+			ofx.BANKMSGSRSV1,
+			"bank message response must not be nil",
+		)
 	})
 
 	t.Run("us bank", func(t *testing.T) {
@@ -91,8 +115,20 @@ func TestValidXMLOutput(t *testing.T) {
 		assert.NotEmpty(t, convertedToXml, "must produce an xml string")
 
 		var ofx gofx.OFX
-		assert.NoError(t, xml.Unmarshal(convertedToXml, &ofx), "should unmarshal an error")
-		assert.NotNil(t, ofx.SIGNONMSGSRSV1, "sign on message response must not be nil")
-		assert.NotNil(t, ofx.CREDITCARDMSGSRSV1, "credit card message response must not be nil")
+		assert.NoError(
+			t,
+			xml.Unmarshal(convertedToXml, &ofx),
+			"should unmarshal an error",
+		)
+		assert.NotNil(
+			t,
+			ofx.SIGNONMSGSRSV1,
+			"sign on message response must not be nil",
+		)
+		assert.NotNil(
+			t,
+			ofx.CREDITCARDMSGSRSV1,
+			"credit card message response must not be nil",
+		)
 	})
 }

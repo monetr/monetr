@@ -39,9 +39,20 @@ func jobProcessFundingSchedules(parent *cobra.Command) {
 				nil,
 			)
 
-			queueName := queue.QueueNameFromJobFunction[any](funding_jobs.ProcessFundingSchedulesCron)
-			log.Info("enqueuing process funding schedules cron job", "queue", queueName)
-			return jobQueue.EnqueueAt(cmd.Context(), queueName, clock.Now(), nil)
+			queueName := queue.QueueNameFromJobFunction[any](
+				funding_jobs.ProcessFundingSchedulesCron,
+			)
+			log.Info(
+				"enqueuing process funding schedules cron job",
+				"queue",
+				queueName,
+			)
+			return jobQueue.EnqueueAt(
+				cmd.Context(),
+				queueName,
+				clock.Now(),
+				nil,
+			)
 		},
 	}
 
