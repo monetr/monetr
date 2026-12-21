@@ -13,4 +13,4 @@ TAGS="development,local,noui,icons"
 [ -d "server/icons/sources/simple-icons" ] && TAGS="${TAGS},simple_icons"
 
 echo "[builder] building monetr now with tags (${TAGS})..."
-go build -buildvcs=false -ldflags "${LDFLAGS}" -tags=${TAGS} -o /home/monetr/bin/monetr github.com/monetr/monetr/server/cmd
+go build -buildvcs=false -ldflags "${LDFLAGS}" -tags=${TAGS} -o /tmp/monetr github.com/monetr/monetr/server/cmd
