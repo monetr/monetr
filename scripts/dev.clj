@@ -167,9 +167,17 @@
                       (when (fs/exists? development-env-file)
                         ["--env-file" development-env-file]))}))
 
+;; The containers run as you so anything they write into the repo, like the
+;; encryption key, is yours. Bash doesn't export UID and doesn't set GID at all,
+;; so compose would otherwise fall back to running monetr as root.
+(def host-user
+  {"UID" (str/trim (:out (shell {:out :string} "id -u")))
+   "GID" (str/trim (:out (shell {:out :string} "id -g")))})
+
 (defn compose! [{:keys [compose vars]} & args]
-  (apply shell {:extra-env {"LOCAL_PROTOCOL"      (get vars "LOCAL_PROTOCOL")
-                            "MONETR_LOCAL_DOMAIN" local-domain}}
+  (apply shell {:extra-env (merge host-user
+                                  {"LOCAL_PROTOCOL"      (get vars "LOCAL_PROTOCOL")
+                                   "MONETR_LOCAL_DOMAIN" local-domain})}
          "docker" (concat compose args)))
 
 (defn certificates!
