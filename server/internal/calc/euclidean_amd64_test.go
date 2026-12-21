@@ -348,7 +348,13 @@ func TestEuclideanDistance32_AVX(t *testing.T) {
 			simdResult := __euclideanDistance32_AVX(a, b)
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 
@@ -367,7 +373,13 @@ func TestEuclideanDistance32_AVX(t *testing.T) {
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
 			fmt.Println()
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 }
@@ -393,7 +405,13 @@ func TestEuclideanDistance32_AVX_FMA(t *testing.T) {
 			simdResult := __euclideanDistance32_AVX(a, b)
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 
@@ -412,7 +430,13 @@ func TestEuclideanDistance32_AVX_FMA(t *testing.T) {
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
 			fmt.Println()
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 }
@@ -478,7 +502,13 @@ func TestEuclideanDistance32_AVX512(t *testing.T) {
 			simdResult := __euclideanDistance32_AVX512(a, b)
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 
@@ -497,7 +527,13 @@ func TestEuclideanDistance32_AVX512(t *testing.T) {
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
 			fmt.Println()
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 }
@@ -523,7 +559,13 @@ func TestEuclideanDistance32_AVX512_FMA(t *testing.T) {
 			simdResult := __euclideanDistance32_AVX512_FMA(a, b)
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 
@@ -542,7 +584,13 @@ func TestEuclideanDistance32_AVX512_FMA(t *testing.T) {
 			fmt.Println("go:  ", goResult)
 			fmt.Println("simd:", simdResult)
 			fmt.Println()
-			assert.InDelta(t, goResult, simdResult, 1e-3, "must be within delta")
+			assert.InDelta(
+				t,
+				goResult,
+				simdResult,
+				1e-3,
+				"must be within delta",
+			)
 		}
 	})
 }

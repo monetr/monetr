@@ -32,10 +32,21 @@ func TestProcessSpending(t *testing.T) {
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -46,8 +57,15 @@ func TestProcessSpending(t *testing.T) {
 			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
 		})
 
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
+		spendingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+			clock.Now(),
+		)
+		spendingRule.DTStart(
+			clock.Now().Add(-8 * 24 * time.Hour),
+		) // Allow past times.
 		spending := testutils.MustInsert(t, models.Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -57,8 +75,11 @@ func TestProcessSpending(t *testing.T) {
 			TargetAmount:      5000,
 			CurrentAmount:     5000,
 			RuleSet:           spendingRule,
-			NextRecurrence:    spendingRule.Before(clock.Now(), true), // Make it so it recurs next in the past. (STALE)
-			CreatedAt:         clock.Now(),
+			NextRecurrence: spendingRule.Before(
+				clock.Now(),
+				true,
+			), // Make it so it recurs next in the past. (STALE)
+			CreatedAt: clock.Now(),
 		})
 
 		{
@@ -66,7 +87,9 @@ func TestProcessSpending(t *testing.T) {
 			context.EXPECT().Clock().Return(clock).AnyTimes()
 			context.EXPECT().DB().Return(db).AnyTimes()
 			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			// First time, no notifications should be enqueued and we should not have
 			// an error.
@@ -83,177 +106,303 @@ func TestProcessSpending(t *testing.T) {
 		testutils.MustHaveLogMessage(t, hook, "updating stale spending objects")
 
 		updatedSpending := testutils.MustRetrieve(t, spending)
-		assert.Greater(t, updatedSpending.NextRecurrence, spending.NextRecurrence, "make sure the next recurrence field was updated")
-	})
-
-	t.Run("auto creates transaction for stale expense on manual link", func(t *testing.T) {
-		t.Parallel()
-
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-
-		clock := clock.NewMock()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
-
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveAManualLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
-		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
-			AccountId:              bankAccount.AccountId,
-			BankAccountId:          bankAccount.BankAccountId,
-			Name:                   "Payday",
-			Description:            "Payday",
-			RuleSet:                fundingRule,
-			NextRecurrence:         fundingRule.After(clock.Now(), false),
-			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
-		})
-
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
-		expectedDueDate := spendingRule.Before(clock.Now(), true)
-		spending := testutils.MustInsert(t, models.Spending{
-			AccountId:             bankAccount.AccountId,
-			BankAccountId:         bankAccount.BankAccountId,
-			FundingScheduleId:     fundingSchedule.FundingScheduleId,
-			SpendingType:          models.SpendingTypeExpense,
-			Name:                  "Auto Expense",
-			TargetAmount:          5000,
-			CurrentAmount:         5000,
-			RuleSet:               spendingRule,
-			NextRecurrence:        expectedDueDate, // Make it so it recurs next in the past. (STALE)
-			AutoCreateTransaction: true,
-			CreatedAt:             clock.Now(),
-		})
-
-		{
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).AnyTimes()
-			context.EXPECT().DB().Return(db).AnyTimes()
-			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-
-			err := spending_jobs.ProcessSpending(
-				mockqueue.NewMockContext(context),
-				spending_jobs.ProcessSpendingArguments{
-					AccountId:     spending.AccountId,
-					BankAccountId: spending.BankAccountId,
-				},
-			)
-			assert.NoError(t, err, "should run job successfully")
-		}
-
-		// Verify the expense was allocated to the new transaction.
-		updatedSpending := testutils.MustRetrieve(t, spending)
-		assert.EqualValues(t, int64(0), updatedSpending.CurrentAmount, "current amount should have been deducted")
-
-		// Verify the bank account balance was decremented by the target amount.
-		updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
-		assert.EqualValues(t, bankAccount.AvailableBalance-5000, updatedBankAccount.AvailableBalance, "available balance should have been decremented")
-		assert.EqualValues(t, bankAccount.CurrentBalance-5000, updatedBankAccount.CurrentBalance, "current balance should have been decremented")
-
-		// Verify a transaction was created for the expense.
-		repo := repository.NewRepositoryFromSession(
-			clock,
-			user.UserId,
-			user.AccountId,
-			db,
-			log,
+		assert.Greater(
+			t,
+			updatedSpending.NextRecurrence,
+			spending.NextRecurrence,
+			"make sure the next recurrence field was updated",
 		)
-		transactions, err := repo.GetTransactions(t.Context(), bankAccount.BankAccountId, 100, 0)
-		assert.NoError(t, err, "should retrieve transactions")
-		assert.Len(t, transactions, 1, "exactly one transaction should have been created")
-		assert.EqualValues(t, int64(5000), transactions[0].Amount, "transaction amount should match the expense target")
-		assert.Equal(t, models.TransactionSourceManual, transactions[0].Source, "transaction source should be manual")
-		assert.Equal(t, spending.Name, transactions[0].Name, "transaction name should match the expense name")
-		assert.NotNil(t, transactions[0].SpendingId, "transaction should be allocated to a spending")
-		assert.Equal(t, spending.SpendingId, *transactions[0].SpendingId, "transaction should be allocated to the auto-create expense")
-		assert.True(t, transactions[0].Date.Equal(expectedDueDate), "transaction date should match the expense due date")
 	})
 
-	t.Run("does not auto create transaction on non-manual link", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"auto creates transaction for stale expense on manual link",
+		func(t *testing.T) {
+			t.Parallel()
 
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
 
-		clock := clock.NewMock()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
+			clock := clock.NewMock()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
-		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
-			AccountId:              bankAccount.AccountId,
-			BankAccountId:          bankAccount.BankAccountId,
-			Name:                   "Payday",
-			Description:            "Payday",
-			RuleSet:                fundingRule,
-			NextRecurrence:         fundingRule.After(clock.Now(), false),
-			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
-		})
-
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour))
-		spending := testutils.MustInsert(t, models.Spending{
-			AccountId:             bankAccount.AccountId,
-			BankAccountId:         bankAccount.BankAccountId,
-			FundingScheduleId:     fundingSchedule.FundingScheduleId,
-			SpendingType:          models.SpendingTypeExpense,
-			Name:                  "Plaid Expense",
-			TargetAmount:          5000,
-			CurrentAmount:         5000,
-			RuleSet:               spendingRule,
-			NextRecurrence:        spendingRule.Before(clock.Now(), true),
-			AutoCreateTransaction: true,
-			CreatedAt:             clock.Now(),
-		})
-
-		{
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).AnyTimes()
-			context.EXPECT().DB().Return(db).AnyTimes()
-			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-
-			err := spending_jobs.ProcessSpending(
-				mockqueue.NewMockContext(context),
-				spending_jobs.ProcessSpendingArguments{
-					AccountId:     spending.AccountId,
-					BankAccountId: spending.BankAccountId,
-				},
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveAManualLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveABankAccount(
+				t,
+				clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
 			)
-			assert.NoError(t, err, "should run job successfully")
-		}
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
 
-		// Verify the expense was not deducted from on a non-manual link.
-		updatedSpending := testutils.MustRetrieve(t, spending)
-		assert.EqualValues(t, int64(5000), updatedSpending.CurrentAmount, "current amount should not change on a non-manual link")
+			fundingRule := testutils.RuleToSet(
+				t,
+				timezone,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				clock.Now(),
+			)
+			fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
+				AccountId:              bankAccount.AccountId,
+				BankAccountId:          bankAccount.BankAccountId,
+				Name:                   "Payday",
+				Description:            "Payday",
+				RuleSet:                fundingRule,
+				NextRecurrence:         fundingRule.After(clock.Now(), false),
+				NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
+			})
 
-		// Verify the bank account balance did not change.
-		updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
-		assert.EqualValues(t, bankAccount.AvailableBalance, updatedBankAccount.AvailableBalance, "available balance should not change")
-		assert.EqualValues(t, bankAccount.CurrentBalance, updatedBankAccount.CurrentBalance, "current balance should not change")
+			spendingRule := testutils.RuleToSet(
+				t,
+				timezone,
+				"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+				clock.Now(),
+			)
+			spendingRule.DTStart(
+				clock.Now().Add(-8 * 24 * time.Hour),
+			) // Allow past times.
+			expectedDueDate := spendingRule.Before(clock.Now(), true)
+			spending := testutils.MustInsert(t, models.Spending{
+				AccountId:             bankAccount.AccountId,
+				BankAccountId:         bankAccount.BankAccountId,
+				FundingScheduleId:     fundingSchedule.FundingScheduleId,
+				SpendingType:          models.SpendingTypeExpense,
+				Name:                  "Auto Expense",
+				TargetAmount:          5000,
+				CurrentAmount:         5000,
+				RuleSet:               spendingRule,
+				NextRecurrence:        expectedDueDate, // Make it so it recurs next in the past. (STALE)
+				AutoCreateTransaction: true,
+				CreatedAt:             clock.Now(),
+			})
 
-		// Verify no transactions were created.
-		repo := repository.NewRepositoryFromSession(
-			clock,
-			user.UserId,
-			user.AccountId,
-			db,
-			log,
-		)
-		transactions, err := repo.GetTransactions(t.Context(), bankAccount.BankAccountId, 100, 0)
-		assert.NoError(t, err, "should retrieve transactions")
-		assert.Empty(t, transactions, "no transactions should have been created on a non-manual link")
-	})
+			{
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).AnyTimes()
+				context.EXPECT().DB().Return(db).AnyTimes()
+				context.EXPECT().Log().Return(log).AnyTimes()
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
+
+				err := spending_jobs.ProcessSpending(
+					mockqueue.NewMockContext(context),
+					spending_jobs.ProcessSpendingArguments{
+						AccountId:     spending.AccountId,
+						BankAccountId: spending.BankAccountId,
+					},
+				)
+				assert.NoError(t, err, "should run job successfully")
+			}
+
+			// Verify the expense was allocated to the new transaction.
+			updatedSpending := testutils.MustRetrieve(t, spending)
+			assert.EqualValues(
+				t,
+				int64(0),
+				updatedSpending.CurrentAmount,
+				"current amount should have been deducted",
+			)
+
+			// Verify the bank account balance was decremented by the target amount.
+			updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
+			assert.EqualValues(
+				t,
+				bankAccount.AvailableBalance-5000,
+				updatedBankAccount.AvailableBalance,
+				"available balance should have been decremented",
+			)
+			assert.EqualValues(
+				t,
+				bankAccount.CurrentBalance-5000,
+				updatedBankAccount.CurrentBalance,
+				"current balance should have been decremented",
+			)
+
+			// Verify a transaction was created for the expense.
+			repo := repository.NewRepositoryFromSession(
+				clock,
+				user.UserId,
+				user.AccountId,
+				db,
+				log,
+			)
+			transactions, err := repo.GetTransactions(
+				t.Context(),
+				bankAccount.BankAccountId,
+				100,
+				0,
+			)
+			assert.NoError(t, err, "should retrieve transactions")
+			assert.Len(
+				t,
+				transactions,
+				1,
+				"exactly one transaction should have been created",
+			)
+			assert.EqualValues(
+				t,
+				int64(5000),
+				transactions[0].Amount,
+				"transaction amount should match the expense target",
+			)
+			assert.Equal(
+				t,
+				models.TransactionSourceManual,
+				transactions[0].Source,
+				"transaction source should be manual",
+			)
+			assert.Equal(
+				t,
+				spending.Name,
+				transactions[0].Name,
+				"transaction name should match the expense name",
+			)
+			assert.NotNil(
+				t,
+				transactions[0].SpendingId,
+				"transaction should be allocated to a spending",
+			)
+			assert.Equal(
+				t,
+				spending.SpendingId,
+				*transactions[0].SpendingId,
+				"transaction should be allocated to the auto-create expense",
+			)
+			assert.True(
+				t,
+				transactions[0].Date.Equal(expectedDueDate),
+				"transaction date should match the expense due date",
+			)
+		},
+	)
+
+	t.Run(
+		"does not auto create transaction on non-manual link",
+		func(t *testing.T) {
+			t.Parallel()
+
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+
+			clock := clock.NewMock()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
+
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveABankAccount(
+				t,
+				clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
+
+			fundingRule := testutils.RuleToSet(
+				t,
+				timezone,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				clock.Now(),
+			)
+			fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
+				AccountId:              bankAccount.AccountId,
+				BankAccountId:          bankAccount.BankAccountId,
+				Name:                   "Payday",
+				Description:            "Payday",
+				RuleSet:                fundingRule,
+				NextRecurrence:         fundingRule.After(clock.Now(), false),
+				NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
+			})
+
+			spendingRule := testutils.RuleToSet(
+				t,
+				timezone,
+				"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+				clock.Now(),
+			)
+			spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour))
+			spending := testutils.MustInsert(t, models.Spending{
+				AccountId:             bankAccount.AccountId,
+				BankAccountId:         bankAccount.BankAccountId,
+				FundingScheduleId:     fundingSchedule.FundingScheduleId,
+				SpendingType:          models.SpendingTypeExpense,
+				Name:                  "Plaid Expense",
+				TargetAmount:          5000,
+				CurrentAmount:         5000,
+				RuleSet:               spendingRule,
+				NextRecurrence:        spendingRule.Before(clock.Now(), true),
+				AutoCreateTransaction: true,
+				CreatedAt:             clock.Now(),
+			})
+
+			{
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).AnyTimes()
+				context.EXPECT().DB().Return(db).AnyTimes()
+				context.EXPECT().Log().Return(log).AnyTimes()
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
+
+				err := spending_jobs.ProcessSpending(
+					mockqueue.NewMockContext(context),
+					spending_jobs.ProcessSpendingArguments{
+						AccountId:     spending.AccountId,
+						BankAccountId: spending.BankAccountId,
+					},
+				)
+				assert.NoError(t, err, "should run job successfully")
+			}
+
+			// Verify the expense was not deducted from on a non-manual link.
+			updatedSpending := testutils.MustRetrieve(t, spending)
+			assert.EqualValues(
+				t,
+				int64(5000),
+				updatedSpending.CurrentAmount,
+				"current amount should not change on a non-manual link",
+			)
+
+			// Verify the bank account balance did not change.
+			updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
+			assert.EqualValues(
+				t,
+				bankAccount.AvailableBalance,
+				updatedBankAccount.AvailableBalance,
+				"available balance should not change",
+			)
+			assert.EqualValues(
+				t,
+				bankAccount.CurrentBalance,
+				updatedBankAccount.CurrentBalance,
+				"current balance should not change",
+			)
+
+			// Verify no transactions were created.
+			repo := repository.NewRepositoryFromSession(
+				clock,
+				user.UserId,
+				user.AccountId,
+				db,
+				log,
+			)
+			transactions, err := repo.GetTransactions(
+				t.Context(),
+				bankAccount.BankAccountId,
+				100,
+				0,
+			)
+			assert.NoError(t, err, "should retrieve transactions")
+			assert.Empty(
+				t,
+				transactions,
+				"no transactions should have been created on a non-manual link",
+			)
+		},
+	)
 
 	t.Run("does not auto create transaction for goal", func(t *testing.T) {
 		t.Parallel()
@@ -267,10 +416,21 @@ func TestProcessSpending(t *testing.T) {
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAManualLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -301,7 +461,9 @@ func TestProcessSpending(t *testing.T) {
 			context.EXPECT().Clock().Return(clock).AnyTimes()
 			context.EXPECT().DB().Return(db).AnyTimes()
 			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := spending_jobs.ProcessSpending(
 				mockqueue.NewMockContext(context),
@@ -315,12 +477,27 @@ func TestProcessSpending(t *testing.T) {
 
 		// Verify the goal was not deducted from.
 		updatedGoal := testutils.MustRetrieve(t, goal)
-		assert.EqualValues(t, int64(5000), updatedGoal.CurrentAmount, "current amount should not change for a goal")
+		assert.EqualValues(
+			t,
+			int64(5000),
+			updatedGoal.CurrentAmount,
+			"current amount should not change for a goal",
+		)
 
 		// Verify the bank account balance did not change.
 		updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
-		assert.EqualValues(t, bankAccount.AvailableBalance, updatedBankAccount.AvailableBalance, "available balance should not change")
-		assert.EqualValues(t, bankAccount.CurrentBalance, updatedBankAccount.CurrentBalance, "current balance should not change")
+		assert.EqualValues(
+			t,
+			bankAccount.AvailableBalance,
+			updatedBankAccount.AvailableBalance,
+			"available balance should not change",
+		)
+		assert.EqualValues(
+			t,
+			bankAccount.CurrentBalance,
+			updatedBankAccount.CurrentBalance,
+			"current balance should not change",
+		)
 
 		// Verify no transactions were created.
 		repo := repository.NewRepositoryFromSession(
@@ -330,9 +507,18 @@ func TestProcessSpending(t *testing.T) {
 			db,
 			log,
 		)
-		transactions, err := repo.GetTransactions(t.Context(), bankAccount.BankAccountId, 100, 0)
+		transactions, err := repo.GetTransactions(
+			t.Context(),
+			bankAccount.BankAccountId,
+			100,
+			0,
+		)
 		assert.NoError(t, err, "should retrieve transactions")
-		assert.Empty(t, transactions, "no transactions should have been created for a goal")
+		assert.Empty(
+			t,
+			transactions,
+			"no transactions should have been created for a goal",
+		)
 	})
 
 	t.Run("does not touch past due goal", func(t *testing.T) {
@@ -347,10 +533,21 @@ func TestProcessSpending(t *testing.T) {
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -380,8 +577,15 @@ func TestProcessSpending(t *testing.T) {
 
 		// A stale expense on the same bank account so the job actually has work to
 		// do, the goal must be left alone while the expense is still processed.
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
+		spendingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+			clock.Now(),
+		)
+		spendingRule.DTStart(
+			clock.Now().Add(-8 * 24 * time.Hour),
+		) // Allow past times.
 		expense := testutils.MustInsert(t, models.Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -391,8 +595,11 @@ func TestProcessSpending(t *testing.T) {
 			TargetAmount:      5000,
 			CurrentAmount:     5000,
 			RuleSet:           spendingRule,
-			NextRecurrence:    spendingRule.Before(clock.Now(), true), // Make it so it recurs next in the past. (STALE)
-			CreatedAt:         clock.Now(),
+			NextRecurrence: spendingRule.Before(
+				clock.Now(),
+				true,
+			), // Make it so it recurs next in the past. (STALE)
+			CreatedAt: clock.Now(),
 		})
 
 		{
@@ -400,7 +607,9 @@ func TestProcessSpending(t *testing.T) {
 			context.EXPECT().Clock().Return(clock).AnyTimes()
 			context.EXPECT().DB().Return(db).AnyTimes()
 			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+			context.EXPECT().
+				RunInTransaction(gomock.Any(), gomock.Any()).
+				Times(1)
 
 			err := spending_jobs.ProcessSpending(
 				mockqueue.NewMockContext(context),
@@ -413,95 +622,163 @@ func TestProcessSpending(t *testing.T) {
 		}
 
 		updatedExpense := testutils.MustRetrieve(t, expense)
-		assert.Greater(t, updatedExpense.NextRecurrence, expense.NextRecurrence, "stale expense should still be bumped forward")
+		assert.Greater(
+			t,
+			updatedExpense.NextRecurrence,
+			expense.NextRecurrence,
+			"stale expense should still be bumped forward",
+		)
 
 		updatedGoal := testutils.MustRetrieve(t, goal)
-		assert.True(t, goal.NextRecurrence.Equal(updatedGoal.NextRecurrence), "goal next recurrence should not change")
-		assert.Nil(t, updatedGoal.LastRecurrence, "goal last recurrence should not be set")
-		assert.EqualValues(t, goal.NextContributionAmount, updatedGoal.NextContributionAmount, "goal contribution should not be recalculated")
-		assert.EqualValues(t, goal.CurrentAmount, updatedGoal.CurrentAmount, "goal current amount should not change")
-	})
-
-	t.Run("does not auto create transaction when flag is off", func(t *testing.T) {
-		t.Parallel()
-
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-
-		clock := clock.NewMock()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
-
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveAManualLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
-		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
-			AccountId:              bankAccount.AccountId,
-			BankAccountId:          bankAccount.BankAccountId,
-			Name:                   "Payday",
-			Description:            "Payday",
-			RuleSet:                fundingRule,
-			NextRecurrence:         fundingRule.After(clock.Now(), false),
-			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
-		})
-
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour))
-		spending := testutils.MustInsert(t, models.Spending{
-			AccountId:             bankAccount.AccountId,
-			BankAccountId:         bankAccount.BankAccountId,
-			FundingScheduleId:     fundingSchedule.FundingScheduleId,
-			SpendingType:          models.SpendingTypeExpense,
-			Name:                  "Manual Expense",
-			TargetAmount:          5000,
-			CurrentAmount:         5000,
-			RuleSet:               spendingRule,
-			NextRecurrence:        spendingRule.Before(clock.Now(), true),
-			AutoCreateTransaction: false,
-			CreatedAt:             clock.Now(),
-		})
-
-		{
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).AnyTimes()
-			context.EXPECT().DB().Return(db).AnyTimes()
-			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-
-			err := spending_jobs.ProcessSpending(
-				mockqueue.NewMockContext(context),
-				spending_jobs.ProcessSpendingArguments{
-					AccountId:     spending.AccountId,
-					BankAccountId: spending.BankAccountId,
-				},
-			)
-			assert.NoError(t, err, "should run job successfully")
-		}
-
-		// Verify the expense was not deducted from.
-		updatedSpending := testutils.MustRetrieve(t, spending)
-		assert.EqualValues(t, int64(5000), updatedSpending.CurrentAmount, "current amount should not change when flag is off")
-
-		// Verify the bank account balance did not change.
-		updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
-		assert.EqualValues(t, bankAccount.AvailableBalance, updatedBankAccount.AvailableBalance, "available balance should not change")
-		assert.EqualValues(t, bankAccount.CurrentBalance, updatedBankAccount.CurrentBalance, "current balance should not change")
-
-		// Verify no transactions were created.
-		repo := repository.NewRepositoryFromSession(
-			clock,
-			user.UserId,
-			user.AccountId,
-			db,
-			log,
+		assert.True(
+			t,
+			goal.NextRecurrence.Equal(updatedGoal.NextRecurrence),
+			"goal next recurrence should not change",
 		)
-		transactions, err := repo.GetTransactions(t.Context(), bankAccount.BankAccountId, 100, 0)
-		assert.NoError(t, err, "should retrieve transactions")
-		assert.Empty(t, transactions, "no transactions should have been created when flag is off")
+		assert.Nil(
+			t,
+			updatedGoal.LastRecurrence,
+			"goal last recurrence should not be set",
+		)
+		assert.EqualValues(
+			t,
+			goal.NextContributionAmount,
+			updatedGoal.NextContributionAmount,
+			"goal contribution should not be recalculated",
+		)
+		assert.EqualValues(
+			t,
+			goal.CurrentAmount,
+			updatedGoal.CurrentAmount,
+			"goal current amount should not change",
+		)
 	})
+
+	t.Run(
+		"does not auto create transaction when flag is off",
+		func(t *testing.T) {
+			t.Parallel()
+
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+
+			clock := clock.NewMock()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
+
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveAManualLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveABankAccount(
+				t,
+				clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
+
+			fundingRule := testutils.RuleToSet(
+				t,
+				timezone,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				clock.Now(),
+			)
+			fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
+				AccountId:              bankAccount.AccountId,
+				BankAccountId:          bankAccount.BankAccountId,
+				Name:                   "Payday",
+				Description:            "Payday",
+				RuleSet:                fundingRule,
+				NextRecurrence:         fundingRule.After(clock.Now(), false),
+				NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
+			})
+
+			spendingRule := testutils.RuleToSet(
+				t,
+				timezone,
+				"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+				clock.Now(),
+			)
+			spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour))
+			spending := testutils.MustInsert(t, models.Spending{
+				AccountId:             bankAccount.AccountId,
+				BankAccountId:         bankAccount.BankAccountId,
+				FundingScheduleId:     fundingSchedule.FundingScheduleId,
+				SpendingType:          models.SpendingTypeExpense,
+				Name:                  "Manual Expense",
+				TargetAmount:          5000,
+				CurrentAmount:         5000,
+				RuleSet:               spendingRule,
+				NextRecurrence:        spendingRule.Before(clock.Now(), true),
+				AutoCreateTransaction: false,
+				CreatedAt:             clock.Now(),
+			})
+
+			{
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).AnyTimes()
+				context.EXPECT().DB().Return(db).AnyTimes()
+				context.EXPECT().Log().Return(log).AnyTimes()
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
+
+				err := spending_jobs.ProcessSpending(
+					mockqueue.NewMockContext(context),
+					spending_jobs.ProcessSpendingArguments{
+						AccountId:     spending.AccountId,
+						BankAccountId: spending.BankAccountId,
+					},
+				)
+				assert.NoError(t, err, "should run job successfully")
+			}
+
+			// Verify the expense was not deducted from.
+			updatedSpending := testutils.MustRetrieve(t, spending)
+			assert.EqualValues(
+				t,
+				int64(5000),
+				updatedSpending.CurrentAmount,
+				"current amount should not change when flag is off",
+			)
+
+			// Verify the bank account balance did not change.
+			updatedBankAccount := testutils.MustRetrieve(t, bankAccount)
+			assert.EqualValues(
+				t,
+				bankAccount.AvailableBalance,
+				updatedBankAccount.AvailableBalance,
+				"available balance should not change",
+			)
+			assert.EqualValues(
+				t,
+				bankAccount.CurrentBalance,
+				updatedBankAccount.CurrentBalance,
+				"current balance should not change",
+			)
+
+			// Verify no transactions were created.
+			repo := repository.NewRepositoryFromSession(
+				clock,
+				user.UserId,
+				user.AccountId,
+				db,
+				log,
+			)
+			transactions, err := repo.GetTransactions(
+				t.Context(),
+				bankAccount.BankAccountId,
+				100,
+				0,
+			)
+			assert.NoError(t, err, "should retrieve transactions")
+			assert.Empty(
+				t,
+				transactions,
+				"no transactions should have been created when flag is off",
+			)
+		},
+	)
 }
 
 func TestProcessSpendingCron(t *testing.T) {
@@ -515,7 +792,12 @@ func TestProcessSpendingCron(t *testing.T) {
 		name string,
 	) {
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		fundingRule := testutils.RuleToSet(t, timezone, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", clock.Now())
+		fundingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			clock.Now(),
+		)
 		fundingSchedule := testutils.MustInsert(t, models.FundingSchedule{
 			AccountId:              bankAccount.AccountId,
 			BankAccountId:          bankAccount.BankAccountId,
@@ -526,8 +808,15 @@ func TestProcessSpendingCron(t *testing.T) {
 			NextRecurrenceOriginal: fundingRule.After(clock.Now(), false),
 		})
 
-		spendingRule := testutils.RuleToSet(t, timezone, "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO", clock.Now())
-		spendingRule.DTStart(clock.Now().Add(-8 * 24 * time.Hour)) // Allow past times.
+		spendingRule := testutils.RuleToSet(
+			t,
+			timezone,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=MO",
+			clock.Now(),
+		)
+		spendingRule.DTStart(
+			clock.Now().Add(-8 * 24 * time.Hour),
+		) // Allow past times.
 		testutils.MustInsert(t, models.Spending{
 			AccountId:         bankAccount.AccountId,
 			BankAccountId:     bankAccount.BankAccountId,
@@ -537,8 +826,11 @@ func TestProcessSpendingCron(t *testing.T) {
 			TargetAmount:      5000,
 			CurrentAmount:     5000,
 			RuleSet:           spendingRule,
-			NextRecurrence:    spendingRule.Before(clock.Now(), true), // Make it so it recurs next in the past. (STALE)
-			CreatedAt:         clock.Now(),
+			NextRecurrence: spendingRule.Before(
+				clock.Now(),
+				true,
+			), // Make it so it recurs next in the past. (STALE)
+			CreatedAt: clock.Now(),
 		})
 	}
 
@@ -577,57 +869,72 @@ func TestProcessSpendingCron(t *testing.T) {
 		}
 	})
 
-	t.Run("enqueues one job per bank account with stale spending", func(t *testing.T) {
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
+	t.Run(
+		"enqueues one job per bank account with stale spending",
+		func(t *testing.T) {
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
 
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		checking := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		savings := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.SavingsBankAccountSubType)
-
-		// Two stale on checking, should still only be one job for it.
-		givenStaleSpending(t, clock, user, checking, "Rent")
-		givenStaleSpending(t, clock, user, checking, "Power")
-		givenStaleSpending(t, clock, user, savings, "Rent")
-
-		enqueuer := mockgen.NewMockProcessor(ctrl)
-		enqueuer.EXPECT().
-			BulkEnqueueAt(
-				gomock.Any(),
-				mockqueue.EqQueue(spending_jobs.ProcessSpending),
-				gomock.Any(),
-				gomock.InAnyOrder([]any{
-					spending_jobs.ProcessSpendingArguments{
-						AccountId:     checking.AccountId,
-						BankAccountId: checking.BankAccountId,
-					},
-					spending_jobs.ProcessSpendingArguments{
-						AccountId:     savings.AccountId,
-						BankAccountId: savings.BankAccountId,
-					},
-				}),
-			).
-			Return(nil).
-			Times(1)
-
-		{
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).AnyTimes()
-			context.EXPECT().DB().Return(db).AnyTimes()
-			context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
-			context.EXPECT().Log().Return(log).AnyTimes()
-
-			err := spending_jobs.ProcessSpendingCron(
-				mockqueue.NewMockContext(context),
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
+			checking := fixtures.GivenIHaveABankAccount(
+				t,
+				clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
 			)
-			assert.NoError(t, err)
-		}
-	})
+			savings := fixtures.GivenIHaveABankAccount(
+				t,
+				clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.SavingsBankAccountSubType,
+			)
+
+			// Two stale on checking, should still only be one job for it.
+			givenStaleSpending(t, clock, user, checking, "Rent")
+			givenStaleSpending(t, clock, user, checking, "Power")
+			givenStaleSpending(t, clock, user, savings, "Rent")
+
+			enqueuer := mockgen.NewMockProcessor(ctrl)
+			enqueuer.EXPECT().
+				BulkEnqueueAt(
+					gomock.Any(),
+					mockqueue.EqQueue(spending_jobs.ProcessSpending),
+					gomock.Any(),
+					gomock.InAnyOrder([]any{
+						spending_jobs.ProcessSpendingArguments{
+							AccountId:     checking.AccountId,
+							BankAccountId: checking.BankAccountId,
+						},
+						spending_jobs.ProcessSpendingArguments{
+							AccountId:     savings.AccountId,
+							BankAccountId: savings.BankAccountId,
+						},
+					}),
+				).
+				Return(nil).
+				Times(1)
+
+			{
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).AnyTimes()
+				context.EXPECT().DB().Return(db).AnyTimes()
+				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
+				context.EXPECT().Log().Return(log).AnyTimes()
+
+				err := spending_jobs.ProcessSpendingCron(
+					mockqueue.NewMockContext(context),
+				)
+				assert.NoError(t, err)
+			}
+		},
+	)
 
 	t.Run("returns an error when the enqueue fails", func(t *testing.T) {
 		clock := clock.NewMock()
@@ -639,7 +946,13 @@ func TestProcessSpendingCron(t *testing.T) {
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bankAccount := fixtures.GivenIHaveABankAccount(
+			t,
+			clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		givenStaleSpending(t, clock, user, bankAccount, "Rent")
 
 		enqueuer := mockgen.NewMockProcessor(ctrl)

@@ -131,7 +131,11 @@ func (s Server) GetTrustedProxies() ([]*net.IPNet, error) {
 		}
 		_, ipRange, err := net.ParseCIDR(item)
 		if err != nil {
-			return nil, errors.Wrapf(err, "trusted proxy (%s) is not a valid CIDR", item)
+			return nil, errors.Wrapf(
+				err,
+				"trusted proxy (%s) is not a valid CIDR",
+				item,
+			)
 		}
 		ranges = append(ranges, ipRange)
 	}

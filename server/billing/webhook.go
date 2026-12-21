@@ -12,7 +12,10 @@ import (
 	"github.com/stripe/stripe-go/v81"
 )
 
-func (b *baseBilling) HandleStripeWebhook(ctx context.Context, event stripe.Event) error {
+func (b *baseBilling) HandleStripeWebhook(
+	ctx context.Context,
+	event stripe.Event,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -34,11 +37,18 @@ func (b *baseBilling) HandleStripeWebhook(ctx context.Context, event stripe.Even
 	switch event.Type {
 	case "checkout.session.completed":
 		log.DebugContext(span.Context(), "checkout session completed")
-	case "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted":
+	case "customer.subscription.created",
+		"customer.subscription.updated",
+		"customer.subscription.deleted":
 		log.InfoContext(span.Context(), "handling subscription webhook")
 		var subscription stripe.Subscription
 		if err := json.Unmarshal(event.Data.Raw, &subscription); err != nil {
-			log.ErrorContext(span.Context(), "failed to extract subscription from json", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"failed to extract subscription from json",
+				"err",
+				err,
+			)
 			return errors.Wrap(err, "failed to extract subscription from json")
 		}
 
@@ -51,7 +61,12 @@ func (b *baseBilling) HandleStripeWebhook(ctx context.Context, event stripe.Even
 			validUntil,
 			timestamp,
 		); err != nil {
-			log.ErrorContext(span.Context(), "failed to update subscription", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"failed to update subscription",
+				"err",
+				err,
+			)
 			return errors.Wrap(err, "failed to update subscription")
 		}
 
@@ -60,19 +75,37 @@ func (b *baseBilling) HandleStripeWebhook(ctx context.Context, event stripe.Even
 		log.InfoContext(span.Context(), "handling customer deleted webhook")
 		var customer stripe.Customer
 		if err := json.Unmarshal(event.Data.Raw, &customer); err != nil {
-			log.ErrorContext(span.Context(), "failed to extract customer from json", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"failed to extract customer from json",
+				"err",
+				err,
+			)
 			return errors.Wrap(err, "failed to extract customer from json")
 		}
 		log = log.With(
 			slog.Group("stripe", "customerId", customer.ID),
 		)
 
-		account, err := b.accounts.GetAccountByCustomerId(span.Context(), customer.ID)
+		account, err := b.accounts.GetAccountByCustomerId(
+			span.Context(),
+			customer.ID,
+		)
 		if err != nil {
-			log.WarnContext(span.Context(), "failed to retrieve account by customer Id", "err", err)
-			crumbs.Warn(span.Context(), "Failed to retrieve an account for this provided customer Id", "stripe", map[string]any{
-				"customerId": customer.ID,
-			})
+			log.WarnContext(
+				span.Context(),
+				"failed to retrieve account by customer Id",
+				"err",
+				err,
+			)
+			crumbs.Warn(
+				span.Context(),
+				"Failed to retrieve an account for this provided customer Id",
+				"stripe",
+				map[string]any{
+					"customerId": customer.ID,
+				},
+			)
 
 			// We don't want this to be treated as an error. There is nothing we can do about it.
 			return nil
@@ -92,15 +125,26 @@ func (b *baseBilling) HandleStripeWebhook(ctx context.Context, event stripe.Even
 		account.StripeWebhookLatestTimestamp = &timestamp
 
 		if err = b.accounts.UpdateAccount(span.Context(), account); err != nil {
-			log.ErrorContext(span.Context(), "failed to remove customer Id from account", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"failed to remove customer Id from account",
+				"err",
+				err,
+			)
 			return errors.Wrap(err, "failed to remove customer Id from account")
 		}
 
-		log.InfoContext(span.Context(), "removed stripe customer details from account")
+		log.InfoContext(
+			span.Context(),
+			"removed stripe customer details from account",
+		)
 
 		return nil
 	default:
-		log.WarnContext(span.Context(), "cannot handle stripe webhook event type")
+		log.WarnContext(
+			span.Context(),
+			"cannot handle stripe webhook event type",
+		)
 	}
 
 	return nil

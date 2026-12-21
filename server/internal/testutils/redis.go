@@ -15,16 +15,21 @@ func GetCache(t *testing.T) cache.Cache {
 	miniRedis := miniredis.NewMiniRedis()
 	require.NoError(t, miniRedis.Start())
 
-	dataCache, err := cache.GetCache(t.Context(), log, clock.New(), config.Configuration{
-		Cache: config.Cache{
-			Kind: "valkey",
-			Valkey: config.Valkey{
-				Address:  miniRedis.Server().Addr().IP.String(),
-				Port:     miniRedis.Server().Addr().Port,
-				Database: 0,
+	dataCache, err := cache.GetCache(
+		t.Context(),
+		log,
+		clock.New(),
+		config.Configuration{
+			Cache: config.Cache{
+				Kind: "valkey",
+				Valkey: config.Valkey{
+					Address:  miniRedis.Server().Addr().IP.String(),
+					Port:     miniRedis.Server().Addr().Port,
+					Database: 0,
+				},
 			},
 		},
-	})
+	)
 	require.NoError(t, err, "must be able to setup miniredis/valkey for test")
 
 	t.Cleanup(func() {

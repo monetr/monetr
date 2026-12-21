@@ -12,10 +12,16 @@ import (
 )
 
 type JobRepository interface {
-	GetFundingSchedulesToProcess(ctx context.Context) ([]ProcessFundingSchedulesItem, error)
+	GetFundingSchedulesToProcess(
+		ctx context.Context,
+	) ([]ProcessFundingSchedulesItem, error)
 	GetLinksForExpiredAccounts(ctx context.Context) ([]Link, error)
-	GetBankAccountsWithStaleSpending(ctx context.Context) ([]BankAccountWithStaleSpendingItem, error)
-	GetAccountsWithTooManyFiles(ctx context.Context) ([]AccountWithTooManyFiles, error)
+	GetBankAccountsWithStaleSpending(
+		ctx context.Context,
+	) ([]BankAccountWithStaleSpendingItem, error)
+	GetAccountsWithTooManyFiles(
+		ctx context.Context,
+	) ([]AccountWithTooManyFiles, error)
 	GetLunchFlowAccountsToSync(ctx context.Context) ([]BankAccount, error)
 	GetStaleLunchFlowLinks(ctx context.Context) ([]LunchFlowLink, error)
 	GetStaleSimpleFinLinks(ctx context.Context) ([]SimpleFinLink, error)
@@ -57,7 +63,9 @@ func NewJobRepository(db bun.IDB, clock clock.Clock) JobRepository {
 	}
 }
 
-func (j *jobRepository) GetFundingSchedulesToProcess(ctx context.Context) ([]ProcessFundingSchedulesItem, error) {
+func (j *jobRepository) GetFundingSchedulesToProcess(
+	ctx context.Context,
+) ([]ProcessFundingSchedulesItem, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -75,7 +83,10 @@ func (j *jobRepository) GetFundingSchedulesToProcess(ctx context.Context) ([]Pro
 		GroupExpr(`"funding_schedule"."bank_account_id"`).
 		Scan(span.Context(), &items)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve accounts and their funding schedules")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve accounts and their funding schedules",
+		)
 	}
 
 	return items, nil
@@ -92,7 +103,9 @@ func (r *repositoryBase) GetJob(jobId string) (Job, error) {
 	return result, errors.Wrap(err, "failed to retrieve job")
 }
 
-func (j *jobRepository) GetLinksForExpiredAccounts(ctx context.Context) ([]Link, error) {
+func (j *jobRepository) GetLinksForExpiredAccounts(
+	ctx context.Context,
+) ([]Link, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -107,7 +120,10 @@ func (j *jobRepository) GetLinksForExpiredAccounts(ctx context.Context) ([]Link,
 		Where(`GREATEST("account"."subscription_active_until", "account"."trial_ends_at") < ?`, expirationCutoff).
 		Scan(span.Context())
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve Plaid links for expired accounts")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve Plaid links for expired accounts",
+		)
 	}
 
 	return result, nil
@@ -118,7 +134,9 @@ func (j *jobRepository) GetLinksForExpiredAccounts(ctx context.Context) ([]Link,
 // past. Goals are excluded since they never go stale, see Spending.GetIsStale.
 // This is used to find spending objects that need to be updated as they have
 // not been spent from for at least once cycle.
-func (j *jobRepository) GetBankAccountsWithStaleSpending(ctx context.Context) ([]BankAccountWithStaleSpendingItem, error) {
+func (j *jobRepository) GetBankAccountsWithStaleSpending(
+	ctx context.Context,
+) ([]BankAccountWithStaleSpendingItem, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -136,7 +154,10 @@ func (j *jobRepository) GetBankAccountsWithStaleSpending(ctx context.Context) ([
 		GroupExpr(`"bank_account"."bank_account_id"`).
 		Scan(span.Context(), &result)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to retrieve bank accounts with stale spending objects")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve bank accounts with stale spending objects",
+		)
 	}
 
 	return result, err
@@ -149,7 +170,9 @@ type AccountWithTooManyFiles struct {
 	Count     int64       `bun:"count"`
 }
 
-func (j *jobRepository) GetAccountsWithTooManyFiles(ctx context.Context) ([]AccountWithTooManyFiles, error) {
+func (j *jobRepository) GetAccountsWithTooManyFiles(
+	ctx context.Context,
+) ([]AccountWithTooManyFiles, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -161,7 +184,10 @@ func (j *jobRepository) GetAccountsWithTooManyFiles(ctx context.Context) ([]Acco
 		Having(`COUNT("file_id") > ?`, 10).
 		Scan(span.Context())
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to find accounts with too many files")
+		return nil, errors.Wrap(
+			err,
+			"failed to find accounts with too many files",
+		)
 	}
 
 	return result, nil
@@ -183,9 +209,11 @@ func (j *jobRepository) GetLunchFlowAccountsToSync(
 		// Retrieve all of the bank accounts and their associated links.
 		Join(`INNER JOIN "links" AS "link"`).
 		JoinOn(`"link"."link_id" = "bank_account"."link_id" AND "link"."account_id" = "bank_account"."account_id"`).
+
 		// But only the links that have a lunch_flow associated record.
 		Join(`INNER JOIN "lunch_flow_links" AS "lunch_flow_link"`).
 		JoinOn(`"lunch_flow_link"."lunch_flow_link_id" = "link"."lunch_flow_link_id" AND "lunch_flow_link"."account_id" = "link"."account_id"`).
+
 		// But make sure it is still a lunch_flow link. This check makes sure that we
 		// don't accidently check this for a link that was converted to be a manual
 		// link.
@@ -196,6 +224,7 @@ func (j *jobRepository) GetLunchFlowAccountsToSync(
 		Where(`"lunch_flow_bank_account"."status" = ?`, LunchFlowBankAccountStatusActive).
 		Where(`"lunch_flow_bank_account"."lunch_flow_status" = ?`, LunchFlowBankAccountExternalStatusActive).
 		Where(`("lunch_flow_link"."last_attempted_update" < ? OR "lunch_flow_link"."last_attempted_update" IS NULL)`, cutoff).
+
 		// And make sure that nothing has been deleted.
 		Where(`"lunch_flow_link"."deleted_at" IS NULL`).
 		Where(`"lunch_flow_bank_account"."deleted_at" IS NULL`).
@@ -203,7 +232,10 @@ func (j *jobRepository) GetLunchFlowAccountsToSync(
 		Where(`"bank_account"."deleted_at" IS NULL`).
 		Scan(ctx)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to find lunch flow bank accounts to sync")
+		return nil, errors.Wrap(
+			err,
+			"failed to find lunch flow bank accounts to sync",
+		)
 	}
 
 	return bankAccounts, nil
@@ -273,6 +305,7 @@ func (j *jobRepository) GetSimpleFinLinksToSync(
 		// Only the links that have a simplefin associated record.
 		Join(`INNER JOIN "simplefin_links" AS "simplefin_link"`).
 		JoinOn(`"simplefin_link"."simplefin_link_id" = "link"."simplefin_link_id" AND "simplefin_link"."account_id" = "link"."account_id"`).
+
 		// But make sure it is still a simplefin link. This check makes sure that we
 		// don't accidently check this for a link that was converted to be a manual
 		// link.
@@ -281,6 +314,7 @@ func (j *jobRepository) GetSimpleFinLinksToSync(
 		// been made in the past 6 hours.
 		Where(`"simplefin_link"."status" = ?`, SimpleFinLinkStatusActive).
 		Where(`("simplefin_link"."last_attempted_update" < ? OR "simplefin_link"."last_attempted_update" IS NULL)`, cutoff).
+
 		// And make sure that nothing has been deleted.
 		Where(`"simplefin_link"."deleted_at" IS NULL`).
 		Where(`"link"."deleted_at" IS NULL`).

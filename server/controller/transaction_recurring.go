@@ -61,7 +61,11 @@ func (c *Controller) getRecurringTransactions(ctx *echo.Context) error {
 		offset,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve recurring transactions")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve recurring transactions",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, items)
@@ -73,9 +77,14 @@ func (c *Controller) getRecurringTransactionById(ctx *echo.Context) error {
 		return c.badRequest(ctx, "Must specify a valid bank account Id")
 	}
 
-	transactionRecurringId, err := ParseID[TransactionRecurring](ctx.Param("transactionRecurringId"))
+	transactionRecurringId, err := ParseID[TransactionRecurring](
+		ctx.Param("transactionRecurringId"),
+	)
 	if err != nil || transactionRecurringId.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid recurring transaction Id")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid recurring transaction Id",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -86,7 +95,11 @@ func (c *Controller) getRecurringTransactionById(ctx *echo.Context) error {
 		transactionRecurringId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve recurring transaction")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve recurring transaction",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, result)
@@ -98,9 +111,14 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 		return c.badRequest(ctx, "Must specify a valid bank account Id")
 	}
 
-	transactionRecurringId, err := ParseID[TransactionRecurring](ctx.Param("transactionRecurringId"))
+	transactionRecurringId, err := ParseID[TransactionRecurring](
+		ctx.Param("transactionRecurringId"),
+	)
 	if err != nil || transactionRecurringId.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid recurring transaction Id")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid recurring transaction Id",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -111,7 +129,11 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 		transactionRecurringId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve recurring transaction")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve recurring transaction",
+		)
 	}
 
 	recurring, err := parse(
@@ -128,7 +150,10 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 	// can be linked. Goals will get their own treatment later.
 	if recurring.SpendingId != nil {
 		if recurring.Direction != DebitDirection {
-			return c.badRequest(ctx, "Spending can only be linked to a debit recurring transaction")
+			return c.badRequest(
+				ctx,
+				"Spending can only be linked to a debit recurring transaction",
+			)
 		}
 
 		spending, err := repo.GetSpendingById(
@@ -141,14 +166,20 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 		}
 
 		if spending.SpendingType != SpendingTypeExpense {
-			return c.badRequest(ctx, "Only expenses can be linked to a recurring transaction")
+			return c.badRequest(
+				ctx,
+				"Only expenses can be linked to a recurring transaction",
+			)
 		}
 	}
 
 	// Funding schedules only track money coming into the account.
 	if recurring.FundingScheduleId != nil {
 		if recurring.Direction != CreditDirection {
-			return c.badRequest(ctx, "Funding schedules can only be linked to a credit recurring transaction")
+			return c.badRequest(
+				ctx,
+				"Funding schedules can only be linked to a credit recurring transaction",
+			)
 		}
 
 		if _, err := repo.GetFundingSchedule(
@@ -156,7 +187,11 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 			bankAccountId,
 			*recurring.FundingScheduleId,
 		); err != nil {
-			return c.wrapPgError(ctx, err, "Could not find funding schedule specified")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Could not find funding schedule specified",
+			)
 		}
 	}
 
@@ -167,7 +202,10 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 	}
 
 	if recurring.Direction == CreditDirection && recurring.AutoAssign {
-		return c.badRequest(ctx, "Cannot auto assign recurring funding at this time")
+		return c.badRequest(
+			ctx,
+			"Cannot auto assign recurring funding at this time",
+		)
 	}
 
 	if recurring.SpendingId == nil && recurring.AutoAssign {
@@ -194,7 +232,11 @@ func (c *Controller) patchRecurringTransaction(ctx *echo.Context) error {
 		transactionRecurringId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve updated recurring transaction")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve updated recurring transaction",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, result)
@@ -206,9 +248,14 @@ func (c *Controller) deleteRecurringTransaction(ctx *echo.Context) error {
 		return c.badRequest(ctx, "Must specify a valid bank account Id")
 	}
 
-	transactionRecurringId, err := ParseID[TransactionRecurring](ctx.Param("transactionRecurringId"))
+	transactionRecurringId, err := ParseID[TransactionRecurring](
+		ctx.Param("transactionRecurringId"),
+	)
 	if err != nil || transactionRecurringId.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid recurring transaction Id")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid recurring transaction Id",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -219,7 +266,11 @@ func (c *Controller) deleteRecurringTransaction(ctx *echo.Context) error {
 		transactionRecurringId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve recurring transaction")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve recurring transaction",
+		)
 	}
 
 	if existing.DeletedAt != nil {

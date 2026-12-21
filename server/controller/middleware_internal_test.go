@@ -25,26 +25,39 @@ func TestDatabaseRepositoryMiddleware(t *testing.T) {
 
 		requestCtx, cancel := context.WithCancel(t.Context())
 		defer cancel()
-		req := httptest.NewRequest(http.MethodPost, "/test", nil).WithContext(requestCtx)
+		req := httptest.NewRequest(http.MethodPost, "/test", nil).
+			WithContext(requestCtx)
 		ctx := echo.New().NewContext(req, httptest.NewRecorder())
 
 		account := models.Account{
 			Timezone: "UTC",
 			Locale:   "en_US",
 		}
-		handler := c.databaseRepositoryMiddleware(func(ctx *echo.Context) error {
-			dbi := c.mustGetDatabase(ctx)
-			_, err := dbi.NewInsert().Model(&account).Exec(c.getContext(ctx))
-			require.NoError(t, err, "must be able to insert inside the request transaction")
+		handler := c.databaseRepositoryMiddleware(
+			func(ctx *echo.Context) error {
+				dbi := c.mustGetDatabase(ctx)
+				_, err := dbi.NewInsert().
+					Model(&account).
+					Exec(c.getContext(ctx))
+				require.NoError(
+					t,
+					err,
+					"must be able to insert inside the request transaction",
+				)
 
-			// The client goes away after the handler has done its writes but before
-			// the middleware commits the transaction.
-			cancel()
-			return nil
-		})
+				// The client goes away after the handler has done its writes but before
+				// the middleware commits the transaction.
+				cancel()
+				return nil
+			},
+		)
 
 		assert.NotPanics(t, func() {
-			assert.NoError(t, handler(ctx), "handler should not return an error")
+			assert.NoError(
+				t,
+				handler(ctx),
+				"handler should not return an error",
+			)
 		}, "cancelled request must not panic on commit")
 
 		exists, err := db.NewSelect().
@@ -52,8 +65,16 @@ func TestDatabaseRepositoryMiddleware(t *testing.T) {
 			Where(`"account"."account_id" = ?`, account.AccountId).
 			Exists(context.Background())
 		require.NoError(t, err, "must be able to check for the account")
-		assert.False(t, exists, "write from the cancelled request should have been rolled back")
+		assert.False(
+			t,
+			exists,
+			"write from the cancelled request should have been rolled back",
+		)
 
-		testutils.MustHaveLogMessage(t, hook, "request cancelled, transaction was rolled back")
+		testutils.MustHaveLogMessage(
+			t,
+			hook,
+			"request cancelled, transaction was rolled back",
+		)
 	})
 }

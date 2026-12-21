@@ -57,7 +57,10 @@ func (m *mergeContext) buildFieldMap(dst reflect.Value) error {
 	case reflect.Struct:
 		return m.mapStruct(dst)
 	default:
-		return errors.Errorf("cannot build field map for destination of type: %s", dst.Type())
+		return errors.Errorf(
+			"cannot build field map for destination of type: %s",
+			dst.Type(),
+		)
 	}
 }
 
@@ -78,7 +81,10 @@ func (m *mergeContext) mapStruct(dst reflect.Value) error {
 
 		name := strings.ToLower(structField.Name)
 		if _, ok := m.fields[name]; ok {
-			return errors.Errorf("duplicate field in destination struct: %s", structField.Name)
+			return errors.Errorf(
+				"duplicate field in destination struct: %s",
+				structField.Name,
+			)
 		}
 
 		m.fields[name] = field
@@ -119,7 +125,10 @@ func (m *mergeContext) merge() error {
 		if srcValue.Kind() == reflect.Invalid {
 			if m.options&SkipZeroValues == 0 && ok {
 				switch dstField.Kind() {
-				case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Interface:
+				case reflect.Pointer,
+					reflect.Map,
+					reflect.Slice,
+					reflect.Interface:
 					dstField.Set(reflect.Zero(dstField.Type()))
 				}
 			}
@@ -140,7 +149,10 @@ func (m *mergeContext) merge() error {
 
 // assign converts srcValue into the type of dstField and sets it. Slices call
 // back into this for each element so they get the same conversions.
-func (m *mergeContext) assign(key string, dstField, srcValue reflect.Value) error {
+func (m *mergeContext) assign(
+	key string,
+	dstField, srcValue reflect.Value,
+) error {
 	switch {
 	case dstField.Type().Implements(jsonUnmarshallerType) && srcValue.Kind() == reflect.String:
 		// Create a new instance of the type of the pointer for the destination
@@ -216,7 +228,11 @@ func (m *mergeContext) assign(key string, dstField, srcValue reflect.Value) erro
 		// JSON arrays decode as []any, which can't be set directly on a typed slice
 		// like []models.ID[T]. Build a new slice of the destination type and assign
 		// each element individually so things like IDs and numbers are converted.
-		slice := reflect.MakeSlice(dstField.Type(), srcValue.Len(), srcValue.Len())
+		slice := reflect.MakeSlice(
+			dstField.Type(),
+			srcValue.Len(),
+			srcValue.Len(),
+		)
 		for i := range srcValue.Len() {
 			item := srcValue.Index(i)
 			if item.Kind() == reflect.Interface {
@@ -224,7 +240,10 @@ func (m *mergeContext) assign(key string, dstField, srcValue reflect.Value) erro
 			}
 			itemKey := key + "[" + strconv.Itoa(i) + "]"
 			if !item.IsValid() {
-				return errors.Errorf("cannot assign field '%s', source is null", itemKey)
+				return errors.Errorf(
+					"cannot assign field '%s', source is null",
+					itemKey,
+				)
 			}
 			if err := m.assign(itemKey, slice.Index(i), item); err != nil {
 				return err
@@ -244,7 +263,12 @@ func (m *mergeContext) assign(key string, dstField, srcValue reflect.Value) erro
 			// If the types do not match then we cannot handle them. The caller
 			// would need to implement the UnmarshalJSON method in order to handle
 			// custom type matching.
-			return errors.Errorf("cannot assign field '%s', source is %s and destination is %s", key, srcValue.Type(), dstField.Type())
+			return errors.Errorf(
+				"cannot assign field '%s', source is %s and destination is %s",
+				key,
+				srcValue.Type(),
+				dstField.Type(),
+			)
 		}
 
 		switch {
@@ -262,7 +286,12 @@ func (m *mergeContext) assign(key string, dstField, srcValue reflect.Value) erro
 			dstField.Set(value)
 		}
 	default:
-		return errors.Errorf("cannot assign field '%s', source is %s and destination is %s", key, srcValue.Type(), dstField.Type())
+		return errors.Errorf(
+			"cannot assign field '%s', source is %s and destination is %s",
+			key,
+			srcValue.Type(),
+			dstField.Type(),
+		)
 	}
 
 	return nil
@@ -281,7 +310,11 @@ func isInteger(val reflect.Type) bool {
 
 func isUnsignedInteger(val reflect.Type) bool {
 	switch val.Kind() {
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+	case reflect.Uint,
+		reflect.Uint8,
+		reflect.Uint16,
+		reflect.Uint32,
+		reflect.Uint64:
 		return true
 	case reflect.Pointer:
 		return isUnsignedInteger(val.Elem())

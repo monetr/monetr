@@ -31,19 +31,46 @@ func TestGetPgDatabase(t *testing.T) {
 	}
 
 	secondDb := GetPgDatabase(t)
-	assert.Equal(t, originalDb, secondDb, "should return the same database if called again")
+	assert.Equal(
+		t,
+		originalDb,
+		secondDb,
+		"should return the same database if called again",
+	)
 
 	t.Run("separate test", func(t *testing.T) {
+		t.Parallel()
+
 		separateDb := GetPgDatabase(t)
-		assert.NotEqual(t, originalDb, separateDb, "requesting a db in a separate test should be different")
+		assert.NotEqual(
+			t,
+			originalDb,
+			separateDb,
+			"requesting a db in a separate test should be different",
+		)
 	})
 
 	t.Run("isolated db", func(t *testing.T) {
+		t.Parallel()
+
 		isolatedDb := GetPgDatabase(t, IsolatedDatabase)
 
 		var originalName, isolatedName string
-		assert.NoError(t, originalDb.NewRaw(`SELECT current_database();`).Scan(t.Context(), &originalName))
-		assert.NoError(t, isolatedDb.NewRaw(`SELECT current_database();`).Scan(t.Context(), &isolatedName))
-		assert.NotEqual(t, originalName, isolatedName, "database name should not be equal")
+		assert.NoError(
+			t,
+			originalDb.NewRaw(`SELECT current_database();`).
+				Scan(t.Context(), &originalName),
+		)
+		assert.NoError(
+			t,
+			isolatedDb.NewRaw(`SELECT current_database();`).
+				Scan(t.Context(), &isolatedName),
+		)
+		assert.NotEqual(
+			t,
+			originalName,
+			isolatedName,
+			"database name should not be equal",
+		)
 	})
 }

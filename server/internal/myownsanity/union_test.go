@@ -38,7 +38,12 @@ func TestUnion(t *testing.T) {
 		b := []int{4}
 
 		myownsanity.Union(a, b)
-		assert.Equal(t, []int{1, 2, 3, 99}, backing, "spare capacity in a should not be written to")
+		assert.Equal(
+			t,
+			[]int{1, 2, 3, 99},
+			backing,
+			"spare capacity in a should not be written to",
+		)
 	})
 
 	t.Run("empty", func(t *testing.T) {

@@ -9,7 +9,10 @@ import (
 	"github.com/pkg/errors"
 )
 
-func (r *repositoryBase) GetSpending(ctx context.Context, bankAccountId ID[BankAccount]) ([]Spending, error) {
+func (r *repositoryBase) GetSpending(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+) ([]Spending, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -34,7 +37,11 @@ func (r *repositoryBase) GetSpending(ctx context.Context, bankAccountId ID[BankA
 	return result, nil
 }
 
-func (r *repositoryBase) GetSpendingExists(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending]) (bool, error) {
+func (r *repositoryBase) GetSpendingExists(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	spendingId ID[Spending],
+) (bool, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -60,7 +67,11 @@ func (r *repositoryBase) GetSpendingExists(ctx context.Context, bankAccountId ID
 	return ok, errors.Wrap(err, "failed to verify spending object exists")
 }
 
-func (r *repositoryBase) GetSpendingByFundingSchedule(ctx context.Context, bankAccountId ID[BankAccount], fundingScheduleId ID[FundingSchedule]) ([]Spending, error) {
+func (r *repositoryBase) GetSpendingByFundingSchedule(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	fundingScheduleId ID[FundingSchedule],
+) ([]Spending, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -79,7 +90,10 @@ func (r *repositoryBase) GetSpendingByFundingSchedule(ctx context.Context, bankA
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve expenses for funding schedule")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve expenses for funding schedule",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -87,7 +101,10 @@ func (r *repositoryBase) GetSpendingByFundingSchedule(ctx context.Context, bankA
 	return result, nil
 }
 
-func (r *repositoryBase) CreateSpending(ctx context.Context, spending *Spending) error {
+func (r *repositoryBase) CreateSpending(
+	ctx context.Context,
+	spending *Spending,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -99,7 +116,10 @@ func (r *repositoryBase) CreateSpending(ctx context.Context, spending *Spending)
 	spending.AccountId = r.AccountId()
 	spending.CreatedAt = r.clock.Now().UTC()
 
-	if _, err := r.txn.NewInsert().Model(spending).Returning("*").Exec(span.Context()); err != nil {
+	if _, err := r.txn.NewInsert().
+		Model(spending).
+		Returning("*").
+		Exec(span.Context()); err != nil {
 		span.Status = sentry.SpanStatusInternalError
 		return errors.Wrap(err, "failed to create spending")
 	}
@@ -112,7 +132,11 @@ func (r *repositoryBase) CreateSpending(ctx context.Context, spending *Spending)
 
 // UpdateSpending should only be called with complete expense  Do not use
 // partial models with missing data for this action.
-func (r *repositoryBase) UpdateSpending(ctx context.Context, bankAccountId ID[BankAccount], updates []Spending) error {
+func (r *repositoryBase) UpdateSpending(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	updates []Spending,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -144,7 +168,11 @@ func (r *repositoryBase) UpdateSpending(ctx context.Context, bankAccountId ID[Ba
 	return nil
 }
 
-func (r *repositoryBase) GetSpendingById(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending]) (*Spending, error) {
+func (r *repositoryBase) GetSpendingById(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	spendingId ID[Spending],
+) (*Spending, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -172,7 +200,11 @@ func (r *repositoryBase) GetSpendingById(ctx context.Context, bankAccountId ID[B
 	return &result, nil
 }
 
-func (r *repositoryBase) DeleteSpending(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending]) error {
+func (r *repositoryBase) DeleteSpending(
+	ctx context.Context,
+	bankAccountId ID[BankAccount],
+	spendingId ID[Spending],
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -192,7 +224,10 @@ func (r *repositoryBase) DeleteSpending(ctx context.Context, bankAccountId ID[Ba
 		Exec(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return errors.Wrap(err, "failed to remove spending from any transactions")
+		return errors.Wrap(
+			err,
+			"failed to remove spending from any transactions",
+		)
 	}
 
 	// The FK will null out the spending ID on any recurring transactions linked
@@ -207,7 +242,10 @@ func (r *repositoryBase) DeleteSpending(ctx context.Context, bankAccountId ID[Ba
 		Exec(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return errors.Wrap(err, "failed to turn off auto assign for recurring transactions")
+		return errors.Wrap(
+			err,
+			"failed to turn off auto assign for recurring transactions",
+		)
 	}
 
 	result, err := r.txn.NewDelete().
@@ -226,7 +264,10 @@ func (r *repositoryBase) DeleteSpending(ctx context.Context, bankAccountId ID[Ba
 	affected, _ := result.RowsAffected()
 	if affected != 1 {
 		span.Status = sentry.SpanStatusDataLoss
-		return errors.Errorf("invalid number of spending(s) deleted: %d", affected)
+		return errors.Errorf(
+			"invalid number of spending(s) deleted: %d",
+			affected,
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

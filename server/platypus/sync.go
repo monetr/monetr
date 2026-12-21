@@ -17,7 +17,10 @@ type SyncResult struct {
 	Accounts   []BankAccount
 }
 
-func (p *PlaidClient) Sync(ctx context.Context, cursor *string) (*SyncResult, error) {
+func (p *PlaidClient) Sync(
+	ctx context.Context,
+	cursor *string,
+) (*SyncResult, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 	span.SetTag("itemId", p.itemId)
@@ -49,7 +52,12 @@ func (p *PlaidClient) Sync(ctx context.Context, cursor *string) (*SyncResult, er
 		"Syncing with Plaid",
 		"failed to sync data with Plaid",
 	); err != nil {
-		log.WarnContext(span.Context(), "failed to sync data with Plaid", "err", err)
+		log.WarnContext(
+			span.Context(),
+			"failed to sync data with Plaid",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 	span.SetTag("plaid.requestId", result.RequestID)
@@ -86,18 +94,26 @@ func (p *PlaidClient) Sync(ctx context.Context, cursor *string) (*SyncResult, er
 				"err", err,
 				"bankAccountId", plaidAccount.GetAccountID(),
 			)
-			crumbs.Error(span.Context(), "failed to convert bank account", "debug", map[string]any{
-				// Maybe we don't want to report the entire account object here, but it'll sure save us a ton of time
-				// if there is ever a problem with actually converting the account. This way we can actually see the
-				// account object that caused the problem -> when it caused the problem.
-				"bankAccount": plaidAccount,
-			})
+			crumbs.Error(
+				span.Context(),
+				"failed to convert bank account",
+				"debug",
+				map[string]any{
+					// Maybe we don't want to report the entire account object here, but it'll sure save us a ton of time
+					// if there is ever a problem with actually converting the account. This way we can actually see the
+					// account object that caused the problem -> when it caused the problem.
+					"bankAccount": plaidAccount,
+				},
+			)
 			return nil, err
 		}
 	}
 
 	if len(added)+len(modified)+len(removed) == 0 {
-		log.DebugContext(span.Context(), "no changes observed from Plaid via sync")
+		log.DebugContext(
+			span.Context(),
+			"no changes observed from Plaid via sync",
+		)
 	} else {
 		log.DebugContext(span.Context(), "received changes from Plaid via sync",
 			"added", len(added),

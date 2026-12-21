@@ -27,7 +27,10 @@ func TestHandleStripeWebhook(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("stripe webhooks not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("stripe webhooks not enabled on this server")
 	})
 
 	t.Run("not found when stripe webhooks are not enabled", func(t *testing.T) {
@@ -45,7 +48,10 @@ func TestHandleStripeWebhook(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("stripe webhooks not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("stripe webhooks not enabled on this server")
 	})
 
 	t.Run("bad request when stripe signature is missing", func(t *testing.T) {
@@ -63,7 +69,10 @@ func TestHandleStripeWebhook(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("stripe signature is missing")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("stripe signature is missing")
 	})
 
 	t.Run("successful webhook with a small body", func(t *testing.T) {
@@ -116,7 +125,9 @@ func TestHandleStripeWebhook(t *testing.T) {
 		// limit is in effect: a payload that would otherwise have a valid signature
 		// is rejected solely because the read was truncated.
 		padding := strings.Repeat(" ", math.MaxUint16+1)
-		body := []byte(`{"id":"evt_test","type":"unknown.event","description":"` + padding + `"}`)
+		body := []byte(
+			`{"id":"evt_test","type":"unknown.event","description":"` + padding + `"}`,
+		)
 
 		signed := webhook.GenerateTestSignedPayload(&webhook.UnsignedPayload{
 			Payload: body,
@@ -129,6 +140,9 @@ func TestHandleStripeWebhook(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("failed to validate stripe event")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to validate stripe event")
 	})
 }

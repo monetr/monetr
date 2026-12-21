@@ -63,7 +63,11 @@ func developmentCleanPlaid(parent *cobra.Command) {
 			)
 
 			for _, link := range plaidLinks {
-				client, err := plaid.NewClientFromLink(context.Background(), link.AccountId, link.LinkId)
+				client, err := plaid.NewClientFromLink(
+					context.Background(),
+					link.AccountId,
+					link.LinkId,
+				)
 				if err != nil {
 					log.Warn("failed to create Plaid client", "err", err)
 					continue
@@ -75,7 +79,12 @@ func developmentCleanPlaid(parent *cobra.Command) {
 					continue
 				}
 
-				db.NewUpdate().Model(&link).Set(`"link_type" = ?`, models.ManualLinkType).WherePK().Returning("*").Exec(context.Background())
+				db.NewUpdate().
+					Model(&link).
+					Set(`"link_type" = ?`, models.ManualLinkType).
+					WherePK().
+					Returning("*").
+					Exec(context.Background())
 			}
 
 			log.Info("done!")

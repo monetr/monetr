@@ -22,8 +22,15 @@ func NotificationTrialExpiryCron(ctx queue.Context) error {
 	log := ctx.Log()
 
 	if !ctx.Configuration().Stripe.IsBillingEnabled() {
-		log.DebugContext(ctx, "billing is not enabled, no trial notifications necessary")
-		crumbs.Debug(ctx, "Billing is not enabled, no trial notifications necessary", nil)
+		log.DebugContext(
+			ctx,
+			"billing is not enabled, no trial notifications necessary",
+		)
+		crumbs.Debug(
+			ctx,
+			"Billing is not enabled, no trial notifications necessary",
+			nil,
+		)
 		return nil
 	}
 
@@ -45,15 +52,26 @@ func NotificationTrialExpiryCron(ctx queue.Context) error {
 		Where(`"login"."email_verified_at" IS NOT NULL`).
 		Scan(ctx)
 	if err != nil {
-		return errors.Wrap(err, "failed to query accounts who need a trial expiry notification")
+		return errors.Wrap(
+			err,
+			"failed to query accounts who need a trial expiry notification",
+		)
 	}
 
 	if len(accounts) == 0 {
-		log.InfoContext(ctx, "no accounts need a trial expiry notification at this time")
+		log.InfoContext(
+			ctx,
+			"no accounts need a trial expiry notification at this time",
+		)
 		return nil
 	}
 
-	log.InfoContext(ctx, "accounts need a trial expiry notification", "count", len(accounts))
+	log.InfoContext(
+		ctx,
+		"accounts need a trial expiry notification",
+		"count",
+		len(accounts),
+	)
 
 	if err = queue.BulkEnqueue(
 		ctx,
@@ -67,22 +85,42 @@ func NotificationTrialExpiryCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs for trial expiry notifications", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs for trial expiry notifications", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs for trial expiry notifications",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs for trial expiry notifications",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
 	return nil
 }
 
-func NotificationTrialExpiry(ctx queue.Context, args NotificationTrialExpiryArguments) error {
+func NotificationTrialExpiry(
+	ctx queue.Context,
+	args NotificationTrialExpiryArguments,
+) error {
 	log := ctx.Log().With("accountId", args.AccountId)
 
 	if !ctx.Configuration().Stripe.IsBillingEnabled() {
-		log.DebugContext(ctx, "billing is not enabled, no trial notifications necessary")
-		crumbs.Debug(ctx, "Billing is not enabled, no trial notifications necessary", nil)
+		log.DebugContext(
+			ctx,
+			"billing is not enabled, no trial notifications necessary",
+		)
+		crumbs.Debug(
+			ctx,
+			"Billing is not enabled, no trial notifications necessary",
+			nil,
+		)
 		return nil
 	}
 
@@ -107,12 +145,19 @@ func NotificationTrialExpiry(ctx queue.Context, args NotificationTrialExpiryArgu
 		)
 
 		if owner.Account.TrialExpiryNotificationSentAt != nil {
-			log.DebugContext(ctx, "notification has already been sent for account")
+			log.DebugContext(
+				ctx,
+				"notification has already been sent for account",
+			)
 			return nil
 		}
 
-		if ctx.Configuration().Email.Verification.Enabled && owner.Login.EmailVerifiedAt == nil {
-			log.InfoContext(ctx, "skipping trial expiry notification, owner has not verified their email address")
+		if ctx.Configuration().Email.Verification.Enabled &&
+			owner.Login.EmailVerifiedAt == nil {
+			log.InfoContext(
+				ctx,
+				"skipping trial expiry notification, owner has not verified their email address",
+			)
 			return nil
 		}
 
@@ -134,14 +179,22 @@ func NotificationTrialExpiry(ctx queue.Context, args NotificationTrialExpiryArgu
 			Returning("*").
 			Exec(ctx)
 		if err != nil {
-			return errors.Wrap(err, "failed to mark account as notified about trial expiration")
+			return errors.Wrap(
+				err,
+				"failed to mark account as notified about trial expiration",
+			)
 		}
 
 		expiration := *owner.Account.TrialEndsAt
 
 		timezone, err := owner.Account.GetTimezone()
 		if err != nil {
-			log.WarnContext(ctx, "failed to get timezone for account trial notification", "err", err)
+			log.WarnContext(
+				ctx,
+				"failed to get timezone for account trial notification",
+				"err",
+				err,
+			)
 			timezone = time.UTC
 		}
 
@@ -150,7 +203,9 @@ func NotificationTrialExpiry(ctx queue.Context, args NotificationTrialExpiryArgu
 
 		days := int(expiration.Sub(now).Hours() / 24)
 		email := communication.TrialAboutToExpireParams{
-			BaseURL:               ctx.Configuration().Server.GetBaseURL().String(),
+			BaseURL: ctx.Configuration().
+				Server.GetBaseURL().
+				String(),
 			Email:                 owner.Login.Email,
 			FirstName:             owner.Login.FirstName,
 			LastName:              owner.Login.LastName,
@@ -162,7 +217,10 @@ func NotificationTrialExpiry(ctx queue.Context, args NotificationTrialExpiryArgu
 		log.InfoContext(ctx, "sending trial expiry notification")
 
 		if err = ctx.Email().SendEmail(ctx, email); err != nil {
-			return errors.Wrap(err, "failed to send trial expiry notification email")
+			return errors.Wrap(
+				err,
+				"failed to send trial expiry notification email",
+			)
 		}
 
 		return nil

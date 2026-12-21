@@ -58,7 +58,10 @@ func NewSecretsRepository(
 // secret is unset then a new secret will be created and an ID will be
 // generated. If the ID is set, then the existing secret in the database will be
 // updated.
-func (b *baseSecretsRepository) Store(ctx context.Context, secret *SecretData) error {
+func (b *baseSecretsRepository) Store(
+	ctx context.Context,
+	secret *SecretData,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -75,13 +78,26 @@ func (b *baseSecretsRepository) Store(ctx context.Context, secret *SecretData) e
 			For(`UPDATE`).
 			Scan(span.Context())
 		if err != nil {
-			log.ErrorContext(span.Context(), "failed to read an existing secret for update", "err", err)
+			log.ErrorContext(
+				span.Context(),
+				"failed to read an existing secret for update",
+				"err",
+				err,
+			)
 			return errors.Wrap(err, "failed to retrieve secretfor update")
 		}
-		log.Log(span.Context(), logging.LevelTrace, "found an existing secret to update")
+		log.Log(
+			span.Context(),
+			logging.LevelTrace,
+			"found an existing secret to update",
+		)
 		item.UpdatedAt = b.clock.Now().UTC()
 	} else {
-		log.Log(span.Context(), logging.LevelTrace, "secret does not exist, a new secret will be stored")
+		log.Log(
+			span.Context(),
+			logging.LevelTrace,
+			"secret does not exist, a new secret will be stored",
+		)
 		item = Secret{
 			AccountId: b.AccountId(),
 			Kind:      secret.Kind,
@@ -149,7 +165,12 @@ func (b *baseSecretsRepository) Read(
 		return nil, errors.Wrap(err, "failed to retrieve secret")
 	}
 
-	decrypted, err := b.kms.Decrypt(span.Context(), item.KeyID, item.Version, item.Secret)
+	decrypted, err := b.kms.Decrypt(
+		span.Context(),
+		item.KeyID,
+		item.Version,
+		item.Secret,
+	)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
 		return nil, errors.Wrap(err, "failed to decrypt secret")

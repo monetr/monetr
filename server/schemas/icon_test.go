@@ -14,7 +14,10 @@ type iconSearchRequest struct {
 	Name string `json:"name"`
 }
 
-func parseIconSearch(t *testing.T, body map[string]any) (*iconSearchRequest, error) {
+func parseIconSearch(
+	t *testing.T,
+	body map[string]any,
+) (*iconSearchRequest, error) {
 	encoded, err := json.Marshal(body)
 	require.NoError(t, err, "must be able to encode the request body")
 	return schemas.Parse[iconSearchRequest](

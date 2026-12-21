@@ -47,10 +47,20 @@ func CleanupLunchFlowCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to cleanup Lunch Flow links", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to cleanup Lunch Flow links", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to cleanup Lunch Flow links",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to cleanup Lunch Flow links",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
@@ -93,15 +103,28 @@ func CleanupLunchFlow(ctx queue.Context, args CleanupLunchFlowArguments) error {
 		log = log.With("lunchFlowLinkId", lunchFlowLink.LunchFlowLinkId)
 
 		if lunchFlowLink.Status != models.LunchFlowLinkStatusPending {
-			log.WarnContext(ctx, "Lunch Flow link is not in a pending status! There is a bug, please report this!", "bug", true)
+			log.WarnContext(
+				ctx,
+				"Lunch Flow link is not in a pending status! There is a bug, please report this!",
+				"bug",
+				true,
+			)
 			return nil
 		}
 
 		// Because we cascade deletes for lunch flow links, we do not need additional
 		// complexity or steps here. We just need to delete child objects that won't
 		// get cascaded, such as secrets.
-		if err := repo.RemoveLunchFlowLink(ctx, lunchFlowLink.LunchFlowLinkId); err != nil {
-			log.ErrorContext(ctx, "failed to remove Lunch Flow link!", "err", err)
+		if err := repo.RemoveLunchFlowLink(
+			ctx,
+			lunchFlowLink.LunchFlowLinkId,
+		); err != nil {
+			log.ErrorContext(
+				ctx,
+				"failed to remove Lunch Flow link!",
+				"err",
+				err,
+			)
 			return err
 		}
 

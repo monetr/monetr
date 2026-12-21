@@ -42,23 +42,23 @@ type SimpleFinLinkError struct {
 type SimpleFinLink struct {
 	bun.BaseModel `bun:"table:simplefin_links,alias:simplefin_link"`
 
-	SimpleFinLinkId      ID[SimpleFinLink]    `json:"simpleFinLinkId" bun:"simplefin_link_id,notnull,pk"`
-	AccountId            ID[Account]          `json:"-" bun:"account_id,notnull,pk"`
-	Account              *Account             `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	SecretId             ID[Secret]           `json:"-" bun:"secret_id,notnull,nullzero"`
-	Secret               *Secret              `json:"-" bun:"rel:belongs-to,join:secret_id=secret_id,join:account_id=account_id"`
-	Name                 string               `json:"name" bun:"name,notnull,nullzero"`
-	ApiUrl               string               `json:"apiUrl" bun:"api_url,notnull,nullzero"`
-	Status               SimpleFinLinkStatus  `json:"status" bun:"status,notnull,nullzero"`
-	LastErrors           []SimpleFinLinkError `json:"lastErrors" bun:"last_errors,type:jsonb,nullzero"`
-	LastManualSync       *time.Time           `json:"lastManualSync" bun:"last_manual_sync"`
+	SimpleFinLinkId      ID[SimpleFinLink]    `json:"simpleFinLinkId"      bun:"simplefin_link_id,notnull,pk"`
+	AccountId            ID[Account]          `json:"-"                    bun:"account_id,notnull,pk"`
+	Account              *Account             `json:"-"                    bun:"rel:belongs-to,join:account_id=account_id"`
+	SecretId             ID[Secret]           `json:"-"                    bun:"secret_id,notnull,nullzero"`
+	Secret               *Secret              `json:"-"                    bun:"rel:belongs-to,join:secret_id=secret_id,join:account_id=account_id"`
+	Name                 string               `json:"name"                 bun:"name,notnull,nullzero"`
+	ApiUrl               string               `json:"apiUrl"               bun:"api_url,notnull,nullzero"`
+	Status               SimpleFinLinkStatus  `json:"status"               bun:"status,notnull,nullzero"`
+	LastErrors           []SimpleFinLinkError `json:"lastErrors"           bun:"last_errors,type:jsonb,nullzero"`
+	LastManualSync       *time.Time           `json:"lastManualSync"       bun:"last_manual_sync"`
 	LastSuccessfulUpdate *time.Time           `json:"lastSuccessfulUpdate" bun:"last_successful_update"`
-	LastAttemptedUpdate  *time.Time           `json:"lastAttemptedUpdate" bun:"last_attempted_update"`
-	CreatedAt            time.Time            `json:"createdAt" bun:"created_at,notnull,nullzero"`
-	CreatedBy            ID[User]             `json:"createdBy" bun:"created_by,notnull,nullzero"`
-	CreatedByUser        *User                `json:"-" bun:"rel:belongs-to,join:created_by=user_id"`
-	UpdatedAt            time.Time            `json:"updatedAt" bun:"updated_at,notnull,nullzero"`
-	DeletedAt            *time.Time           `json:"deletedAt,omitempty" bun:"deleted_at"`
+	LastAttemptedUpdate  *time.Time           `json:"lastAttemptedUpdate"  bun:"last_attempted_update"`
+	CreatedAt            time.Time            `json:"createdAt"            bun:"created_at,notnull,nullzero"`
+	CreatedBy            ID[User]             `json:"createdBy"            bun:"created_by,notnull,nullzero"`
+	CreatedByUser        *User                `json:"-"                    bun:"rel:belongs-to,join:created_by=user_id"`
+	UpdatedAt            time.Time            `json:"updatedAt"            bun:"updated_at,notnull,nullzero"`
+	DeletedAt            *time.Time           `json:"deletedAt,omitempty"  bun:"deleted_at"`
 }
 
 func (SimpleFinLink) IdentityPrefix() string {

@@ -15,7 +15,10 @@ type CalculateTransactionClustersArguments struct {
 	BankAccountId models.ID[models.BankAccount] `json:"bankAccountId"`
 }
 
-func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionClustersArguments) error {
+func CalculateTransactionClusters(
+	ctx queue.Context,
+	args CalculateTransactionClustersArguments,
+) error {
 	return ctx.RunInTransaction(ctx, func(ctx queue.Context) error {
 		crumbs.IncludeUserInScope(ctx, args.AccountId)
 		log := ctx.Log().With(
@@ -39,7 +42,10 @@ func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionCl
 				args.BankAccountId,
 			)
 			if err != nil {
-				return errors.Wrap(err, "failed to read transactions for clustering")
+				return errors.Wrap(
+					err,
+					"failed to read transactions for clustering",
+				)
 			}
 			for i := range transactions {
 				clustering.AddTransaction(&transactions[i])
@@ -48,7 +54,12 @@ func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionCl
 
 		result := clustering.DetectSimilarTransactions(ctx)
 
-		log.InfoContext(ctx, "similar transaction clusters detected", "clusters", len(result))
+		log.InfoContext(
+			ctx,
+			"similar transaction clusters detected",
+			"clusters",
+			len(result),
+		)
 
 		existingMembers, err := repo.GetClusteredTransactions(
 			ctx,
@@ -88,7 +99,13 @@ func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionCl
 		changedMembers := make(
 			[]models.Transaction,
 			0,
-			len(diff.InsertMembers)+len(diff.UpdateMembers)+len(diff.DeleteMemberIds),
+			len(
+				diff.InsertMembers,
+			)+len(
+				diff.UpdateMembers,
+			)+len(
+				diff.DeleteMemberIds,
+			),
 		)
 		changedMembers = append(changedMembers, diff.InsertMembers...)
 		changedMembers = append(changedMembers, diff.UpdateMembers...)
@@ -112,7 +129,10 @@ func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionCl
 			args.BankAccountId,
 			diff.DeleteClusterIds,
 		); err != nil {
-			return errors.Wrap(err, "failed to delete obsolete transaction clusters")
+			return errors.Wrap(
+				err,
+				"failed to delete obsolete transaction clusters",
+			)
 		}
 
 		log.InfoContext(ctx, "finished updating transaction clusters",
@@ -138,7 +158,10 @@ func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionCl
 					BankAccountId: args.BankAccountId,
 				},
 			); err != nil {
-				return errors.Wrap(err, "failed to enqueue recurring transaction calculation")
+				return errors.Wrap(
+					err,
+					"failed to enqueue recurring transaction calculation",
+				)
 			}
 
 			log.InfoContext(ctx, "enqueued recurring transaction calculation",
@@ -150,8 +173,10 @@ func CalculateTransactionClusters(ctx queue.Context, args CalculateTransactionCl
 			log.DebugContext(
 				ctx,
 				"placeholder, triggering similar transaction rules for transaction",
-				"transactionId", item.TransactionId,
-				"transactionClusterId", *item.TransactionClusterId,
+				"transactionId",
+				item.TransactionId,
+				"transactionClusterId",
+				*item.TransactionClusterId,
 			)
 		}
 

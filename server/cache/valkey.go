@@ -35,7 +35,12 @@ func waitForValkey(
 		log.Log(ctx, logging.LevelTrace, "connecting to valkey")
 		client, err := valkey.NewClient(options)
 		if err != nil {
-			log.ErrorContext(ctx, fmt.Sprintf("failed to connect to valkey, attempt: %d", i+1), "err", err)
+			log.ErrorContext(
+				ctx,
+				fmt.Sprintf("failed to connect to valkey, attempt: %d", i+1),
+				"err",
+				err,
+			)
 			time.Sleep(time.Duration(i+1) * time.Second)
 			continue
 		}
@@ -43,7 +48,10 @@ func waitForValkey(
 		return client, nil
 	}
 
-	return nil, errors.Errorf("failed to connect to valkey after %d attempt(s)", maxAttempts)
+	return nil, errors.Errorf(
+		"failed to connect to valkey after %d attempt(s)",
+		maxAttempts,
+	)
 }
 
 var (
@@ -107,14 +115,25 @@ func NewValkeyCache(
 			InsecureSkipVerify: conf.InsecureSkipVerify,
 		})
 		if err != nil {
-			log.ErrorContext(ctx, "failed to load valkey TLS certificates", "err", err)
-			return nil, errors.Wrap(err, "failed to load valkey TLS certificates")
+			log.ErrorContext(
+				ctx,
+				"failed to load valkey TLS certificates",
+				"err",
+				err,
+			)
+			return nil, errors.Wrap(
+				err,
+				"failed to load valkey TLS certificates",
+			)
 		}
 		// The certificates are watched for the lifetime of the controller, new
 		// connections will pick up rotated certificates without swapping the TLS
 		// config.
 		if err = cache.certificates.Start(); err != nil {
-			return nil, errors.Wrap(err, "failed to watch valkey TLS certificates")
+			return nil, errors.Wrap(
+				err,
+				"failed to watch valkey TLS certificates",
+			)
 		}
 
 		options.TLSConfig = cache.certificates.ClientConfig()
@@ -122,9 +141,14 @@ func NewValkeyCache(
 
 	cache.client, err = waitForValkey(ctx, log, 10, options)
 	if err != nil {
-		log.ErrorContext(ctx, "failed to wait for valkey to be available", "err", err)
+		log.ErrorContext(
+			ctx,
+			"failed to wait for valkey to be available",
+			"err",
+			err,
+		)
 		if cache.certificates != nil {
-			cache.certificates.Stop()
+			_ = cache.certificates.Stop()
 		}
 		return nil, err
 	}
@@ -160,7 +184,12 @@ func (r *valkeyCache) Set(ctx context.Context, key string, value []byte) error {
 	return nil
 }
 
-func (r *valkeyCache) SetTTL(ctx context.Context, key string, value []byte, lifetime time.Duration) error {
+func (r *valkeyCache) SetTTL(
+	ctx context.Context,
+	key string,
+	value []byte,
+	lifetime time.Duration,
+) error {
 	if key == "" {
 		return errors.WithStack(ErrBlankKey)
 	}
@@ -204,7 +233,12 @@ func (r *valkeyCache) SetEz(ctx context.Context, key string, object any) error {
 	return r.Set(span.Context(), key, data)
 }
 
-func (r *valkeyCache) SetEzTTL(ctx context.Context, key string, object any, lifetime time.Duration) error {
+func (r *valkeyCache) SetEzTTL(
+	ctx context.Context,
+	key string,
+	object any,
+	lifetime time.Duration,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -297,7 +331,12 @@ end
 return 0
 `
 
-func (r *valkeyCache) CompareAndSwap(ctx context.Context, key string, expected, next []byte, ttl time.Duration) (bool, error) {
+func (r *valkeyCache) CompareAndSwap(
+	ctx context.Context,
+	key string,
+	expected, next []byte,
+	ttl time.Duration,
+) (bool, error) {
 	if key == "" {
 		return false, errors.WithStack(ErrBlankKey)
 	}
@@ -327,7 +366,10 @@ func (r *valkeyCache) CompareAndSwap(ctx context.Context, key string, expected, 
 		span.SetData("cache.success", false)
 		span.Status = sentry.SpanStatusInternalError
 		recordOperation("compare_and_swap", "error", start)
-		return false, errors.Wrap(err, "failed to compare and swap item in cache")
+		return false, errors.Wrap(
+			err,
+			"failed to compare and swap item in cache",
+		)
 	}
 	span.SetData("cache.success", true)
 
@@ -350,7 +392,10 @@ func (r *valkeyCache) Increment(
 	}
 
 	if ttl < time.Millisecond {
-		return 0, errors.Errorf("cannot increment counter with a ttl less than 1ms [%s]", ttl)
+		return 0, errors.Errorf(
+			"cannot increment counter with a ttl less than 1ms [%s]",
+			ttl,
+		)
 	}
 
 	span := sentry.StartSpan(ctx, "cache.increment")
@@ -369,7 +414,13 @@ func (r *valkeyCache) Increment(
 	results := r.client.DoMulti(
 		span.Context(),
 		r.client.B().Multi().Build(),
-		r.client.B().Set().Key(key).Value("0").Nx().PxMilliseconds(ttl.Milliseconds()).Build(),
+		r.client.B().
+			Set().
+			Key(key).
+			Value("0").
+			Nx().
+			PxMilliseconds(ttl.Milliseconds()).
+			Build(),
 		r.client.B().Incr().Key(key).Build(),
 		r.client.B().Exec().Build(),
 	)
@@ -425,7 +476,7 @@ func (r *valkeyCache) Delete(ctx context.Context, key string) error {
 func (r *valkeyCache) Close() error {
 	r.client.Close()
 	if r.certificates != nil {
-		r.certificates.Stop()
+		return r.certificates.Stop()
 	}
 	return nil
 }

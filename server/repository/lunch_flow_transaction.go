@@ -21,6 +21,9 @@ func (r *repositoryBase) CreateLunchFlowTransactions(
 		transactions[i].CreatedAt = now
 	}
 
-	_, err := r.txn.NewInsert().Model(&transactions).Returning("*").Exec(span.Context())
+	_, err := r.txn.NewInsert().
+		Model(&transactions).
+		Returning("*").
+		Exec(span.Context())
 	return errors.Wrap(err, "failed to create Lunch Flow transactions")
 }

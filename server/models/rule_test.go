@@ -14,12 +14,23 @@ func TestRuleSet_MarshalJSON(t *testing.T) {
 	t.Run("simple", func(t *testing.T) {
 		t.Parallel()
 
-		set, err := NewRuleSet("DTSTART:20230831T050000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
-		assert.NoError(t, err, "should not have an error parsing the rule set string")
+		set, err := NewRuleSet(
+			"DTSTART:20230831T050000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+		)
+		assert.NoError(
+			t,
+			err,
+			"should not have an error parsing the rule set string",
+		)
 		assert.NotNil(t, set, "returned rule set should not be nil")
 
 		after := set.After(time.Date(2023, 9, 28, 0, 0, 0, 0, time.UTC), false)
-		assert.Equal(t, time.Date(2023, 9, 30, 5, 0, 0, 0, time.UTC), after, "should end up being the 30th with a 5am offset")
+		assert.Equal(
+			t,
+			time.Date(2023, 9, 30, 5, 0, 0, 0, time.UTC),
+			after,
+			"should end up being the 30th with a 5am offset",
+		)
 
 		var data struct {
 			RuleSet       *RuleSet `json:"ruleSet"`
@@ -29,7 +40,11 @@ func TestRuleSet_MarshalJSON(t *testing.T) {
 		data.NewLineSample = "foo\nbar"
 
 		j, err := json.Marshal(data)
-		assert.NoError(t, err, "should not return an error when converting to json")
+		assert.NoError(
+			t,
+			err,
+			"should not return an error when converting to json",
+		)
 		assert.JSONEq(t, `{
 			"ruleSet": "DTSTART:20230831T050000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
 			"newlineSample": "foo\nbar"
@@ -64,8 +79,16 @@ func TestRuleSet_UnmarshalJSON(t *testing.T) {
 		)
 
 		// Make sure we get the same result as we did when when we built it normally.
-		after := data.RuleSet.After(time.Date(2023, 9, 28, 0, 0, 0, 0, time.UTC), false)
-		assert.Equal(t, time.Date(2023, 9, 30, 5, 0, 0, 0, time.UTC), after, "should end up being the 30th with a 5am offset")
+		after := data.RuleSet.After(
+			time.Date(2023, 9, 28, 0, 0, 0, 0, time.UTC),
+			false,
+		)
+		assert.Equal(
+			t,
+			time.Date(2023, 9, 30, 5, 0, 0, 0, time.UTC),
+			after,
+			"should end up being the 30th with a 5am offset",
+		)
 	})
 }
 
@@ -87,12 +110,22 @@ func TestRuleSet_DaylightSavingsTime(t *testing.T) {
 		assert.NoError(t, err, "must be able to get now")
 
 		// Without the fix
-		assert.NotEqual(t, expected.UTC(), rule.After(now, false).UTC(), "does not handle the DST transition properly")
+		assert.NotEqual(
+			t,
+			expected.UTC(),
+			rule.After(now, false).UTC(),
+			"does not handle the DST transition properly",
+		)
 
 		// Fix for bug
 		rule.DTStart(rule.GetDTStart().In(timezone))
 
 		// With the fix
-		assert.Equal(t, expected.UTC(), rule.After(now, false).UTC(), "DST transition is now correct")
+		assert.Equal(
+			t,
+			expected.UTC(),
+			rule.After(now, false).UTC(),
+			"DST transition is now correct",
+		)
 	})
 }

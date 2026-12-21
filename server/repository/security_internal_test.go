@@ -16,5 +16,10 @@ func TestDummyPasswordHash(t *testing.T) {
 	// login for a missing email is distinguishable by timing again.
 	cost, err := bcrypt.Cost(dummyPasswordHash)
 	require.NoError(t, err, "dummy password hash must be a valid bcrypt hash")
-	assert.Equal(t, consts.BcryptCost, cost, "dummy password hash must use the same cost as real password hashes, regenerate it if consts.BcryptCost changed")
+	assert.Equal(
+		t,
+		consts.BcryptCost,
+		cost,
+		"dummy password hash must use the same cost as real password hashes, regenerate it if consts.BcryptCost changed",
+	)
 }

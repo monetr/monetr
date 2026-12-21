@@ -40,7 +40,10 @@ func TestPlaidWebhook(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("plaid webhooks are not enabled")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("plaid webhooks are not enabled")
 	})
 
 	t.Run("not authorized", func(t *testing.T) {
@@ -249,55 +252,60 @@ func TestPlaidWebhook(t *testing.T) {
 		}, httpmock.GetCallCountInfo(), "must match expected Plaid API calls")
 	})
 
-	t.Run("successful item error webhook updates link status", func(t *testing.T) {
-		httpmock.Activate()
-		defer httpmock.DeactivateAndReset()
+	t.Run(
+		"successful item error webhook updates link status",
+		func(t *testing.T) {
+			httpmock.Activate()
+			defer httpmock.DeactivateAndReset()
 
-		config := NewTestApplicationConfig(t)
-		config.Plaid.WebhooksEnabled = true
-		app, e := NewTestApplicationWithConfig(t, config)
+			config := NewTestApplicationConfig(t)
+			config.Plaid.WebhooksEnabled = true
+			app, e := NewTestApplicationWithConfig(t, config)
 
-		// Because the in memory webhook code does not use a mock clock.
-		app.Clock.Add(time.Since(app.Clock.Now()))
+			// Because the in memory webhook code does not use a mock clock.
+			app.Clock.Add(time.Since(app.Clock.Now()))
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
+			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
 
-		privateKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-		require.NoError(t, err, "must generate EC key")
+			privateKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+			require.NoError(t, err, "must generate EC key")
 
-		kid := gofakeit.UUID()
-		mock_plaid.MockGetWebhookVerificationKey(
-			t,
-			app.Clock,
-			kid,
-			&privateKey.PublicKey,
-		)
+			kid := gofakeit.UUID()
+			mock_plaid.MockGetWebhookVerificationKey(
+				t,
+				app.Clock,
+				kid,
+				&privateKey.PublicKey,
+			)
 
-		body := controller.PlaidWebhook{
-			WebhookType: "ITEM",
-			WebhookCode: "ERROR",
-			ItemId:      link.PlaidLink.PlaidId,
-			Error:       map[string]any{"error_code": "ITEM_LOGIN_REQUIRED"},
-		}
-		verificationToken := mock_plaid.SignWebhookJWT(
-			t,
-			app.Clock,
-			privateKey,
-			kid,
-			body,
-		)
+			body := controller.PlaidWebhook{
+				WebhookType: "ITEM",
+				WebhookCode: "ERROR",
+				ItemId:      link.PlaidLink.PlaidId,
+				Error: map[string]any{
+					"error_code": "ITEM_LOGIN_REQUIRED",
+				},
+			}
+			verificationToken := mock_plaid.SignWebhookJWT(
+				t,
+				app.Clock,
+				privateKey,
+				kid,
+				body,
+			)
 
-		response := e.POST(`/api/plaid/webhook`).
-			WithHeader("Plaid-Verification", verificationToken).
-			WithJSON(body).
-			Expect()
+			response := e.POST(`/api/plaid/webhook`).
+				WithHeader("Plaid-Verification", verificationToken).
+				WithJSON(body).
+				Expect()
 
-		response.Status(http.StatusOK)
-		assert.EqualValues(t, map[string]int{
-			"POST https://sandbox.plaid.com/webhook_verification_key/get": 1,
-		}, httpmock.GetCallCountInfo(), "must match expected Plaid API calls")
-	})
+			response.Status(http.StatusOK)
+			assert.EqualValues(t, map[string]int{
+				"POST https://sandbox.plaid.com/webhook_verification_key/get": 1,
+			}, httpmock.GetCallCountInfo(), "must match expected Plaid API calls")
+		},
+	)
 
 	t.Run("expired JWT is rejected", func(t *testing.T) {
 		httpmock.Activate()
@@ -323,8 +331,12 @@ func TestPlaidWebhook(t *testing.T) {
 
 		claims := controller.PlaidClaims{
 			RegisteredClaims: jwt.RegisteredClaims{
-				IssuedAt:  jwt.NewNumericDate(app.Clock.Now().Add(-10 * time.Minute)),
-				ExpiresAt: jwt.NewNumericDate(app.Clock.Now().Add(-5 * time.Minute)),
+				IssuedAt: jwt.NewNumericDate(
+					app.Clock.Now().Add(-10 * time.Minute),
+				),
+				ExpiresAt: jwt.NewNumericDate(
+					app.Clock.Now().Add(-5 * time.Minute),
+				),
 			},
 		}
 		expiredToken := jwt.NewWithClaims(jwt.SigningMethodES256, claims)

@@ -14,9 +14,12 @@ func (c *Controller) sendVerificationEmail(
 	token string,
 ) error {
 	baseUrl := c.Configuration.Server.GetBaseURL()
-	verifyUrl := c.Configuration.Server.GetURL("/verify/email", map[string]string{
-		"token": token,
-	})
+	verifyUrl := c.Configuration.Server.GetURL(
+		"/verify/email",
+		map[string]string{
+			"token": token,
+		},
+	)
 	err := c.Email.SendEmail(
 		c.getContext(ctx),
 		communication.VerifyEmailParams{
@@ -46,9 +49,12 @@ func (c *Controller) sendPasswordReset(
 	token string,
 ) error {
 	baseUrl := c.Configuration.Server.GetBaseURL()
-	resetUrl := c.Configuration.Server.GetURL("/password/reset", map[string]string{
-		"token": token,
-	})
+	resetUrl := c.Configuration.Server.GetURL(
+		"/password/reset",
+		map[string]string{
+			"token": token,
+		},
+	)
 	err := c.Email.SendEmail(
 		c.getContext(ctx),
 		communication.PasswordResetParams{

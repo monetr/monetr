@@ -33,15 +33,23 @@ func TestPlaidTransaction_GetDates(t *testing.T) {
 	assert.NotNil(t, timezone, "timezone cannot be nil")
 
 	t.Run("GetDate", func(t *testing.T) {
-		assert.Equal(t,
-			"2021-09-16T00:00:00Z", transaction.GetDate().Format(time.RFC3339Nano),
+		t.Parallel()
+
+		assert.Equal(
+			t,
+			"2021-09-16T00:00:00Z",
+			transaction.GetDate().Format(time.RFC3339Nano),
 			"should match value without transforming timezone",
 		)
 	})
 
 	t.Run("GetDateLocal", func(t *testing.T) {
-		assert.Equal(t,
-			"2021-09-16T00:00:00-05:00", transaction.GetDateLocal(timezone).Format(time.RFC3339Nano),
+		t.Parallel()
+
+		assert.Equal(
+			t,
+			"2021-09-16T00:00:00-05:00",
+			transaction.GetDateLocal(timezone).Format(time.RFC3339Nano),
 			"should match value when transforming timezone",
 		)
 	})

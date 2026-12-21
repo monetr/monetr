@@ -90,7 +90,13 @@ func TestFourierImplementation(t *testing.T) {
 		// should be a way to validate that my implementation is still correct
 		// without needing to have some predefined expected input and output
 		// results?
-		assert.InDeltaf(t, timeDomain, frequencyDomain, 1e-6, "must validate Parseval's theorem")
+		assert.InDeltaf(
+			t,
+			timeDomain,
+			frequencyDomain,
+			1e-6,
+			"must validate Parseval's theorem",
+		)
 	})
 }
 
@@ -111,7 +117,9 @@ func TestFFTEvenDistribution(t *testing.T) {
 	// rule, err := models.NewRuleSet("DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2,4,12,15,-1")
 	// rule, err := models.NewRuleSet("DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR")
 	// rule, err := models.NewRuleSet("DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=FR")
-	rule, err := models.NewRuleSet("DTSTART:20230401T050000Z\nRRULE:FREQ=DAILY;INTERVAL=2")
+	rule, err := models.NewRuleSet(
+		"DTSTART:20230401T050000Z\nRRULE:FREQ=DAILY;INTERVAL=2",
+	)
 	assert.NoError(t, err)
 	numberOfTransactions := 9
 	size := 4096
@@ -119,9 +127,11 @@ func TestFFTEvenDistribution(t *testing.T) {
 	transactions := make([]models.Transaction, numberOfTransactions)
 	for i := range transactions {
 		transactions[i] = models.Transaction{
-			TransactionId: models.ID[models.Transaction](fmt.Sprintf("txn_%d", i)),
-			Amount:        1,
-			Date:          date,
+			TransactionId: models.ID[models.Transaction](
+				fmt.Sprintf("txn_%d", i),
+			),
+			Amount: 1,
+			Date:   date,
 		}
 		date = rule.After(date, false)
 	}
@@ -193,7 +203,9 @@ func TestFFTEvenDistribution(t *testing.T) {
 			continue
 		}
 		cplx := result[int(primary)]
-		magnitude := math.Sqrt((real(cplx) * real(cplx)) + (imag(cplx) * imag(cplx)))
+		magnitude := math.Sqrt(
+			(real(cplx) * real(cplx)) + (imag(cplx) * imag(cplx)),
+		)
 		item.Concluded = magnitude
 		final[f] = item
 	}
@@ -213,7 +225,9 @@ func TestFFTEvenDistribution(t *testing.T) {
 func TestFFTReverse(t *testing.T) {
 	t.Parallel()
 
-	rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1")
+	rule, err := models.NewRuleSet(
+		"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1",
+	)
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1")
 	// rule, err := models.NewRuleSet("DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
 	// rule, err := models.NewRuleSet("DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1")
@@ -229,9 +243,11 @@ func TestFFTReverse(t *testing.T) {
 	transactions := make([]models.Transaction, numberOfTransactions)
 	for i := range transactions {
 		transactions[i] = models.Transaction{
-			TransactionId: models.ID[models.Transaction](fmt.Sprintf("txn_%d", i)),
-			Amount:        int64(individualMagnitude),
-			Date:          date,
+			TransactionId: models.ID[models.Transaction](
+				fmt.Sprintf("txn_%d", i),
+			),
+			Amount: int64(individualMagnitude),
+			Date:   date,
 		}
 		date = rule.After(date, false)
 	}
@@ -303,7 +319,9 @@ func TestFFTReverse(t *testing.T) {
 			continue
 		}
 		cplx := result[int(primary)]
-		magnitude := math.Sqrt((real(cplx) * real(cplx)) + (imag(cplx) * imag(cplx)))
+		magnitude := math.Sqrt(
+			(real(cplx) * real(cplx)) + (imag(cplx) * imag(cplx)),
+		)
 		item.Confidence = magnitude / (float64(individualMagnitude) * float64(numberOfTransactions))
 		item.Concluded = magnitude
 		final[f] = item
@@ -403,7 +421,14 @@ func TestFFTReverse(t *testing.T) {
 			index := int(math.Round(secondsSinceStart / segment))
 
 			if index >= a && index <= b {
-				fmt.Printf("Transaction %02d - %s is part of %d day frequency, index: %d range: %v\n", i, txn.Date, frequencyToIsolate.Frequency, index, txnRange)
+				fmt.Printf(
+					"Transaction %02d - %s is part of %d day frequency, index: %d range: %v\n",
+					i,
+					txn.Date,
+					frequencyToIsolate.Frequency,
+					index,
+					txnRange,
+				)
 			}
 		}
 	}
@@ -477,7 +502,13 @@ func TestFFTRoundTrip(t *testing.T) {
 	// should be a way to validate that my implementation is still correct
 	// without needing to have some predefined expected input and output
 	// results?
-	assert.InDeltaf(t, timeDomain, frequencyDomain, 1e-6, "must validate Parseval's theorem")
+	assert.InDeltaf(
+		t,
+		timeDomain,
+		frequencyDomain,
+		1e-6,
+		"must validate Parseval's theorem",
+	)
 
 	inverse := calc.InverseFastFourierTransformSlow(result)
 
@@ -488,29 +519,70 @@ func TestFFTRoundTrip(t *testing.T) {
 	}
 
 	reconstructedEnergy := sumOfSquaresSignal(reconstructedSignal)
-	fmt.Printf("Energy in reconstructed time domain: %.6f\n", reconstructedEnergy)
+	fmt.Printf(
+		"Energy in reconstructed time domain: %.6f\n",
+		reconstructedEnergy,
+	)
 
-	assert.InDeltaf(t, timeDomain, reconstructedEnergy, 1e-6, "must validate Parseval's theorem for the inverse as well")
+	assert.InDeltaf(
+		t,
+		timeDomain,
+		reconstructedEnergy,
+		1e-6,
+		"must validate Parseval's theorem for the inverse as well",
+	)
 }
 
 func BenchmarkFastFourierTransform(b *testing.B) {
 	rules := []*models.RuleSet{
 		// Every 3 months
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1",
+		),
 		// Every other month
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1",
+		),
 		// Every month
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+		),
 		// 15th and last of every month
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+		),
 		// Weird?
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2,4,12,15,-1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2,4,12,15,-1",
+		),
 		// Every other friday
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR",
+		),
 		// Every friday
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=FR",
+		),
 		// Every other day
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230401T050000Z\nRRULE:FREQ=DAILY;INTERVAL=2"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230401T050000Z\nRRULE:FREQ=DAILY;INTERVAL=2",
+		),
 	}
 
 	for _, rule := range rules {
@@ -522,9 +594,11 @@ func BenchmarkFastFourierTransform(b *testing.B) {
 			transactions := make([]models.Transaction, numberOfTransactions)
 			for i := range transactions {
 				transactions[i] = models.Transaction{
-					TransactionId: models.ID[models.Transaction](fmt.Sprintf("txn_%d", i)),
-					Amount:        int64(individualMagnitude),
-					Date:          date,
+					TransactionId: models.ID[models.Transaction](
+						fmt.Sprintf("txn_%d", i),
+					),
+					Amount: int64(individualMagnitude),
+					Date:   date,
 				}
 				date = rule.After(date, false)
 			}
@@ -566,21 +640,53 @@ func BenchmarkFastFourierTransform(b *testing.B) {
 func BenchmarkFastFourierTransformFixed(b *testing.B) {
 	rules := []*models.RuleSet{
 		// Every 3 months
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=1",
+		),
 		// Every other month
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1",
+		),
 		// Every month
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20220101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+		),
 		// 15th and last of every month
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+		),
 		// Weird?
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2,4,12,15,-1"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230228T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=2,4,12,15,-1",
+		),
 		// Every other friday
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR",
+		),
 		// Every friday
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230401T050000Z\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=FR",
+		),
 		// Every other day
-		testutils.Must(b, models.NewRuleSet, "DTSTART:20230401T050000Z\nRRULE:FREQ=DAILY;INTERVAL=2"),
+		testutils.Must(
+			b,
+			models.NewRuleSet,
+			"DTSTART:20230401T050000Z\nRRULE:FREQ=DAILY;INTERVAL=2",
+		),
 	}
 
 	for _, rule := range rules {
@@ -592,9 +698,11 @@ func BenchmarkFastFourierTransformFixed(b *testing.B) {
 			transactions := make([]models.Transaction, numberOfTransactions)
 			for i := range transactions {
 				transactions[i] = models.Transaction{
-					TransactionId: models.ID[models.Transaction](fmt.Sprintf("txn_%d", i)),
-					Amount:        int64(individualMagnitude),
-					Date:          date,
+					TransactionId: models.ID[models.Transaction](
+						fmt.Sprintf("txn_%d", i),
+					),
+					Amount: int64(individualMagnitude),
+					Date:   date,
 				}
 				date = rule.After(date, false)
 			}

@@ -37,11 +37,17 @@ func loadCertificates(
 		if configuration.Security.PrivateKey == "" || os.IsNotExist(err) {
 
 			if configuration.Security.PrivateKey == "" {
-				log.Info("private key path not specified, a random security key will be generated")
+				log.Info(
+					"private key path not specified, a random security key will be generated",
+				)
 			} else if generateCertificates {
-				log.Info("private key does not exist, will generate a new one and store it at the specified path")
+				log.Info(
+					"private key does not exist, will generate a new one and store it at the specified path",
+				)
 			} else {
-				log.Info("private key does not exist, a random security key will be generated for this runtime")
+				log.Info(
+					"private key does not exist, a random security key will be generated for this runtime",
+				)
 			}
 
 			_, privateKey, err := ed25519.GenerateKey(rand.Reader)
@@ -62,12 +68,20 @@ func loadCertificates(
 			// If we are generating certificates then we should have a path and we can
 			// write the to disk.
 			if generateCertificates {
-				directory, err := filepath.Abs(path.Dir(configuration.Security.PrivateKey))
+				directory, err := filepath.Abs(
+					path.Dir(configuration.Security.PrivateKey),
+				)
 				if err != nil {
-					return nil, errors.Wrap(err, "public key directory is not valid")
+					return nil, errors.Wrap(
+						err,
+						"public key directory is not valid",
+					)
 				}
 				if err := os.MkdirAll(directory, 0o700); err != nil {
-					return nil, errors.Wrap(err, "failed to create directory for certificates")
+					return nil, errors.Wrap(
+						err,
+						"failed to create directory for certificates",
+					)
 				}
 				if err := os.WriteFile(
 					configuration.Security.PrivateKey,
@@ -85,7 +99,9 @@ func loadCertificates(
 
 		keyBlock, _ := pem.Decode(keyBytes)
 		if keyBlock == nil {
-			return nil, errors.New("failed to decode PEM block containing private key")
+			return nil, errors.New(
+				"failed to decode PEM block containing private key",
+			)
 		}
 
 		key, err := x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
@@ -95,7 +111,9 @@ func loadCertificates(
 
 		privateKey, ok = key.(ed25519.PrivateKey)
 		if !ok {
-			return nil, errors.New("provided private key is not an ED25519 private key")
+			return nil, errors.New(
+				"provided private key is not an ED25519 private key",
+			)
 		}
 
 		return privateKey, nil

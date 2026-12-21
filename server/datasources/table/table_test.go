@@ -1497,9 +1497,19 @@ func TestTable_Read(t *testing.T) {
 				assert.Equal(t, tc.want[i], got[i], "row %d", i)
 			}
 			if tc.wantErr == "" {
-				assert.ErrorIs(t, lastErr, io.EOF, "last error should be io.EOF")
+				assert.ErrorIs(
+					t,
+					lastErr,
+					io.EOF,
+					"last error should be io.EOF",
+				)
 			} else {
-				assert.ErrorContains(t, lastErr, tc.wantErr, "terminal error must match")
+				assert.ErrorContains(
+					t,
+					lastErr,
+					tc.wantErr,
+					"terminal error must match",
+				)
 			}
 		})
 	}

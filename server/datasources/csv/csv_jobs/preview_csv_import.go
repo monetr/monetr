@@ -126,13 +126,23 @@ func PreviewCSVImport(
 
 		account, err := j.repo.GetAccount(ctx)
 		if err != nil {
-			j.log.ErrorContext(ctx, "failed to retrieve account for job", "err", err)
+			j.log.ErrorContext(
+				ctx,
+				"failed to retrieve account for job",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		j.timezone, err = account.GetTimezone()
 		if err != nil {
-			j.log.WarnContext(ctx, "failed to get account's time zone, defaulting to UTC", "err", err)
+			j.log.WarnContext(
+				ctx,
+				"failed to get account's time zone, defaulting to UTC",
+				"err",
+				err,
+			)
 			j.timezone = time.UTC
 		}
 
@@ -140,7 +150,10 @@ func PreviewCSVImport(
 		// currency data and will use it for balance updates later.
 		j.bankAccount, err = j.repo.GetBankAccount(ctx, args.BankAccountId)
 		if err != nil {
-			return errors.Wrap(err, "failed to retrieve bank account for file import sync")
+			return errors.Wrap(
+				err,
+				"failed to retrieve bank account for file import sync",
+			)
 		}
 
 		// Load the file and its data into memory.

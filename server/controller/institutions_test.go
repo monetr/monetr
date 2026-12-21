@@ -39,6 +39,9 @@ func TestGetInstitutionDetails(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Plaid is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Plaid is not enabled on this server")
 	})
 }

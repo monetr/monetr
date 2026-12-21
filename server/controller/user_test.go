@@ -20,7 +20,11 @@ import (
 )
 
 func TestMe(t *testing.T) {
+	t.Parallel()
+
 	t.Run("authenticated", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 
@@ -47,20 +51,24 @@ func TestMe(t *testing.T) {
 			response.JSON().Path("$.user").Object().NotEmpty()
 			response.JSON().Path("$.user.userId").String().IsASCII()
 			response.JSON().Path("$.user.login.loginId").String().IsASCII()
-			response.JSON().Path("$.user.login").Object().Keys().IsEqualUnordered([]string{
-				// Make sure that no additional fields are exposed ever on the login
-				// object. There are some sensitive fields on the login record that
-				// should never be readable via the API. This helps make sure those stay
-				// out of API responses.
-				"loginId",
-				"email",
-				"firstName",
-				"lastName",
-				"passwordResetAt",
-				"isEmailVerified",
-				"emailVerifiedAt",
-				"totpEnabledAt",
-			})
+			response.JSON().
+				Path("$.user.login").
+				Object().
+				Keys().
+				IsEqualUnordered([]string{
+					// Make sure that no additional fields are exposed ever on the login
+					// object. There are some sensitive fields on the login record that
+					// should never be readable via the API. This helps make sure those stay
+					// out of API responses.
+					"loginId",
+					"email",
+					"firstName",
+					"lastName",
+					"passwordResetAt",
+					"isEmailVerified",
+					"emailVerifiedAt",
+					"totpEnabledAt",
+				})
 			response.JSON().Path("$.isActive").Boolean().IsTrue()
 			response.JSON().Path("$.hasSubscription").Boolean().IsFalse()
 			response.JSON().Path("$.isTrialing").Boolean().IsFalse()
@@ -71,6 +79,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("authenticated pending MFA", func(t *testing.T) {
+		t.Parallel()
+
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		// Then configure the login fixture with TOTP.
@@ -86,7 +96,10 @@ func TestMe(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			token = AssertSetTokenCookie(t, response)
 		}
@@ -108,6 +121,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -126,6 +141,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		// A well formed but unknown API key must be rejected.
@@ -137,6 +154,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("bad token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET(`/api/users/me`).
@@ -147,6 +166,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("no token", func(t *testing.T) {
+		t.Parallel()
+
 		_, e := NewTestApplication(t)
 
 		response := e.GET(`/api/users/me`).
@@ -156,6 +177,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("billing enabled - on trial", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		conf.Stripe.Enabled = true
 		conf.Stripe.APIKey = gofakeit.UUID()
@@ -186,6 +209,8 @@ func TestMe(t *testing.T) {
 	})
 
 	t.Run("billing enabled - trial expired", func(t *testing.T) {
+		t.Parallel()
+
 		conf := NewTestApplicationConfig(t)
 		conf.Stripe.Enabled = true
 		conf.Stripe.APIKey = gofakeit.UUID()
@@ -211,7 +236,10 @@ func TestMe(t *testing.T) {
 			response.JSON().Path("$.trialingUntil").String().AsDateTime().
 				Lt(time.Now())
 			// The me endpoint should return a next url when billing is expired.
-			response.JSON().Path("$.nextUrl").String().IsEqual("/account/subscribe")
+			response.JSON().
+				Path("$.nextUrl").
+				String().
+				IsEqual("/account/subscribe")
 		}
 	})
 }
@@ -259,7 +287,12 @@ func TestChangePassword(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.Body().IsEmpty()
 			newToken = response.Cookie(TestCookieName).Value().Raw()
-			assert.NotEqual(t, token, newToken, "should get a new token after changing the password")
+			assert.NotEqual(
+				t,
+				token,
+				newToken,
+				"should get a new token after changing the password",
+			)
 		}
 
 		{ // The old token was issued before the password changed.
@@ -388,7 +421,10 @@ func TestChangePassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusUnauthorized)
-			response.JSON().Path("$.error").String().IsEqual("current password provided is not correct")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("current password provided is not correct")
 		}
 
 		{ // Make sure that even though the change password request failed that the password really didn't change.
@@ -449,7 +485,10 @@ func TestChangePassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("new password is not valid")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("new password is not valid")
 		}
 	})
 
@@ -485,7 +524,10 @@ func TestChangePassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("new password must be different from the current password")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("new password must be different from the current password")
 		}
 	})
 
@@ -518,7 +560,10 @@ func TestChangePassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("invalid JSON body")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("invalid JSON body")
 		}
 	})
 
@@ -537,7 +582,11 @@ func TestChangePassword(t *testing.T) {
 				LoginId:      "lgn_bogus",
 			},
 		)
-		assert.NoError(t, err, "should not have an error generating a bogus token")
+		assert.NoError(
+			t,
+			err,
+			"should not have an error generating a bogus token",
+		)
 
 		bogusCurrentPassword := gofakeit.Lexify("????????")
 		bogusNewPassword := gofakeit.Lexify("????????")
@@ -554,7 +603,10 @@ func TestChangePassword(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusInternalServerError)
-			response.JSON().Path("$.error").String().IsEqual("failed to retrieve current user details")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to retrieve current user details")
 		}
 	})
 
@@ -656,7 +708,11 @@ func TestSetupTOTP(t *testing.T) {
 			assert.Equal(t, "otpauth", parsed.Scheme)
 			assert.Equal(t, "totp", parsed.Host)
 			assert.Equal(t, "monetr", parsed.Query().Get("issuer"))
-			assert.NotEmpty(t, parsed.Query().Get("secret"), "must have a secret in the URI")
+			assert.NotEmpty(
+				t,
+				parsed.Query().Get("secret"),
+				"must have a secret in the URI",
+			)
 		}
 
 		{ // Start the TOTP setup process again.
@@ -668,7 +724,12 @@ func TestSetupTOTP(t *testing.T) {
 			response.JSON().Path("$.uri").String().NotEmpty()
 			response.JSON().Path("$.recoveryCodes").Array().NotEmpty()
 			secondUri := response.JSON().Path("$.uri").String().Raw()
-			assert.NotEqual(t, uri, secondUri, "Must generate a new URI each time")
+			assert.NotEqual(
+				t,
+				uri,
+				secondUri,
+				"Must generate a new URI each time",
+			)
 		}
 	})
 
@@ -700,7 +761,10 @@ func TestSetupTOTP(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusInternalServerError)
-			response.JSON().Path("$.error").String().IsEqual("Failed to setup TOTP")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Failed to setup TOTP")
 		}
 	})
 
@@ -799,7 +863,10 @@ func TestConfirmTOTP(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			response.JSON().Path("$.nextUrl").IsEqual("/login/multifactor")
 		}
@@ -871,7 +938,10 @@ func TestConfirmTOTP(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Failed to enable TOTP")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Failed to enable TOTP")
 		}
 	})
 
@@ -937,25 +1007,38 @@ func TestGetUserById(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.userId").String().IsEqual(user.UserId.String())
-			response.JSON().Path("$.accountId").String().IsEqual(user.AccountId.String())
-			response.JSON().Path("$.loginId").String().IsEqual(user.LoginId.String())
+			response.JSON().
+				Path("$.userId").
+				String().
+				IsEqual(user.UserId.String())
+			response.JSON().
+				Path("$.accountId").
+				String().
+				IsEqual(user.AccountId.String())
+			response.JSON().
+				Path("$.loginId").
+				String().
+				IsEqual(user.LoginId.String())
 			response.JSON().Path("$.login").Object().NotEmpty()
 			response.JSON().Path("$.login.loginId").String().IsASCII()
-			response.JSON().Path("$.login").Object().Keys().IsEqualUnordered([]string{
-				// Make sure that no additional fields are exposed ever on the login
-				// object. There are some sensitive fields on the login record that
-				// should never be readable via the API. This helps make sure those stay
-				// out of API responses.
-				"loginId",
-				"email",
-				"firstName",
-				"lastName",
-				"passwordResetAt",
-				"isEmailVerified",
-				"emailVerifiedAt",
-				"totpEnabledAt",
-			})
+			response.JSON().
+				Path("$.login").
+				Object().
+				Keys().
+				IsEqualUnordered([]string{
+					// Make sure that no additional fields are exposed ever on the login
+					// object. There are some sensitive fields on the login record that
+					// should never be readable via the API. This helps make sure those stay
+					// out of API responses.
+					"loginId",
+					"email",
+					"firstName",
+					"lastName",
+					"passwordResetAt",
+					"isEmailVerified",
+					"emailVerifiedAt",
+					"totpEnabledAt",
+				})
 			response.JSON().Path("$.account").Object().NotEmpty()
 			response.JSON().Path("$.account.accountId").String().IsASCII()
 		}
@@ -975,8 +1058,15 @@ func TestGetUserById(t *testing.T) {
 			AccountId: user.AccountId,
 			Role:      models.UserRoleMember,
 		}
-		repo := repository.NewUnauthenticatedRepository(app.Clock, testutils.GetPgDatabase(t))
-		require.NoError(t, repo.CreateUser(t.Context(), &secondUser), "must be able to seed a second user")
+		repo := repository.NewUnauthenticatedRepository(
+			app.Clock,
+			testutils.GetPgDatabase(t),
+		)
+		require.NoError(
+			t,
+			repo.CreateUser(t.Context(), &secondUser),
+			"must be able to seed a second user",
+		)
 
 		var token string
 		{ // Login as the first user.
@@ -998,9 +1088,18 @@ func TestGetUserById(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.userId").String().IsEqual(secondUser.UserId.String())
-			response.JSON().Path("$.login.loginId").String().IsEqual(secondLogin.LoginId.String())
-			response.JSON().Path("$.login.firstName").String().IsEqual(secondLogin.FirstName)
+			response.JSON().
+				Path("$.userId").
+				String().
+				IsEqual(secondUser.UserId.String())
+			response.JSON().
+				Path("$.login.loginId").
+				String().
+				IsEqual(secondLogin.LoginId.String())
+			response.JSON().
+				Path("$.login.firstName").
+				String().
+				IsEqual(secondLogin.FirstName)
 		}
 	})
 
@@ -1018,7 +1117,10 @@ func TestGetUserById(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("could not retrieve user: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("could not retrieve user: record does not exist")
 	})
 
 	t.Run("invalid user id", func(t *testing.T) {
@@ -1033,7 +1135,10 @@ func TestGetUserById(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid user Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid user Id")
 	})
 
 	t.Run("bad token", func(t *testing.T) {
@@ -1095,7 +1200,10 @@ func TestGetUserById(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusPreconditionRequired)
-			response.JSON().Path("$.error").String().IsEqual("login requires MFA")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("login requires MFA")
 			response.JSON().Path("$.code").String().IsEqual("MFA_REQUIRED")
 			token = AssertSetTokenCookie(t, response)
 		}
@@ -1135,9 +1243,15 @@ func TestPatchUser(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.userId").String().IsEqual(user.UserId.String())
+			response.JSON().
+				Path("$.userId").
+				String().
+				IsEqual(user.UserId.String())
 			response.JSON().Path("$.role").String().IsEqual(string(user.Role))
-			response.JSON().Path("$.linkOrder").Array().IsEqual([]string{second, first})
+			response.JSON().
+				Path("$.linkOrder").
+				Array().
+				IsEqual([]string{second, first})
 		}
 
 		{ // Then make sure the order was persisted.
@@ -1147,7 +1261,10 @@ func TestPatchUser(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkOrder").Array().IsEqual([]string{second, first})
+			response.JSON().
+				Path("$.linkOrder").
+				Array().
+				IsEqual([]string{second, first})
 		}
 	})
 
@@ -1221,8 +1338,15 @@ func TestPatchUser(t *testing.T) {
 			AccountId: user.AccountId,
 			Role:      models.UserRoleMember,
 		}
-		repo := repository.NewUnauthenticatedRepository(app.Clock, testutils.GetPgDatabase(t))
-		require.NoError(t, repo.CreateUser(t.Context(), &secondUser), "must be able to seed a second user")
+		repo := repository.NewUnauthenticatedRepository(
+			app.Clock,
+			testutils.GetPgDatabase(t),
+		)
+		require.NoError(
+			t,
+			repo.CreateUser(t.Context(), &secondUser),
+			"must be able to seed a second user",
+		)
 
 		token := GivenILogin(t, e, user.Login.Email, password)
 
@@ -1235,7 +1359,10 @@ func TestPatchUser(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusForbidden)
-		response.JSON().Path("$.error").String().IsEqual("Cannot patch other users")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Cannot patch other users")
 	})
 
 	t.Run("invalid user id", func(t *testing.T) {
@@ -1253,7 +1380,10 @@ func TestPatchUser(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid user Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid user Id")
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {

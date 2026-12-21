@@ -38,7 +38,9 @@ type WebhookVerificationKey struct {
 	ExpiredAt *int32 `json:"expired_at"`
 }
 
-func NewWebhookVerificationKeyFromPlaid(input *plaid.JwkPublicKey) (WebhookVerificationKey, error) {
+func NewWebhookVerificationKeyFromPlaid(
+	input *plaid.JwkPublicKey,
+) (WebhookVerificationKey, error) {
 	var expiredAt *int32
 	if input.GetExpiredAt() != nil {
 		expiredAt = new(int32(*input.GetExpiredAt()))
@@ -58,7 +60,10 @@ func NewWebhookVerificationKeyFromPlaid(input *plaid.JwkPublicKey) (WebhookVerif
 }
 
 type WebhookVerification interface {
-	GetVerificationKey(ctx context.Context, keyId string) (keyfunc.Keyfunc, error)
+	GetVerificationKey(
+		ctx context.Context,
+		keyId string,
+	) (keyfunc.Keyfunc, error)
 	Close() error
 }
 
@@ -66,7 +71,11 @@ var (
 	_ WebhookVerification = &memoryWebhookVerification{}
 )
 
-func NewInMemoryWebhookVerification(log *slog.Logger, plaid Platypus, cleanupInterval time.Duration) WebhookVerification {
+func NewInMemoryWebhookVerification(
+	log *slog.Logger,
+	plaid Platypus,
+	cleanupInterval time.Duration,
+) WebhookVerification {
 	verification := &memoryWebhookVerification{
 		closed:        0,
 		log:           log,
@@ -96,7 +105,10 @@ type memoryWebhookVerification struct {
 	closer        chan chan error
 }
 
-func (m *memoryWebhookVerification) GetVerificationKey(ctx context.Context, keyId string) (keyfunc.Keyfunc, error) {
+func (m *memoryWebhookVerification) GetVerificationKey(
+	ctx context.Context,
+	keyId string,
+) (keyfunc.Keyfunc, error) {
 	if atomic.LoadUint32(&m.closed) > 0 {
 		return nil, errors.New("webhook verification is closed")
 	}
@@ -112,11 +124,19 @@ func (m *memoryWebhookVerification) GetVerificationKey(ctx context.Context, keyI
 	item, ok := m.cache[keyId]
 	if ok {
 		if item.expiration.After(time.Now()) {
-			log.Log(ctx, logging.LevelTrace, "jwk function already present in cache, returning")
+			log.Log(
+				ctx,
+				logging.LevelTrace,
+				"jwk function already present in cache, returning",
+			)
 			return item.keyFunction, nil
 		}
 
-		log.Log(ctx, logging.LevelTrace, "jwk function present in cache, but is expired; the cached function will be removed and a new one will be retrieved")
+		log.Log(
+			ctx,
+			logging.LevelTrace,
+			"jwk function present in cache, but is expired; the cached function will be removed and a new one will be retrieved",
+		)
 		delete(m.cache, keyId)
 	}
 
@@ -139,11 +159,17 @@ func (m *memoryWebhookVerification) GetVerificationKey(ctx context.Context, keyI
 
 	xBytes, err := base64.RawURLEncoding.DecodeString(result.X)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to decode x coordinate for webhook verification key")
+		return nil, errors.Wrap(
+			err,
+			"failed to decode x coordinate for webhook verification key",
+		)
 	}
 	yBytes, err := base64.RawURLEncoding.DecodeString(result.Y)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to decode y coordinate for webhook verification key")
+		return nil, errors.Wrap(
+			err,
+			"failed to decode y coordinate for webhook verification key",
+		)
 	}
 	if len(xBytes) > 32 || len(yBytes) > 32 {
 		return nil, errors.New(
@@ -167,7 +193,10 @@ func (m *memoryWebhookVerification) GetVerificationKey(ctx context.Context, keyI
 		},
 	})
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to create JWK from webhook verification key")
+		return nil, errors.Wrap(
+			err,
+			"failed to create JWK from webhook verification key",
+		)
 	}
 
 	storage := jwkset.NewMemoryStorage()
@@ -197,7 +226,10 @@ func (m *memoryWebhookVerification) cacheWorker() {
 		case <-m.cleanupTicker.C:
 			m.cleanup()
 		case promise := <-m.closer:
-			m.log.DebugContext(context.Background(), "closing jwk cache, stopping background worker")
+			m.log.DebugContext(
+				context.Background(),
+				"closing jwk cache, stopping background worker",
+			)
 			promise <- nil
 			return
 		}
@@ -209,11 +241,19 @@ func (m *memoryWebhookVerification) cleanup() {
 	defer m.lock.Unlock()
 
 	if len(m.cache) == 0 {
-		m.log.Log(context.Background(), logging.LevelTrace, "no items in Plaid jwk cache, nothing to cleanup")
+		m.log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"no items in Plaid jwk cache, nothing to cleanup",
+		)
 		return
 	}
 
-	m.log.Log(context.Background(), logging.LevelTrace, "cleaning up Plaid jwk cache")
+	m.log.Log(
+		context.Background(),
+		logging.LevelTrace,
+		"cleaning up Plaid jwk cache",
+	)
 
 	itemsToRemove := make([]string, 0, len(m.cache))
 	for key, item := range m.cache {
@@ -224,11 +264,22 @@ func (m *memoryWebhookVerification) cleanup() {
 	}
 
 	if len(itemsToRemove) == 0 {
-		m.log.Log(context.Background(), logging.LevelTrace, "no items have expired in cache")
+		m.log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"no items have expired in cache",
+		)
 		return
 	}
 
-	m.log.Log(context.Background(), logging.LevelTrace, fmt.Sprintf("found %d expired item(s); cleaning them up", len(itemsToRemove)))
+	m.log.Log(
+		context.Background(),
+		logging.LevelTrace,
+		fmt.Sprintf(
+			"found %d expired item(s); cleaning them up",
+			len(itemsToRemove),
+		),
+	)
 
 	for _, key := range itemsToRemove {
 		delete(m.cache, key)

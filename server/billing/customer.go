@@ -27,20 +27,27 @@ func (b *baseBilling) CreateCustomer(
 		return errors.New("account already has a stripe customer")
 	}
 
-	crumbs.Debug(span.Context(), "Account does not have a Stripe customer, a new one will be created.", nil)
+	crumbs.Debug(
+		span.Context(),
+		"Account does not have a Stripe customer, a new one will be created.",
+		nil,
+	)
 
 	name := owner.Name()
-	customer, err := b.stripe.CreateCustomer(span.Context(), stripe.CustomerParams{
-		Email: &owner.Email,
-		Name:  &name,
-		Metadata: map[string]string{
-			"accountId":   account.AccountId.String(),
-			"environment": b.config.Environment,
-			"loginId":     owner.LoginId.String(),
-			"release":     build.Release,
-			"revision":    build.Revision,
+	customer, err := b.stripe.CreateCustomer(
+		span.Context(),
+		stripe.CustomerParams{
+			Email: &owner.Email,
+			Name:  &name,
+			Metadata: map[string]string{
+				"accountId":   account.AccountId.String(),
+				"environment": b.config.Environment,
+				"loginId":     owner.LoginId.String(),
+				"release":     build.Release,
+				"revision":    build.Revision,
+			},
 		},
-	})
+	)
 	if err != nil {
 		return err
 	}

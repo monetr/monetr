@@ -29,7 +29,10 @@ func ConfigureServer(server *http.Server) {
 	server.IdleTimeout = 120 * time.Second
 }
 
-func NewApp(configuration config.Configuration, controllers ...Controller) *echo.Echo {
+func NewApp(
+	configuration config.Configuration,
+	controllers ...Controller,
+) *echo.Echo {
 	app := echo.New()
 	app.IPExtractor = newIPExtractor(configuration.Server)
 	app.Pre(newRequestIdHeaderFilter(configuration.Server))
@@ -76,7 +79,9 @@ func NewApp(configuration config.Configuration, controllers ...Controller) *echo
 	app.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(ctx *echo.Context) error {
 			if configuration.Server.GetIsSecureProtocol() {
-				ctx.Response().Header().Set("Strict-Transport-Security", "max-age=31536000")
+				ctx.Response().
+					Header().
+					Set("Strict-Transport-Security", "max-age=31536000")
 			}
 			ctx.Response().Header().Set("X-Frame-Options", "DENY")
 			ctx.Response().Header().Set("X-Content-Type-Options", "nosniff")
@@ -96,7 +101,9 @@ func NewApp(configuration config.Configuration, controllers ...Controller) *echo
 			// In echo v5 the response byte count lives on the *echo.Response
 			// behind the http.ResponseWriter, so we have to unwrap it to read
 			// the size for the Content-Length header.
-			if response, err := echo.UnwrapResponse(ctx.Response()); err == nil {
+			if response, err := echo.UnwrapResponse(
+				ctx.Response(),
+			); err == nil {
 				ctx.Response().Header().Add(
 					echo.HeaderContentLength,
 					strconv.FormatInt(response.Size, 10),

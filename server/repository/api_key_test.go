@@ -59,10 +59,28 @@ func TestRepositoryBase_CreateApiKey(t *testing.T) {
 		err = repo.CreateApiKey(t.Context(), key)
 		require.NoError(t, err, "must be able to create the api key")
 
-		assert.False(t, key.ApiKeyId.IsZero(), "an Id should have been assigned")
-		assert.Equal(t, user.AccountId, key.AccountId, "the key should belong to the session's account")
-		assert.Equal(t, user.UserId, key.CreatedBy, "the key should be created by the session's user")
-		assert.False(t, key.CreatedAt.IsZero(), "created at should have been set")
+		assert.False(
+			t,
+			key.ApiKeyId.IsZero(),
+			"an Id should have been assigned",
+		)
+		assert.Equal(
+			t,
+			user.AccountId,
+			key.AccountId,
+			"the key should belong to the session's account",
+		)
+		assert.Equal(
+			t,
+			user.UserId,
+			key.CreatedBy,
+			"the key should be created by the session's user",
+		)
+		assert.False(
+			t,
+			key.CreatedAt.IsZero(),
+			"created at should have been set",
+		)
 		testutils.MustDBExist(t, *key)
 	})
 }
@@ -105,7 +123,12 @@ func TestRepositoryBase_GetApiKeys(t *testing.T) {
 		keys, err := repo.GetApiKeys(t.Context())
 		require.NoError(t, err, "must be able to list api keys")
 		require.Len(t, keys, 1, "only the active key should be returned")
-		assert.Equal(t, active.ApiKeyId, keys[0].ApiKeyId, "the returned key should be the active one")
+		assert.Equal(
+			t,
+			active.ApiKeyId,
+			keys[0].ApiKeyId,
+			"the returned key should be the active one",
+		)
 	})
 
 	t.Run("is scoped to the account", func(t *testing.T) {
@@ -121,7 +144,11 @@ func TestRepositoryBase_GetApiKeys(t *testing.T) {
 
 		keys, err := repoTwo.GetApiKeys(t.Context())
 		require.NoError(t, err, "must be able to list api keys")
-		assert.Empty(t, keys, "the second account must not see the first account's keys")
+		assert.Empty(
+			t,
+			keys,
+			"the second account must not see the first account's keys",
+		)
 	})
 }
 
@@ -140,13 +167,31 @@ func TestRepositoryBase_GetApiKeyById(t *testing.T) {
 		fetched, err := repo.GetApiKeyById(t.Context(), key.ApiKeyId)
 		require.NoError(t, err, "must be able to retrieve the api key by Id")
 		require.NotNil(t, fetched, "the api key should have been returned")
-		assert.Equal(t, key.ApiKeyId, fetched.ApiKeyId, "the retrieved key should match")
+		assert.Equal(
+			t,
+			key.ApiKeyId,
+			fetched.ApiKeyId,
+			"the retrieved key should match",
+		)
 
 		// The creating user and their login must be eagerly loaded, the
 		// authentication middleware relies on this.
-		require.NotNil(t, fetched.CreatedByUser, "the created by user relation should be loaded")
-		require.NotNil(t, fetched.CreatedByUser.Login, "the created by user's login relation should be loaded")
-		assert.Equal(t, user.Login.Email, fetched.CreatedByUser.Login.Email, "the login email should match the creating user")
+		require.NotNil(
+			t,
+			fetched.CreatedByUser,
+			"the created by user relation should be loaded",
+		)
+		require.NotNil(
+			t,
+			fetched.CreatedByUser.Login,
+			"the created by user's login relation should be loaded",
+		)
+		assert.Equal(
+			t,
+			user.Login.Email,
+			fetched.CreatedByUser.Login.Email,
+			"the login email should match the creating user",
+		)
 	})
 
 	t.Run("returns revoked keys", func(t *testing.T) {
@@ -164,9 +209,17 @@ func TestRepositoryBase_GetApiKeyById(t *testing.T) {
 		// being able to read a revoked key back in order to report that it is
 		// already revoked.
 		fetched, err := repo.GetApiKeyById(t.Context(), key.ApiKeyId)
-		require.NoError(t, err, "must still be able to retrieve a revoked key by Id")
+		require.NoError(
+			t,
+			err,
+			"must still be able to retrieve a revoked key by Id",
+		)
 		require.NotNil(t, fetched, "the revoked key should have been returned")
-		assert.NotNil(t, fetched.DeletedAt, "the retrieved key should be marked as revoked")
+		assert.NotNil(
+			t,
+			fetched.DeletedAt,
+			"the retrieved key should be marked as revoked",
+		)
 	})
 
 	t.Run("cannot read another account's key", func(t *testing.T) {
@@ -202,7 +255,11 @@ func TestRepositoryBase_DeleteApiKey(t *testing.T) {
 		require.NoError(t, err, "must be able to revoke the api key")
 
 		revoked := testutils.MustDBRead(t, *key)
-		assert.NotNil(t, revoked.DeletedAt, "deleted at should be set after revoking")
+		assert.NotNil(
+			t,
+			revoked.DeletedAt,
+			"deleted at should be set after revoking",
+		)
 	})
 
 	t.Run("cannot revoke a key twice", func(t *testing.T) {
@@ -218,10 +275,20 @@ func TestRepositoryBase_DeleteApiKey(t *testing.T) {
 		require.NoError(t, err, "the first revocation should succeed")
 
 		err = repo.DeleteApiKey(t.Context(), key.ApiKeyId)
-		assert.EqualError(t, err, "invalid api key specified: sql: no rows in result set", "revoking an already revoked key should fail")
+		assert.EqualError(
+			t,
+			err,
+			"invalid api key specified: sql: no rows in result set",
+			"revoking an already revoked key should fail",
+		)
 		// The error must wrap sql.ErrNoRows, that is what wrapPgError keys off of to
 		// return a 404 to the client instead of a 500.
-		assert.ErrorIs(t, err, sql.ErrNoRows, "the failure should be a no rows error")
+		assert.ErrorIs(
+			t,
+			err,
+			sql.ErrNoRows,
+			"the failure should be a no rows error",
+		)
 	})
 
 	t.Run("cannot revoke another account's key", func(t *testing.T) {
@@ -239,11 +306,20 @@ func TestRepositoryBase_DeleteApiKey(t *testing.T) {
 		assert.Error(t, err, "must not be able to revoke another account's key")
 		// Another account's key is indistinguishable from one that does not exist,
 		// the account never learns that the key is real.
-		assert.ErrorIs(t, err, sql.ErrNoRows, "the failure should be a no rows error")
+		assert.ErrorIs(
+			t,
+			err,
+			sql.ErrNoRows,
+			"the failure should be a no rows error",
+		)
 
 		// The key must still be active for its own account.
 		stillActive := testutils.MustDBRead(t, *key)
-		assert.Nil(t, stillActive.DeletedAt, "the key must not have been revoked")
+		assert.Nil(
+			t,
+			stillActive.DeletedAt,
+			"the key must not have been revoked",
+		)
 	})
 }
 
@@ -263,14 +339,37 @@ func TestUnauthenticatedRepo_GetApiKey(t *testing.T) {
 		fetched, err := unauthenticated.GetApiKey(t.Context(), key.ApiKeyId)
 		require.NoError(t, err, "must be able to retrieve the api key")
 		require.NotNil(t, fetched, "the api key should have been returned")
-		assert.Equal(t, key.ApiKeyId, fetched.ApiKeyId, "the retrieved key should match")
-		assert.Equal(t, user.AccountId, fetched.AccountId, "the key should carry its owning account")
+		assert.Equal(
+			t,
+			key.ApiKeyId,
+			fetched.ApiKeyId,
+			"the retrieved key should match",
+		)
+		assert.Equal(
+			t,
+			user.AccountId,
+			fetched.AccountId,
+			"the key should carry its owning account",
+		)
 
 		// The authentication middleware builds its claims from these relations, so
 		// they must be populated.
-		require.NotNil(t, fetched.CreatedByUser, "the created by user relation should be loaded")
-		require.NotNil(t, fetched.CreatedByUser.Login, "the created by user's login relation should be loaded")
-		assert.Equal(t, user.Login.Email, fetched.CreatedByUser.Login.Email, "the login email should match the creating user")
+		require.NotNil(
+			t,
+			fetched.CreatedByUser,
+			"the created by user relation should be loaded",
+		)
+		require.NotNil(
+			t,
+			fetched.CreatedByUser.Login,
+			"the created by user's login relation should be loaded",
+		)
+		assert.Equal(
+			t,
+			user.Login.Email,
+			fetched.CreatedByUser.Login.Email,
+			"the login email should match the creating user",
+		)
 	})
 
 	t.Run("excludes revoked keys", func(t *testing.T) {
@@ -286,7 +385,11 @@ func TestUnauthenticatedRepo_GetApiKey(t *testing.T) {
 		require.NoError(t, err, "must be able to revoke the api key")
 
 		fetched, err := unauthenticated.GetApiKey(t.Context(), key.ApiKeyId)
-		assert.Error(t, err, "a revoked key must not be retrievable for authentication")
+		assert.Error(
+			t,
+			err,
+			"a revoked key must not be retrievable for authentication",
+		)
 		assert.Nil(t, fetched, "no key should be returned")
 	})
 
@@ -296,7 +399,10 @@ func TestUnauthenticatedRepo_GetApiKey(t *testing.T) {
 		clock := clock.NewMock()
 		unauthenticated := GetTestUnauthenticatedRepository(t, clock)
 
-		fetched, err := unauthenticated.GetApiKey(t.Context(), models.NewID[models.ApiKey]())
+		fetched, err := unauthenticated.GetApiKey(
+			t.Context(),
+			models.NewID[models.ApiKey](),
+		)
 		assert.Error(t, err, "an unknown key must return an error")
 		assert.Nil(t, fetched, "no key should be returned")
 	})

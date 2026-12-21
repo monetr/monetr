@@ -17,7 +17,12 @@ func MockFetchAccounts(t *testing.T, accountSet simplefin.AccountSet) {
 			if !ValidateSimpleFinAuthentication(t, request) {
 				return "Forbidden", http.StatusForbidden
 			}
-			assert.Equal(t, "2", request.URL.Query().Get("version"), "must request version 2 of the protocol")
+			assert.Equal(
+				t,
+				"2",
+				request.URL.Query().Get("version"),
+				"must request version 2 of the protocol",
+			)
 
 			return accountSet, http.StatusOK
 		},

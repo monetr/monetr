@@ -26,8 +26,18 @@ func givenIHaveSpending(
 	spendingType models.SpendingType,
 	name string,
 ) models.Spending {
-	fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, clock, &bankAccount, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15", false)
-	spendingRule := testutils.Must(t, models.NewRuleSet, "DTSTART:20260101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1")
+	fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+		t,
+		clock,
+		&bankAccount,
+		"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15",
+		false,
+	)
+	spendingRule := testutils.Must(
+		t,
+		models.NewRuleSet,
+		"DTSTART:20260101T060000Z\nRRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1",
+	)
 	return testutils.MustInsert(t, models.Spending{
 		AccountId:         bankAccount.AccountId,
 		BankAccountId:     bankAccount.BankAccountId,
@@ -60,7 +70,11 @@ func givenTheTransactionsWereSpentFrom(
 		Where(`"transaction"."account_id" = ?`, spending.AccountId).
 		Where(`"transaction"."transaction_id" IN (?)`, bun.List(ids)).
 		Exec(t.Context())
-	require.NoError(t, err, "must be able to set the spending on the transactions")
+	require.NoError(
+		t,
+		err,
+		"must be able to set the spending on the transactions",
+	)
 }
 
 // givenIHaveARecurringExpense will create six monthly charges in a single
@@ -78,8 +92,17 @@ func givenIHaveARecurringExpense(
 		repeatAmount(800, 6),
 		monthlyDates(accountTimezone(t, bankAccount), 6),
 	)
-	require.NoError(t, runCalculateRecurringTransactions(t, clock, bankAccount), "must calculate recurring transactions")
-	require.Len(t, readRecurringByCluster(t, clock, cluster), 1, "should have a single recurring transaction")
+	require.NoError(
+		t,
+		runCalculateRecurringTransactions(t, clock, bankAccount),
+		"must calculate recurring transactions",
+	)
+	require.Len(
+		t,
+		readRecurringByCluster(t, clock, cluster),
+		1,
+		"should have a single recurring transaction",
+	)
 
 	return cluster, transactions
 }
@@ -126,18 +149,59 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
-		cluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
+		cluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
 		// Two of the three most recent charges were spent from the expense.
-		givenTheTransactionsWereSpentFrom(t, expense, transactions[3], transactions[5])
+		givenTheTransactionsWereSpentFrom(
+			t,
+			expense,
+			transactions[3],
+			transactions[5],
+		)
 
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
-		require.NotNil(t, result[0].SpendingId, "should have been linked to the expense")
-		assert.Equal(t, expense.SpendingId, *result[0].SpendingId, "should be linked to the expense it was spent from")
-		assert.Nil(t, result[0].FundingScheduleId, "should not be linked to a funding schedule")
-		assert.True(t, result[0].AutoMatched, "should be marked as auto matched")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
+		require.NotNil(
+			t,
+			result[0].SpendingId,
+			"should have been linked to the expense",
+		)
+		assert.Equal(
+			t,
+			expense.SpendingId,
+			*result[0].SpendingId,
+			"should be linked to the expense it was spent from",
+		)
+		assert.Nil(
+			t,
+			result[0].FundingScheduleId,
+			"should not be linked to a funding schedule",
+		)
+		assert.True(
+			t,
+			result[0].AutoMatched,
+			"should be marked as auto matched",
+		)
 	})
 
 	t.Run("one recent transaction", func(t *testing.T) {
@@ -154,8 +218,18 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
-		cluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
+		cluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
 		// The older charges were all spent from the expense, but only one of the
 		// three most recent ones was.
 		givenTheTransactionsWereSpentFrom(
@@ -167,10 +241,23 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			transactions[5],
 		)
 
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
-		assert.Nil(t, result[0].SpendingId, "should not have been linked to anything")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
+		assert.Nil(
+			t,
+			result[0].SpendingId,
+			"should not have been linked to anything",
+		)
 	})
 
 	t.Run("only members count", func(t *testing.T) {
@@ -187,7 +274,13 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		cluster, _ := givenIHaveARecurringExpense(t, clock, bankAccount)
 
 		// Newer one off charges in the same cluster, like random Amazon orders,
@@ -201,7 +294,16 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 				TransactionClusterId: &cluster.TransactionClusterId,
 				SpendingId:           &expense.SpendingId,
 				Amount:               1234,
-				Date:                 time.Date(2026, 6, day, 0, 0, 0, 0, timezone),
+				Date: time.Date(
+					2026,
+					6,
+					day,
+					0,
+					0,
+					0,
+					0,
+					timezone,
+				),
 				Name:                 "GITHUB INC",
 				OriginalName:         "GITHUB INC",
 				MerchantName:         "GITHUB INC",
@@ -209,13 +311,30 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 				Source:               models.TransactionSourceUpload,
 				CreatedAt:            clock.Now(),
 			})
-			require.Nil(t, transaction.TransactionRecurringId, "one off charge must not be part of the recurring transaction")
+			require.Nil(
+				t,
+				transaction.TransactionRecurringId,
+				"one off charge must not be part of the recurring transaction",
+			)
 		}
 
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
-		assert.Nil(t, result[0].SpendingId, "should not have been linked to anything")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
+		assert.Nil(
+			t,
+			result[0].SpendingId,
+			"should not have been linked to anything",
+		)
 	})
 
 	t.Run("does not link goals", func(t *testing.T) {
@@ -232,14 +351,43 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		goal := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeGoal, "Github")
-		cluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
-		givenTheTransactionsWereSpentFrom(t, goal, transactions[3], transactions[4], transactions[5])
+		goal := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeGoal,
+			"Github",
+		)
+		cluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
+		givenTheTransactionsWereSpentFrom(
+			t,
+			goal,
+			transactions[3],
+			transactions[4],
+			transactions[5],
+		)
 
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
-		assert.Nil(t, result[0].SpendingId, "should not have been linked to the goal")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
+		assert.Nil(
+			t,
+			result[0].SpendingId,
+			"should not have been linked to the goal",
+		)
 	})
 
 	t.Run("existing link", func(t *testing.T) {
@@ -256,20 +404,60 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		linked := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
-		other := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Software")
-		cluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
+		linked := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
+		other := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Software",
+		)
+		cluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
 		recurring := readRecurringByCluster(t, clock, cluster)
 		recurring[0].SpendingId = &linked.SpendingId
 		testutils.MustDBUpdate(t, &recurring[0])
-		givenTheTransactionsWereSpentFrom(t, other, transactions[3], transactions[4], transactions[5])
+		givenTheTransactionsWereSpentFrom(
+			t,
+			other,
+			transactions[3],
+			transactions[4],
+			transactions[5],
+		)
 
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
 		require.NotNil(t, result[0].SpendingId, "should still be linked")
-		assert.Equal(t, linked.SpendingId, *result[0].SpendingId, "should still be linked to the original expense")
-		assert.False(t, result[0].AutoMatched, "a link the user made must not be marked as auto matched")
+		assert.Equal(
+			t,
+			linked.SpendingId,
+			*result[0].SpendingId,
+			"should still be linked to the original expense",
+		)
+		assert.False(
+			t,
+			result[0].AutoMatched,
+			"a link the user made must not be marked as auto matched",
+		)
 	})
 
 	t.Run("expense already linked", func(t *testing.T) {
@@ -286,21 +474,54 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
 		linkedCluster, _ := givenIHaveARecurringExpense(t, clock, bankAccount)
 		linked := readRecurringByCluster(t, clock, linkedCluster)
 		linked[0].SpendingId = &expense.SpendingId
 		testutils.MustDBUpdate(t, &linked[0])
-		otherCluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
-		givenTheTransactionsWereSpentFrom(t, expense, transactions[3], transactions[4], transactions[5])
+		otherCluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
+		givenTheTransactionsWereSpentFrom(
+			t,
+			expense,
+			transactions[3],
+			transactions[4],
+			transactions[5],
+		)
 
 		// An expense can only be linked to one recurring transaction, linking it
 		// again would fail the whole job.
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, otherCluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
-		assert.Nil(t, result[0].SpendingId, "should not take the expense from the other recurring transaction")
-		assert.False(t, result[0].AutoMatched, "should not be marked as auto matched")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
+		assert.Nil(
+			t,
+			result[0].SpendingId,
+			"should not take the expense from the other recurring transaction",
+		)
+		assert.False(
+			t,
+			result[0].AutoMatched,
+			"should not be marked as auto matched",
+		)
 	})
 
 	t.Run("skips deleted", func(t *testing.T) {
@@ -317,21 +538,54 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		expense := givenIHaveSpending(t, clock, bankAccount, models.SpendingTypeExpense, "Github")
-		cluster, transactions := givenIHaveARecurringExpense(t, clock, bankAccount)
+		expense := givenIHaveSpending(
+			t,
+			clock,
+			bankAccount,
+			models.SpendingTypeExpense,
+			"Github",
+		)
+		cluster, transactions := givenIHaveARecurringExpense(
+			t,
+			clock,
+			bankAccount,
+		)
 		recurring := readRecurringByCluster(t, clock, cluster)
 		recurring[0].DeletedAt = new(clock.Now())
 		testutils.MustDBUpdate(t, &recurring[0])
-		givenTheTransactionsWereSpentFrom(t, expense, transactions[3], transactions[4], transactions[5])
+		givenTheTransactionsWereSpentFrom(
+			t,
+			expense,
+			transactions[3],
+			transactions[4],
+			transactions[5],
+		)
 
 		// The user said this isn't recurring, so it shouldn't get linked even
 		// though it would match the expense.
-		require.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		require.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 		result := readRecurringByCluster(t, clock, cluster)
-		require.Len(t, result, 1, "should still have a single recurring transaction")
+		require.Len(
+			t,
+			result,
+			1,
+			"should still have a single recurring transaction",
+		)
 		assert.NotNil(t, result[0].DeletedAt, "should still be deleted")
-		assert.Nil(t, result[0].SpendingId, "deleted recurring transaction should not be linked")
-		assert.False(t, result[0].AutoMatched, "should not be marked as auto matched")
+		assert.Nil(
+			t,
+			result[0].SpendingId,
+			"deleted recurring transaction should not be linked",
+		)
+		assert.False(
+			t,
+			result[0].AutoMatched,
+			"should not be marked as auto matched",
+		)
 	})
 
 	t.Run("no recurring transactions", func(t *testing.T) {
@@ -349,6 +603,10 @@ func TestMatchRecurringTransactionsToSpending(t *testing.T) {
 			models.CheckingBankAccountSubType,
 		)
 
-		assert.NoError(t, runMatchRecurringTransactionsToSpending(t, clock, bankAccount), "job must succeed")
+		assert.NoError(
+			t,
+			runMatchRecurringTransactionsToSpending(t, clock, bankAccount),
+			"job must succeed",
+		)
 	})
 }

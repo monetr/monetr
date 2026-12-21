@@ -24,7 +24,10 @@ var (
 
 type noopStripeCache struct{}
 
-func (*noopStripeCache) GetPriceById(_ context.Context, _ string) (*stripe.Price, bool) {
+func (*noopStripeCache) GetPriceById(
+	_ context.Context,
+	_ string,
+) (*stripe.Price, bool) {
 	return nil, false
 }
 
@@ -41,23 +44,42 @@ type redisStripeCache struct {
 	cache cache.Cache
 }
 
-func NewRedisStripeCache(log *slog.Logger, cacheClient cache.Cache) StripeCache {
+func NewRedisStripeCache(
+	log *slog.Logger,
+	cacheClient cache.Cache,
+) StripeCache {
 	return &redisStripeCache{
 		log:   log,
 		cache: cacheClient,
 	}
 }
 
-func (r *redisStripeCache) GetPriceById(ctx context.Context, id string) (*stripe.Price, bool) {
+func (r *redisStripeCache) GetPriceById(
+	ctx context.Context,
+	id string,
+) (*stripe.Price, bool) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
 	log := r.log.With("stripePriceId", id)
 
-	log.Log(span.Context(), logging.LevelTrace, "checking cache for stripe price")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"checking cache for stripe price",
+	)
 	var result stripe.Price
-	if err := r.cache.GetEz(span.Context(), r.cacheKey(id), &result); err != nil {
-		log.WarnContext(span.Context(), "failed to retrieve stripe price from cache", "err", err)
+	if err := r.cache.GetEz(
+		span.Context(),
+		r.cacheKey(id),
+		&result,
+	); err != nil {
+		log.WarnContext(
+			span.Context(),
+			"failed to retrieve stripe price from cache",
+			"err",
+			err,
+		)
 		return nil, false
 	}
 
@@ -70,15 +92,28 @@ func (r *redisStripeCache) GetPriceById(ctx context.Context, id string) (*stripe
 	return &result, true
 }
 
-func (r *redisStripeCache) CachePrice(ctx context.Context, price stripe.Price) bool {
+func (r *redisStripeCache) CachePrice(
+	ctx context.Context,
+	price stripe.Price,
+) bool {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
 	log := r.log.With("stripePriceId", price.ID)
 
 	log.Log(span.Context(), logging.LevelTrace, "storing stripe price in cache")
-	if err := r.cache.SetEzTTL(span.Context(), r.cacheKey(price.ID), price, 1*time.Hour); err != nil {
-		log.WarnContext(span.Context(), "failed to store stripe price in cache", "err", err)
+	if err := r.cache.SetEzTTL(
+		span.Context(),
+		r.cacheKey(price.ID),
+		price,
+		1*time.Hour,
+	); err != nil {
+		log.WarnContext(
+			span.Context(),
+			"failed to store stripe price in cache",
+			"err",
+			err,
+		)
 		return false
 	}
 

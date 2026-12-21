@@ -82,8 +82,13 @@ func TestFastFourierTransform_AVX(t *testing.T) {
 
 // testFastFourierTransformAssembly is every check the forward assembly
 // transforms have to pass.
-func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []complex128)) {
+func testFastFourierTransformAssembly(
+	t *testing.T,
+	transform func(dst, src []complex128),
+) {
 	t.Run("matches the recursive implementation", func(t *testing.T) {
+		t.Parallel()
+
 		for _, seed := range []int64{1, 2, 3, 1024} {
 			series := randomSeries(seed)
 			expected := FastFourierTransformSlow(series)
@@ -93,11 +98,19 @@ func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []co
 
 			delta := worstDelta(t, expected, actual)
 			t.Logf("seed %d worst relative delta %.3e", seed, delta)
-			assert.Lessf(t, delta, 1e-13, "must agree with the recursive implementation for seed %d", seed)
+			assert.Lessf(
+				t,
+				delta,
+				1e-13,
+				"must agree with the recursive implementation for seed %d",
+				seed,
+			)
 		}
 	})
 
 	t.Run("matches the go implementation", func(t *testing.T) {
+		t.Parallel()
+
 		series := randomSeries(7)
 
 		expected := make([]complex128, FourierSize)
@@ -110,10 +123,17 @@ func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []co
 		// just within a few units in the last place.
 		delta := worstDelta(t, expected, actual)
 		t.Logf("worst relative delta against the go implementation %.3e", delta)
-		assert.Less(t, delta, 1e-14, "assembly and go must agree to within rounding")
+		assert.Less(
+			t,
+			delta,
+			1e-14,
+			"assembly and go must agree to within rounding",
+		)
 	})
 
 	t.Run("impulse produces a flat spectrum", func(t *testing.T) {
+		t.Parallel()
+
 		series := make([]complex128, FourierSize)
 		series[0] = complex(1, 0)
 
@@ -121,12 +141,28 @@ func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []co
 		transform(actual, series)
 
 		for i := range actual {
-			require.InDeltaf(t, 1.0, real(actual[i]), 1e-12, "real part of bin %d", i)
-			require.InDeltaf(t, 0.0, imag(actual[i]), 1e-12, "imaginary part of bin %d", i)
+			require.InDeltaf(
+				t,
+				1.0,
+				real(actual[i]),
+				1e-12,
+				"real part of bin %d",
+				i,
+			)
+			require.InDeltaf(
+				t,
+				0.0,
+				imag(actual[i]),
+				1e-12,
+				"imaginary part of bin %d",
+				i,
+			)
 		}
 	})
 
 	t.Run("constant input only has a dc component", func(t *testing.T) {
+		t.Parallel()
+
 		series := make([]complex128, FourierSize)
 		for i := range series {
 			series[i] = complex(1, 0)
@@ -135,14 +171,35 @@ func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []co
 		actual := make([]complex128, FourierSize)
 		transform(actual, series)
 
-		assert.InDelta(t, float64(FourierSize), real(actual[0]), 1e-9, "all of the energy belongs in bin zero")
-		assert.InDelta(t, 0.0, imag(actual[0]), 1e-9, "bin zero must be purely real")
+		assert.InDelta(
+			t,
+			float64(FourierSize),
+			real(actual[0]),
+			1e-9,
+			"all of the energy belongs in bin zero",
+		)
+		assert.InDelta(
+			t,
+			0.0,
+			imag(actual[0]),
+			1e-9,
+			"bin zero must be purely real",
+		)
 		for i := 1; i < FourierSize; i++ {
-			require.InDeltaf(t, 0.0, cmplx.Abs(actual[i]), 1e-9, "bin %d must be empty", i)
+			require.InDeltaf(
+				t,
+				0.0,
+				cmplx.Abs(actual[i]),
+				1e-9,
+				"bin %d must be empty",
+				i,
+			)
 		}
 	})
 
 	t.Run("parsevals theorem", func(t *testing.T) {
+		t.Parallel()
+
 		series := make([]complex128, FourierSize)
 		for i := range series {
 			series[i] = complex(math.Sin(2*math.Pi*5*float64(i)/128.0), 0)
@@ -161,7 +218,13 @@ func testFastFourierTransformAssembly(t *testing.T, transform func(dst, src []co
 		}
 		frequencyDomain /= float64(FourierSize)
 
-		assert.InDelta(t, timeDomain, frequencyDomain, 1e-6, "must validate Parseval's theorem")
+		assert.InDelta(
+			t,
+			timeDomain,
+			frequencyDomain,
+			1e-6,
+			"must validate Parseval's theorem",
+		)
 	})
 }
 
@@ -171,7 +234,11 @@ func TestInverseFastFourierTransform_AVX512(t *testing.T) {
 	if !HasAVX512() {
 		t.Skip("host does not support AVX512")
 	}
-	testInverseFastFourierTransformAssembly(t, __fastFourierTransform_AVX512, __inverseFastFourierTransform_AVX512)
+	testInverseFastFourierTransformAssembly(
+		t,
+		__fastFourierTransform_AVX512,
+		__inverseFastFourierTransform_AVX512,
+	)
 }
 
 func TestInverseFastFourierTransform_AVX_FMA(t *testing.T) {
@@ -180,7 +247,11 @@ func TestInverseFastFourierTransform_AVX_FMA(t *testing.T) {
 	if !HasAVXFMA() {
 		t.Skip("host does not support AVX and FMA")
 	}
-	testInverseFastFourierTransformAssembly(t, __fastFourierTransform_AVX_FMA, __inverseFastFourierTransform_AVX_FMA)
+	testInverseFastFourierTransformAssembly(
+		t,
+		__fastFourierTransform_AVX_FMA,
+		__inverseFastFourierTransform_AVX_FMA,
+	)
 }
 
 func TestInverseFastFourierTransform_AVX(t *testing.T) {
@@ -189,14 +260,23 @@ func TestInverseFastFourierTransform_AVX(t *testing.T) {
 	if !HasAVX() {
 		t.Skip("host does not support AVX")
 	}
-	testInverseFastFourierTransformAssembly(t, __fastFourierTransform_AVX, __inverseFastFourierTransform_AVX)
+	testInverseFastFourierTransformAssembly(
+		t,
+		__fastFourierTransform_AVX,
+		__inverseFastFourierTransform_AVX,
+	)
 }
 
 // testInverseFastFourierTransformAssembly is every check the inverse assembly
 // transforms have to pass. forward is the matching forward transform, which the
 // round trip check runs first.
-func testInverseFastFourierTransformAssembly(t *testing.T, forward, inverse func(dst, src []complex128)) {
+func testInverseFastFourierTransformAssembly(
+	t *testing.T,
+	forward, inverse func(dst, src []complex128),
+) {
 	t.Run("matches the recursive implementation", func(t *testing.T) {
+		t.Parallel()
+
 		for _, seed := range []int64{1, 2, 3, 1024} {
 			spectrum := randomSeries(seed)
 			expected := InverseFastFourierTransformSlow(spectrum)
@@ -206,11 +286,19 @@ func testInverseFastFourierTransformAssembly(t *testing.T, forward, inverse func
 
 			delta := worstDelta(t, expected, actual)
 			t.Logf("seed %d worst relative delta %.3e", seed, delta)
-			assert.Lessf(t, delta, 1e-13, "must agree with the recursive implementation for seed %d", seed)
+			assert.Lessf(
+				t,
+				delta,
+				1e-13,
+				"must agree with the recursive implementation for seed %d",
+				seed,
+			)
 		}
 	})
 
 	t.Run("matches the go implementation", func(t *testing.T) {
+		t.Parallel()
+
 		spectrum := randomSeries(7)
 
 		expected := make([]complex128, FourierSize)
@@ -221,10 +309,17 @@ func testInverseFastFourierTransformAssembly(t *testing.T, forward, inverse func
 
 		delta := worstDelta(t, expected, actual)
 		t.Logf("worst relative delta against the go implementation %.3e", delta)
-		assert.Less(t, delta, 1e-14, "assembly and go must agree to within rounding")
+		assert.Less(
+			t,
+			delta,
+			1e-14,
+			"assembly and go must agree to within rounding",
+		)
 	})
 
 	t.Run("undoes the forward transform", func(t *testing.T) {
+		t.Parallel()
+
 		series := randomSeries(8)
 
 		spectrum := make([]complex128, FourierSize)
@@ -235,10 +330,17 @@ func testInverseFastFourierTransformAssembly(t *testing.T, forward, inverse func
 
 		delta := worstDelta(t, series, actual)
 		t.Logf("worst relative delta after a round trip %.3e", delta)
-		assert.Less(t, delta, 1e-14, "the inverse must give back the original series")
+		assert.Less(
+			t,
+			delta,
+			1e-14,
+			"the inverse must give back the original series",
+		)
 	})
 
 	t.Run("flat spectrum produces an impulse", func(t *testing.T) {
+		t.Parallel()
+
 		// Without the 1/n scaling the impulse would come out as n instead of 1.
 		spectrum := make([]complex128, FourierSize)
 		for i := range spectrum {
@@ -248,14 +350,35 @@ func testInverseFastFourierTransformAssembly(t *testing.T, forward, inverse func
 		actual := make([]complex128, FourierSize)
 		inverse(actual, spectrum)
 
-		assert.InDelta(t, 1.0, real(actual[0]), 1e-12, "all of the energy belongs in the first point")
-		assert.InDelta(t, 0.0, imag(actual[0]), 1e-12, "the first point must be purely real")
+		assert.InDelta(
+			t,
+			1.0,
+			real(actual[0]),
+			1e-12,
+			"all of the energy belongs in the first point",
+		)
+		assert.InDelta(
+			t,
+			0.0,
+			imag(actual[0]),
+			1e-12,
+			"the first point must be purely real",
+		)
 		for i := 1; i < FourierSize; i++ {
-			require.InDeltaf(t, 0.0, cmplx.Abs(actual[i]), 1e-12, "point %d must be empty", i)
+			require.InDeltaf(
+				t,
+				0.0,
+				cmplx.Abs(actual[i]),
+				1e-12,
+				"point %d must be empty",
+				i,
+			)
 		}
 	})
 
 	t.Run("single bin produces a positive frequency", func(t *testing.T) {
+		t.Parallel()
+
 		// The forward and inverse transforms only differ by the sign of the
 		// exponent, and a flat spectrum looks the same either way. A single bin k
 		// has to come back as e^(+2*pi*i*k*m/n), so this is what catches the
@@ -268,13 +391,31 @@ func testInverseFastFourierTransformAssembly(t *testing.T, forward, inverse func
 		inverse(actual, spectrum)
 
 		for m := range actual {
-			expected := complexExponential(2 * math.Pi * bin * float64(m) / FourierSize)
-			require.InDeltaf(t, real(expected), real(actual[m]), 1e-12, "real part of point %d", m)
-			require.InDeltaf(t, imag(expected), imag(actual[m]), 1e-12, "imaginary part of point %d", m)
+			expected := complexExponential(
+				2 * math.Pi * bin * float64(m) / FourierSize,
+			)
+			require.InDeltaf(
+				t,
+				real(expected),
+				real(actual[m]),
+				1e-12,
+				"real part of point %d",
+				m,
+			)
+			require.InDeltaf(
+				t,
+				imag(expected),
+				imag(actual[m]),
+				1e-12,
+				"imaginary part of point %d",
+				m,
+			)
 		}
 	})
 
 	t.Run("stays in bounds", func(t *testing.T) {
+		t.Parallel()
+
 		// TestInverseFastFourierTransformStaysInBounds only reaches whichever
 		// variant init picked, so this is what checks the others.
 		assertTransformStaysInBounds(t, inverse)

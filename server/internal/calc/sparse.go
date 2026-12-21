@@ -77,7 +77,9 @@ func sparseDot32GoPointers(
 // front
 func SparseDot32(dense []float32, indices []int32, values []float32) float32 {
 	if len(indices) != len(values) {
-		panic("invalid sparse vector provided, the number of indicies and values must match!")
+		panic(
+			"invalid sparse vector provided, the number of indicies and values must match!",
+		)
 	}
 
 	// This takes pointers and counts for the assembly, see the notes above

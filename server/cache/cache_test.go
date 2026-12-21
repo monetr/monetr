@@ -52,7 +52,13 @@ func issueTestCertificate(
 		authority, authorityKey = template, key
 	}
 
-	der, err := x509.CreateCertificate(rand.Reader, template, authority, &key.PublicKey, authorityKey)
+	der, err := x509.CreateCertificate(
+		rand.Reader,
+		template,
+		authority,
+		&key.PublicKey,
+		authorityKey,
+	)
 	require.NoError(t, err, "must create certificate")
 	certificate, err = x509.ParseCertificate(der)
 	require.NoError(t, err, "must parse certificate")
@@ -60,7 +66,9 @@ func issueTestCertificate(
 	require.NoError(t, err, "must marshal key")
 
 	certPEM = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
-	keyPEM = pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
+	keyPEM = pem.EncodeToMemory(
+		&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER},
+	)
 	return certificate, key, certPEM, keyPEM
 }
 
@@ -70,9 +78,21 @@ func TestNewValkeyCache(t *testing.T) {
 	t.Run("mutual tls", func(t *testing.T) {
 		t.Parallel()
 
-		authority, authorityKey, authorityPEM, _ := issueTestCertificate(t, nil, nil)
-		_, _, serverCertPEM, serverKeyPEM := issueTestCertificate(t, authority, authorityKey)
-		_, _, clientCertPEM, clientKeyPEM := issueTestCertificate(t, authority, authorityKey)
+		authority, authorityKey, authorityPEM, _ := issueTestCertificate(
+			t,
+			nil,
+			nil,
+		)
+		_, _, serverCertPEM, serverKeyPEM := issueTestCertificate(
+			t,
+			authority,
+			authorityKey,
+		)
+		_, _, clientCertPEM, clientKeyPEM := issueTestCertificate(
+			t,
+			authority,
+			authorityKey,
+		)
 
 		serverPair, err := tls.X509KeyPair(serverCertPEM, serverKeyPEM)
 		require.NoError(t, err, "must parse server key pair")
@@ -93,18 +113,34 @@ func TestNewValkeyCache(t *testing.T) {
 		caPath := filepath.Join(directory, "ca.cert")
 		certPath := filepath.Join(directory, "tls.cert")
 		keyPath := filepath.Join(directory, "tls.key")
-		require.NoError(t, os.WriteFile(caPath, authorityPEM, 0600), "must write ca")
-		require.NoError(t, os.WriteFile(certPath, clientCertPEM, 0600), "must write client cert")
-		require.NoError(t, os.WriteFile(keyPath, clientKeyPEM, 0600), "must write client key")
+		require.NoError(
+			t,
+			os.WriteFile(caPath, authorityPEM, 0600),
+			"must write ca",
+		)
+		require.NoError(
+			t,
+			os.WriteFile(certPath, clientCertPEM, 0600),
+			"must write client cert",
+		)
+		require.NoError(
+			t,
+			os.WriteFile(keyPath, clientKeyPEM, 0600),
+			"must write client key",
+		)
 
-		valkeyCache, err := cache.NewValkeyCache(t.Context(), testutils.GetLog(t), config.Valkey{
-			Address:           "localhost",
-			Port:              mini.Server().Addr().Port,
-			TLS:               true,
-			CACertificatePath: caPath,
-			CertificatePath:   certPath,
-			KeyPath:           keyPath,
-		})
+		valkeyCache, err := cache.NewValkeyCache(
+			t.Context(),
+			testutils.GetLog(t),
+			config.Valkey{
+				Address:           "localhost",
+				Port:              mini.Server().Addr().Port,
+				TLS:               true,
+				CACertificatePath: caPath,
+				CertificatePath:   certPath,
+				KeyPath:           keyPath,
+			},
+		)
 		require.NoError(t, err, "must create valkey cache over tls")
 		t.Cleanup(func() {
 			assert.NoError(t, valkeyCache.Close(), "must close valkey cache")
@@ -114,6 +150,11 @@ func TestNewValkeyCache(t *testing.T) {
 		require.NoError(t, err, "must set key over tls")
 		value, err := mini.Get("key")
 		require.NoError(t, err, "must read key from miniredis")
-		assert.Equal(t, "value", value, "value written over tls must be in miniredis")
+		assert.Equal(
+			t,
+			"value",
+			value,
+			"value written over tls must be in miniredis",
+		)
 	})
 }

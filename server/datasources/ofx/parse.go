@@ -24,7 +24,9 @@ const (
 )
 
 var (
-	ofxDateRegex   = regexp.MustCompile(`^(?<timestamp>(?:\d{14}|\d{8})(?:\.\d{3})?)`)
+	ofxDateRegex = regexp.MustCompile(
+		`^(?<timestamp>(?:\d{14}|\d{8})(?:\.\d{3})?)`,
+	)
 	ofxDateFormats = []string{
 		"20060102150405.000",
 		"20060102150405",
@@ -35,7 +37,10 @@ var (
 func ParseFile(ctx context.Context, reader io.Reader) (*gofx.OFX, error) {
 	xmlBytes, err := io.ReadAll(reader)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to read all of the OFX data from the reader")
+		return nil, errors.Wrap(
+			err,
+			"failed to read all of the OFX data from the reader",
+		)
 	}
 
 	// Go can't just kill the parse when this times out, so the tokenizer and the
@@ -82,7 +87,11 @@ func parseInner(ctx context.Context, reader io.Reader) (*gofx.OFX, error) {
 	decoder.CharsetReader = func(charset string, input io.Reader) (io.Reader, error) {
 		enc, err := ianaindex.IANA.Encoding(charset)
 		if err != nil {
-			return nil, errors.Wrapf(err, "failed to decode charset %s", charset)
+			return nil, errors.Wrapf(
+				err,
+				"failed to decode charset %s",
+				charset,
+			)
 		}
 
 		return enc.NewDecoder().Reader(input), nil
@@ -97,7 +106,11 @@ func parseInner(ctx context.Context, reader io.Reader) (*gofx.OFX, error) {
 func ParseDate(input string, timezone *time.Location) (time.Time, error) {
 	matches := ofxDateRegex.FindAllString(input, -1)
 	if len(matches) != 1 {
-		return time.Time{}, errors.Errorf("failed to parse OFX timestamp [%s], found %d matching patterns", input, len(matches))
+		return time.Time{}, errors.Errorf(
+			"failed to parse OFX timestamp [%s], found %d matching patterns",
+			input,
+			len(matches),
+		)
 	}
 
 	// We know that matches has exactly one item. Overwrite our input variable
@@ -118,7 +131,10 @@ func ParseDate(input string, timezone *time.Location) (time.Time, error) {
 	// If none of the formats are valid then return an error, if you are a user
 	// reading this code and you see this error please open a bug issue on github
 	// so we can add support for more date formats.
-	return time.Time{}, errors.Errorf("failed to parse OFX timestamp [%s], unknown format", input)
+	return time.Time{}, errors.Errorf(
+		"failed to parse OFX timestamp [%s], unknown format",
+		input,
+	)
 }
 
 // ParseAmount takes an amount from an OFX file and a currency code and returns
@@ -132,7 +148,11 @@ func ParseAmount(input, currencyCode string) (int64, error) {
 	// OFX amounts always use . for the decimal, which is what en gives us
 	amountCurrency, err := currency.GetCurrency("en", currencyCode)
 	if err != nil {
-		return 0, errors.Wrapf(err, "failed to get currency information [%s]", currencyCode)
+		return 0, errors.Wrapf(
+			err,
+			"failed to get currency information [%s]",
+			currencyCode,
+		)
 	}
 
 	return currency.ParseCurrency(input, amountCurrency)

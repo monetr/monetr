@@ -26,10 +26,14 @@ func NewPostgresHooks(log *slog.Logger) bun.QueryHook {
 	}
 }
 
-func (h *PostgresHooks) BeforeQuery(ctx context.Context, event *bun.QueryEvent) context.Context {
+func (h *PostgresHooks) BeforeQuery(
+	ctx context.Context,
+	event *bun.QueryEvent,
+) context.Context {
 	query := event.Query
 	cleanedQuery := strings.TrimSpace(strings.ToLower(query))
-	if cleanedQuery != "select 1" && !strings.HasSuffix(cleanedQuery, "/* no log */") {
+	if cleanedQuery != "select 1" &&
+		!strings.HasSuffix(cleanedQuery, "/* no log */") {
 		h.log.Log(ctx, LevelTrace, strings.TrimSpace(query))
 	}
 

@@ -62,7 +62,10 @@ func (r *repositoryBase) GetTransactionRecurrings(
 		Where(`"transaction_recurring"."deleted_at" IS NULL`)
 
 	if direction != nil {
-		query = query.Where(`"transaction_recurring"."direction" = ?`, *direction)
+		query = query.Where(
+			`"transaction_recurring"."direction" = ?`,
+			*direction,
+		)
 	}
 
 	if ended != nil {
@@ -85,7 +88,10 @@ func (r *repositoryBase) GetTransactionRecurrings(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve recurring transactions")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve recurring transactions",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

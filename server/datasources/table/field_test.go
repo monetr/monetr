@@ -45,8 +45,11 @@ func TestFieldRef_Validate(t *testing.T) {
 			wantErr: "must match one of: (name: cannot be blank.) or (derivedKind: cannot be blank.)",
 		},
 		{
-			name:    "both name and derived",
-			ref:     table.FieldRef{Name: "Date", DerivedKind: table.DerivedKindRowNumber},
+			name: "both name and derived",
+			ref: table.FieldRef{
+				Name:        "Date",
+				DerivedKind: table.DerivedKindRowNumber,
+			},
 			wantErr: "must match one of: (derivedKind: must be blank.) or (name: must be blank.)",
 		},
 		{
@@ -55,8 +58,11 @@ func TestFieldRef_Validate(t *testing.T) {
 			wantErr: "must match one of: (derivedKind: must be blank; name: cannot be blank.) or (derivedKind: must be one of: [\"rowNumber\"].)",
 		},
 		{
-			name:    "name with unknown derived",
-			ref:     table.FieldRef{Name: "Date", DerivedKind: table.DerivedKind("bogus")},
+			name: "name with unknown derived",
+			ref: table.FieldRef{
+				Name:        "Date",
+				DerivedKind: table.DerivedKind("bogus"),
+			},
 			wantErr: "must match one of: (derivedKind: must be blank.) or (derivedKind: must be one of: [\"rowNumber\"]; name: must be blank.)",
 		},
 		{
@@ -86,12 +92,19 @@ func TestFieldRef_Validate(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := validators.FlattenValidationError(tc.ref.Validate(ctx))
 
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "FieldRef must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "FieldRef must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"FieldRef must be rejected with the expected message",
+				)
 			}
 		})
 	}

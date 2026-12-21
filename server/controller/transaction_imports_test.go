@@ -28,7 +28,13 @@ func TestPostTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -62,10 +68,16 @@ func TestPostTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.bankAccountId").String().IsEqual(bank.BankAccountId.String())
+		response.JSON().
+			Path("$.bankAccountId").
+			String().
+			IsEqual(bank.BankAccountId.String())
 		response.JSON().Path("$.fileId").String().NotEmpty()
 		response.JSON().Path("$.delimeter").IsEqual(",")
-		response.JSON().Path("$.headers").Array().IsEqual([]string{"Date", "Description", "Amount", "Balance"})
+		response.JSON().
+			Path("$.headers").
+			Array().
+			IsEqual([]string{"Date", "Description", "Amount", "Balance"})
 	})
 
 	t.Run("rejects non-CSV input", func(t *testing.T) {
@@ -78,7 +90,13 @@ func TestPostTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -98,7 +116,10 @@ func TestPostTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Failed to parse CSV file")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to parse CSV file")
 	})
 
 	t.Run("rejects multiple files in the same request", func(t *testing.T) {
@@ -111,7 +132,13 @@ func TestPostTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -132,7 +159,10 @@ func TestPostTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("exactly one file must be uploaded under field \"data\"")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("exactly one file must be uploaded under field \"data\"")
 	})
 
 	t.Run("storage disabled", func(t *testing.T) {
@@ -147,7 +177,13 @@ func TestPostTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -167,7 +203,10 @@ func TestPostTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("File uploads are not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("File uploads are not enabled on this server")
 	})
 
 	t.Run("requires authentication", func(t *testing.T) {
@@ -197,7 +236,13 @@ func TestPostTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -235,10 +280,16 @@ func TestPostTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.bankAccountId").String().IsEqual(bank.BankAccountId.String())
+		response.JSON().
+			Path("$.bankAccountId").
+			String().
+			IsEqual(bank.BankAccountId.String())
 		response.JSON().Path("$.fileId").String().NotEmpty()
 		response.JSON().Path("$.delimeter").IsEqual(",")
-		response.JSON().Path("$.headers").Array().IsEqual([]string{"Date", "Description", "Amount", "Balance"})
+		response.JSON().
+			Path("$.headers").
+			Array().
+			IsEqual([]string{"Date", "Description", "Amount", "Balance"})
 	})
 
 	t.Run("with an invalid api key", func(t *testing.T) {
@@ -276,7 +327,13 @@ func TestGetTransactionImport(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		app.Storage.EXPECT().
@@ -301,7 +358,9 @@ func TestGetTransactionImport(t *testing.T) {
 			response.JSON().Path("$.transactionImportId").String().IsASCII()
 
 			// Save the ID of the created transaction import so we can use it below.
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
@@ -311,10 +370,15 @@ func TestGetTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionImportId").IsEqual(transactionImportId)
+		response.JSON().
+			Path("$.transactionImportId").
+			IsEqual(transactionImportId)
 		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 		response.JSON().Path("$.fileId").String().NotEmpty()
-		response.JSON().Path("$.headers").Array().IsEqual([]string{"Date", "Description", "Amount"})
+		response.JSON().
+			Path("$.headers").
+			Array().
+			IsEqual([]string{"Date", "Description", "Amount"})
 		response.JSON().Path("$.status").IsEqual("mapping")
 	})
 
@@ -332,7 +396,10 @@ func TestGetTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid bank account Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid bank account Id")
 	})
 
 	t.Run("invalid transaction import ID", func(t *testing.T) {
@@ -341,7 +408,13 @@ func TestGetTransactionImport(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
@@ -351,7 +424,10 @@ func TestGetTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid transaction import Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid transaction import Id")
 	})
 
 	t.Run("zero transaction import ID", func(t *testing.T) {
@@ -360,7 +436,13 @@ func TestGetTransactionImport(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// A bare prefix parses without error but is zero, so it must be
@@ -372,7 +454,10 @@ func TestGetTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid transaction import Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid transaction import Id")
 	})
 
 	t.Run("non-existant transaction import", func(t *testing.T) {
@@ -381,7 +466,13 @@ func TestGetTransactionImport(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
@@ -391,66 +482,35 @@ func TestGetTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("failed to retrieve transaction import: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to retrieve transaction import: record does not exist")
 	})
 
-	t.Run("cant get a transaction import from a different bank account", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cant get a transaction import from a different bank account",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bankOne := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		bankTwo := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
-
-		app.Storage.EXPECT().
-			Store(
-				gomock.Any(),
-				gomock.Any(),
-				gomock.Any(),
-			).
-			Times(1).
-			Return(nil)
-
-		var transactionImportId ID[TransactionImport]
-		{ // Create the transaction import under the first bank account.
-			response := e.POST("/api/bank_accounts/{bankAccountId}/transactions/import").
-				WithPath("bankAccountId", bankOne.BankAccountId).
-				WithMultipart().
-				WithFileBytes("data", "transactions.csv", []byte("Date,Description,Amount\n2026-01-15,COFFEE,-4.50\n")).
-				WithCookie(TestCookieName, token).
-				Expect()
-
-			response.Status(http.StatusOK)
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
-		}
-
-		{ // Then try to read it under the second bank account.
-			response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
-				WithPath("bankAccountId", bankTwo.BankAccountId).
-				WithPath("transactionImportId", transactionImportId).
-				WithCookie(TestCookieName, token).
-				Expect()
-
-			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to retrieve transaction import: record does not exist")
-		}
-	})
-
-	t.Run("cant get someone elses transaction import by ID", func(t *testing.T) {
-		t.Parallel()
-
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
-		var transactionImportId ID[TransactionImport]
-
-		{ // Create a bank account and transaction import under one user.
+			app, e := NewTestApplication(t)
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-			tok := GivenILogin(t, e, user.Login.Email, password)
+			bankOne := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			bankTwo := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
 			app.Storage.EXPECT().
 				Store(
@@ -461,33 +521,107 @@ func TestGetTransactionImport(t *testing.T) {
 				Times(1).
 				Return(nil)
 
-			response := e.POST("/api/bank_accounts/{bankAccountId}/transactions/import").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithMultipart().
-				WithFileBytes("data", "transactions.csv", []byte("Date,Description,Amount\n2026-01-15,COFFEE,-4.50\n")).
-				WithCookie(TestCookieName, tok).
-				Expect()
+			var transactionImportId ID[TransactionImport]
+			{ // Create the transaction import under the first bank account.
+				response := e.POST("/api/bank_accounts/{bankAccountId}/transactions/import").
+					WithPath("bankAccountId", bankOne.BankAccountId).
+					WithMultipart().
+					WithFileBytes("data", "transactions.csv", []byte("Date,Description,Amount\n2026-01-15,COFFEE,-4.50\n")).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				transactionImportId = ID[TransactionImport](
+					response.JSON().
+						Path("$.transactionImportId").
+						String().
+						Raw(),
+				)
+			}
 
-		{ // Create another user.
-			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			token = GivenILogin(t, e, user.Login.Email, password)
-		}
+			{ // Then try to read it under the second bank account.
+				response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
+					WithPath("bankAccountId", bankTwo.BankAccountId).
+					WithPath("transactionImportId", transactionImportId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-		{ // Try to get the transaction import using the other user's bank account and import IDs.
-			response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithPath("transactionImportId", transactionImportId).
-				WithCookie(TestCookieName, token).
-				Expect()
+				response.Status(http.StatusNotFound)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("failed to retrieve transaction import: record does not exist")
+			}
+		},
+	)
 
-			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to retrieve transaction import: record does not exist")
-		}
-	})
+	t.Run(
+		"cant get someone elses transaction import by ID",
+		func(t *testing.T) {
+			t.Parallel()
+
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
+			var transactionImportId ID[TransactionImport]
+
+			{ // Create a bank account and transaction import under one user.
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+				bank = fixtures.GivenIHaveABankAccount(
+					t,
+					app.Clock,
+					&link,
+					DepositoryBankAccountType,
+					CheckingBankAccountSubType,
+				)
+				tok := GivenILogin(t, e, user.Login.Email, password)
+
+				app.Storage.EXPECT().
+					Store(
+						gomock.Any(),
+						gomock.Any(),
+						gomock.Any(),
+					).
+					Times(1).
+					Return(nil)
+
+				response := e.POST("/api/bank_accounts/{bankAccountId}/transactions/import").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithMultipart().
+					WithFileBytes("data", "transactions.csv", []byte("Date,Description,Amount\n2026-01-15,COFFEE,-4.50\n")).
+					WithCookie(TestCookieName, tok).
+					Expect()
+
+				response.Status(http.StatusOK)
+				transactionImportId = ID[TransactionImport](
+					response.JSON().
+						Path("$.transactionImportId").
+						String().
+						Raw(),
+				)
+			}
+
+			{ // Create another user.
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				token = GivenILogin(t, e, user.Login.Email, password)
+			}
+
+			{ // Try to get the transaction import using the other user's bank account and import IDs.
+				response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithPath("transactionImportId", transactionImportId).
+					WithCookie(TestCookieName, token).
+					Expect()
+
+				response.Status(http.StatusNotFound)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("failed to retrieve transaction import: record does not exist")
+			}
+		},
+	)
 
 	t.Run("with a valid api key", func(t *testing.T) {
 		t.Parallel()
@@ -497,7 +631,13 @@ func TestGetTransactionImport(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// The API key must belong to the same account that owns the import, so it is
@@ -526,7 +666,9 @@ func TestGetTransactionImport(t *testing.T) {
 			response.JSON().Path("$.transactionImportId").String().IsASCII()
 
 			// Save the ID of the created transaction import so we can use it below.
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		response := e.GET("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
@@ -536,10 +678,15 @@ func TestGetTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionImportId").IsEqual(transactionImportId)
+		response.JSON().
+			Path("$.transactionImportId").
+			IsEqual(transactionImportId)
 		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 		response.JSON().Path("$.fileId").String().NotEmpty()
-		response.JSON().Path("$.headers").Array().IsEqual([]string{"Date", "Description", "Amount"})
+		response.JSON().
+			Path("$.headers").
+			Array().
+			IsEqual([]string{"Date", "Description", "Amount"})
 		response.JSON().Path("$.status").IsEqual("mapping")
 	})
 
@@ -581,7 +728,13 @@ func TestPatchTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -613,7 +766,9 @@ func TestPatchTransactionImport(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").String().IsEqual("mapping")
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		var mappingId ID[TransactionImportMapping]
@@ -670,7 +825,12 @@ func TestPatchTransactionImport(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			mappingId = ID[TransactionImportMapping](response.JSON().Path("$.transactionImportMappingId").String().Raw())
+			mappingId = ID[TransactionImportMapping](
+				response.JSON().
+					Path("$.transactionImportMappingId").
+					String().
+					Raw(),
+			)
 		}
 
 		// The PATCH wraps the enqueue in the same db transaction as the status
@@ -689,9 +849,24 @@ func TestPatchTransactionImport(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args csv_jobs.PreviewCSVImportArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
-						assert.EqualValues(t, transactionImportId, args.TransactionImportId, "Transaction Import ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							transactionImportId,
+							args.TransactionImportId,
+							"Transaction Import ID should match",
+						),
 					)
 				}),
 			).
@@ -709,7 +884,9 @@ func TestPatchTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionImportId").IsEqual(transactionImportId)
+		response.JSON().
+			Path("$.transactionImportId").
+			IsEqual(transactionImportId)
 		response.JSON().Path("$.transactionImportMappingId").IsEqual(mappingId)
 		response.JSON().Path("$.status").String().IsEqual("pending-preview")
 	})
@@ -724,7 +901,13 @@ func TestPatchTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -756,7 +939,9 @@ func TestPatchTransactionImport(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").String().IsEqual("mapping")
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		app.Queue.EXPECT().
@@ -766,9 +951,24 @@ func TestPatchTransactionImport(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args csv_jobs.PreviewCSVImportArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
-						assert.EqualValues(t, transactionImportId, args.TransactionImportId, "Transaction Import ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							transactionImportId,
+							args.TransactionImportId,
+							"Transaction Import ID should match",
+						),
 					)
 				}),
 			).
@@ -785,7 +985,9 @@ func TestPatchTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").IsEqual("Cannot move a transaction import to any status other than pending preview from mapping")
+		response.JSON().
+			Path("$.error").
+			IsEqual("Cannot move a transaction import to any status other than pending preview from mapping")
 	})
 
 	t.Run("no cross account patching", func(t *testing.T) {
@@ -798,7 +1000,13 @@ func TestPatchTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -830,7 +1038,9 @@ func TestPatchTransactionImport(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").String().IsEqual("mapping")
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		app.Queue.EXPECT().
@@ -840,9 +1050,24 @@ func TestPatchTransactionImport(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args csv_jobs.PreviewCSVImportArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
-						assert.EqualValues(t, transactionImportId, args.TransactionImportId, "Transaction Import ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							transactionImportId,
+							args.TransactionImportId,
+							"Transaction Import ID should match",
+						),
 					)
 				}),
 			).
@@ -907,7 +1132,12 @@ func TestPatchTransactionImport(t *testing.T) {
 					Expect()
 
 				response.Status(http.StatusOK)
-				mappingId = ID[TransactionImportMapping](response.JSON().Path("$.transactionImportMappingId").String().Raw())
+				mappingId = ID[TransactionImportMapping](
+					response.JSON().
+						Path("$.transactionImportMappingId").
+						String().
+						Raw(),
+				)
 			}
 
 			response := e.PATCH("/api/bank_accounts/{bankAccountId}/transactions/import/{transactionImportId}").
@@ -921,7 +1151,9 @@ func TestPatchTransactionImport(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").IsEqual("failed to retrieve transaction import: record does not exist")
+			response.JSON().
+				Path("$.error").
+				IsEqual("failed to retrieve transaction import: record does not exist")
 		}
 	})
 
@@ -935,7 +1167,13 @@ func TestPatchTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -967,7 +1205,9 @@ func TestPatchTransactionImport(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").String().IsEqual("mapping")
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		app.Queue.EXPECT().
@@ -977,9 +1217,24 @@ func TestPatchTransactionImport(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args csv_jobs.PreviewCSVImportArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
-						assert.EqualValues(t, transactionImportId, args.TransactionImportId, "Transaction Import ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							transactionImportId,
+							args.TransactionImportId,
+							"Transaction Import ID should match",
+						),
 					)
 				}),
 			).
@@ -1012,7 +1267,13 @@ func TestPatchTransactionImport(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -1048,7 +1309,9 @@ func TestPatchTransactionImport(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").String().IsEqual("mapping")
-			transactionImportId = ID[TransactionImport](response.JSON().Path("$.transactionImportId").String().Raw())
+			transactionImportId = ID[TransactionImport](
+				response.JSON().Path("$.transactionImportId").String().Raw(),
+			)
 		}
 
 		var mappingId ID[TransactionImportMapping]
@@ -1103,7 +1366,12 @@ func TestPatchTransactionImport(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			mappingId = ID[TransactionImportMapping](response.JSON().Path("$.transactionImportMappingId").String().Raw())
+			mappingId = ID[TransactionImportMapping](
+				response.JSON().
+					Path("$.transactionImportMappingId").
+					String().
+					Raw(),
+			)
 		}
 
 		// The PATCH wraps the enqueue in the same db transaction as the status
@@ -1121,9 +1389,24 @@ func TestPatchTransactionImport(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args csv_jobs.PreviewCSVImportArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
-						assert.EqualValues(t, transactionImportId, args.TransactionImportId, "Transaction Import ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							transactionImportId,
+							args.TransactionImportId,
+							"Transaction Import ID should match",
+						),
 					)
 				}),
 			).
@@ -1141,7 +1424,9 @@ func TestPatchTransactionImport(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionImportId").IsEqual(transactionImportId)
+		response.JSON().
+			Path("$.transactionImportId").
+			IsEqual(transactionImportId)
 		response.JSON().Path("$.transactionImportMappingId").IsEqual(mappingId)
 		response.JSON().Path("$.status").String().IsEqual("pending-preview")
 	})

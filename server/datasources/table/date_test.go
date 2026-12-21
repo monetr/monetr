@@ -89,7 +89,9 @@ func TestDateSpec_Validate(t *testing.T) {
 		{
 			name: "field with name and derived",
 			spec: table.DateSpec{
-				Fields: []table.FieldRef{{Name: "Date", DerivedKind: table.DerivedKindRowNumber}},
+				Fields: []table.FieldRef{
+					{Name: "Date", DerivedKind: table.DerivedKindRowNumber},
+				},
 				Format: "YYYY-MM-DD",
 			},
 			wantErr: "failed to validate *table.DateSpec: fields: (0: must match one of: (derivedKind: must be blank.) or (name: must be blank.).).",
@@ -266,11 +268,18 @@ func TestDateSpec_Validate(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := tc.spec.Validate(ctx)
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "DateSpec must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "DateSpec must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"DateSpec must be rejected with the expected message",
+				)
 			}
 		})
 	}
@@ -364,7 +373,12 @@ func TestDateSpec_GetTimeFormat(t *testing.T) {
 			t.Parallel()
 
 			result := tc.spec.GetTimeFormat()
-			assert.EqualValues(t, tc.expected, result, "Expected time format to match expeced")
+			assert.EqualValues(
+				t,
+				tc.expected,
+				result,
+				"Expected time format to match expeced",
+			)
 		})
 	}
 }
@@ -404,11 +418,19 @@ func TestDateSpec_Validate_TokenCounts(t *testing.T) {
 		if wantErr == "" {
 			assert.NoErrorf(t, err, "format %q must be accepted", format)
 		} else {
-			assert.EqualErrorf(t, err, wantErr, "format %q must be rejected for the right reason", format)
+			assert.EqualErrorf(
+				t,
+				err,
+				wantErr,
+				"format %q must be rejected for the right reason",
+				format,
+			)
 		}
 	}
 
 	t.Run("year must be a single run of two or four", func(t *testing.T) {
+		t.Parallel()
+
 		// Hold the month and day tokens valid and vary only the year run.
 		assertFormat(t, "-MM-DD", yearErr)      // zero year tokens
 		assertFormat(t, "Y-MM-DD", yearErr)     // one Y, too short
@@ -420,6 +442,8 @@ func TestDateSpec_Validate_TokenCounts(t *testing.T) {
 	})
 
 	t.Run("month must be a single run of one or two", func(t *testing.T) {
+		t.Parallel()
+
 		// Year is the longer YYYY here so the month run is the only thing changing.
 		assertFormat(t, "YYYY--DD", monthErr)    // zero month tokens
 		assertFormat(t, "YYYY-M-DD", "")         // one, accepted
@@ -429,6 +453,8 @@ func TestDateSpec_Validate_TokenCounts(t *testing.T) {
 	})
 
 	t.Run("day must be a single run of one or two", func(t *testing.T) {
+		t.Parallel()
+
 		assertFormat(t, "YYYY-MM-", dayErr)    // zero day tokens
 		assertFormat(t, "YYYY-MM-D", "")       // one, accepted
 		assertFormat(t, "YYYY-MM-DD", "")      // two, accepted

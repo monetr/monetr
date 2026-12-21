@@ -56,7 +56,11 @@ func (c Claims) RequireScope(scopes ...Scope) error {
 		}
 	}
 
-	return errors.Errorf("authentication does not have required scope; has: [%s] required: %v", c.Scope, scopes)
+	return errors.Errorf(
+		"authentication does not have required scope; has: [%s] required: %v",
+		c.Scope,
+		scopes,
+	)
 }
 
 func (c Claims) Valid() error {
@@ -116,12 +120,18 @@ func NewPasetoClientTokens(
 	// which is derived from the same seed.
 	keyBytes, err := hkdf.Key(sha256.New, private.Seed(), nil, tokenKeyInfo, 32)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to derive token key from ed25519 seed")
+		return nil, errors.Wrap(
+			err,
+			"failed to derive token key from ed25519 seed",
+		)
 	}
 
 	key, err := paseto.V4SymmetricKeyFromBytes(keyBytes)
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to create symmetric key from derived token key")
+		return nil, errors.Wrap(
+			err,
+			"failed to create symmetric key from derived token key",
+		)
 	}
 
 	return &pasetoClientTokens{
@@ -183,7 +193,9 @@ func (p *pasetoClientTokens) Create(
 		panic(err)
 	}
 	token.SetSubject(c.EmailAddress)
-	token.SetFooter([]byte(fmt.Sprintf("monetr %s - %s", build.Release, build.Revision)))
+	token.SetFooter(
+		[]byte(fmt.Sprintf("monetr %s - %s", build.Release, build.Revision)),
+	)
 
 	result := token.V4Encrypt(p.key, nil)
 	return result, nil

@@ -35,8 +35,11 @@ func adminLoginResetTOTPAttempts(parent *cobra.Command) {
 			// server, there is nothing we can reach from here. This is the same
 			// fallback that cache.GetCache uses when the kind is not set.
 			kind := strings.ToLower(configuration.Cache.Kind)
-			if kind == "memory" || (kind == "" && !configuration.Redis.Enabled) {
-				fmt.Println("monetr is using the in memory cache, TOTP attempts only live inside the running server process.")
+			if kind == "memory" ||
+				(kind == "" && !configuration.Redis.Enabled) {
+				fmt.Println(
+					"monetr is using the in memory cache, TOTP attempts only live inside the running server process.",
+				)
 				fmt.Println("Restart monetr to clear them.")
 				return nil
 			}
@@ -78,13 +81,19 @@ func adminLoginResetTOTPAttempts(parent *cobra.Command) {
 				return err
 			}
 
-			fmt.Println("TOTP attempts have been reset for login:", login.LoginId, fmt.Sprintf("(%s)", login.Email))
+			fmt.Println(
+				"TOTP attempts have been reset for login:",
+				login.LoginId,
+				fmt.Sprintf("(%s)", login.Email),
+			)
 			return nil
 		},
 	}
 
-	command.PersistentFlags().StringVar(&arguments.LoginID, "login-id", "", "The login ID (like lgn_...) of the login to reset.")
-	command.PersistentFlags().StringVar(&arguments.Email, "email", "", "The email address of the login to reset.")
+	command.PersistentFlags().
+		StringVar(&arguments.LoginID, "login-id", "", "The login ID (like lgn_...) of the login to reset.")
+	command.PersistentFlags().
+		StringVar(&arguments.Email, "email", "", "The email address of the login to reset.")
 	command.MarkFlagsMutuallyExclusive("login-id", "email")
 	command.MarkFlagsOneRequired("login-id", "email")
 

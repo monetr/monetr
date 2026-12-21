@@ -27,9 +27,12 @@ var (
 		// decodes the token.
 		validation.Key(
 			"setupToken",
-			validation.Required.Error("SimpleFIN setup token must be provided to setup a SimpleFIN link"),
+			validation.Required.Error(
+				"SimpleFIN setup token must be provided to setup a SimpleFIN link",
+			),
 			is.String,
-			validation.Length(1, 2048).Error("SimpleFIN setup token must be between 1 and 2048 characters"),
+			validation.Length(1, 2048).
+				Error("SimpleFIN setup token must be between 1 and 2048 characters"),
 		).Required(Require),
 	)
 

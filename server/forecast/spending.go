@@ -28,9 +28,22 @@ var (
 )
 
 type SpendingInstructions interface {
-	GetNextNSpendingEventsAfter(ctx context.Context, n int, input time.Time, timezone *time.Location) ([]SpendingEvent, error)
-	GetSpendingEventsBetween(ctx context.Context, start, end time.Time, timezone *time.Location) ([]SpendingEvent, error)
-	GetNextInflowEventAfter(ctx context.Context, input time.Time, timezone *time.Location) (*SpendingEvent, error)
+	GetNextNSpendingEventsAfter(
+		ctx context.Context,
+		n int,
+		input time.Time,
+		timezone *time.Location,
+	) ([]SpendingEvent, error)
+	GetSpendingEventsBetween(
+		ctx context.Context,
+		start, end time.Time,
+		timezone *time.Location,
+	) ([]SpendingEvent, error)
+	GetNextInflowEventAfter(
+		ctx context.Context,
+		input time.Time,
+		timezone *time.Location,
+	) (*SpendingEvent, error)
 }
 
 type spendingInstructionBase struct {
@@ -40,7 +53,11 @@ type spendingInstructionBase struct {
 	funding  FundingInstructions
 }
 
-func NewSpendingInstructions(log *slog.Logger, spending Spending, fundingInstructions FundingInstructions) SpendingInstructions {
+func NewSpendingInstructions(
+	log *slog.Logger,
+	spending Spending,
+	fundingInstructions FundingInstructions,
+) SpendingInstructions {
 	instructions := &spendingInstructionBase{
 		log:      log,
 		ruleset:  nil,
@@ -68,16 +85,31 @@ func (s *spendingInstructionBase) GetSpendingEventsBetween(
 		select {
 		case <-ctx.Done():
 			if err := ctx.Err(); err != nil {
-				ilog.ErrorContext(ctx, "timed out while trying to determine spending events between dates", "err", err)
-				crumbs.Error(ctx, "Timed out while trying to determine spending events between dates", "forecast", map[string]any{
-					"start":    start,
-					"end":      end,
-					"timezone": timezone.String(),
-					"i":        i,
-				})
+				ilog.ErrorContext(
+					ctx,
+					"timed out while trying to determine spending events between dates",
+					"err",
+					err,
+				)
+				crumbs.Error(
+					ctx,
+					"Timed out while trying to determine spending events between dates",
+					"forecast",
+					map[string]any{
+						"start":    start,
+						"end":      end,
+						"timezone": timezone.String(),
+						"i":        i,
+					},
+				)
 				return nil, errors.WithStack(err)
 			}
-			crumbs.Warn(ctx, "Received done context signal with no error", "spending", nil)
+			crumbs.Warn(
+				ctx,
+				"Received done context signal with no error",
+				"spending",
+				nil,
+			)
 			return events, nil
 		default:
 			// Do nothing
@@ -92,19 +124,32 @@ func (s *spendingInstructionBase) GetSpendingEventsBetween(
 		}
 
 		ilog = ilog.With("after", start)
-		event, err = s.getNextSpendingEventAfter(ctx, afterDate, timezone, allocation)
+		event, err = s.getNextSpendingEventAfter(
+			ctx,
+			afterDate,
+			timezone,
+			allocation,
+		)
 		if err != nil {
 			return nil, err
 		}
 
 		// No event returned means there are no more.
 		if event == nil {
-			ilog.Log(ctx, logging.LevelTrace, "no more spending events to calculate")
+			ilog.Log(
+				ctx,
+				logging.LevelTrace,
+				"no more spending events to calculate",
+			)
 			break
 		}
 
 		if event.Date.After(end) {
-			ilog.Log(ctx, logging.LevelTrace, "calculated next spending event, but it happens after the end window, discarding and exiting calculation")
+			ilog.Log(
+				ctx,
+				logging.LevelTrace,
+				"calculated next spending event, but it happens after the end window, discarding and exiting calculation",
+			)
 			break
 		}
 
@@ -114,40 +159,68 @@ func (s *spendingInstructionBase) GetSpendingEventsBetween(
 		if !event.Date.After(afterDate) {
 			// Don't log the name of the spending object, its nobodies business.
 			s.spending.Name = "[REDACTED]"
-			ilog.ErrorContext(ctx, "calculated a spending event that does not come after the after date specified! there is a bug somewhere!!!",
-				"bug", true,
-				"badEvent", event,
-				"previousEvent", events[i-1],
-				"spending", s.spending,
-				"afterDate", afterDate,
-				"timezone", timezone,
-				"allocation", allocation,
-				"count", len(events),
-				"start", start,
-				"end", end,
+			ilog.ErrorContext(
+				ctx,
+				"calculated a spending event that does not come after the after date specified! there is a bug somewhere!!!",
+				"bug",
+				true,
+				"badEvent",
+				event,
+				"previousEvent",
+				events[i-1],
+				"spending",
+				s.spending,
+				"afterDate",
+				afterDate,
+				"timezone",
+				timezone,
+				"allocation",
+				allocation,
+				"count",
+				len(events),
+				"start",
+				start,
+				"end",
+				end,
 			)
 
 			// This might not make it into sentry because of sampling :(
-			crumbs.IndicateBug(ctx, "Calculated a spending event that does not come after the after date specified", map[string]any{
-				"spending":   s.spending,
-				"afterDate":  afterDate,
-				"start":      start,
-				"end":        end,
-				"allocation": allocation,
-				"i":          i,
-				"event":      event,
-				"timezone":   timezone.String(),
-				"count":      len(events),
-			})
-			panic("calculated a spending event that does not come after the after date specified")
+			crumbs.IndicateBug(
+				ctx,
+				"Calculated a spending event that does not come after the after date specified",
+				map[string]any{
+					"spending":   s.spending,
+					"afterDate":  afterDate,
+					"start":      start,
+					"end":        end,
+					"allocation": allocation,
+					"i":          i,
+					"event":      event,
+					"timezone":   timezone.String(),
+					"count":      len(events),
+				},
+			)
+			panic(
+				"calculated a spending event that does not come after the after date specified",
+			)
 		}
 
-		ilog.Log(ctx, logging.LevelTrace, "calculated next spending event, adding to return set")
+		ilog.Log(
+			ctx,
+			logging.LevelTrace,
+			"calculated next spending event, adding to return set",
+		)
 
 		events = append(events, *event)
 	}
 
-	log.Log(ctx, logging.LevelTrace, "returning calculated events", "count", len(events))
+	log.Log(
+		ctx,
+		logging.LevelTrace,
+		"returning calculated events",
+		"count",
+		len(events),
+	)
 
 	return events, nil
 }
@@ -166,7 +239,12 @@ func (s spendingInstructionBase) GetNextNSpendingEventsAfter(
 			if err := ctx.Err(); err != nil {
 				return nil, errors.WithStack(err)
 			}
-			crumbs.Warn(ctx, "Received done context signal with no error", "spending", nil)
+			crumbs.Warn(
+				ctx,
+				"Received done context signal with no error",
+				"spending",
+				nil,
+			)
 			return events, nil
 		default:
 			// Do nothing
@@ -174,9 +252,19 @@ func (s spendingInstructionBase) GetNextNSpendingEventsAfter(
 
 		var event *SpendingEvent
 		if i == 0 {
-			event, err = s.getNextSpendingEventAfter(ctx, input, timezone, s.getStartingAllocation(input, timezone))
+			event, err = s.getNextSpendingEventAfter(
+				ctx,
+				input,
+				timezone,
+				s.getStartingAllocation(input, timezone),
+			)
 		} else {
-			event, err = s.getNextSpendingEventAfter(ctx, events[i-1].Date, timezone, events[i-1].RollingAllocation)
+			event, err = s.getNextSpendingEventAfter(
+				ctx,
+				events[i-1].Date,
+				timezone,
+				events[i-1].RollingAllocation,
+			)
 		}
 
 		// If there was a problem or a timeout, just return
@@ -217,7 +305,8 @@ func (s *spendingInstructionBase) GetRecurrencesBetween(
 			s.spending.GetRecurrenceSpentFrom(timezone),
 		), nil
 	case SpendingTypeGoal:
-		if s.spending.NextRecurrence.After(start) && s.spending.NextRecurrence.Before(end) {
+		if s.spending.NextRecurrence.After(start) &&
+			s.spending.NextRecurrence.Before(end) {
 			return []time.Time{s.spending.NextRecurrence}, nil
 		}
 		fallthrough
@@ -271,14 +360,20 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 			return nil, nil
 		}
 	case SpendingTypeExpense:
-		myownsanity.ASSERT_NOTNIL(rule, "expense spending type must have a recurrence rule!")
+		myownsanity.ASSERT_NOTNIL(
+			rule,
+			"expense spending type must have a recurrence rule!",
+		)
 		rule.DTStart(util.Midnight(rule.GetDTStart(), timezone))
 		if !nextRecurrence.After(input) || nextRecurrence.Equal(input) {
 			nextRecurrence = rule.After(input, false)
 		}
 		// If the upcoming occurrence was already spent from early then it is not
 		// going to be spent again, so skip ahead to the one after it.
-		if spentFrom := s.spending.GetRecurrenceSpentFrom(timezone); !spentFrom.IsZero() && !nextRecurrence.After(spentFrom) {
+		if spentFrom := s.spending.GetRecurrenceSpentFrom(
+			timezone,
+		); !spentFrom.IsZero() &&
+			!nextRecurrence.After(spentFrom) {
 			if after := rule.After(spentFrom, false); !after.IsZero() {
 				nextRecurrence = after
 			}
@@ -287,7 +382,12 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 
 	var fundingFirst, fundingSecond FundingEvent
 	{ // Get our next two funding events
-		fundingEvents, err := s.funding.GetNFundingEventsAfter(ctx, 2, input, timezone)
+		fundingEvents, err := s.funding.GetNFundingEventsAfter(
+			ctx,
+			2,
+			input,
+			timezone,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -302,7 +402,12 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 
 	var eventsBeforeFirst, eventsBeforeSecond int64
 	{
-		beforeFirst, err := s.GetRecurrencesBetween(ctx, input, fundingFirst.Date, timezone)
+		beforeFirst, err := s.GetRecurrencesBetween(
+			ctx,
+			input,
+			fundingFirst.Date,
+			timezone,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -315,7 +420,12 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 		// spending event between now and the next funding event.
 		eventsBeforeFirst = int64(len(beforeFirst))
 
-		beforeSecond, err := s.GetRecurrencesBetween(ctx, fundingFirst.Date, fundingSecond.Date, timezone)
+		beforeSecond, err := s.GetRecurrencesBetween(
+			ctx,
+			fundingFirst.Date,
+			fundingSecond.Date,
+			timezone,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -337,7 +447,10 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 		// change the target. We assume that spending from a goal is progress
 		// towards that goal. Basically for a completed goal we don't need to make
 		// any contributions to it.
-		perSpendingAmount = myownsanity.Max(s.spending.TargetAmount-s.spending.UsedAmount, 0)
+		perSpendingAmount = max(
+			s.spending.TargetAmount-s.spending.UsedAmount,
+			0,
+		)
 	}
 	// The amount of funds currently allocated towards this spending item. This is
 	// not increased until the next funding event, or the user transfers funds to
@@ -361,7 +474,8 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 	// If we are full then assume we are empty for the next calculation. This
 	// basically handles a spending object that is past its spending date but
 	// hasn't been spent yet.
-	if balance >= s.spending.TargetAmount && fundingFirst.Date.Before(nextRecurrence) {
+	if balance >= s.spending.TargetAmount &&
+		fundingFirst.Date.Before(nextRecurrence) {
 		balance -= s.spending.TargetAmount
 	}
 
@@ -372,7 +486,10 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 		// though. We have $5 allocated but between now and the next funding we need
 		// to spend $5. So we cannot take the $5 we currently have into account when
 		// we calculate how much will be needed for the next funding event.
-		amountAfterCurrentSpending := myownsanity.Max(0, balance-(perSpendingAmount*eventsBeforeFirst))
+		amountAfterCurrentSpending := max(
+			0,
+			balance-(perSpendingAmount*eventsBeforeFirst),
+		)
 		// The total amount we need is determined by how many times we will need the
 		// target amount during the next period between funding events multiplied by
 		// how much each spending event costs. If the current spending object is
@@ -383,7 +500,10 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 		// By taking the min of the amount we will have allocated and the amount
 		// needed. We can safely arrive at a 0 contribution amount when we are
 		// over-allocated.
-		totalContributionAmount = nextSpendingPeriodTotal - myownsanity.Min(amountAfterCurrentSpending, nextSpendingPeriodTotal)
+		totalContributionAmount = nextSpendingPeriodTotal - min(
+			amountAfterCurrentSpending,
+			nextSpendingPeriodTotal,
+		)
 	} else {
 		// Otherwise we can simply look at how much we need vs how much we already
 		// have.
@@ -404,7 +524,7 @@ func (s *spendingInstructionBase) getNextSpendingEventAfter(
 			return nil, err
 		}
 		// Then determine how much we would need at each of those funding events.
-		totalContributionAmount = amountNeeded / myownsanity.Max(1, numberOfContributions)
+		totalContributionAmount = amountNeeded / max(1, numberOfContributions)
 	}
 
 	switch {
@@ -454,16 +574,31 @@ func (s *spendingInstructionBase) GetNextInflowEventAfter(
 		select {
 		case <-ctx.Done():
 			if err := ctx.Err(); err != nil {
-				log.ErrorContext(ctx, "timed out while trying to determine next inflow event", "err", err)
+				log.ErrorContext(
+					ctx,
+					"timed out while trying to determine next inflow event",
+					"err",
+					err,
+				)
 				return nil, errors.WithStack(err)
 			}
-			crumbs.Warn(ctx, "Received done context signal with no error", "spending", nil)
+			crumbs.Warn(
+				ctx,
+				"Received done context signal with no error",
+				"spending",
+				nil,
+			)
 			return nil, nil
 		default:
 			// Do nothing
 		}
 
-		event, err := s.getNextSpendingEventAfter(ctx, afterDate, timezone, allocation)
+		event, err := s.getNextSpendingEventAfter(
+			ctx,
+			afterDate,
+			timezone,
+			allocation,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -499,9 +634,17 @@ func CalculateSpendingContributionAfter(
 	defer span.Finish()
 
 	fundingInstructions := NewFundingScheduleFundingInstructions(log, funding)
-	spendingInstructions := NewSpendingInstructions(log, spending, fundingInstructions)
+	spendingInstructions := NewSpendingInstructions(
+		log,
+		spending,
+		fundingInstructions,
+	)
 
-	result, err := spendingInstructions.GetNextInflowEventAfter(ctx, input, timezone)
+	result, err := spendingInstructions.GetNextInflowEventAfter(
+		ctx,
+		input,
+		timezone,
+	)
 	if err != nil {
 		return SpendingContribution{
 			Amount: 0,

@@ -19,7 +19,12 @@ import (
 func (c *Controller) getMe(ctx *echo.Context) error {
 	repo, err := c.getAuthenticatedRepository(ctx)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusUnauthorized, "cannot retrieve user details")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusUnauthorized,
+			"cannot retrieve user details",
+		)
 	}
 
 	user, err := repo.GetMe(c.getContext(ctx))
@@ -27,12 +32,22 @@ func (c *Controller) getMe(ctx *echo.Context) error {
 		// Remove the cookie if this happens, it means that somehow the user may have gotten a token for a user that
 		// doesn't exist?
 		c.removeCookieIfPresent(ctx)
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "cannot retrieve user details")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"cannot retrieve user details",
+		)
 	}
 
 	isSetup, err := repo.GetIsSetup(c.getContext(ctx))
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "could not determine if account is setup")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"could not determine if account is setup",
+		)
 	}
 
 	claims := c.mustGetClaims(ctx)
@@ -50,7 +65,9 @@ func (c *Controller) getMe(ctx *echo.Context) error {
 	}
 
 	// Include the default currency for the user's locale.
-	if code, err := currency.GetCurrencyForLocale(user.Account.Locale); err == nil {
+	if code, err := currency.GetCurrencyForLocale(
+		user.Account.Locale,
+	); err == nil {
 		me["defaultCurrency"] = code
 	}
 
@@ -104,20 +121,32 @@ func (c *Controller) changePassword(ctx *echo.Context) error {
 		return c.invalidJson(ctx)
 	}
 
-	changePasswordRequest.CurrentPassword = strings.TrimSpace(changePasswordRequest.CurrentPassword)
-	changePasswordRequest.NewPassword = strings.TrimSpace(changePasswordRequest.NewPassword)
+	changePasswordRequest.CurrentPassword = strings.TrimSpace(
+		changePasswordRequest.CurrentPassword,
+	)
+	changePasswordRequest.NewPassword = strings.TrimSpace(
+		changePasswordRequest.NewPassword,
+	)
 
 	if len(changePasswordRequest.NewPassword) < 8 {
 		return c.badRequest(ctx, "new password is not valid")
 	}
 
 	if changePasswordRequest.NewPassword == changePasswordRequest.CurrentPassword {
-		return c.badRequest(ctx, "new password must be different from the current password")
+		return c.badRequest(
+			ctx,
+			"new password must be different from the current password",
+		)
 	}
 
 	user, err := c.mustGetAuthenticatedRepository(ctx).GetMe(c.getContext(ctx))
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to retrieve current user details")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to retrieve current user details",
+		)
 	}
 
 	secureRepo := c.mustGetSecurityRepository(ctx)
@@ -129,7 +158,11 @@ func (c *Controller) changePassword(ctx *echo.Context) error {
 	)
 	switch errors.Cause(err) {
 	case repository.ErrInvalidCredentials:
-		return c.returnError(ctx, http.StatusUnauthorized, "current password provided is not correct")
+		return c.returnError(
+			ctx,
+			http.StatusUnauthorized,
+			"current password provided is not correct",
+		)
 	case nil:
 		// c.Email is nil when email is not enabled, so only send the notification
 		// when it is.
@@ -155,20 +188,42 @@ func (c *Controller) changePassword(ctx *echo.Context) error {
 
 		// Changing the password logs out every other session, so give the current
 		// session a new token that was issued after the change.
-		if err := c.setSessionsNotBefore(ctx, user.LoginId, c.Clock.Now()); err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to change password")
+		if err := c.setSessionsNotBefore(
+			ctx,
+			user.LoginId,
+			c.Clock.Now(),
+		); err != nil {
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"Failed to change password",
+			)
 		}
 
-		token, err := c.ClientTokens.Create(14*24*time.Hour, c.mustGetClaims(ctx))
+		token, err := c.ClientTokens.Create(
+			14*24*time.Hour,
+			c.mustGetClaims(ctx),
+		)
 		if err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Could not generate token")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"Could not generate token",
+			)
 		}
 
 		c.updateAuthenticationCookie(ctx, token)
 
 		return ctx.NoContent(http.StatusOK)
 	default:
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to change password")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to change password",
+		)
 	}
 }
 
@@ -181,7 +236,12 @@ func (c *Controller) postSetupTOTP(ctx *echo.Context) error {
 		c.mustGetLoginId(ctx),
 	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to setup TOTP")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to setup TOTP",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{
@@ -207,14 +267,23 @@ func (c *Controller) postConfirmTOTP(ctx *echo.Context) error {
 	repo := c.mustGetAuthenticatedRepository(ctx)
 	me, err := repo.GetMe(c.getContext(ctx))
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Unable to retrieve current user")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Unable to retrieve current user",
+		)
 	}
 
 	err = secureRepo.EnableTOTP(c.getContext(ctx), me.LoginId, request.TOTP)
 	if err != nil {
 		switch errors.Cause(err) {
 		case models.ErrTOTPNotValid:
-			return c.badRequestError(ctx, err, "Failed to enable TOTP, invalid code provided")
+			return c.badRequestError(
+				ctx,
+				err,
+				"Failed to enable TOTP, invalid code provided",
+			)
 		default:
 			return c.badRequestError(ctx, err, "Failed to enable TOTP")
 		}
@@ -222,13 +291,27 @@ func (c *Controller) postConfirmTOTP(ctx *echo.Context) error {
 
 	// Enabling MFA logs out every other session, so give the current session a
 	// new token that was issued after it was enabled.
-	if err := c.setSessionsNotBefore(ctx, me.LoginId, c.Clock.Now()); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to enable TOTP")
+	if err := c.setSessionsNotBefore(
+		ctx,
+		me.LoginId,
+		c.Clock.Now(),
+	); err != nil {
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to enable TOTP",
+		)
 	}
 
 	token, err := c.ClientTokens.Create(14*24*time.Hour, c.mustGetClaims(ctx))
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Could not generate token")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Could not generate token",
+		)
 	}
 
 	c.updateAuthenticationCookie(ctx, token)

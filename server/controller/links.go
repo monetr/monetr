@@ -76,7 +76,10 @@ func (c *Controller) postLinks(ctx *echo.Context) error {
 		}
 
 		if lunchFlowLink.Status != LunchFlowLinkStatusPending {
-			return c.badRequest(ctx, "Cannot create a link from a Lunch Flow link that is not in a pending status")
+			return c.badRequest(
+				ctx,
+				"Cannot create a link from a Lunch Flow link that is not in a pending status",
+			)
 		}
 
 		lunchFlowLink.Status = LunchFlowLinkStatusActive
@@ -103,7 +106,10 @@ func (c *Controller) postLinks(ctx *echo.Context) error {
 		}
 
 		if simpleFinLink.Status != SimpleFinLinkStatusPending {
-			return c.badRequest(ctx, "Cannot create a link from a SimpleFIN link that is not in a pending status")
+			return c.badRequest(
+				ctx,
+				"Cannot create a link from a SimpleFIN link that is not in a pending status",
+			)
 		}
 
 		simpleFinLink.Status = SimpleFinLinkStatusActive
@@ -173,7 +179,10 @@ func (c *Controller) deleteLink(ctx *echo.Context) error {
 	// This way we don't end up making a call to Plaid twice or enqueuing the job
 	// multiple times.
 	if link.DeletedAt != nil {
-		return c.badRequest(ctx, "Link has already been deleted and cannot be deleted again")
+		return c.badRequest(
+			ctx,
+			"Link has already been deleted and cannot be deleted again",
+		)
 	}
 
 	now := c.Clock.Now().UTC()
@@ -185,18 +194,28 @@ func (c *Controller) deleteLink(ctx *echo.Context) error {
 	secretsRepo := c.mustGetSecretsRepository(ctx)
 
 	if link.PlaidLink != nil {
-		secret, err := secretsRepo.Read(c.getContext(ctx), link.PlaidLink.SecretId)
+		secret, err := secretsRepo.Read(
+			c.getContext(ctx),
+			link.PlaidLink.SecretId,
+		)
 		if err != nil {
 			crumbs.Error(
 				c.getContext(ctx),
-				"Failed to retrieve access token for plaid link.", "secrets", map[string]any{
+				"Failed to retrieve access token for plaid link.",
+				"secrets",
+				map[string]any{
 					"plaidLinkId": link.PlaidLink.PlaidLinkId,
 					"linkId":      link.LinkId,
 					"itemId":      link.PlaidLink.PlaidId,
 					"secretId":    secret.SecretId,
 				},
 			)
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to retrieve access token for removal")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to retrieve access token for removal",
+			)
 		}
 
 		{ // Mark the plaid link as soft deleted too!
@@ -208,13 +227,20 @@ func (c *Controller) deleteLink(ctx *echo.Context) error {
 			); err != nil {
 				crumbs.Error(
 					c.getContext(ctx),
-					"Failed to mark Plaid Link as deleted prior to deactivation", "links", map[string]any{
+					"Failed to mark Plaid Link as deleted prior to deactivation",
+					"links",
+					map[string]any{
 						"plaidLinkId": link.PlaidLink.PlaidLinkId,
 						"linkId":      link.LinkId,
 						"itemId":      link.PlaidLink.PlaidId,
 					},
 				)
-				return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to retrieve access token for removal")
+				return c.wrapAndReturnError(
+					ctx,
+					err,
+					http.StatusInternalServerError,
+					"failed to retrieve access token for removal",
+				)
 			}
 		}
 
@@ -225,7 +251,12 @@ func (c *Controller) deleteLink(ctx *echo.Context) error {
 			link.PlaidLink.PlaidId,
 		)
 		if err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create plaid client")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to create plaid client",
+			)
 		}
 
 		if err = client.RemoveItem(c.getContext(ctx)); err != nil {
@@ -254,7 +285,12 @@ func (c *Controller) deleteLink(ctx *echo.Context) error {
 						"error":    err.Error(),
 					},
 				)
-				return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to remove item from Plaid")
+				return c.wrapAndReturnError(
+					ctx,
+					err,
+					http.StatusInternalServerError,
+					"failed to remove item from Plaid",
+				)
 			}
 		}
 	} else if link.LunchFlowLink != nil {

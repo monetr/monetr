@@ -12,7 +12,10 @@ import (
 
 // GetLastPlaidSync will return the last Plaid sync object for the provided plaid link. If there has not yet been a
 // Plaid sync for that link then this will return nil.
-func (r *repositoryBase) GetLastPlaidSync(ctx context.Context, plaidLinkId ID[PlaidLink]) (*PlaidSync, error) {
+func (r *repositoryBase) GetLastPlaidSync(
+	ctx context.Context,
+	plaidLinkId ID[PlaidLink],
+) (*PlaidSync, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 	span.Data = map[string]any{
@@ -35,7 +38,10 @@ func (r *repositoryBase) GetLastPlaidSync(ctx context.Context, plaidLinkId ID[Pl
 		return nil, nil
 	default:
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve the latest plaid sync for plaid link")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve the latest plaid sync for plaid link",
+		)
 	}
 }
 

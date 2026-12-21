@@ -26,7 +26,16 @@ func Amount() validation.Rule {
 				}
 
 				return nil
-			case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+			case int,
+				int8,
+				int16,
+				int32,
+				int64,
+				uint,
+				uint8,
+				uint16,
+				uint32,
+				uint64:
 				if value == 0 {
 					return errors.New("Amount cannot be zero")
 				}

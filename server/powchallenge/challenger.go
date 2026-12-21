@@ -55,7 +55,9 @@ var (
 	ErrInvalidChallenge = errors.New("proof of work challenge is not valid")
 	ErrChallengeExpired = errors.New("proof of work challenge has expired")
 	ErrInvalidProof     = errors.New("proof of work solution is not valid")
-	ErrChallengeReplay  = errors.New("proof of work challenge has already been used")
+	ErrChallengeReplay  = errors.New(
+		"proof of work challenge has already been used",
+	)
 )
 
 const (
@@ -113,7 +115,12 @@ type Challenger interface {
 	Issue(ctx context.Context, purpose Purpose) (*Challenge, error)
 	// Verify checks the token and nonce, returns a typed error or nil, and
 	// consumes the challenge on success so it cannot be reused.
-	Verify(ctx context.Context, purpose Purpose, token string, nonce uint64) error
+	Verify(
+		ctx context.Context,
+		purpose Purpose,
+		token string,
+		nonce uint64,
+	) error
 }
 
 var (
@@ -168,13 +175,19 @@ func (c *challengerBase) Issue(
 
 	if !purpose.valid() {
 		span.Status = sentry.SpanStatusInvalidArgument
-		return nil, errors.Errorf("cannot issue a proof of work challenge for an unknown purpose: %d", purpose)
+		return nil, errors.Errorf(
+			"cannot issue a proof of work challenge for an unknown purpose: %d",
+			purpose,
+		)
 	}
 
 	random := make([]byte, randomLength)
 	if _, err := rand.Read(random); err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to generate random bytes for proof of work challenge")
+		return nil, errors.Wrap(
+			err,
+			"failed to generate random bytes for proof of work challenge",
+		)
 	}
 
 	issuedAt := c.clock.Now().UTC()
@@ -185,8 +198,14 @@ func (c *challengerBase) Issue(
 	token[versionOffset] = tokenVersion
 	token[purposeOffset] = byte(purpose)
 	copy(token[randomOffset:randomOffset+randomLength], random)
-	binary.BigEndian.PutUint64(token[issuedAtOffset:issuedAtOffset+8], uint64(issuedAt.Unix()))
-	binary.BigEndian.PutUint16(token[difficultyOffset:difficultyOffset+2], uint16(c.difficulty))
+	binary.BigEndian.PutUint64(
+		token[issuedAtOffset:issuedAtOffset+8],
+		uint64(issuedAt.Unix()),
+	)
+	binary.BigEndian.PutUint16(
+		token[difficultyOffset:difficultyOffset+2],
+		uint16(c.difficulty),
+	)
 	copy(token[macOffset:], c.sign(token[:signedLength]))
 
 	encoded := tokenEncoding.EncodeToString(token)
@@ -201,12 +220,22 @@ func (c *challengerBase) Issue(
 		c.lifetime+skewLeeway,
 	); err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to persist proof of work challenge marker")
+		return nil, errors.Wrap(
+			err,
+			"failed to persist proof of work challenge marker",
+		)
 	}
 
 	powIssued.With(prometheus.Labels{}).Inc()
 
-	c.log.DebugContext(span.Context(), "issued proof of work challenge", "purpose", purpose, "difficulty", c.difficulty)
+	c.log.DebugContext(
+		span.Context(),
+		"issued proof of work challenge",
+		"purpose",
+		purpose,
+		"difficulty",
+		c.difficulty,
+	)
 
 	span.Status = sentry.SpanStatusOK
 	return &Challenge{
@@ -233,14 +262,18 @@ func (c *challengerBase) Verify(
 	}()
 
 	raw, err := tokenEncoding.DecodeString(token)
-	if err != nil || len(raw) != tokenLength || raw[versionOffset] != tokenVersion {
+	if err != nil || len(raw) != tokenLength ||
+		raw[versionOffset] != tokenVersion {
 		span.Status = sentry.SpanStatusInvalidArgument
 		result = "invalid"
 		return errors.WithStack(ErrInvalidChallenge)
 	}
 
 	// Check the HMAC before trusting any field; constant time to avoid leaking it.
-	if subtle.ConstantTimeCompare(raw[macOffset:], c.sign(raw[:signedLength])) != 1 {
+	if subtle.ConstantTimeCompare(
+		raw[macOffset:],
+		c.sign(raw[:signedLength]),
+	) != 1 {
 		span.Status = sentry.SpanStatusInvalidArgument
 		result = "invalid"
 		return errors.WithStack(ErrInvalidChallenge)
@@ -254,7 +287,9 @@ func (c *challengerBase) Verify(
 	}
 
 	// Reject tokens minted below the current difficulty policy.
-	difficulty := int(binary.BigEndian.Uint16(raw[difficultyOffset : difficultyOffset+2]))
+	difficulty := int(
+		binary.BigEndian.Uint16(raw[difficultyOffset : difficultyOffset+2]),
+	)
 	if difficulty < c.difficulty {
 		span.Status = sentry.SpanStatusInvalidArgument
 		result = "invalid"
@@ -262,7 +297,10 @@ func (c *challengerBase) Verify(
 	}
 
 	// Reject if expired; leeway tolerates a slightly-ahead issuing clock.
-	issuedAt := time.Unix(int64(binary.BigEndian.Uint64(raw[issuedAtOffset:issuedAtOffset+8])), 0)
+	issuedAt := time.Unix(
+		int64(binary.BigEndian.Uint64(raw[issuedAtOffset:issuedAtOffset+8])),
+		0,
+	)
 	age := c.clock.Now().UTC().Sub(issuedAt)
 	if age > c.lifetime || age < -skewLeeway {
 		span.Status = sentry.SpanStatusDeadlineExceeded
@@ -290,7 +328,10 @@ func (c *challengerBase) Verify(
 		// Fail closed: reject rather than risk a replay when redis is down.
 		span.Status = sentry.SpanStatusInternalError
 		result = "error"
-		return errors.Wrap(err, "failed to verify proof of work challenge has not already been used")
+		return errors.Wrap(
+			err,
+			"failed to verify proof of work challenge has not already been used",
+		)
 	}
 	if !swapped {
 		span.Status = sentry.SpanStatusAlreadyExists

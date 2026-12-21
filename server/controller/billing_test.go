@@ -117,7 +117,10 @@ func TestGetAfterCheckout(t *testing.T) {
 
 			result.Status(http.StatusOK)
 			result.JSON().Path("$.isActive").Boolean().IsFalse()
-			result.JSON().Path("$.nextUrl").String().IsEqual("/account/subscribe")
+			result.JSON().
+				Path("$.nextUrl").
+				String().
+				IsEqual("/account/subscribe")
 		}
 	})
 
@@ -210,7 +213,10 @@ func TestGetAfterCheckout(t *testing.T) {
 				Expect()
 
 			result.Status(http.StatusBadRequest)
-			result.JSON().Path("$.error").String().IsEqual("There is already an active subscription for your account")
+			result.JSON().
+				Path("$.error").
+				String().
+				IsEqual("There is already an active subscription for your account")
 		}
 	})
 
@@ -341,7 +347,10 @@ func TestGetBillingPortal(t *testing.T) {
 				Expect()
 
 			result.Status(http.StatusBadRequest)
-			result.JSON().Path("$.error").String().IsEqual("Account does not have a subscription")
+			result.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Account does not have a subscription")
 		}
 	})
 }

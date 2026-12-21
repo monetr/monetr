@@ -30,13 +30,31 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		stripeHelper := stripe_helper.NewStripeHelper(log, gofakeit.UUID())
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
-		paywall := NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		paywall := NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 
-		hasSubscription, err := paywall.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.True(t, hasSubscription, "fixture account should have a subscription by default")
+		hasSubscription, err := paywall.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.True(
+			t,
+			hasSubscription,
+			"fixture account should have a subscription by default",
+		)
 
 		account := user.Account
 		canceledStatus := stripe.SubscriptionStatusCanceled
@@ -46,9 +64,20 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		err = accountRepo.UpdateAccount(t.Context(), account)
 		assert.NoError(t, err, "failed to update account with new status")
 
-		hasSubscription, err = paywall.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.False(t, hasSubscription, "account should no longer have a subscription")
+		hasSubscription, err = paywall.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.False(
+			t,
+			hasSubscription,
+			"account should no longer have a subscription",
+		)
 	})
 
 	t.Run("payment past due", func(t *testing.T) {
@@ -63,20 +92,40 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		stripeHelper := stripe_helper.NewStripeHelper(log, gofakeit.UUID())
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
-		paywall := NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		paywall := NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		account := user.Account
 		subscriptionStatus := stripe.SubscriptionStatusPastDue
-		account.SubscriptionActiveUntil = new(clock.Now().Add(7 * 24 * time.Hour))
+		account.SubscriptionActiveUntil = new(
+			clock.Now().Add(7 * 24 * time.Hour),
+		)
 		account.SubscriptionStatus = &subscriptionStatus
 
 		err := accountRepo.UpdateAccount(t.Context(), account)
 		assert.NoError(t, err, "failed to update account with new status")
 
-		hasSubscription, err := paywall.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.True(t, hasSubscription, "the subscription should be present for past due")
+		hasSubscription, err := paywall.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.True(
+			t,
+			hasSubscription,
+			"the subscription should be present for past due",
+		)
 	})
 
 	t.Run("subscription is canceled", func(t *testing.T) {
@@ -91,20 +140,40 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		stripeHelper := stripe_helper.NewStripeHelper(log, gofakeit.UUID())
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
-		paywall := NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		paywall := NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 		account := user.Account
 		subscriptionStatus := stripe.SubscriptionStatusCanceled
-		account.SubscriptionActiveUntil = new(clock.Now().Add(-7 * 24 * time.Hour))
+		account.SubscriptionActiveUntil = new(
+			clock.Now().Add(-7 * 24 * time.Hour),
+		)
 		account.SubscriptionStatus = &subscriptionStatus
 
 		err := accountRepo.UpdateAccount(t.Context(), account)
 		assert.NoError(t, err, "failed to update account with new status")
 
-		hasSubscription, err := paywall.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.False(t, hasSubscription, "the subscription is not present when canceled")
+		hasSubscription, err := paywall.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.False(
+			t,
+			hasSubscription,
+			"the subscription is not present when canceled",
+		)
 	})
 
 	t.Run("status is nil", func(t *testing.T) {
@@ -119,13 +188,31 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		stripeHelper := stripe_helper.NewStripeHelper(log, gofakeit.UUID())
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
-		paywall := NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		paywall := NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
 		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
 
-		hasSubscription, err := paywall.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.True(t, hasSubscription, "fixture account should have a subscription by default")
+		hasSubscription, err := paywall.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.True(
+			t,
+			hasSubscription,
+			"fixture account should have a subscription by default",
+		)
 
 		account := user.Account
 		account.SubscriptionStatus = nil
@@ -133,9 +220,20 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		err = accountRepo.UpdateAccount(t.Context(), account)
 		assert.NoError(t, err, "failed to update account with new status")
 
-		hasSubscription, err = paywall.GetHasSubscription(t.Context(), user.AccountId)
-		assert.NoError(t, err, "must not return an error checking for subscription")
-		assert.False(t, hasSubscription, "the subscription is not present when there is no status")
+		hasSubscription, err = paywall.GetHasSubscription(
+			t.Context(),
+			user.AccountId,
+		)
+		assert.NoError(
+			t,
+			err,
+			"must not return an error checking for subscription",
+		)
+		assert.False(
+			t,
+			hasSubscription,
+			"the subscription is not present when there is no status",
+		)
 	})
 
 	t.Run("account not found", func(t *testing.T) {
@@ -150,10 +248,28 @@ func TestBilling_GetHasSubscription(t *testing.T) {
 		stripeHelper := stripe_helper.NewStripeHelper(log, gofakeit.UUID())
 		pubSub := pubsub.NewPostgresPubSub(log, db)
 		conf := testutils.GetConfig(t)
-		paywall := NewBilling(log, clock, conf, accountRepo, stripeHelper, pubSub)
+		paywall := NewBilling(
+			log,
+			clock,
+			conf,
+			accountRepo,
+			stripeHelper,
+			pubSub,
+		)
 
-		hasSubscription, err := paywall.GetHasSubscription(t.Context(), "acct_bogus")
-		assert.EqualError(t, err, "could not determine whether subscription was present: failed to retrieve account by Id: sql: no rows in result set")
-		assert.False(t, hasSubscription, "account that does not exist should return false")
+		hasSubscription, err := paywall.GetHasSubscription(
+			t.Context(),
+			"acct_bogus",
+		)
+		assert.EqualError(
+			t,
+			err,
+			"could not determine whether subscription was present: failed to retrieve account by Id: sql: no rows in result set",
+		)
+		assert.False(
+			t,
+			hasSubscription,
+			"account that does not exist should return false",
+		)
 	})
 }

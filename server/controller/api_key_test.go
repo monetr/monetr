@@ -39,7 +39,11 @@ func givenIHaveTokenWithProofOfWork(t *testing.T, e *httpexpect.Expect) string {
 
 // createApiKeyWithProofOfWork creates an API key against a proof of work enabled
 // server and returns the new key's Id.
-func createApiKeyWithProofOfWork(t *testing.T, e *httpexpect.Expect, token string) string {
+func createApiKeyWithProofOfWork(
+	t *testing.T,
+	e *httpexpect.Expect,
+	token string,
+) string {
 	challenge, nonce := getAndSolveChallenge(t, e, "create_api_key")
 	return e.POST("/api/keys").
 		WithCookie(TestCookieName, token).
@@ -58,7 +62,11 @@ func createApiKeyWithProofOfWork(t *testing.T, e *httpexpect.Expect, token strin
 // as the username and password of an HTTP basic auth header to authenticate as
 // the API key, see WithBasicAuth. This assumes proof of work is disabled, which
 // is the default for the test configuration.
-func GivenIHaveAnApiKey(t *testing.T, e *httpexpect.Expect, token string) (apiKeyId, secret string) {
+func GivenIHaveAnApiKey(
+	t *testing.T,
+	e *httpexpect.Expect,
+	token string,
+) (apiKeyId, secret string) {
 	response := e.POST("/api/keys").
 		WithCookie(TestCookieName, token).
 		WithJSON(map[string]any{
@@ -92,26 +100,29 @@ func TestPostApiKey(t *testing.T) {
 		response.JSON().Path("$.name").String().IsEqual("My First Key")
 	})
 
-	t.Run("rejects a challenge when proof of work is disabled", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"rejects a challenge when proof of work is disabled",
+		func(t *testing.T) {
+			t.Parallel()
 
-		_, e := NewTestApplication(t)
-		token := GivenIHaveToken(t, e)
+			_, e := NewTestApplication(t)
+			token := GivenIHaveToken(t, e)
 
-		// With proof of work disabled the plain schema is used, which does not
-		// permit a challenge or nonce. Supplying them must be rejected rather than
-		// silently ignored.
-		response := e.POST("/api/keys").
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":      "My First Key",
-				"challenge": "should-not-be-here",
-				"nonce":     42,
-			}).
-			Expect()
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-	})
+			// With proof of work disabled the plain schema is used, which does not
+			// permit a challenge or nonce. Supplying them must be rejected rather than
+			// silently ignored.
+			response := e.POST("/api/keys").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":      "My First Key",
+					"challenge": "should-not-be-here",
+					"nonce":     42,
+				}).
+				Expect()
+			response.Status(http.StatusBadRequest)
+			response.JSON().Path("$.error").String().IsEqual("Invalid request")
+		},
+	)
 
 	t.Run("proof of work required when enabled", func(t *testing.T) {
 		t.Parallel()
@@ -167,7 +178,10 @@ func TestPostApiKey(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("invalid proof of work")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("invalid proof of work")
 	})
 
 	t.Run("rejects a replayed challenge", func(t *testing.T) {
@@ -197,7 +211,10 @@ func TestPostApiKey(t *testing.T) {
 			}).
 			Expect()
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("challenge already used")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("challenge already used")
 	})
 
 	t.Run("does not accept an api key", func(t *testing.T) {
@@ -348,21 +365,24 @@ func TestApiKeyAuthentication(t *testing.T) {
 			Status(http.StatusUnauthorized)
 	})
 
-	t.Run("a database failure is not an authentication failure", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"a database failure is not an authentication failure",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// If the database is unreachable then we cannot know whether the credentials
-		// are any good. Returning a 401 here would blame the client for our outage,
-		// and would make a real key look like it had been revoked. The request must
-		// fail with a 500 instead.
-		_, e := NewTestApplicationWithBadDatabase(t)
+			// If the database is unreachable then we cannot know whether the credentials
+			// are any good. Returning a 401 here would blame the client for our outage,
+			// and would make a real key look like it had been revoked. The request must
+			// fail with a 500 instead.
+			_, e := NewTestApplicationWithBadDatabase(t)
 
-		e.GET("/api/files").
-			WithBasicAuth(
-				models.NewID[models.ApiKey]().String(),
-				gofakeit.UUID(),
-			).
-			Expect().
-			Status(http.StatusInternalServerError)
-	})
+			e.GET("/api/files").
+				WithBasicAuth(
+					models.NewID[models.ApiKey]().String(),
+					gofakeit.UUID(),
+				).
+				Expect().
+				Status(http.StatusInternalServerError)
+		},
+	)
 }

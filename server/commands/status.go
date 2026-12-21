@@ -65,7 +65,8 @@ func StatusCommand(parent *cobra.Command) {
 				// If no base URL is provided then make the request to the local server
 				// the same way that serve would be listening.
 				protocol := "http"
-				if configuration.Server.TLSCertificate != "" && configuration.Server.TLSKey != "" {
+				if configuration.Server.TLSCertificate != "" &&
+					configuration.Server.TLSKey != "" {
 					protocol = "https"
 				}
 				baseUrl = fmt.Sprintf(
@@ -129,12 +130,18 @@ func StatusCommand(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().StringVarP(&arguments.BaseURL, "base-url", "b", "", "Base URL for which the status request will be made, should not include the health path but should include any base path modifications. Defaults to: localhost on the configured listen port, using https if a TLS certificate and key are configured")
-	command.PersistentFlags().StringVarP(&arguments.TLSCertificateAuthority, "tls-ca", "a", "", "Path to the TLS Certificate Authority used to verify the server's certificate. Defaults to: the configured TLS client certificate authority, or the system certificate pool if none is configured")
-	command.PersistentFlags().StringVarP(&arguments.TLSCertificate, "tls-crt", "t", "", "Path to the TLS Certificate presented to the server as the client certificate. If the server requires client certificates then this must include the client auth extended key usage. Defaults to: the configured TLS certificate")
-	command.PersistentFlags().StringVarP(&arguments.TLSKey, "tls-key", "k", "", "Path to the TLS Key for the client certificate. Defaults to: the configured TLS key")
-	command.PersistentFlags().StringVarP(&arguments.ServerName, "server-name", "s", "", "Hostname the server's certificate is verified against. Defaults to: the hostname of the external URL when no base URL is provided, otherwise the hostname of the base URL")
-	command.PersistentFlags().BoolVarP(&arguments.InsecureSkipVerify, "insecure", "i", false, "Skip verifying the server's certificate. Defaults to: false")
+	command.PersistentFlags().
+		StringVarP(&arguments.BaseURL, "base-url", "b", "", "Base URL for which the status request will be made, should not include the health path but should include any base path modifications. Defaults to: localhost on the configured listen port, using https if a TLS certificate and key are configured")
+	command.PersistentFlags().
+		StringVarP(&arguments.TLSCertificateAuthority, "tls-ca", "a", "", "Path to the TLS Certificate Authority used to verify the server's certificate. Defaults to: the configured TLS client certificate authority, or the system certificate pool if none is configured")
+	command.PersistentFlags().
+		StringVarP(&arguments.TLSCertificate, "tls-crt", "t", "", "Path to the TLS Certificate presented to the server as the client certificate. If the server requires client certificates then this must include the client auth extended key usage. Defaults to: the configured TLS certificate")
+	command.PersistentFlags().
+		StringVarP(&arguments.TLSKey, "tls-key", "k", "", "Path to the TLS Key for the client certificate. Defaults to: the configured TLS key")
+	command.PersistentFlags().
+		StringVarP(&arguments.ServerName, "server-name", "s", "", "Hostname the server's certificate is verified against. Defaults to: the hostname of the external URL when no base URL is provided, otherwise the hostname of the base URL")
+	command.PersistentFlags().
+		BoolVarP(&arguments.InsecureSkipVerify, "insecure", "i", false, "Skip verifying the server's certificate. Defaults to: false")
 
 	parent.AddCommand(command)
 }
@@ -184,7 +191,10 @@ func checkStatus(
 			"status", response.StatusCode,
 			"body", string(body),
 		)
-		return errors.Errorf("monetr is not healthy, status code: %d", response.StatusCode)
+		return errors.Errorf(
+			"monetr is not healthy, status code: %d",
+			response.StatusCode,
+		)
 	}
 
 	log.InfoContext(

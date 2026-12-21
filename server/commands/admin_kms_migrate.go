@@ -77,7 +77,13 @@ func adminKMSMigrate(parent *cobra.Command) {
 
 			offset := 0
 			for {
-				log.Log(context.Background(), logging.LevelTrace, "querying batch of 100 secrets", "offset", offset)
+				log.Log(
+					context.Background(),
+					logging.LevelTrace,
+					"querying batch of 100 secrets",
+					"offset",
+					offset,
+				)
 				var secrets []models.Secret
 				err := txn.NewSelect().
 					Model(&secrets).
@@ -86,44 +92,86 @@ func adminKMSMigrate(parent *cobra.Command) {
 					Offset(int64(offset)).
 					Scan(context.Background())
 				if err != nil {
-					log.Error("failed to retrieve batch of secrets", "offset", offset, "err", err)
+					log.Error(
+						"failed to retrieve batch of secrets",
+						"offset",
+						offset,
+						"err",
+						err,
+					)
 					return err
 				}
 
 				for i := range secrets {
 					secret := secrets[i]
 					func() {
-						ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+						ctx, cancel := context.WithTimeout(
+							context.Background(),
+							5*time.Second,
+						)
 						defer cancel()
 
-						plaintext, err := oldKms.Decrypt(ctx, secret.KeyID, secret.Version, secret.Secret)
+						plaintext, err := oldKms.Decrypt(
+							ctx,
+							secret.KeyID,
+							secret.Version,
+							secret.Secret,
+						)
 						if err != nil {
-							log.Error("failed to decrypt secret using old provider",
-								"secretId", secret.SecretId,
-								"accountId", secret.AccountId,
-								"keyId", secret.KeyID,
-								"version", secret.Version,
-								"err", err,
+							log.Error(
+								"failed to decrypt secret using old provider",
+								"secretId",
+								secret.SecretId,
+								"accountId",
+								secret.AccountId,
+								"keyId",
+								secret.KeyID,
+								"version",
+								secret.Version,
+								"err",
+								err,
 							)
 							panic(err)
 						}
 
-						newKeyId, newVersion, newCiphertext, err := kms.Encrypt(ctx, plaintext)
+						newKeyId, newVersion, newCiphertext, err := kms.Encrypt(
+							ctx,
+							plaintext,
+						)
 						if err != nil {
-							log.Error("failed to re-encrypt secret using new provider",
-								"secretId", secret.SecretId,
-								"accountId", secret.AccountId,
-								"err", err,
+							log.Error(
+								"failed to re-encrypt secret using new provider",
+								"secretId",
+								secret.SecretId,
+								"accountId",
+								secret.AccountId,
+								"err",
+								err,
 							)
 							panic(err)
 						}
 
 						if arguments.DryRun {
-							log.Info("successfully re-encrypted secret with new kms, changes wont be persisted due to dry run",
-								"secretId", secret.SecretId,
-								"accountId", secret.AccountId,
-								slog.Group("old", "keyId", secret.KeyID, "version", secret.Version),
-								slog.Group("new", "keyId", newKeyId, "version", newVersion),
+							log.Info(
+								"successfully re-encrypted secret with new kms, changes wont be persisted due to dry run",
+								"secretId",
+								secret.SecretId,
+								"accountId",
+								secret.AccountId,
+								slog.Group(
+									"old",
+									"keyId",
+									secret.KeyID,
+									"version",
+									secret.Version,
+								),
+								slog.Group(
+									"new",
+									"keyId",
+									newKeyId,
+									"version",
+									newVersion,
+								),
 							)
 							return
 						}
@@ -131,21 +179,44 @@ func adminKMSMigrate(parent *cobra.Command) {
 						secret.KeyID = newKeyId
 						secret.Version = newVersion
 						secret.Secret = newCiphertext
-						_, err = txn.NewUpdate().Model(&secret).WherePK().Returning("*").Exec(ctx)
+						_, err = txn.NewUpdate().
+							Model(&secret).
+							WherePK().
+							Returning("*").
+							Exec(ctx)
 						if err != nil {
-							log.Error("failed to update secret with rotated ciphertext",
-								"secretId", secret.SecretId,
-								"accountId", secret.AccountId,
-								"err", err,
+							log.Error(
+								"failed to update secret with rotated ciphertext",
+								"secretId",
+								secret.SecretId,
+								"accountId",
+								secret.AccountId,
+								"err",
+								err,
 							)
 							panic(err)
 						}
 
-						log.Info("successfully re-encrypted secret with new kms",
-							"secretId", secret.SecretId,
-							"accountId", secret.AccountId,
-							slog.Group("old", "keyId", secret.KeyID, "version", secret.Version),
-							slog.Group("new", "keyId", newKeyId, "version", newVersion),
+						log.Info(
+							"successfully re-encrypted secret with new kms",
+							"secretId",
+							secret.SecretId,
+							"accountId",
+							secret.AccountId,
+							slog.Group(
+								"old",
+								"keyId",
+								secret.KeyID,
+								"version",
+								secret.Version,
+							),
+							slog.Group(
+								"new",
+								"keyId",
+								newKeyId,
+								"version",
+								newVersion,
+							),
 						)
 					}()
 				}
@@ -160,8 +231,7 @@ func adminKMSMigrate(parent *cobra.Command) {
 
 			if arguments.DryRun {
 				log.Info("dry run! changes will not be persisted!")
-				txn.Rollback()
-				return nil
+				return txn.Rollback()
 			}
 
 			log.Info("all changes will now be committed!")
@@ -191,8 +261,8 @@ func adminKMSMigrate(parent *cobra.Command) {
 			"rotations in memory to ensure they all succeed.",
 	)
 
-	command.MarkPersistentFlagRequired("from-provider")
-	command.MarkPersistentFlagRequired("to-provider")
+	_ = command.MarkPersistentFlagRequired("from-provider")
+	_ = command.MarkPersistentFlagRequired("to-provider")
 
 	parent.AddCommand(command)
 }

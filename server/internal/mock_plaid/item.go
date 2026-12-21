@@ -18,7 +18,11 @@ func MockDeactivateItemTokenSuccess(t *testing.T) {
 		func(t *testing.T, request *http.Request) (any, int) {
 			ValidatePlaidAuthentication(t, request, RequireAccessToken)
 			var itemRemoveRequest plaid.ItemRemoveRequest
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&itemRemoveRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&itemRemoveRequest),
+				"must decode request",
+			)
 
 			return &plaid.ItemRemoveResponse{
 				RequestID: gofakeit.UUID(),
@@ -35,7 +39,11 @@ func MockDeactivateItemTokenError(t *testing.T, plaidError plaid.PlaidError) {
 		func(t *testing.T, request *http.Request) (any, int) {
 			ValidatePlaidAuthentication(t, request, RequireAccessToken)
 			var itemRemoveRequest plaid.ItemRemoveRequest
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&itemRemoveRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&itemRemoveRequest),
+				"must decode request",
+			)
 
 			var status int
 			if s := plaidError.Status; s != nil {

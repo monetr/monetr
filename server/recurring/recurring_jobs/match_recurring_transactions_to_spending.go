@@ -95,7 +95,10 @@ func MatchRecurringTransactionsToSpending(
 				0,
 			)
 			if err != nil {
-				return errors.Wrap(err, "failed to read transactions for recurring transaction")
+				return errors.Wrap(
+					err,
+					"failed to read transactions for recurring transaction",
+				)
 			}
 
 			spendingId, ok := matchSpendingForRecurring(transactions)
@@ -110,7 +113,10 @@ func MatchRecurringTransactionsToSpending(
 				args.BankAccountId,
 				recurring,
 			); err != nil {
-				return errors.Wrap(err, "failed to link recurring transaction to expense")
+				return errors.Wrap(
+					err,
+					"failed to link recurring transaction to expense",
+				)
 			}
 
 			log.DebugContext(ctx, "matched recurring transaction to expense",
@@ -121,9 +127,13 @@ func MatchRecurringTransactionsToSpending(
 			matched++
 		}
 
-		log.InfoContext(ctx, "finished matching recurring transactions to spending",
-			"recurring", len(recurrings),
-			"matched", matched,
+		log.InfoContext(
+			ctx,
+			"finished matching recurring transactions to spending",
+			"recurring",
+			len(recurrings),
+			"matched",
+			matched,
 		)
 
 		return nil

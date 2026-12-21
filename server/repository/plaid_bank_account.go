@@ -19,7 +19,10 @@ func (r *repositoryBase) CreatePlaidBankAccount(
 	bankAccount.CreatedAt = r.clock.Now().UTC()
 	bankAccount.CreatedBy = r.UserId()
 
-	_, err := r.txn.NewInsert().Model(bankAccount).Returning("*").Exec(span.Context())
+	_, err := r.txn.NewInsert().
+		Model(bankAccount).
+		Returning("*").
+		Exec(span.Context())
 
 	return errors.Wrap(err, "failed to create plaid bank account")
 }

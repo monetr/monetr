@@ -22,7 +22,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -38,35 +44,48 @@ func TestPostFundingSchedules(t *testing.T) {
 		response.Status(http.StatusOK)
 		response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
 		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-		response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).Gt(app.Clock.Now())
+		response.JSON().
+			Path("$.nextRecurrence").
+			String().
+			AsDateTime(time.RFC3339).
+			Gt(app.Clock.Now())
 		response.JSON().Path("$.excludeWeekends").Boolean().IsFalse()
 	})
 
-	t.Run("create a funding schedule with an explicit null description", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"create a funding schedule with an explicit null description",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// The UI sends description as an explicit null when there isnt one, so make
-		// sure the validation accepts that and does not require us to wrap the
-		// description rule in a OneOf(Nil, ...) just to allow it.
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			// The UI sends description as an explicit null when there isnt one, so make
+			// sure the validation accepts that and does not require us to wrap the
+			// description rule in a OneOf(Nil, ...) just to allow it.
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":        "Payday",
-				"description": nil,
-				"ruleset":     FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect()
+			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":        "Payday",
+					"description": nil,
+					"ruleset":     FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
-	})
+			response.Status(http.StatusOK)
+			response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
+		},
+	)
 
 	t.Run("name is too long", func(t *testing.T) {
 		t.Parallel()
@@ -74,7 +93,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -89,7 +114,10 @@ func TestPostFundingSchedules(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.name").String().IsEqual("Name must be between 1 and 300 characters")
+		response.JSON().
+			Path("$.problems.name").
+			String().
+			IsEqual("Name must be between 1 and 300 characters")
 	})
 
 	t.Run("description is too long", func(t *testing.T) {
@@ -98,7 +126,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -113,70 +147,122 @@ func TestPostFundingSchedules(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.description").String().IsEqual("Must be between 1 and 300 characters")
+		response.JSON().
+			Path("$.problems.description").
+			String().
+			IsEqual("Must be between 1 and 300 characters")
 	})
 
-	t.Run("create a funding schedule with excluded weekends", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"create a funding schedule with excluded weekends",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":            "Payday",
-				"description":     "15th and the Last day of every month",
-				"ruleset":         FifthteenthAndLastDayOfEveryMonth,
-				"excludeWeekends": true,
-			}).
-			Expect()
+			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":            "Payday",
+					"description":     "15th and the Last day of every month",
+					"ruleset":         FifthteenthAndLastDayOfEveryMonth,
+					"excludeWeekends": true,
+				}).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
-		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-		response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).Gt(app.Clock.Now())
-		response.JSON().Path("$.excludeWeekends").Boolean().IsTrue()
-	})
+			response.Status(http.StatusOK)
+			response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
+			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				Gt(app.Clock.Now())
+			response.JSON().Path("$.excludeWeekends").Boolean().IsTrue()
+		},
+	)
 
-	t.Run("create a funding schedule that respects the provided next occurrence", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"create a funding schedule that respects the provided next occurrence",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		timezone := testutils.MustEz(t, user.Account.GetTimezone)
-		rule := testutils.NewRuleSet(t, 2022, 1, 15, timezone, "FREQ=WEEKLY;BYDAY=FR")
-		nextFriday := rule.After(time.Now(), false)
-		assert.Greater(t, nextFriday, app.Clock.Now(), "next friday should be in the future relative to now")
+			timezone := testutils.MustEz(t, user.Account.GetTimezone)
+			rule := testutils.NewRuleSet(
+				t,
+				2022,
+				1,
+				15,
+				timezone,
+				"FREQ=WEEKLY;BYDAY=FR",
+			)
+			nextFriday := rule.After(time.Now(), false)
+			assert.Greater(
+				t,
+				nextFriday,
+				app.Clock.Now(),
+				"next friday should be in the future relative to now",
+			)
 
-		ruleset := testutils.NewRuleSet(t, nextFriday.Year(), int(nextFriday.Month()), nextFriday.Day(), timezone, "FREQ=WEEKLY;INTERVAL=2;BYDAY=FR")
+			ruleset := testutils.NewRuleSet(
+				t,
+				nextFriday.Year(),
+				int(nextFriday.Month()),
+				nextFriday.Day(),
+				timezone,
+				"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR",
+			)
 
-		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":           "Payday",
-				"description":    "Every other friday",
-				"ruleset":        ruleset,
-				"nextRecurrence": nextFriday,
-			}).
-			Expect()
+			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":           "Payday",
+					"description":    "Every other friday",
+					"ruleset":        ruleset,
+					"nextRecurrence": nextFriday,
+				}).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
-		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-		response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).Gt(app.Clock.Now())
-		response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextFriday)
-		response.JSON().Path("$.excludeWeekends").Boolean().IsFalse()
-	})
+			response.Status(http.StatusOK)
+			response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
+			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				Gt(app.Clock.Now())
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextFriday)
+			response.JSON().Path("$.excludeWeekends").Boolean().IsFalse()
+		},
+	)
 
 	t.Run("cannot create a duplicate name", func(t *testing.T) {
 		t.Parallel()
@@ -184,7 +270,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		{ // Create the initial funding schedule.
@@ -201,7 +293,11 @@ func TestPostFundingSchedules(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).Gt(app.Clock.Now())
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				Gt(app.Clock.Now())
 			response.JSON().Path("$.excludeWeekends").Boolean().IsFalse()
 		}
 
@@ -217,7 +313,9 @@ func TestPostFundingSchedules(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").IsEqual("failed to create funding schedule: a similar object already exists")
+			response.JSON().
+				Path("$.error").
+				IsEqual("failed to create funding schedule: a similar object already exists")
 		}
 	})
 
@@ -227,7 +325,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -240,7 +344,9 @@ func TestPostFundingSchedules(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").IsEqual("Invalid request")
-		response.JSON().Path("$.problems.name").IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.name").
+			IsEqual("required key is missing")
 	})
 
 	t.Run("rejects a ruleset more often than daily", func(t *testing.T) {
@@ -251,7 +357,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -265,7 +377,9 @@ func TestPostFundingSchedules(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").IsEqual("Invalid request")
-		response.JSON().Path("$.problems.ruleset").IsEqual("Ruleset must be valid")
+		response.JSON().
+			Path("$.problems.ruleset").
+			IsEqual("Ruleset must be valid")
 	})
 
 	t.Run("requires a valid bank account Id", func(t *testing.T) {
@@ -285,7 +399,9 @@ func TestPostFundingSchedules(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").IsEqual("must specify a valid bank account Id")
+		response.JSON().
+			Path("$.error").
+			IsEqual("must specify a valid bank account Id")
 	})
 
 	t.Run("invalid json", func(t *testing.T) {
@@ -294,7 +410,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -307,62 +429,86 @@ func TestPostFundingSchedules(t *testing.T) {
 		response.JSON().Path("$.error").IsEqual("failed to parse request")
 	})
 
-	t.Run("cant create funding schedule for someone elses bank account", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cant create funding schedule for someone elses bank account",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		var token string
-		var bank models.BankAccount
+			app, e := NewTestApplication(t)
+			var token string
+			var bank models.BankAccount
 
-		{ // Create a bank account under one user
-			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		}
+			{ // Create a bank account under one user
+				user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+				bank = fixtures.GivenIHaveABankAccount(
+					t,
+					app.Clock,
+					&link,
+					models.DepositoryBankAccountType,
+					models.CheckingBankAccountSubType,
+				)
+			}
 
-		{ // Create another user
+			{ // Create another user
+				user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+				token = GivenILogin(t, e, user.Login.Email, password)
+			}
+
+			{ // Try to create a funding schedule under the other user's bank account
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":    "Payday",
+						"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect()
+
+				response.Status(http.StatusNotFound)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("failed to retrieve bank account: record does not exist")
+			}
+		},
+	)
+
+	t.Run(
+		"rejects auto create transaction without an estimated deposit",
+		func(t *testing.T) {
+			t.Parallel()
+
+			app, e := NewTestApplication(t)
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-			token = GivenILogin(t, e, user.Login.Email, password)
-		}
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		{ // Try to create a funding schedule under the other user's bank account
 			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
 				WithJSON(map[string]any{
-					"name":    "Payday",
-					"ruleset": FifthteenthAndLastDayOfEveryMonth,
+					"name":                  "Payday",
+					"description":           "15th and the Last day of every month",
+					"ruleset":               FifthteenthAndLastDayOfEveryMonth,
+					"autoCreateTransaction": true,
 				}).
 				Expect()
 
-			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to retrieve bank account: record does not exist")
-		}
-	})
-
-	t.Run("rejects auto create transaction without an estimated deposit", func(t *testing.T) {
-		t.Parallel()
-
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
-
-		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":                  "Payday",
-				"description":           "15th and the Last day of every month",
-				"ruleset":               FifthteenthAndLastDayOfEveryMonth,
-				"autoCreateTransaction": true,
-			}).
-			Expect()
-
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Auto create transaction requires a non-zero estimated deposit")
-	})
+			response.Status(http.StatusBadRequest)
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Auto create transaction requires a non-zero estimated deposit")
+		},
+	)
 
 	t.Run("rejects auto create transaction on plaid link", func(t *testing.T) {
 		t.Parallel()
@@ -370,7 +516,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
@@ -386,34 +538,46 @@ func TestPostFundingSchedules(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Auto create transaction is only supported for manual links")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Auto create transaction is only supported for manual links")
 	})
 
-	t.Run("creates funding schedule with auto create transaction enabled", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"creates funding schedule with auto create transaction enabled",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":                  "Payday",
-				"description":           "15th and the Last day of every month",
-				"ruleset":               FifthteenthAndLastDayOfEveryMonth,
-				"estimatedDeposit":      100000,
-				"autoCreateTransaction": true,
-			}).
-			Expect()
+			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":                  "Payday",
+					"description":           "15th and the Last day of every month",
+					"ruleset":               FifthteenthAndLastDayOfEveryMonth,
+					"estimatedDeposit":      100000,
+					"autoCreateTransaction": true,
+				}).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.autoCreateTransaction").Boolean().IsTrue()
-		response.JSON().Path("$.estimatedDeposit").Number().IsEqual(100000)
-	})
+			response.Status(http.StatusOK)
+			response.JSON().Path("$.autoCreateTransaction").Boolean().IsTrue()
+			response.JSON().Path("$.estimatedDeposit").Number().IsEqual(100000)
+		},
+	)
 
 	t.Run("create a funding schedule with a valid api key", func(t *testing.T) {
 		t.Parallel()
@@ -421,7 +585,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		// The API key must belong to the same account that seeded the bank
 		// account, so create it with the same token used above.
@@ -440,27 +610,34 @@ func TestPostFundingSchedules(t *testing.T) {
 		response.Status(http.StatusOK)
 		response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
 		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-		response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).Gt(app.Clock.Now())
+		response.JSON().
+			Path("$.nextRecurrence").
+			String().
+			AsDateTime(time.RFC3339).
+			Gt(app.Clock.Now())
 		response.JSON().Path("$.excludeWeekends").Boolean().IsFalse()
 	})
 
-	t.Run("cannot create a funding schedule with an invalid api key", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cannot create a funding schedule with an invalid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		_, e := NewTestApplication(t)
+			_, e := NewTestApplication(t)
 
-		response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
-			WithPath("bankAccountId", "bac_fake").
-			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
-			WithJSON(map[string]any{
-				"name":        "Payday",
-				"description": "15th and the Last day of every month",
-				"ruleset":     FifthteenthAndLastDayOfEveryMonth,
-			}).
-			Expect()
+			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+				WithPath("bankAccountId", "bac_fake").
+				WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
+				WithJSON(map[string]any{
+					"name":        "Payday",
+					"description": "15th and the Last day of every month",
+					"ruleset":     FifthteenthAndLastDayOfEveryMonth,
+				}).
+				Expect()
 
-		response.Status(http.StatusUnauthorized)
-	})
+			response.Status(http.StatusUnauthorized)
+		},
+	)
 
 	t.Run("cant set recurring transaction", func(t *testing.T) {
 		t.Parallel()
@@ -470,7 +647,13 @@ func TestPostFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = models.CreditDirection
 		testutils.MustDBUpdate(t, &recurring)
@@ -502,8 +685,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		fundingSchedule.Name = "This is an updated name"
@@ -523,7 +718,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingSchedule.name").String().IsEqual(fundingSchedule.Name)
+		response.JSON().
+			Path("$.fundingSchedule.name").
+			String().
+			IsEqual(fundingSchedule.Name)
 		response.JSON().Path("$.spending").IsArray()
 		response.JSON().Path("$.spending").Array().IsEmpty()
 	})
@@ -537,13 +735,23 @@ func TestPatchFundingSchedule(t *testing.T) {
 		now := app.Clock.Now()
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 
 		var fundingScheduleId models.ID[models.FundingSchedule]
 		{ // Create the funding schedule
-			fundingRule := testutils.RuleSetInTimezone(t, timezone, FifthteenthAndLastDayOfEveryMonth)
+			fundingRule := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FifthteenthAndLastDayOfEveryMonth,
+			)
 			next := fundingRule.After(now, false)
 			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -560,15 +768,30 @@ func TestPatchFundingSchedule(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
-			fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = models.ID[models.FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId models.ID[models.Spending]
 		{ // Create an expense
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -586,14 +809,30 @@ func TestPatchFundingSchedule(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spendingId").String().IsASCII()
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
-			spendingId = models.ID[models.Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.NotZero(t, spendingId, "must be able to extract the spending ID")
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
+			spendingId = models.ID[models.Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				spendingId,
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Now update the rule on the funding schedule and the next occurrence
-			newFundingRule := testutils.RuleSetInTimezone(t, timezone, EveryFriday)
+			newFundingRule := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				EveryFriday,
+			)
 			next := newFundingRule.After(now, false)
 			response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -607,8 +846,15 @@ func TestPatchFundingSchedule(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingSchedule.name").String().IsEqual("Payday")
-			response.JSON().Path("$.fundingSchedule.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(next)
+			response.JSON().
+				Path("$.fundingSchedule.name").
+				String().
+				IsEqual("Payday")
+			response.JSON().
+				Path("$.fundingSchedule.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(next)
 			response.JSON().Path("$.spending").IsArray()
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
 			response.JSON().Path("$.spending[0].spendingId").IsEqual(spendingId)
@@ -624,13 +870,23 @@ func TestPatchFundingSchedule(t *testing.T) {
 		now := app.Clock.Now()
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		timezone := testutils.MustEz(t, user.Account.GetTimezone)
 
 		var fundingScheduleId models.ID[models.FundingSchedule]
 		{ // Create the funding schedule
-			fundingRule := testutils.RuleSetInTimezone(t, timezone, FifthteenthAndLastDayOfEveryMonth)
+			fundingRule := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FifthteenthAndLastDayOfEveryMonth,
+			)
 			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
 				WithPath("bankAccountId", bank.BankAccountId).
 				WithCookie(TestCookieName, token).
@@ -646,16 +902,31 @@ func TestPatchFundingSchedule(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
-			fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = models.ID[models.FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		var spendingId models.ID[models.Spending]
 		{ // Create an expense
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -673,10 +944,22 @@ func TestPatchFundingSchedule(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.spendingId").String().IsASCII()
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
-			spendingId = models.ID[models.Spending](response.JSON().Path("$.spendingId").String().Raw())
-			assert.NotZero(t, spendingId, "must be able to extract the spending ID")
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
+			spendingId = models.ID[models.Spending](
+				response.JSON().Path("$.spendingId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				spendingId,
+				"must be able to extract the spending ID",
+			)
 		}
 
 		{ // Updating only the exclude weekends should also update spending.
@@ -690,7 +973,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingSchedule.excludeWeekends").Boolean().IsFalse()
+			response.JSON().
+				Path("$.fundingSchedule.excludeWeekends").
+				Boolean().
+				IsFalse()
 			response.JSON().Path("$.spending").IsArray()
 			response.JSON().Path("$.spending").Array().Length().IsEqual(1)
 			response.JSON().Path("$.spending[0].spendingId").IsEqual(spendingId)
@@ -705,8 +991,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		// Move the next recurrence forward a day, the original should follow it
@@ -724,8 +1022,16 @@ func TestPatchFundingSchedule(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingSchedule.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(next)
-			response.JSON().Path("$.fundingSchedule.nextRecurrenceOriginal").String().AsDateTime(time.RFC3339).IsEqual(next)
+			response.JSON().
+				Path("$.fundingSchedule.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(next)
+			response.JSON().
+				Path("$.fundingSchedule.nextRecurrenceOriginal").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(next)
 		}
 
 		{ // Make sure the original was persisted too
@@ -736,36 +1042,62 @@ func TestPatchFundingSchedule(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(next)
-			response.JSON().Path("$.nextRecurrenceOriginal").String().AsDateTime(time.RFC3339).IsEqual(next)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(next)
+			response.JSON().
+				Path("$.nextRecurrenceOriginal").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(next)
 		}
 	})
 
-	t.Run("cannot update bank account ID or other invalid field", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cannot update bank account ID or other invalid field",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		// Hack to fix the mock clock thing for now.
-		app.Clock.Add(time.Since(app.Clock.Now()))
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			// Hack to fix the mock clock thing for now.
+			app.Clock.Add(time.Since(app.Clock.Now()))
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", fundingSchedule.BankAccountId).
-			WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
-			WithJSON(map[string]any{
-				"bankAccountId": "bank_invalid",
-			}).
-			WithCookie(TestCookieName, token).
-			Expect()
+			response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", fundingSchedule.BankAccountId).
+				WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
+				WithJSON(map[string]any{
+					"bankAccountId": "bank_invalid",
+				}).
+				WithCookie(TestCookieName, token).
+				Expect()
 
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.bankAccountId").String().IsEqual("key not expected")
-	})
+			response.Status(http.StatusBadRequest)
+			response.JSON().Path("$.error").String().IsEqual("Invalid request")
+			response.JSON().
+				Path("$.problems.bankAccountId").
+				String().
+				IsEqual("key not expected")
+		},
+	)
 
 	t.Run("invalid ruleset", func(t *testing.T) {
 		t.Parallel()
@@ -775,8 +1107,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -790,7 +1134,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.ruleset").String().IsEqual("Ruleset must be valid")
+		response.JSON().
+			Path("$.problems.ruleset").
+			String().
+			IsEqual("Ruleset must be valid")
 	})
 
 	t.Run("rejects a null name", func(t *testing.T) {
@@ -805,8 +1152,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -820,7 +1179,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.name").String().IsEqual("Name is required")
+		response.JSON().
+			Path("$.problems.name").
+			String().
+			IsEqual("Name is required")
 	})
 
 	t.Run("rejects an empty name", func(t *testing.T) {
@@ -835,8 +1197,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -850,7 +1224,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.name").String().IsEqual("Name is required")
+		response.JSON().
+			Path("$.problems.name").
+			String().
+			IsEqual("Name is required")
 	})
 
 	t.Run("rejects a null ruleset", func(t *testing.T) {
@@ -864,8 +1241,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -879,7 +1268,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.ruleset").String().IsEqual("Ruleset cannot be blank when specified")
+		response.JSON().
+			Path("$.problems.ruleset").
+			String().
+			IsEqual("Ruleset cannot be blank when specified")
 	})
 
 	t.Run("rejects a blank ruleset", func(t *testing.T) {
@@ -893,8 +1285,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -908,7 +1312,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.ruleset").String().IsEqual("Ruleset cannot be blank when specified")
+		response.JSON().
+			Path("$.problems.ruleset").
+			String().
+			IsEqual("Ruleset cannot be blank when specified")
 	})
 
 	t.Run("rejects a null next recurrence", func(t *testing.T) {
@@ -922,8 +1329,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -937,7 +1356,10 @@ func TestPatchFundingSchedule(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.nextRecurrence").String().IsEqual("Next recurrence cannot be blank when specified")
+		response.JSON().
+			Path("$.problems.nextRecurrence").
+			String().
+			IsEqual("Next recurrence cannot be blank when specified")
 	})
 
 	t.Run("cant patch someone elses funding schedule", func(t *testing.T) {
@@ -951,8 +1373,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		{ // Create a funding schedule under one user
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-			fundingSchedule = fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule = fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
 		}
 
 		{ // Create another user
@@ -971,34 +1405,55 @@ func TestPatchFundingSchedule(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to verify funding schedule exists: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to verify funding schedule exists: record does not exist")
 		}
 	})
 
-	t.Run("rejects auto create transaction without an estimated deposit via patch", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"rejects auto create transaction without an estimated deposit via patch",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		// Hack to fix the mock clock thing for now.
-		app.Clock.Add(time.Since(app.Clock.Now()))
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			// Hack to fix the mock clock thing for now.
+			app.Clock.Add(time.Since(app.Clock.Now()))
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", fundingSchedule.BankAccountId).
-			WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
-			WithJSON(map[string]any{
-				"autoCreateTransaction": true,
-			}).
-			WithCookie(TestCookieName, token).
-			Expect()
+			response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", fundingSchedule.BankAccountId).
+				WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
+				WithJSON(map[string]any{
+					"autoCreateTransaction": true,
+				}).
+				WithCookie(TestCookieName, token).
+				Expect()
 
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Auto create transaction requires a non-zero estimated deposit")
-	})
+			response.Status(http.StatusBadRequest)
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Auto create transaction requires a non-zero estimated deposit")
+		},
+	)
 
 	t.Run("rejects auto create transaction on plaid link", func(t *testing.T) {
 		t.Parallel()
@@ -1008,8 +1463,20 @@ func TestPatchFundingSchedule(t *testing.T) {
 		app.Clock.Add(time.Since(app.Clock.Now()))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1023,89 +1490,134 @@ func TestPatchFundingSchedule(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Auto create transaction is only supported for manual links")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Auto create transaction is only supported for manual links")
 	})
 
-	t.Run("can toggle auto create transaction on manual link via patch", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"can toggle auto create transaction on manual link via patch",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		// Hack to fix the mock clock thing for now.
-		app.Clock.Add(time.Since(app.Clock.Now()))
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			// Hack to fix the mock clock thing for now.
+			app.Clock.Add(time.Since(app.Clock.Now()))
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", fundingSchedule.BankAccountId).
-			WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
-			WithJSON(map[string]any{
-				"estimatedDeposit":      100000,
-				"autoCreateTransaction": true,
-			}).
-			WithCookie(TestCookieName, token).
-			Expect()
+			response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", fundingSchedule.BankAccountId).
+				WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
+				WithJSON(map[string]any{
+					"estimatedDeposit":      100000,
+					"autoCreateTransaction": true,
+				}).
+				WithCookie(TestCookieName, token).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingSchedule.autoCreateTransaction").Boolean().IsTrue()
-		response.JSON().Path("$.fundingSchedule.estimatedDeposit").Number().IsEqual(100000)
-	})
+			response.Status(http.StatusOK)
+			response.JSON().
+				Path("$.fundingSchedule.autoCreateTransaction").
+				Boolean().
+				IsTrue()
+			response.JSON().
+				Path("$.fundingSchedule.estimatedDeposit").
+				Number().
+				IsEqual(100000)
+		},
+	)
 
-	t.Run("can patch a funding schedule with a valid api key", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"can patch a funding schedule with a valid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		// Hack to fix the mock clock thing for now.
-		app.Clock.Add(time.Since(app.Clock.Now()))
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		token := GivenILogin(t, e, user.Login.Email, password)
-		// The API key must belong to the same account that seeded the funding
-		// schedule, so create it with the same token used above.
-		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
+			app, e := NewTestApplication(t)
+			// Hack to fix the mock clock thing for now.
+			app.Clock.Add(time.Since(app.Clock.Now()))
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
+			// The API key must belong to the same account that seeded the funding
+			// schedule, so create it with the same token used above.
+			apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 
-		fundingSchedule.Name = "This is an updated name"
+			fundingSchedule.Name = "This is an updated name"
 
-		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", fundingSchedule.BankAccountId).
-			WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
-			WithJSON(map[string]any{
-				"name":             fundingSchedule.Name,
-				"description":      fundingSchedule.Description,
-				"ruleset":          fundingSchedule.RuleSet,
-				"excludeWeekends":  fundingSchedule.ExcludeWeekends,
-				"estimatedDeposit": fundingSchedule.EstimatedDeposit,
-				"nextRecurrence":   fundingSchedule.NextRecurrence,
-			}).
-			WithBasicAuth(apiKeyId, apiKeySecret).
-			Expect()
+			response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", fundingSchedule.BankAccountId).
+				WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
+				WithJSON(map[string]any{
+					"name":             fundingSchedule.Name,
+					"description":      fundingSchedule.Description,
+					"ruleset":          fundingSchedule.RuleSet,
+					"excludeWeekends":  fundingSchedule.ExcludeWeekends,
+					"estimatedDeposit": fundingSchedule.EstimatedDeposit,
+					"nextRecurrence":   fundingSchedule.NextRecurrence,
+				}).
+				WithBasicAuth(apiKeyId, apiKeySecret).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingSchedule.name").String().IsEqual(fundingSchedule.Name)
-		response.JSON().Path("$.spending").IsArray()
-		response.JSON().Path("$.spending").Array().IsEmpty()
-	})
+			response.Status(http.StatusOK)
+			response.JSON().
+				Path("$.fundingSchedule.name").
+				String().
+				IsEqual(fundingSchedule.Name)
+			response.JSON().Path("$.spending").IsArray()
+			response.JSON().Path("$.spending").Array().IsEmpty()
+		},
+	)
 
-	t.Run("cannot patch a funding schedule with an invalid api key", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cannot patch a funding schedule with an invalid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		_, e := NewTestApplication(t)
+			_, e := NewTestApplication(t)
 
-		response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", "bac_fake").
-			WithPath("fundingScheduleId", "fund_fake").
-			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
-			WithJSON(map[string]any{
-				"name": "This is an updated name",
-			}).
-			Expect()
+			response := e.PATCH("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", "bac_fake").
+				WithPath("fundingScheduleId", "fund_fake").
+				WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
+				WithJSON(map[string]any{
+					"name": "This is an updated name",
+				}).
+				Expect()
 
-		response.Status(http.StatusUnauthorized)
-	})
+			response.Status(http.StatusUnauthorized)
+		},
+	)
 }
 
 func TestDeleteFundingSchedules(t *testing.T) {
@@ -1117,8 +1629,20 @@ func TestDeleteFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1160,16 +1684,31 @@ func TestDeleteFundingSchedules(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
 			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
-			fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = models.ID[models.FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		{ // Create an expense
 			now := app.Clock.Now()
 			timezone := testutils.MustEz(t, user.Account.GetTimezone)
-			ruleset := testutils.RuleSetInTimezone(t, timezone, FirstDayOfEveryMonth)
+			ruleset := testutils.RuleSetInTimezone(
+				t,
+				timezone,
+				FirstDayOfEveryMonth,
+			)
 			nextRecurrence := ruleset.After(now, false)
-			assert.Greater(t, nextRecurrence, now, "first of the next month should be relative to now")
+			assert.Greater(
+				t,
+				nextRecurrence,
+				now,
+				"first of the next month should be relative to now",
+			)
 
 			response := e.POST("/api/bank_accounts/{bankAccountId}/spending").
 				WithPath("bankAccountId", bank.BankAccountId).
@@ -1186,8 +1725,14 @@ func TestDeleteFundingSchedules(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-			response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-			response.JSON().Path("$.nextRecurrence").String().AsDateTime(time.RFC3339).IsEqual(nextRecurrence)
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
+			response.JSON().
+				Path("$.nextRecurrence").
+				String().
+				AsDateTime(time.RFC3339).
+				IsEqual(nextRecurrence)
 		}
 
 		{ // Then try to delete the funding schedule
@@ -1198,7 +1743,10 @@ func TestDeleteFundingSchedules(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Cannot delete a funding schedule with goals or expenses associated with it")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Cannot delete a funding schedule with goals or expenses associated with it")
 		}
 	})
 
@@ -1208,7 +1756,13 @@ func TestDeleteFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1218,7 +1772,10 @@ func TestDeleteFundingSchedules(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid funding schedule Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid funding schedule Id")
 	})
 
 	t.Run("funding schedule does not exist", func(t *testing.T) {
@@ -1227,7 +1784,13 @@ func TestDeleteFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
@@ -1237,7 +1800,10 @@ func TestDeleteFundingSchedules(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("cannot remove funding schedule, it does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("cannot remove funding schedule, it does not exist")
 	})
 
 	t.Run("cant delete someone elses funding schedule", func(t *testing.T) {
@@ -1251,8 +1817,20 @@ func TestDeleteFundingSchedules(t *testing.T) {
 		{ // Create a funding schedule under one user
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-			fundingSchedule = fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule = fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
 		}
 
 		{ // Create another user
@@ -1268,90 +1846,126 @@ func TestDeleteFundingSchedules(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("cannot remove funding schedule, it does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("cannot remove funding schedule, it does not exist")
 		}
 	})
 
-	t.Run("can delete a funding schedule with a valid api key", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"can delete a funding schedule with a valid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		token := GivenILogin(t, e, user.Login.Email, password)
-		// The API key must belong to the same account that seeded the funding
-		// schedule, so create it with the same token used above.
-		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
+			// The API key must belong to the same account that seeded the funding
+			// schedule, so create it with the same token used above.
+			apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 
-		response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", fundingSchedule.BankAccountId).
-			WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
-			WithBasicAuth(apiKeyId, apiKeySecret).
-			Expect()
+			response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", fundingSchedule.BankAccountId).
+				WithPath("fundingScheduleId", fundingSchedule.FundingScheduleId).
+				WithBasicAuth(apiKeyId, apiKeySecret).
+				Expect()
 
-		response.Status(http.StatusOK)
-		response.Body().IsEmpty()
-	})
+			response.Status(http.StatusOK)
+			response.Body().IsEmpty()
+		},
+	)
 
-	t.Run("cannot delete a funding schedule with an invalid api key", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"cannot delete a funding schedule with an invalid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		_, e := NewTestApplication(t)
+			_, e := NewTestApplication(t)
 
-		response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", "bac_fake").
-			WithPath("fundingScheduleId", "fund_fake").
-			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
-			Expect()
+			response := e.DELETE("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", "bac_fake").
+				WithPath("fundingScheduleId", "fund_fake").
+				WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
+				Expect()
 
-		response.Status(http.StatusUnauthorized)
-	})
+			response.Status(http.StatusUnauthorized)
+		},
+	)
 }
 
 func TestGetFundingSchedulesByID(t *testing.T) {
 	t.Parallel()
 
-	t.Run("should be able to retrieve an owned schedule by ID", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"should be able to retrieve an owned schedule by ID",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		var fundingScheduleId models.ID[models.FundingSchedule]
-		{ // Create the funding schedule.
-			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+			var fundingScheduleId models.ID[models.FundingSchedule]
+			{ // Create the funding schedule.
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":        "Payday",
+						"description": "15th and the Last day of every month",
+						"ruleset":     FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect()
+
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.fundingScheduleId").String().IsASCII()
+				response.JSON().
+					Path("$.bankAccountId").
+					IsEqual(bank.BankAccountId)
+
+				// Save the ID of the created funding schedule so we can use it below.
+				fundingScheduleId = models.ID[models.FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
+			}
+
+			response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
 				WithPath("bankAccountId", bank.BankAccountId).
+				WithPath("fundingScheduleId", fundingScheduleId).
 				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":        "Payday",
-					"description": "15th and the Last day of every month",
-					"ruleset":     FifthteenthAndLastDayOfEveryMonth,
-				}).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-
-			// Save the ID of the created funding schedule so we can use it below.
-			fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-		}
-
-		response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithPath("fundingScheduleId", fundingScheduleId).
-			WithCookie(TestCookieName, token).
-			Expect()
-
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-	})
+		},
+	)
 
 	t.Run("cannot read someone else's funding schedule", func(t *testing.T) {
 		t.Parallel()
@@ -1385,10 +1999,14 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 
 				response.Status(http.StatusOK)
 				response.JSON().Path("$.fundingScheduleId").String().NotEmpty()
-				response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
+				response.JSON().
+					Path("$.bankAccountId").
+					IsEqual(bank.BankAccountId)
 
 				// Save the ID of the created funding schedule so we can use it below.
-				fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
+				fundingScheduleId = models.ID[models.FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
 				bankAccountId = bank.BankAccountId
 			}
 
@@ -1400,8 +2018,12 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 					Expect()
 
 				response.Status(http.StatusOK)
-				response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-				response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
+				response.JSON().
+					Path("$.fundingScheduleId").
+					IsEqual(fundingScheduleId)
+				response.JSON().
+					Path("$.bankAccountId").
+					IsEqual(bank.BankAccountId)
 			}
 		}
 
@@ -1416,66 +2038,87 @@ func TestGetFundingSchedulesByID(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").String().IsEqual("failed to retrieve funding schedule: record does not exist")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("failed to retrieve funding schedule: record does not exist")
 		}
 	})
 
-	t.Run("can retrieve a schedule by ID with a valid api key", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"can retrieve a schedule by ID with a valid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		token := GivenILogin(t, e, user.Login.Email, password)
-		// The API key must belong to the same account that seeded the funding
-		// schedule, so create it with the same token used below.
-		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
+			// The API key must belong to the same account that seeded the funding
+			// schedule, so create it with the same token used below.
+			apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 
-		var fundingScheduleId models.ID[models.FundingSchedule]
-		{ // Create the funding schedule.
-			response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+			var fundingScheduleId models.ID[models.FundingSchedule]
+			{ // Create the funding schedule.
+				response := e.POST("/api/bank_accounts/{bankAccountId}/funding_schedules").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":        "Payday",
+						"description": "15th and the Last day of every month",
+						"ruleset":     FifthteenthAndLastDayOfEveryMonth,
+					}).
+					Expect()
+
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.fundingScheduleId").String().IsASCII()
+				response.JSON().
+					Path("$.bankAccountId").
+					IsEqual(bank.BankAccountId)
+
+				// Save the ID of the created funding schedule so we can use it below.
+				fundingScheduleId = models.ID[models.FundingSchedule](
+					response.JSON().Path("$.fundingScheduleId").String().Raw(),
+				)
+			}
+
+			response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
 				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":        "Payday",
-					"description": "15th and the Last day of every month",
-					"ruleset":     FifthteenthAndLastDayOfEveryMonth,
-				}).
+				WithPath("fundingScheduleId", fundingScheduleId).
+				WithBasicAuth(apiKeyId, apiKeySecret).
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.fundingScheduleId").String().IsASCII()
+			response.JSON().
+				Path("$.fundingScheduleId").
+				IsEqual(fundingScheduleId)
 			response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
+		},
+	)
 
-			// Save the ID of the created funding schedule so we can use it below.
-			fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-		}
+	t.Run(
+		"cannot retrieve a schedule by ID with an invalid api key",
+		func(t *testing.T) {
+			t.Parallel()
 
-		response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithPath("fundingScheduleId", fundingScheduleId).
-			WithBasicAuth(apiKeyId, apiKeySecret).
-			Expect()
+			_, e := NewTestApplication(t)
 
-		response.Status(http.StatusOK)
-		response.JSON().Path("$.fundingScheduleId").IsEqual(fundingScheduleId)
-		response.JSON().Path("$.bankAccountId").IsEqual(bank.BankAccountId)
-	})
+			response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
+				WithPath("bankAccountId", "bac_fake").
+				WithPath("fundingScheduleId", "fund_fake").
+				WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
+				Expect()
 
-	t.Run("cannot retrieve a schedule by ID with an invalid api key", func(t *testing.T) {
-		t.Parallel()
-
-		_, e := NewTestApplication(t)
-
-		response := e.GET("/api/bank_accounts/{bankAccountId}/funding_schedules/{fundingScheduleId}").
-			WithPath("bankAccountId", "bac_fake").
-			WithPath("fundingScheduleId", "fund_fake").
-			WithBasicAuth("key_"+gofakeit.UUID(), gofakeit.UUID()).
-			Expect()
-
-		response.Status(http.StatusUnauthorized)
-	})
+			response.Status(http.StatusUnauthorized)
+		},
+	)
 }
 
 func TestGetFundingSchedules(t *testing.T) {
@@ -1487,8 +2130,20 @@ func TestGetFundingSchedules(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		// The API key must belong to the same account that seeded the funding
 		// schedule, so create it with the same token used above.
@@ -1501,7 +2156,9 @@ func TestGetFundingSchedules(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Array().NotEmpty()
-		response.JSON().Path("$[0].fundingScheduleId").IsEqual(fundingSchedule.FundingScheduleId)
+		response.JSON().
+			Path("$[0].fundingScheduleId").
+			IsEqual(fundingSchedule.FundingScheduleId)
 		response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
 	})
 

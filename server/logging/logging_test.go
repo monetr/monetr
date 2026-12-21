@@ -50,7 +50,10 @@ func TestContextHandler(t *testing.T) {
 		t.Parallel()
 
 		var buf bytes.Buffer
-		inner := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: LevelTrace})
+		inner := slog.NewJSONHandler(
+			&buf,
+			&slog.HandlerOptions{Level: LevelTrace},
+		)
 		logger := slog.New(NewContextHandler(inner))
 
 		ctx := context.WithValue(t.Context(), ctxkeys.AccountID, uint64(1234))
@@ -70,7 +73,10 @@ func TestContextHandler(t *testing.T) {
 		t.Parallel()
 
 		var buf bytes.Buffer
-		inner := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: LevelTrace})
+		inner := slog.NewJSONHandler(
+			&buf,
+			&slog.HandlerOptions{Level: LevelTrace},
+		)
 		logger := slog.New(NewContextHandler(inner))
 
 		logger.InfoContext(t.Context(), "test message")
@@ -86,22 +92,29 @@ func TestContextHandler(t *testing.T) {
 		assert.NotContains(t, record, "jobId")
 	})
 
-	t.Run("pre-attached attrs are preserved alongside context fields", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"pre-attached attrs are preserved alongside context fields",
+		func(t *testing.T) {
+			t.Parallel()
 
-		var buf bytes.Buffer
-		inner := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: LevelTrace})
-		logger := slog.New(NewContextHandler(inner)).With("service", "test-service")
+			var buf bytes.Buffer
+			inner := slog.NewJSONHandler(
+				&buf,
+				&slog.HandlerOptions{Level: LevelTrace},
+			)
+			logger := slog.New(NewContextHandler(inner)).
+				With("service", "test-service")
 
-		ctx := context.WithValue(t.Context(), ctxkeys.RequestID, "req-abc")
+			ctx := context.WithValue(t.Context(), ctxkeys.RequestID, "req-abc")
 
-		logger.InfoContext(ctx, "test message")
+			logger.InfoContext(ctx, "test message")
 
-		assert.True(t, json.Valid(buf.Bytes()), "output must be valid JSON")
+			assert.True(t, json.Valid(buf.Bytes()), "output must be valid JSON")
 
-		var record map[string]any
-		assert.NoError(t, json.Unmarshal(buf.Bytes(), &record))
-		assert.Equal(t, "test-service", record["service"])
-		assert.Equal(t, "req-abc", record["requestId"])
-	})
+			var record map[string]any
+			assert.NoError(t, json.Unmarshal(buf.Bytes(), &record))
+			assert.Equal(t, "test-service", record["service"])
+			assert.Equal(t, "req-abc", record["requestId"])
+		},
+	)
 }

@@ -30,7 +30,12 @@ func RemoveFile(ctx queue.Context, args RemoveFileArguments) error {
 
 		file, err := repo.GetFile(ctx, args.FileId)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to retrieve file from database", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to retrieve file from database",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -50,7 +55,12 @@ func RemoveFile(ctx queue.Context, args RemoveFileArguments) error {
 		// layer. This way if it fails we don't remove the file from the storage
 		// layer before doing this.
 		if err := repo.UpdateFile(ctx, file); err != nil {
-			log.ErrorContext(ctx, "failed to update file's reconciled at", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to update file's reconciled at",
+				"err",
+				err,
+			)
 			return err
 		}
 

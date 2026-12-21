@@ -40,7 +40,10 @@ func (c *Controller) getTransactions(ctx *echo.Context) error {
 	if raw := ctx.QueryParam("transaction_recurring_id"); raw != "" {
 		transactionRecurringId, err := ParseID[TransactionRecurring](raw)
 		if err != nil || transactionRecurringId.IsZero() {
-			return c.badRequest(ctx, "Must specify a valid recurring transaction Id")
+			return c.badRequest(
+				ctx,
+				"Must specify a valid recurring transaction Id",
+			)
 		}
 
 		transactions, err := repo.GetTransactionsForRecurring(
@@ -62,7 +65,10 @@ func (c *Controller) getTransactions(ctx *echo.Context) error {
 	if raw := ctx.QueryParam("transaction_cluster_id"); raw != "" {
 		transactionClusterId, err := ParseID[TransactionCluster](raw)
 		if err != nil || transactionClusterId.IsZero() {
-			return c.badRequest(ctx, "Must specify a valid transaction cluster Id")
+			return c.badRequest(
+				ctx,
+				"Must specify a valid transaction cluster Id",
+			)
 		}
 
 		transactions, err := repo.GetTransactionsByCluster(
@@ -79,7 +85,12 @@ func (c *Controller) getTransactions(ctx *echo.Context) error {
 		return ctx.JSON(http.StatusOK, transactions)
 	}
 
-	transactions, err := repo.GetTransactions(c.getContext(ctx), bankAccountId, limit, offset)
+	transactions, err := repo.GetTransactions(
+		c.getContext(ctx),
+		bankAccountId,
+		limit,
+		offset,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "failed to retrieve transactions")
 	}
@@ -153,13 +164,19 @@ func (c *Controller) postTransactions(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	isManual, err := repo.GetLinkIsManualByBankAccountId(c.getContext(ctx), bankAccountId)
+	isManual, err := repo.GetLinkIsManualByBankAccountId(
+		c.getContext(ctx),
+		bankAccountId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "failed to validate if link is manual")
 	}
 
 	if !isManual {
-		return c.badRequest(ctx, "Cannot create transactions for non-manual links")
+		return c.badRequest(
+			ctx,
+			"Cannot create transactions for non-manual links",
+		)
 	}
 
 	var request *struct {
@@ -212,10 +229,18 @@ func (c *Controller) postTransactions(ctx *echo.Context) error {
 			)
 		}
 
-		if err = repo.UpdateSpending(c.getContext(ctx), bankAccountId, []Spending{
-			*updatedSpending,
-		}); err != nil {
-			return c.wrapPgError(ctx, err, "failed to update spending for transaction")
+		if err = repo.UpdateSpending(
+			c.getContext(ctx),
+			bankAccountId,
+			[]Spending{
+				*updatedSpending,
+			},
+		); err != nil {
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to update spending for transaction",
+			)
 		}
 	}
 
@@ -225,7 +250,11 @@ func (c *Controller) postTransactions(ctx *echo.Context) error {
 			request.BankAccountId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "could not find the bank account specified")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"could not find the bank account specified",
+			)
 		}
 
 		// Always subtract from our available balance. Subtract because credits are
@@ -311,7 +340,11 @@ func (c *Controller) patchTransaction(ctx *echo.Context) error {
 		transactionId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to retrieve existing transaction for update")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to retrieve existing transaction for update",
+		)
 	}
 
 	schema := schemas.PatchTransaction
@@ -362,7 +395,8 @@ func (c *Controller) patchTransaction(ctx *echo.Context) error {
 		return c.wrapPgError(ctx, err, "could not get updated balances")
 	}
 
-	c.getLog(ctx).DebugContext(c.getContext(ctx), "successfully updated transaction")
+	c.getLog(ctx).
+		DebugContext(c.getContext(ctx), "successfully updated transaction")
 
 	result := map[string]any{
 		"transaction": transaction,
@@ -396,9 +430,17 @@ func (c *Controller) deleteTransactions(ctx *echo.Context) error {
 	softDelete := urlParamBoolDefault(ctx, "soft", true)
 
 	log = log.With(
-		slog.Group("params", "adjustsBalance", adjustsBalance, "softDelete", softDelete),
-		"transactionId", transactionId,
-		"bankAccountId", bankAccountId,
+		slog.Group(
+			"params",
+			"adjustsBalance",
+			adjustsBalance,
+			"softDelete",
+			softDelete,
+		),
+		"transactionId",
+		transactionId,
+		"bankAccountId",
+		bankAccountId,
 	)
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -412,10 +454,16 @@ func (c *Controller) deleteTransactions(ctx *echo.Context) error {
 	}
 
 	if !isManual {
-		return c.badRequest(ctx, "Cannot delete transactions for non-manual links")
+		return c.badRequest(
+			ctx,
+			"Cannot delete transactions for non-manual links",
+		)
 	}
 
-	log.DebugContext(c.getContext(ctx), "transaction will be removed from account")
+	log.DebugContext(
+		c.getContext(ctx),
+		"transaction will be removed from account",
+	)
 
 	// Retrieve the transaction from the database first, we need it if we are
 	// adjusting balance. Even if we aren't this way the API call fails nicely
@@ -426,7 +474,11 @@ func (c *Controller) deleteTransactions(ctx *echo.Context) error {
 		transactionId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to find transaction to be removed")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to find transaction to be removed",
+		)
 	}
 
 	// If the transaction was already soft deleted then whatever deleting it did
@@ -458,9 +510,16 @@ func (c *Controller) deleteTransactions(ctx *echo.Context) error {
 
 	updatedExpenses := make([]Spending, 0)
 	if adjustsBalance {
-		bankAccount, err := repo.GetBankAccount(c.getContext(ctx), bankAccountId)
+		bankAccount, err := repo.GetBankAccount(
+			c.getContext(ctx),
+			bankAccountId,
+		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "Failed to read bank account information")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to read bank account information",
+			)
 		}
 
 		// Add the transaction amount onto the balances of the bank account. We do
@@ -490,7 +549,11 @@ func (c *Controller) deleteTransactions(ctx *echo.Context) error {
 				transaction,
 			)
 			if err != nil {
-				return c.wrapPgError(ctx, err, "failed to process expense changes")
+				return c.wrapPgError(
+					ctx,
+					err,
+					"failed to process expense changes",
+				)
 			}
 		}
 	}

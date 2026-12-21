@@ -18,9 +18,14 @@ func ProcessSpendingCron(ctx queue.Context) error {
 	log := ctx.Log()
 
 	jobRepo := repository.NewJobRepository(ctx.DB(), ctx.Clock())
-	bankAccountsWithStaleSpending, err := jobRepo.GetBankAccountsWithStaleSpending(ctx)
+	bankAccountsWithStaleSpending, err := jobRepo.GetBankAccountsWithStaleSpending(
+		ctx,
+	)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve bank accounts with stale spending")
+		return errors.Wrap(
+			err,
+			"failed to retrieve bank accounts with stale spending",
+		)
 	}
 
 	if len(bankAccountsWithStaleSpending) == 0 {
@@ -29,10 +34,19 @@ func ProcessSpendingCron(ctx queue.Context) error {
 		return nil
 	}
 
-	log.InfoContext(ctx, "found bank accounts with stale spending", "count", len(bankAccountsWithStaleSpending))
-	crumbs.Debug(ctx, "Found bank accounts with stale spending.", map[string]any{
-		"count": len(bankAccountsWithStaleSpending),
-	})
+	log.InfoContext(
+		ctx,
+		"found bank accounts with stale spending",
+		"count",
+		len(bankAccountsWithStaleSpending),
+	)
+	crumbs.Debug(
+		ctx,
+		"Found bank accounts with stale spending.",
+		map[string]any{
+			"count": len(bankAccountsWithStaleSpending),
+		},
+	)
 
 	if err = queue.BulkEnqueue(
 		ctx,
@@ -45,12 +59,23 @@ func ProcessSpendingCron(ctx queue.Context) error {
 					AccountId:     item.AccountId,
 					BankAccountId: item.BankAccountId,
 				}
-			}),
+			},
+		),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to process stale spending", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to process stale spending", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to process stale spending",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to process stale spending",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
@@ -75,28 +100,51 @@ func ProcessSpending(ctx queue.Context, args ProcessSpendingArguments) error {
 
 		account, err := repo.GetAccount(ctx)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to retrieve account to process stale spending", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to retrieve account to process stale spending",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		timezone, err := account.GetTimezone()
 		if err != nil {
-			log.ErrorContext(ctx, "failed to parse account timezone", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to parse account timezone",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		// Only manual links can have transactions auto-created on their behalf;
 		// Plaid links already receive real transactions from the institution.
-		isManual, err := repo.GetLinkIsManualByBankAccountId(ctx, args.BankAccountId)
+		isManual, err := repo.GetLinkIsManualByBankAccountId(
+			ctx,
+			args.BankAccountId,
+		)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to determine if link is manual", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to determine if link is manual",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		now := ctx.Clock().Now()
 		allSpending, err := repo.GetSpending(ctx, args.BankAccountId)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to retrieve spending for bank account", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to retrieve spending for bank account",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -122,7 +170,12 @@ func ProcessSpending(ctx queue.Context, args ProcessSpendingArguments) error {
 					spending.FundingScheduleId,
 				)
 				if err != nil {
-					log.WarnContext(ctx, "failed to retrieve funding schedule for spending object, it will not be processed", "err", err)
+					log.WarnContext(
+						ctx,
+						"failed to retrieve funding schedule for spending object, it will not be processed",
+						"err",
+						err,
+					)
 					continue
 				}
 
@@ -148,12 +201,16 @@ func ProcessSpending(ctx queue.Context, args ProcessSpendingArguments) error {
 				spending.AutoCreateTransaction &&
 				spending.TargetAmount > 0 {
 				if bankAccount == nil {
-					bankAccount, err = repo.GetBankAccount(ctx, args.BankAccountId)
+					bankAccount, err = repo.GetBankAccount(
+						ctx,
+						args.BankAccountId,
+					)
 					if err != nil {
 						log.ErrorContext(
 							ctx,
 							"failed to retrieve bank account for auto created transaction",
-							"err", err,
+							"err",
+							err,
 						)
 						return err
 					}
@@ -204,7 +261,12 @@ func ProcessSpending(ctx queue.Context, args ProcessSpendingArguments) error {
 			return nil
 		}
 
-		log.InfoContext(ctx, "updating stale spending objects", "count", len(spendingToUpdate))
+		log.InfoContext(
+			ctx,
+			"updating stale spending objects",
+			"count",
+			len(spendingToUpdate),
+		)
 
 		if err = repo.UpdateSpending(
 			ctx,
@@ -216,13 +278,23 @@ func ProcessSpending(ctx queue.Context, args ProcessSpendingArguments) error {
 
 		if bankAccount != nil {
 			if err = repo.UpdateBankAccount(ctx, bankAccount); err != nil {
-				return errors.Wrap(err, "failed to update bank account for auto created transactions")
+				return errors.Wrap(
+					err,
+					"failed to update bank account for auto created transactions",
+				)
 			}
 		}
 
 		for i := range transactionsToCreate {
-			if err = repo.CreateTransaction(ctx, args.BankAccountId, &transactionsToCreate[i]); err != nil {
-				return errors.Wrap(err, "failed to create auto created transaction")
+			if err = repo.CreateTransaction(
+				ctx,
+				args.BankAccountId,
+				&transactionsToCreate[i],
+			); err != nil {
+				return errors.Wrap(
+					err,
+					"failed to create auto created transaction",
+				)
 			}
 		}
 

@@ -31,7 +31,9 @@ func developmentCleanStripe(parent *cobra.Command) {
 				return err
 			}
 
-			log.Info("retrieving accounts with stripe details from the database")
+			log.Info(
+				"retrieving accounts with stripe details from the database",
+			)
 			var stripeItems []models.Account
 			db.NewSelect().
 				Model(&stripeItems).
@@ -55,19 +57,36 @@ func developmentCleanStripe(parent *cobra.Command) {
 			for _, item := range stripeItems {
 				itemLog := log.With("stripeCustomerId", item.StripeCustomerId)
 				if item.StripeSubscriptionId != nil {
-					itemLog = itemLog.With("stripeSubscriptionId", item.StripeSubscriptionId)
+					itemLog = itemLog.With(
+						"stripeSubscriptionId",
+						item.StripeSubscriptionId,
+					)
 					itemLog.Info("removing subscription")
 
-					if err := stripe.CancelSubscription(context.Background(), *item.StripeSubscriptionId); err != nil {
-						itemLog.Warn("failed to cancel subscription", "err", err)
+					if err := stripe.CancelSubscription(
+						context.Background(),
+						*item.StripeSubscriptionId,
+					); err != nil {
+						itemLog.Warn(
+							"failed to cancel subscription",
+							"err",
+							err,
+						)
 					}
 				}
 
 				if item.StripeCustomerId != nil {
 					itemLog.Info("removing customer")
 
-					if err := stripe.RemoveCustomer(context.Background(), *item.StripeCustomerId); err != nil {
-						itemLog.Warn("failed to remove stripe customer", "err", err)
+					if err := stripe.RemoveCustomer(
+						context.Background(),
+						*item.StripeCustomerId,
+					); err != nil {
+						itemLog.Warn(
+							"failed to remove stripe customer",
+							"err",
+							err,
+						)
 					}
 				}
 			}

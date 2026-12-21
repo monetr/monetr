@@ -198,7 +198,12 @@ ParseLoop:
 		case symbolLength(str) > 0:
 			str = str[symbolLength(str):]
 		default:
-			return 0, errors.Errorf("failed to parse currency %s - %s, unexpected character %s", input, currency.Code, string(str[0]))
+			return 0, errors.Errorf(
+				"failed to parse currency %s - %s, unexpected character %s",
+				input,
+				currency.Code,
+				string(str[0]),
+			)
 		}
 	}
 
@@ -236,7 +241,11 @@ func ParseFloatToAmount[T float32 | float64](
 ) (int64, error) {
 	fractionalDigits, err := GetFractionalDigits(currency)
 	if err != nil {
-		return 0, errors.Wrapf(err, "failed to get currency information [%s]", currency)
+		return 0, errors.Wrapf(
+			err,
+			"failed to get currency information [%s]",
+			currency,
+		)
 	}
 
 	// Format the float without an exponent, and with the fewest digits that

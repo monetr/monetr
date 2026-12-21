@@ -15,7 +15,10 @@ func StartFnTrace(ctx context.Context) *sentry.Span {
 	details := runtime.FuncForPC(pc)
 	if ok && details != nil {
 		name := details.Name()
-		span.Description = strings.TrimPrefix(name, "github.com/monetr/monetr/server/")
+		span.Description = strings.TrimPrefix(
+			name,
+			"github.com/monetr/monetr/server/",
+		)
 		file, line := details.FileLine(pc)
 		span.SetTag("code.filepath", file)
 		span.SetTag("code.lineno", fmt.Sprint(line))

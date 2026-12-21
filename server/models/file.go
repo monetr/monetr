@@ -58,19 +58,19 @@ var (
 type File struct {
 	bun.BaseModel `bun:"table:files,alias:file"`
 
-	FileId        ID[File]    `json:"fileId" bun:"file_id,notnull,pk"`
-	AccountId     ID[Account] `json:"-" bun:"account_id,notnull,pk"`
-	Account       *Account    `json:"-" bun:"rel:belongs-to,join:account_id=account_id"`
-	Kind          string      `json:"kind" bun:"kind,notnull,nullzero"`
-	Name          string      `json:"name" bun:"name,notnull,nullzero"`
+	FileId        ID[File]    `json:"fileId"      bun:"file_id,notnull,pk"`
+	AccountId     ID[Account] `json:"-"           bun:"account_id,notnull,pk"`
+	Account       *Account    `json:"-"           bun:"rel:belongs-to,join:account_id=account_id"`
+	Kind          string      `json:"kind"        bun:"kind,notnull,nullzero"`
+	Name          string      `json:"name"        bun:"name,notnull,nullzero"`
 	ContentType   ContentType `json:"contentType" bun:"content_type,notnull,nullzero"`
-	Size          uint64      `json:"size" bun:"size,notnull,nullzero"`
-	CreatedAt     time.Time   `json:"createdAt" bun:"created_at,notnull,nullzero"`
-	CreatedBy     ID[User]    `json:"createdBy" bun:"created_by,notnull,nullzero"`
-	CreatedByUser *User       `json:"-" bun:"rel:belongs-to,join:created_by=user_id"`
-	ExpiresAt     *time.Time  `json:"expiresAt" bun:"expires_at"`
-	DeletedAt     *time.Time  `json:"deletedAt" bun:"deleted_at"`
-	ReconciledAt  *time.Time  `json:"-" bun:"reconciled_at"`
+	Size          uint64      `json:"size"        bun:"size,notnull,nullzero"`
+	CreatedAt     time.Time   `json:"createdAt"   bun:"created_at,notnull,nullzero"`
+	CreatedBy     ID[User]    `json:"createdBy"   bun:"created_by,notnull,nullzero"`
+	CreatedByUser *User       `json:"-"           bun:"rel:belongs-to,join:created_by=user_id"`
+	ExpiresAt     *time.Time  `json:"expiresAt"   bun:"expires_at"`
+	DeletedAt     *time.Time  `json:"deletedAt"   bun:"deleted_at"`
+	ReconciledAt  *time.Time  `json:"-"           bun:"reconciled_at"`
 }
 
 func (File) IdentityPrefix() string {

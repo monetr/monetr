@@ -15,7 +15,11 @@ import (
 func documentsForFixture(t testing.TB, name string) []Document {
 	fixtureJson := fixtures.LoadFile(t, name)
 	var data []models.Transaction
-	require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
+	require.NoError(
+		t,
+		json.Unmarshal(fixtureJson, &data),
+		"must be able to decode fixture data",
+	)
 
 	processor := NewTransactionTFIDF()
 	for i := range data {
@@ -35,7 +39,11 @@ func TestSparseVectorMatchesDense(t *testing.T) {
 			t.Parallel()
 
 			documents := documentsForFixture(t, name)
-			require.NotEmpty(t, documents, "must have produced documents to compare")
+			require.NotEmpty(
+				t,
+				documents,
+				"must have produced documents to compare",
+			)
 
 			for _, document := range documents {
 				require.Len(t, document.Values, len(document.Indices),
@@ -50,18 +58,30 @@ func TestSparseVectorMatchesDense(t *testing.T) {
 					}
 					expected = append(expected, int32(index))
 				}
-				assert.Equal(t, expected, document.Indices,
-					"the indicies must be exactly the non-zero positions, in ascending order")
+				assert.Equal(
+					t,
+					expected,
+					document.Indices,
+					"the indicies must be exactly the non-zero positions, in ascending order",
+				)
 
 				var previous int32 = -1
 				for i, index := range document.Indices {
-					assert.Greater(t, index, previous, "the indicies must be sorted ascending")
+					assert.Greater(
+						t,
+						index,
+						previous,
+						"the indicies must be sorted ascending",
+					)
 					previous = index
 
 					assert.Equal(t, document.Vector[index], document.Values[i],
 						"the sparse value must be bit for bit the dense value")
-					assert.NotZero(t, document.Signature&(1<<(uint64(index)%64)),
-						"every index must be represented in the signature")
+					assert.NotZero(
+						t,
+						document.Signature&(1<<(uint64(index)%64)),
+						"every index must be represented in the signature",
+					)
 				}
 			}
 		})
@@ -81,7 +101,11 @@ func TestSparseDistanceAgreesWithDense(t *testing.T) {
 			t.Parallel()
 
 			documents := documentsForFixture(t, name)
-			require.NotEmpty(t, documents, "must have produced documents to compare")
+			require.NotEmpty(
+				t,
+				documents,
+				"must have produced documents to compare",
+			)
 
 			scratch := make([]float32, len(documents[0].Vector))
 			for _, point := range documents {
@@ -90,21 +114,37 @@ func TestSparseDistanceAgreesWithDense(t *testing.T) {
 				}
 
 				for _, counterpoint := range documents {
-					dense := calc.EuclideanDistance32(point.Vector, counterpoint.Vector)
+					dense := calc.EuclideanDistance32(
+						point.Vector,
+						counterpoint.Vector,
+					)
 
 					// A pair the signature rejects must never have been a neighbor,
 					// otherwise the prefilter is silently dropping matches.
 					if point.Signature&counterpoint.Signature == 0 {
-						assert.Greater(t, dense, float32(Epsilon),
-							"the signature prefilter must only skip pairs that are beyond epsilon")
+						assert.Greater(
+							t,
+							dense,
+							float32(Epsilon),
+							"the signature prefilter must only skip pairs that are beyond epsilon",
+						)
 						continue
 					}
 
-					dot := calc.SparseDot32(scratch, counterpoint.Indices, counterpoint.Values)
+					dot := calc.SparseDot32(
+						scratch,
+						counterpoint.Indices,
+						counterpoint.Values,
+					)
 					sparse := point.Norm2 + counterpoint.Norm2 - 2*dot
-					assert.Equal(t, dense <= Epsilon, sparse <= Epsilon,
+					assert.Equal(
+						t,
+						dense <= Epsilon,
+						sparse <= Epsilon,
 						"the sparse and dense distances must agree on the epsilon threshold, got %v against %v",
-						sparse, dense)
+						sparse,
+						dense,
+					)
 				}
 
 				for _, vectorIndex := range point.Indices {

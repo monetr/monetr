@@ -39,10 +39,19 @@ func givenIHaveMonthlyTransactions(
 	transactions := make([]models.Transaction, months)
 	for i := range transactions {
 		transactions[i] = models.Transaction{
-			AccountId:            bankAccount.AccountId,
-			BankAccountId:        bankAccount.BankAccountId,
-			Amount:               amount,
-			Date:                 time.Date(2026, time.Month(i+1), 8, 0, 0, 0, 0, time.UTC),
+			AccountId:     bankAccount.AccountId,
+			BankAccountId: bankAccount.BankAccountId,
+			Amount:        amount,
+			Date: time.Date(
+				2026,
+				time.Month(i+1),
+				8,
+				0,
+				0,
+				0,
+				0,
+				time.UTC,
+			),
 			Name:                 name,
 			OriginalName:         name,
 			MerchantName:         name,
@@ -52,7 +61,11 @@ func givenIHaveMonthlyTransactions(
 		}
 		require.NoError(
 			t,
-			repo.CreateTransaction(t.Context(), bankAccount.BankAccountId, &transactions[i]),
+			repo.CreateTransaction(
+				t.Context(),
+				bankAccount.BankAccountId,
+				&transactions[i],
+			),
 			"must be able to seed transaction",
 		)
 	}
@@ -83,8 +96,22 @@ func TestCalculateTransactionClusters(t *testing.T) {
 			models.DepositoryBankAccountType,
 			models.CheckingBankAccountSubType,
 		)
-		givenIHaveMonthlyTransactions(t, clock, bankAccount, "GITHUB INC", 800, 6)
-		givenIHaveMonthlyTransactions(t, clock, bankAccount, "SENTRY IO", 2600, 6)
+		givenIHaveMonthlyTransactions(
+			t,
+			clock,
+			bankAccount,
+			"GITHUB INC",
+			800,
+			6,
+		)
+		givenIHaveMonthlyTransactions(
+			t,
+			clock,
+			bankAccount,
+			"SENTRY IO",
+			2600,
+			6,
+		)
 
 		enqueuer.EXPECT().
 			EnqueueAt(
@@ -122,9 +149,17 @@ func TestCalculateTransactionClusters(t *testing.T) {
 			db,
 			log,
 		)
-		clusterIds, err := repo.GetTransactionClusterIds(t.Context(), bankAccount.BankAccountId)
+		clusterIds, err := repo.GetTransactionClusterIds(
+			t.Context(),
+			bankAccount.BankAccountId,
+		)
 		require.NoError(t, err, "must be able to read the transaction clusters")
-		assert.Len(t, clusterIds, 2, "there should be a cluster for each merchant")
+		assert.Len(
+			t,
+			clusterIds,
+			2,
+			"there should be a cluster for each merchant",
+		)
 	})
 
 	t.Run("no clusters", func(t *testing.T) {

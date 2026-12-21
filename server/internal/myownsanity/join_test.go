@@ -46,9 +46,13 @@ func TestLeftJoin(t *testing.T) {
 			},
 		}
 
-		result := myownsanity.LeftJoin(accounts, users, func(a Account, b User) bool {
-			return a.ID == b.AccountID
-		})
+		result := myownsanity.LeftJoin(
+			accounts,
+			users,
+			func(a Account, b User) bool {
+				return a.ID == b.AccountID
+			},
+		)
 		assert.Equal(t, 1, result[0].From.ID)
 		assert.Equal(t, 1, result[0].Join[0].ID)
 		assert.Equal(t, 1, result[0].Join[0].AccountID)

@@ -118,7 +118,10 @@ func init() {
 
 func loadCLDR() error {
 	var currencyData supplementalCurrencyData
-	if err := readCLDRFile("sources/currencyData.json", &currencyData); err != nil {
+	if err := readCLDRFile(
+		"sources/currencyData.json",
+		&currencyData,
+	); err != nil {
 		return err
 	}
 	var subtags supplementalLikelySubtags
@@ -128,7 +131,11 @@ func loadCLDR() error {
 
 	data := currencyData.Supplemental.CurrencyData
 	// Anything not in the fractions map uses the DEFAULT entry
-	defaultDigits, err := strconv.ParseInt(data.Fractions["DEFAULT"].Digits, 10, 64)
+	defaultDigits, err := strconv.ParseInt(
+		data.Fractions["DEFAULT"].Digits,
+		10,
+		64,
+	)
 	if err != nil {
 		return errors.Wrap(err, "failed to parse default currency digits")
 	}
@@ -155,7 +162,11 @@ func loadCLDR() error {
 				if fraction, ok := data.Fractions[code]; ok {
 					digits, err = strconv.ParseInt(fraction.Digits, 10, 64)
 					if err != nil {
-						return errors.Wrapf(err, "failed to parse digits for currency [%s]", code)
+						return errors.Wrapf(
+							err,
+							"failed to parse digits for currency [%s]",
+							code,
+						)
 					}
 				}
 				fractionalDigits[code] = digits
@@ -169,11 +180,17 @@ func loadCLDR() error {
 	}
 	slices.Sort(currencies)
 
-	if err := readCLDRFile("sources/currencyNames.json", &currencyNames); err != nil {
+	if err := readCLDRFile(
+		"sources/currencyNames.json",
+		&currencyNames,
+	); err != nil {
 		return err
 	}
 	if _, ok := currencyNames[defaultLocale]; !ok {
-		return errors.Errorf("default locale [%s] is missing from currency names", defaultLocale)
+		return errors.Errorf(
+			"default locale [%s] is missing from currency names",
+			defaultLocale,
+		)
 	}
 	// The matcher falls back to the first tag when nothing else matches, so the
 	// default locale has to be first
@@ -250,7 +267,11 @@ func GetCurrencyForLocale(locale string) (string, error) {
 	}
 	code, ok := regionCurrencies[region]
 	if !ok {
-		return "", errors.Errorf("no currency found for locale [%s] region [%s]", locale, region)
+		return "", errors.Errorf(
+			"no currency found for locale [%s] region [%s]",
+			locale,
+			region,
+		)
 	}
 	return code, nil
 }
@@ -270,7 +291,11 @@ func ParseLocale(locale string) (language.Tag, error) {
 	}
 	tag, err := language.Parse(locale)
 	if err != nil {
-		return language.Und, errors.Wrapf(err, "failed to parse locale [%s]", locale)
+		return language.Und, errors.Wrapf(
+			err,
+			"failed to parse locale [%s]",
+			locale,
+		)
 	}
 	return tag, nil
 }
@@ -301,13 +326,20 @@ func getRegionForLocale(locale string) (string, error) {
 		}
 		likelyTag, err := language.Parse(likely)
 		if err != nil {
-			return "", errors.Wrapf(err, "failed to parse likely subtag [%s]", likely)
+			return "", errors.Wrapf(
+				err,
+				"failed to parse likely subtag [%s]",
+				likely,
+			)
 		}
 		if region, confidence := likelyTag.Region(); confidence == language.Exact {
 			return region.String(), nil
 		}
 	}
-	return "", errors.Errorf("could not determine region for locale [%s]", locale)
+	return "", errors.Errorf(
+		"could not determine region for locale [%s]",
+		locale,
+	)
 }
 
 // MatchLocale takes the value of an Accept-Language header and returns the
@@ -348,7 +380,8 @@ func GetCurrency(locale, code string) (Currency, error) {
 		if result.NarrowSymbol == "" {
 			result.NarrowSymbol = data.NarrowSymbol
 		}
-		if result.Name != "" && result.Symbol != "" && result.NarrowSymbol != "" {
+		if result.Name != "" && result.Symbol != "" &&
+			result.NarrowSymbol != "" {
 			break
 		}
 	}

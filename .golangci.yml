@@ -12,6 +12,18 @@ linters:
       # to stay serial, like one that calls httpmock.Activate(), keeps all of
       # its subtests serial with a single nolint on the test itself.
       ignore-missing-subtests: true
+    staticcheck:
+      # The models package is dot imported on purpose to cut down on
+      # boilerplate.
+      dot-import-whitelist:
+        - github.com/monetr/monetr/server/models
+  exclusions:
+    rules:
+      # A failed deferred Close or Stop has nowhere useful to go, the function
+      # is already returning.
+      - linters:
+          - errcheck
+        source: '^\s*defer [\w.]+\.(Close|Stop|Unlisten)\('
 
 formatters:
   enable:

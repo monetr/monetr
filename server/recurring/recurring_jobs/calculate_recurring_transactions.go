@@ -57,7 +57,10 @@ func CalculateRecurringTransactions(
 			timezone = time.UTC
 		}
 
-		clusterIds, err := repo.GetTransactionClusterIds(ctx, args.BankAccountId)
+		clusterIds, err := repo.GetTransactionClusterIds(
+			ctx,
+			args.BankAccountId,
+		)
 		if err != nil {
 			return errors.Wrap(err, "failed to read transaction clusters")
 		}
@@ -75,7 +78,9 @@ func CalculateRecurringTransactions(
 			if err != nil {
 				return err
 			}
-			autoAssignTransactionIds = append(autoAssignTransactionIds, transactionIds...)
+			autoAssignTransactionIds = append(
+				autoAssignTransactionIds,
+				transactionIds...)
 		}
 
 		log.InfoContext(ctx, "finished calculating recurring transactions",
@@ -94,7 +99,10 @@ func CalculateRecurringTransactions(
 					TransactionIds: autoAssignTransactionIds,
 				},
 			); err != nil {
-				return errors.Wrap(err, "failed to enqueue auto assigning recurring transactions")
+				return errors.Wrap(
+					err,
+					"failed to enqueue auto assigning recurring transactions",
+				)
 			}
 		}
 
@@ -106,7 +114,10 @@ func CalculateRecurringTransactions(
 			MatchRecurringTransactionsToSpending,
 			MatchRecurringTransactionsToSpendingArguments(args),
 		); err != nil {
-			return errors.Wrap(err, "failed to enqueue matching recurring transactions to spending")
+			return errors.Wrap(
+				err,
+				"failed to enqueue matching recurring transactions to spending",
+			)
 		}
 
 		return nil
@@ -198,7 +209,10 @@ func calculateRecurringTransactionsForCluster(
 		bankAccountId,
 		slices.Concat(diff.InsertMembers, diff.UpdateMembers),
 	); err != nil {
-		return nil, errors.Wrap(err, "failed to update transaction recurring ids")
+		return nil, errors.Wrap(
+			err,
+			"failed to update transaction recurring ids",
+		)
 	}
 
 	if err := repo.DeleteTransactionRecurring(
@@ -206,21 +220,33 @@ func calculateRecurringTransactionsForCluster(
 		bankAccountId,
 		diff.DeleteRecurringIds,
 	); err != nil {
-		return nil, errors.Wrap(err, "failed to delete obsolete recurring transactions")
+		return nil, errors.Wrap(
+			err,
+			"failed to delete obsolete recurring transactions",
+		)
 	}
 
 	// This runs for every cluster in the bank account, so keep it at debug.
-	log.DebugContext(ctx, "finished updating recurring transactions for cluster",
-		"upsertRecurring", len(diff.UpsertRecurring),
-		"deleteRecurring", len(diff.DeleteRecurringIds),
-		"insertMembers", len(diff.InsertMembers),
-		"updateMembers", len(diff.UpdateMembers),
+	log.DebugContext(
+		ctx,
+		"finished updating recurring transactions for cluster",
+		"upsertRecurring",
+		len(diff.UpsertRecurring),
+		"deleteRecurring",
+		len(diff.DeleteRecurringIds),
+		"insertMembers",
+		len(diff.InsertMembers),
+		"updateMembers",
+		len(diff.UpdateMembers),
 	)
 
 	// Only transactions that were just added to a recurring transaction the user
 	// wants auto assigned need to be looked at. New recurring transactions can't
 	// have auto assign turned on yet, so only the existing ones matter.
-	autoAssign := make(map[models.ID[models.TransactionRecurring]]bool, len(existing))
+	autoAssign := make(
+		map[models.ID[models.TransactionRecurring]]bool,
+		len(existing),
+	)
 	for _, item := range existing {
 		if item.AutoAssign && item.SpendingId != nil && item.DeletedAt == nil {
 			autoAssign[item.TransactionRecurringId] = true
@@ -230,7 +256,10 @@ func calculateRecurringTransactionsForCluster(
 	autoAssignTransactionIds := make([]models.ID[models.Transaction], 0)
 	for _, member := range diff.InsertMembers {
 		if autoAssign[*member.TransactionRecurringId] {
-			autoAssignTransactionIds = append(autoAssignTransactionIds, member.TransactionId)
+			autoAssignTransactionIds = append(
+				autoAssignTransactionIds,
+				member.TransactionId,
+			)
 		}
 	}
 

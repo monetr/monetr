@@ -37,7 +37,10 @@ func (c *Controller) postTransactionImport(ctx *echo.Context) error {
 			return c.badRequestError(ctx, err, "Failed to read file upload")
 		}
 		if len(form.File) != 1 || len(form.File["data"]) != 1 {
-			return c.badRequest(ctx, "exactly one file must be uploaded under field \"data\"")
+			return c.badRequest(
+				ctx,
+				"exactly one file must be uploaded under field \"data\"",
+			)
 		}
 
 		reader, header, err := ctx.Request().FormFile("data")
@@ -115,7 +118,9 @@ func (c *Controller) getTransactionImportById(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	transactionImportId, err := ParseID[TransactionImport](ctx.Param("transactionImportId"))
+	transactionImportId, err := ParseID[TransactionImport](
+		ctx.Param("transactionImportId"),
+	)
 	if err != nil || transactionImportId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid transaction import Id")
 	}
@@ -150,7 +155,9 @@ func (c *Controller) patchTransactionImport(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid bank account Id")
 	}
 
-	transactionImportId, err := ParseID[TransactionImport](ctx.Param("transactionImportId"))
+	transactionImportId, err := ParseID[TransactionImport](
+		ctx.Param("transactionImportId"),
+	)
 	if err != nil || transactionImportId.IsZero() {
 		return c.badRequest(ctx, "must specify a valid transaction import Id")
 	}
@@ -182,11 +189,17 @@ func (c *Controller) patchTransactionImport(ctx *echo.Context) error {
 	switch existing.Status {
 	case TransactionImportStatusMapping:
 		if transactionImport.Status != TransactionImportStatusPendingPreview {
-			return c.badRequest(ctx, "Cannot move a transaction import to any status other than pending preview from mapping")
+			return c.badRequest(
+				ctx,
+				"Cannot move a transaction import to any status other than pending preview from mapping",
+			)
 		}
 	case TransactionImportStatusPreview:
 		if transactionImport.Status != TransactionImportStatusPendingProcessing {
-			return c.badRequest(ctx, "Cannot move a transaction import to any status other than pending processing from preview")
+			return c.badRequest(
+				ctx,
+				"Cannot move a transaction import to any status other than pending processing from preview",
+			)
 		}
 	}
 

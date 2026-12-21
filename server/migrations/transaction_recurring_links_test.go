@@ -17,7 +17,11 @@ func TestTransactionRecurringLinksMigration(t *testing.T) {
 
 	m := &PGMigrationsManager{log: log}
 	pinned := pinnedExecutor(t, db)
-	require.NoError(t, m.ensureSchemaTable(t.Context(), pinned), "must be able to create the schema table")
+	require.NoError(
+		t,
+		m.ensureSchemaTable(t.Context(), pinned),
+		"must be able to create the schema table",
+	)
 
 	const version = 2026100600
 	before := make([]migrationFile, 0, len(pgMigrationFiles))
@@ -30,10 +34,19 @@ func TestTransactionRecurringLinksMigration(t *testing.T) {
 			target = f
 		}
 	}
-	require.Equal(t, int64(version), target.Version, "must find the migration being tested")
+	require.Equal(
+		t,
+		int64(version),
+		target.Version,
+		"must find the migration being tested",
+	)
 
 	_, _, err := m.applyMigrations(t.Context(), pinned, pgMigrations, before)
-	require.NoError(t, err, "must be able to migrate up to just before the links are moved")
+	require.NoError(
+		t,
+		err,
+		"must be able to migrate up to just before the links are moved",
+	)
 
 	{ // Seed a debit and a credit, linked the way 2026100500 stored them
 		require.NoError(t, pinned.Exec(t.Context(), `
@@ -71,9 +84,19 @@ VALUES ('spnd_01', 'acct_01', 'bac_01', 'fund_01', 'Github', 800, 0, 0, now(), 0
 	`), "must be able to seed the old links")
 	}
 
-	_, newVersion, err := m.applyMigrations(t.Context(), pinned, pgMigrations, []migrationFile{target})
+	_, newVersion, err := m.applyMigrations(
+		t.Context(),
+		pinned,
+		pgMigrations,
+		[]migrationFile{target},
+	)
 	require.NoError(t, err, "must be able to move the links")
-	assert.EqualValues(t, version, newVersion, "should be at the links migration")
+	assert.EqualValues(
+		t,
+		version,
+		newVersion,
+		"should be at the links migration",
+	)
 
 	type link struct {
 		TransactionRecurringId string  `bun:"transaction_recurring_id"`
@@ -91,16 +114,50 @@ ORDER BY "transaction_recurring_id"`), "must be able to read the links")
 		byId[item.TransactionRecurringId] = item
 	}
 
-	if assert.NotNil(t, byId["txrc_debit"].SpendingId, "debit must carry the expense over") {
-		assert.Equal(t, "spnd_01", *byId["txrc_debit"].SpendingId, "debit should point at the expense")
+	if assert.NotNil(
+		t,
+		byId["txrc_debit"].SpendingId,
+		"debit must carry the expense over",
+	) {
+		assert.Equal(
+			t,
+			"spnd_01",
+			*byId["txrc_debit"].SpendingId,
+			"debit should point at the expense",
+		)
 	}
-	assert.Nil(t, byId["txrc_debit"].FundingScheduleId, "debit should not have a funding schedule")
-	if assert.NotNil(t, byId["txrc_credit"].FundingScheduleId, "credit must carry the funding schedule over") {
-		assert.Equal(t, "fund_01", *byId["txrc_credit"].FundingScheduleId, "credit should point at the funding schedule")
+	assert.Nil(
+		t,
+		byId["txrc_debit"].FundingScheduleId,
+		"debit should not have a funding schedule",
+	)
+	if assert.NotNil(
+		t,
+		byId["txrc_credit"].FundingScheduleId,
+		"credit must carry the funding schedule over",
+	) {
+		assert.Equal(
+			t,
+			"fund_01",
+			*byId["txrc_credit"].FundingScheduleId,
+			"credit should point at the funding schedule",
+		)
 	}
-	assert.Nil(t, byId["txrc_credit"].SpendingId, "credit should not have a spending")
-	assert.Nil(t, byId["txrc_unlinked"].SpendingId, "unlinked should stay unlinked")
-	assert.Nil(t, byId["txrc_unlinked"].FundingScheduleId, "unlinked should stay unlinked")
+	assert.Nil(
+		t,
+		byId["txrc_credit"].SpendingId,
+		"credit should not have a spending",
+	)
+	assert.Nil(
+		t,
+		byId["txrc_unlinked"].SpendingId,
+		"unlinked should stay unlinked",
+	)
+	assert.Nil(
+		t,
+		byId["txrc_unlinked"].FundingScheduleId,
+		"unlinked should stay unlinked",
+	)
 
 	var oldColumns int
 	require.NoError(t, pinned.Get(t.Context(), &oldColumns, `
@@ -121,9 +178,16 @@ WHERE "table_name" IN ('spending', 'funding_schedules') AND
 	), "a debit must not be linked to a funding schedule")
 
 	// And down puts everything back where it was
-	down, err := fs.ReadFile(pgMigrations, "2026100600_TransactionRecurringLinks.tx.down.sql")
+	down, err := fs.ReadFile(
+		pgMigrations,
+		"2026100600_TransactionRecurringLinks.tx.down.sql",
+	)
 	require.NoError(t, err, "must be able to read the down migration")
-	require.NoError(t, pinned.Exec(t.Context(), string(down)), "must be able to roll the links back")
+	require.NoError(
+		t,
+		pinned.Exec(t.Context(), string(down)),
+		"must be able to roll the links back",
+	)
 
 	var spendingRecurringId, fundingRecurringId *string
 	require.NoError(t, pinned.Get(
@@ -136,10 +200,28 @@ WHERE "table_name" IN ('spending', 'funding_schedules') AND
 		&fundingRecurringId,
 		`SELECT "transaction_recurring_id" FROM "funding_schedules" WHERE "funding_schedule_id" = 'fund_01'`,
 	), "must be able to read the funding schedule link")
-	if assert.NotNil(t, spendingRecurringId, "spending should be linked again") {
-		assert.Equal(t, "txrc_debit", *spendingRecurringId, "spending should point at the debit")
+	if assert.NotNil(
+		t,
+		spendingRecurringId,
+		"spending should be linked again",
+	) {
+		assert.Equal(
+			t,
+			"txrc_debit",
+			*spendingRecurringId,
+			"spending should point at the debit",
+		)
 	}
-	if assert.NotNil(t, fundingRecurringId, "funding schedule should be linked again") {
-		assert.Equal(t, "txrc_credit", *fundingRecurringId, "funding schedule should point at the credit")
+	if assert.NotNil(
+		t,
+		fundingRecurringId,
+		"funding schedule should be linked again",
+	) {
+		assert.Equal(
+			t,
+			"txrc_credit",
+			*fundingRecurringId,
+			"funding schedule should point at the credit",
+		)
 	}
 }

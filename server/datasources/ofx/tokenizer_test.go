@@ -54,7 +54,11 @@ func TestTokenizer(t *testing.T) {
 
 		data := bytes.Repeat([]byte("<A>"), maxDepth+1)
 		_, err := Tokenize(t.Context(), data)
-		assert.EqualError(t, err, "OFX data is nested too deep, more than [64] levels at index [64]")
+		assert.EqualError(
+			t,
+			err,
+			"OFX data is nested too deep, more than [64] levels at index [64]",
+		)
 	})
 
 	t.Run("nested to the limit", func(t *testing.T) {
@@ -81,6 +85,10 @@ func TestTokenizer(t *testing.T) {
 		cancel()
 		data := GetFixtures(t, "sample-nfcu.qfx")
 		_, err := Tokenize(ctx, data)
-		assert.EqualError(t, err, "failed to tokenize OFX data: context canceled")
+		assert.EqualError(
+			t,
+			err,
+			"failed to tokenize OFX data: context canceled",
+		)
 	})
 }

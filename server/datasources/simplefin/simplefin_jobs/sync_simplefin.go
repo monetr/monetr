@@ -63,7 +63,10 @@ func SyncSimpleFinCron(ctx queue.Context) error {
 	}
 
 	if len(links) == 0 {
-		log.InfoContext(ctx, "no links to be synced with SimpleFIN at this time")
+		log.InfoContext(
+			ctx,
+			"no links to be synced with SimpleFIN at this time",
+		)
 		return nil
 	}
 
@@ -80,10 +83,20 @@ func SyncSimpleFinCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to sync with SimpleFIN", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to sync with SimpleFIN", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to sync with SimpleFIN",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to sync with SimpleFIN",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
@@ -118,7 +131,12 @@ func (s *syncSimpleFinContext) announceProgress(
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
-	s.log.DebugContext(span.Context(), "sending progress update", "status", status)
+	s.log.DebugContext(
+		span.Context(),
+		"sending progress update",
+		"status",
+		status,
+	)
 
 	channel := SimpleFinSyncNotificationChannel(
 		s.args.AccountId,
@@ -169,7 +187,12 @@ func (s *syncSimpleFinContext) setupClient(ctx queue.Context) error {
 
 		s.timezone, err = account.GetTimezone()
 		if err != nil {
-			s.log.WarnContext(span.Context(), "failed to get account's time zone, defaulting to UTC", "err", err)
+			s.log.WarnContext(
+				span.Context(),
+				"failed to get account's time zone, defaulting to UTC",
+				"err",
+				err,
+			)
 			s.timezone = time.UTC
 		}
 	}
@@ -182,7 +205,10 @@ func (s *syncSimpleFinContext) setupClient(ctx queue.Context) error {
 				"failed to retrieve credentials for SimpleFIN",
 				"err", err,
 			)
-			return errors.Wrap(err, "failed to retrieve credentials for SimpleFIN")
+			return errors.Wrap(
+				err,
+				"failed to retrieve credentials for SimpleFIN",
+			)
 		}
 
 		client, err := simplefin.NewSimpleFinClient(
@@ -208,7 +234,10 @@ func (s *syncSimpleFinContext) matchBankAccounts(ctx queue.Context) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
-	bankAccounts, err := s.repo.GetBankAccountsByLinkId(span.Context(), s.args.LinkId)
+	bankAccounts, err := s.repo.GetBankAccountsByLinkId(
+		span.Context(),
+		s.args.LinkId,
+	)
 	if err != nil {
 		return err
 	}
@@ -252,13 +281,17 @@ func (s *syncSimpleFinContext) matchBankAccounts(ctx queue.Context) error {
 		// This is usually because SimpleFIN couldn't reach the institution, there
 		// should be an errlist entry for the connection that explains why.
 		if len(joined.Join) == 0 {
-			blog.WarnContext(span.Context(), "SimpleFIN account was not in the response, it will not be synced")
+			blog.WarnContext(
+				span.Context(),
+				"SimpleFIN account was not in the response, it will not be synced",
+			)
 			continue
 		}
 		external := joined.Join[0]
 
 		if external.Currency != bankAccount.Currency {
-			blog.WarnContext(span.Context(),
+			blog.WarnContext(
+				span.Context(),
 				"currency returned from SimpleFIN does not match bank account's currency, this may cause problems!",
 				slog.Group("currency",
 					"expected", bankAccount.Currency,
@@ -288,11 +321,18 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 		external := match.external
 		blog := match.log
 
-		transactionCurrency, err := currency.GetCurrency("en", bankAccount.Currency)
+		transactionCurrency, err := currency.GetCurrency(
+			"en",
+			bankAccount.Currency,
+		)
 		if err != nil {
-			blog.WarnContext(span.Context(), "bank account has an unsupported currency, transactions will not be synced",
-				"currency", bankAccount.Currency,
-				"err", err,
+			blog.WarnContext(
+				span.Context(),
+				"bank account has an unsupported currency, transactions will not be synced",
+				"currency",
+				bankAccount.Currency,
+				"err",
+				err,
 			)
 			continue
 		}
@@ -308,7 +348,10 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 			simpleFinIds,
 		)
 		if err != nil {
-			return errors.Wrap(err, "failed to retrieve existing SimpleFIN transactions")
+			return errors.Wrap(
+				err,
+				"failed to retrieve existing SimpleFIN transactions",
+			)
 		}
 
 		if count := len(existingTransactions); count > 0 {
@@ -336,12 +379,18 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 			// We never ask for pending transactions so these shouldn't show up, but
 			// if they do we don't want them.
 			if externalTransaction.Pending {
-				tlog.DebugContext(span.Context(), "skipping pending SimpleFIN transaction")
+				tlog.DebugContext(
+					span.Context(),
+					"skipping pending SimpleFIN transaction",
+				)
 				continue
 			}
 
 			if _, ok := seen[externalTransaction.Id]; ok {
-				tlog.WarnContext(span.Context(), "SimpleFIN returned the same transaction more than once, skipping")
+				tlog.WarnContext(
+					span.Context(),
+					"SimpleFIN returned the same transaction more than once, skipping",
+				)
 				continue
 			}
 			seen[externalTransaction.Id] = struct{}{}
@@ -363,7 +412,12 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 				transactionCurrency,
 			)
 			if err != nil {
-				tlog.ErrorContext(span.Context(), "failed to parse transaction amount", "err", err)
+				tlog.ErrorContext(
+					span.Context(),
+					"failed to parse transaction amount",
+					"err",
+					err,
+				)
 				continue
 			}
 			// SimpleFIN is positive for deposits, monetr is positive for debits.
@@ -375,7 +429,9 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 			date := util.Midnight(posted, s.timezone)
 			var transactedAt *time.Time
 			if externalTransaction.TransactedAt != nil {
-				transactedAt = new(time.Unix(*externalTransaction.TransactedAt, 0).UTC())
+				transactedAt = new(
+					time.Unix(*externalTransaction.TransactedAt, 0).UTC(),
+				)
 			}
 
 			name := myownsanity.CoalesceStrings(
@@ -412,7 +468,10 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 				Source:                 models.TransactionSourceSimpleFin,
 			}
 
-			simpleFinTransactionsToCreate = append(simpleFinTransactionsToCreate, simpleFinTransaction)
+			simpleFinTransactionsToCreate = append(
+				simpleFinTransactionsToCreate,
+				simpleFinTransaction,
+			)
 			transactionsToCreate = append(transactionsToCreate, transaction)
 		}
 
@@ -428,7 +487,10 @@ func (s *syncSimpleFinContext) syncTransactions(ctx queue.Context) error {
 				span.Context(),
 				simpleFinTransactionsToCreate,
 			); err != nil {
-				return errors.Wrap(err, "failed to persist new SimpleFIN transactions")
+				return errors.Wrap(
+					err,
+					"failed to persist new SimpleFIN transactions",
+				)
 			}
 
 			// Create actual monetr transactions
@@ -459,9 +521,13 @@ func (s *syncSimpleFinContext) syncBalances(ctx queue.Context) error {
 
 		balanceCurrency, err := currency.GetCurrency("en", bankAccount.Currency)
 		if err != nil {
-			blog.WarnContext(span.Context(), "bank account has an unsupported currency, balances will not be updated",
-				"currency", bankAccount.Currency,
-				"err", err,
+			blog.WarnContext(
+				span.Context(),
+				"bank account has an unsupported currency, balances will not be updated",
+				"currency",
+				bankAccount.Currency,
+				"err",
+				err,
 			)
 			continue
 		}
@@ -474,7 +540,12 @@ func (s *syncSimpleFinContext) syncBalances(ctx queue.Context) error {
 			balanceCurrency,
 		)
 		if err != nil {
-			blog.WarnContext(span.Context(), "failed to parse SimpleFIN account balance, balances will not be updated", "err", err)
+			blog.WarnContext(
+				span.Context(),
+				"failed to parse SimpleFIN account balance, balances will not be updated",
+				"err",
+				err,
+			)
 			continue
 		}
 
@@ -487,7 +558,12 @@ func (s *syncSimpleFinContext) syncBalances(ctx queue.Context) error {
 				balanceCurrency,
 			)
 			if err != nil {
-				blog.WarnContext(span.Context(), "failed to parse SimpleFIN account available balance, balances will not be updated", "err", err)
+				blog.WarnContext(
+					span.Context(),
+					"failed to parse SimpleFIN account available balance, balances will not be updated",
+					"err",
+					err,
+				)
 				continue
 			}
 		}
@@ -499,7 +575,10 @@ func (s *syncSimpleFinContext) syncBalances(ctx queue.Context) error {
 
 		bankAccount.CurrentBalance = currentBalance
 		bankAccount.AvailableBalance = availableBalance
-		if err := s.repo.UpdateBankAccount(span.Context(), &bankAccount); err != nil {
+		if err := s.repo.UpdateBankAccount(
+			span.Context(),
+			&bankAccount,
+		); err != nil {
 			return errors.Wrap(err, "failed to update bank account balances")
 		}
 
@@ -562,7 +641,10 @@ func SyncSimpleFin(ctx queue.Context, args SyncSimpleFinArguments) error {
 		}
 
 		if link.SimpleFinLink == nil {
-			s.log.WarnContext(ctx, "provided link does not have any SimpleFIN credentials")
+			s.log.WarnContext(
+				ctx,
+				"provided link does not have any SimpleFIN credentials",
+			)
 			crumbs.IndicateBug(
 				ctx,
 				"BUG: Link was queued to sync with SimpleFIN, but has no SimpleFIN details",
@@ -574,15 +656,22 @@ func SyncSimpleFin(ctx queue.Context, args SyncSimpleFinArguments) error {
 		}
 
 		s.simpleFinLink = link.SimpleFinLink
-		s.log = s.log.With("simpleFinLinkId", link.SimpleFinLink.SimpleFinLinkId)
+		s.log = s.log.With(
+			"simpleFinLinkId",
+			link.SimpleFinLink.SimpleFinLinkId,
+		)
 
 		switch s.simpleFinLink.Status {
-		case models.SimpleFinLinkStatusPending, models.SimpleFinLinkStatusDeactivated:
+		case models.SimpleFinLinkStatusPending,
+			models.SimpleFinLinkStatusDeactivated:
 			// The cron only picks active links and the manual sync allows active or
 			// error, so this only happens if the status changed after the job was
 			// enqueued.
-			s.log.WarnContext(ctx, "SimpleFIN link is not in a status that can be synced, skipping",
-				"status", s.simpleFinLink.Status,
+			s.log.WarnContext(
+				ctx,
+				"SimpleFIN link is not in a status that can be synced, skipping",
+				"status",
+				s.simpleFinLink.Status,
 			)
 			return nil
 		}
@@ -630,22 +719,40 @@ func SyncSimpleFin(ctx queue.Context, args SyncSimpleFinArguments) error {
 	default:
 		// Retrying would spend another request out of the user's quota, the next
 		// cron run will try again on its own.
-		s.log.ErrorContext(ctx, "failed to retrieve accounts from SimpleFIN", "err", err)
+		s.log.ErrorContext(
+			ctx,
+			"failed to retrieve accounts from SimpleFIN",
+			"err",
+			err,
+		)
 		s.announceProgress(ctx, SimpleFinSyncStatusError)
-		return queue.FailWithoutRetry(ctx, errors.Wrap(err, "failed to retrieve accounts from SimpleFIN"))
+		return queue.FailWithoutRetry(
+			ctx,
+			errors.Wrap(err, "failed to retrieve accounts from SimpleFIN"),
+		)
 	}
 
 	// If SimpleFIN wants to be paid or the token was revoked then the token is
 	// dead until the user fixes it. Put the link in the error status so the cron
 	// stops picking it up and the user can see why.
 	if deniedError != nil {
-		s.log.WarnContext(ctx, "SimpleFIN denied access for link", "code", deniedError.Code)
+		s.log.WarnContext(
+			ctx,
+			"SimpleFIN denied access for link",
+			"code",
+			deniedError.Code,
+		)
 		s.simpleFinLink.Status = models.SimpleFinLinkStatusError
 		s.simpleFinLink.LastErrors = []models.SimpleFinLinkError{
 			*deniedError,
 		}
 		if err := s.repo.UpdateSimpleFinLink(ctx, s.simpleFinLink); err != nil {
-			s.log.ErrorContext(ctx, "failed to update SimpleFIN link after access was denied", "err", err)
+			s.log.ErrorContext(
+				ctx,
+				"failed to update SimpleFIN link after access was denied",
+				"err",
+				err,
+			)
 			s.announceProgress(ctx, SimpleFinSyncStatusError)
 			return queue.FailWithoutRetry(ctx, err)
 		}
@@ -705,7 +812,12 @@ func SyncSimpleFin(ctx queue.Context, args SyncSimpleFinArguments) error {
 		}
 		s.simpleFinLink.LastAttemptedUpdate = &now
 		if err := s.repo.UpdateSimpleFinLink(ctx, s.simpleFinLink); err != nil {
-			s.log.ErrorContext(ctx, "failed to update SimpleFIN link after sync", "err", err)
+			s.log.ErrorContext(
+				ctx,
+				"failed to update SimpleFIN link after sync",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -750,7 +862,10 @@ func SyncSimpleFin(ctx queue.Context, args SyncSimpleFinArguments) error {
 	return nil
 }
 
-func recordSimpleFinSyncAttempt(ctx queue.Context, args SyncSimpleFinArguments) error {
+func recordSimpleFinSyncAttempt(
+	ctx queue.Context,
+	args SyncSimpleFinArguments,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -774,7 +889,10 @@ func recordSimpleFinSyncAttempt(ctx queue.Context, args SyncSimpleFinArguments) 
 	}
 
 	link.SimpleFinLink.LastAttemptedUpdate = new(ctx.Clock().Now().UTC())
-	if err := repo.UpdateSimpleFinLink(span.Context(), link.SimpleFinLink); err != nil {
+	if err := repo.UpdateSimpleFinLink(
+		span.Context(),
+		link.SimpleFinLink,
+	); err != nil {
 		return errors.Wrap(err, "failed to record SimpleFIN sync attempt")
 	}
 

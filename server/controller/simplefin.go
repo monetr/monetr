@@ -32,7 +32,10 @@ func (c *Controller) getSimpleFinLinks(ctx *echo.Context) error {
 func (c *Controller) getSimpleFinLink(ctx *echo.Context) error {
 	id, err := ParseID[SimpleFinLink](ctx.Param("simpleFinLinkId"))
 	if err != nil || id.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid SimpleFIN Link Id to retrieve")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid SimpleFIN Link Id to retrieve",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -67,7 +70,10 @@ func (c *Controller) postSimpleFinLink(ctx *echo.Context) error {
 	case simplefin.ErrInvalidSetupToken:
 		return c.badRequest(ctx, "Invalid SimpleFIN setup token")
 	case simplefin.ErrHostNotAllowed:
-		return c.badRequest(ctx, "SimpleFIN setup token is for a server that is not allowed")
+		return c.badRequest(
+			ctx,
+			"SimpleFIN setup token is for a server that is not allowed",
+		)
 	case simplefin.ErrSetupTokenClaimed:
 		return c.badRequest(ctx, "SimpleFIN setup token has already been used")
 	default:
@@ -106,7 +112,11 @@ func (c *Controller) postSimpleFinLink(ctx *echo.Context) error {
 	{ // Store the secret and generate an ID
 		secrets := c.mustGetSecretsRepository(ctx)
 		if err := secrets.Store(c.getContext(ctx), &secret); err != nil {
-			return c.wrapPgError(ctx, err, "Failed to store SimpleFIN link, you will need to create a new setup token")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to store SimpleFIN link, you will need to create a new setup token",
+			)
 		}
 	}
 
@@ -123,7 +133,11 @@ func (c *Controller) postSimpleFinLink(ctx *echo.Context) error {
 		c.getContext(ctx),
 		&simpleFinLink,
 	); err != nil {
-		return c.wrapPgError(ctx, err, "Failed to create SimpleFIN link, you will need to create a new setup token")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to create SimpleFIN link, you will need to create a new setup token",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, simpleFinLink)
@@ -133,10 +147,15 @@ func (c *Controller) postSimpleFinLink(ctx *echo.Context) error {
 // the accounts SimpleFIN can see with the ones we store locally. Same as Lunch
 // Flow it will add new accounts but never remove any. Every call here counts
 // against the user's daily SimpleFIN quota, so it only asks for balances.
-func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) error {
+func (c *Controller) postSimpleFinLinkBankAccountsRefresh(
+	ctx *echo.Context,
+) error {
 	linkId, err := ParseID[SimpleFinLink](ctx.Param("simpleFinLinkId"))
 	if err != nil || linkId.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid SimpleFIN Link Id to retrieve")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid SimpleFIN Link Id to retrieve",
+		)
 	}
 
 	log := c.getLog(ctx)
@@ -150,7 +169,11 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 	secretsRepo := c.mustGetSecretsRepository(ctx)
 	secret, err := secretsRepo.Read(c.getContext(ctx), link.SecretId)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve SimpleFIN link secret")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve SimpleFIN link secret",
+		)
 	}
 
 	client, err := simplefin.NewSimpleFinClient(
@@ -182,9 +205,15 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 		// SimpleFIN sends a 402 here but we use 402 for our own billing, so don't
 		// pass that status along or the UI might think it's monetr that needs to
 		// be paid.
-		return c.badRequest(ctx, "SimpleFIN requires payment, check your SimpleFIN account")
+		return c.badRequest(
+			ctx,
+			"SimpleFIN requires payment, check your SimpleFIN account",
+		)
 	case simplefin.ErrForbidden:
-		return c.badRequest(ctx, "SimpleFIN access was denied, the token may have been revoked")
+		return c.badRequest(
+			ctx,
+			"SimpleFIN access was denied, the token may have been revoked",
+		)
 	default:
 		// Like Lunch Flow this sends the actual error back to the caller. The
 		// client never puts the access URL credentials in its errors so this is
@@ -201,8 +230,11 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 	// The deprecated errors field is where the Bridge puts things like quota
 	// warnings, so we want those to show up in the logs.
 	if len(accountSet.Errors) > 0 {
-		log.WarnContext(c.getContext(ctx), "SimpleFIN returned errors with accounts",
-			"errors", accountSet.Errors,
+		log.WarnContext(
+			c.getContext(ctx),
+			"SimpleFIN returned errors with accounts",
+			"errors",
+			accountSet.Errors,
 		)
 	}
 
@@ -225,7 +257,11 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 		link.SimpleFinLinkId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve stored SimpleFIN accounts")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve stored SimpleFIN accounts",
+		)
 	}
 
 	// The SimpleFIN account ID is only unique within its connection, so we need
@@ -239,18 +275,29 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 		},
 	) {
 		if len(joined.Join) == 0 {
-			log.InfoContext(c.getContext(ctx), "found SimpleFIN account with no record in monetr, creating",
-				"simpleFinId", joined.From.Id,
+			log.InfoContext(
+				c.getContext(ctx),
+				"found SimpleFIN account with no record in monetr, creating",
+				"simpleFinId",
+				joined.From.Id,
 			)
 
 			// SimpleFIN allows the currency to be a URL for custom currencies, we
 			// can't do anything with those so just skip the account.
-			balanceCurrency, err := currency.GetCurrency("en", joined.From.Currency)
+			balanceCurrency, err := currency.GetCurrency(
+				"en",
+				joined.From.Currency,
+			)
 			if err != nil {
-				log.WarnContext(c.getContext(ctx), "SimpleFIN account has an unsupported currency, it will be skipped",
-					"simpleFinId", joined.From.Id,
-					"currency", joined.From.Currency,
-					"err", err,
+				log.WarnContext(
+					c.getContext(ctx),
+					"SimpleFIN account has an unsupported currency, it will be skipped",
+					"simpleFinId",
+					joined.From.Id,
+					"currency",
+					joined.From.Currency,
+					"err",
+					err,
 				)
 				continue
 			}
@@ -262,9 +309,13 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 				balanceCurrency,
 			)
 			if err != nil {
-				log.WarnContext(c.getContext(ctx), "failed to parse SimpleFIN account balance, will default to 0",
-					"simpleFinId", joined.From.Id,
-					"err", err,
+				log.WarnContext(
+					c.getContext(ctx),
+					"failed to parse SimpleFIN account balance, will default to 0",
+					"simpleFinId",
+					joined.From.Id,
+					"err",
+					err,
 				)
 				currentBalance = 0
 			}
@@ -278,9 +329,13 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 					balanceCurrency,
 				)
 				if err != nil {
-					log.WarnContext(c.getContext(ctx), "failed to parse SimpleFIN account available balance, will default to 0",
-						"simpleFinId", joined.From.Id,
-						"err", err,
+					log.WarnContext(
+						c.getContext(ctx),
+						"failed to parse SimpleFIN account available balance, will default to 0",
+						"simpleFinId",
+						joined.From.Id,
+						"err",
+						err,
 					)
 					availableBalance = 0
 				}
@@ -307,19 +362,28 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 					AvailableBalance: availableBalance,
 				},
 			); err != nil {
-				return c.wrapPgError(ctx, err, "Failed to create SimpleFIN bank account")
+				return c.wrapPgError(
+					ctx,
+					err,
+					"Failed to create SimpleFIN bank account",
+				)
 			}
 		} else if len(joined.Join) > 1 {
 			// Report a bug here! If anyone ever sees this in their logs please know
 			// that there is a bug and you should report it via github issues on
 			// monetr. You may be asked to provide additional information upon
 			// reporting this bug!
-			log.ErrorContext(c.getContext(ctx),
+			log.ErrorContext(
+				c.getContext(ctx),
 				"multiple SimpleFIN bank accounts found for the same external ID, this should not be possible!",
-				"bug", true,
-				"simpleFinId", joined.From.Id,
-				"connectionId", joined.From.ConnectionId,
-				"count", len(joined.Join),
+				"bug",
+				true,
+				"simpleFinId",
+				joined.From.Id,
+				"connectionId",
+				joined.From.ConnectionId,
+				"count",
+				len(joined.Join),
 			)
 			crumbs.IndicateBug(
 				c.getContext(ctx),
@@ -341,7 +405,10 @@ func (c *Controller) postSimpleFinLinkBankAccountsRefresh(ctx *echo.Context) err
 func (c *Controller) getSimpleFinLinkBankAccounts(ctx *echo.Context) error {
 	id, err := ParseID[SimpleFinLink](ctx.Param("simpleFinLinkId"))
 	if err != nil || id.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid SimpleFIN Link Id to retrieve")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid SimpleFIN Link Id to retrieve",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -355,7 +422,11 @@ func (c *Controller) getSimpleFinLinkBankAccounts(ctx *echo.Context) error {
 		link.SimpleFinLinkId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve SimpleFIN bank accounts")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve SimpleFIN bank accounts",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, simpleFinAccounts)
@@ -398,12 +469,20 @@ func (c *Controller) postSimpleFinLinkSync(ctx *echo.Context) error {
 	// Every sync spends a request against the daily SimpleFIN quota, so this is
 	// a much longer window than the other providers have.
 	simpleFinLink := link.SimpleFinLink
-	if lastManualSync := simpleFinLink.LastManualSync; lastManualSync != nil && lastManualSync.After(c.Clock.Now().Add(-2*time.Hour)) {
-		return c.returnError(ctx, http.StatusTooEarly, "Link has been manually synced too recently")
+	if lastManualSync := simpleFinLink.LastManualSync; lastManualSync != nil &&
+		lastManualSync.After(c.Clock.Now().Add(-2*time.Hour)) {
+		return c.returnError(
+			ctx,
+			http.StatusTooEarly,
+			"Link has been manually synced too recently",
+		)
 	}
 
 	simpleFinLink.LastManualSync = new(c.Clock.Now())
-	if err := repo.UpdateSimpleFinLink(c.getContext(ctx), simpleFinLink); err != nil {
+	if err := repo.UpdateSimpleFinLink(
+		c.getContext(ctx),
+		simpleFinLink,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "could not manually sync link")
 	}
 
@@ -503,7 +582,10 @@ func (c *Controller) getSimpleFinLinkSyncProgress(ctx *echo.Context) error {
 			}
 		}
 
-		log.DebugContext(c.getContext(ctx), "finished listening for SimpleFIN sync updates")
+		log.DebugContext(
+			c.getContext(ctx),
+			"finished listening for SimpleFIN sync updates",
+		)
 	}).ServeHTTP(ctx.Response(), ctx.Request())
 
 	return nil

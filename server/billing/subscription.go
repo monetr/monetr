@@ -19,7 +19,10 @@ import (
 // then nothing is done and nil is returned. If the account does have a
 // subscription then the subscription is retrieved from stripe and the details
 // of the subscription are persisted to the account as represented by stripe.
-func (b *baseBilling) ReconcileSubscription(ctx context.Context, accountId ID[Account]) error {
+func (b *baseBilling) ReconcileSubscription(
+	ctx context.Context,
+	accountId ID[Account],
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -31,16 +34,27 @@ func (b *baseBilling) ReconcileSubscription(ctx context.Context, accountId ID[Ac
 	account, err := b.accounts.GetAccount(span.Context(), accountId)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return errors.Wrap(err, "cannot determine if account subscription is active")
+		return errors.Wrap(
+			err,
+			"cannot determine if account subscription is active",
+		)
 	}
 
 	if account.StripeCustomerId == nil {
-		log.Log(span.Context(), logging.LevelTrace, "account does not have a customer, no subscription to reconcile")
+		log.Log(
+			span.Context(),
+			logging.LevelTrace,
+			"account does not have a customer, no subscription to reconcile",
+		)
 		return nil
 	}
 
 	if account.StripeSubscriptionId == nil {
-		log.Log(span.Context(), logging.LevelTrace, "account does not have a subscription to reconcile")
+		log.Log(
+			span.Context(),
+			logging.LevelTrace,
+			"account does not have a subscription to reconcile",
+		)
 		return nil
 	}
 
@@ -56,7 +70,12 @@ func (b *baseBilling) ReconcileSubscription(ctx context.Context, accountId ID[Ac
 		*account.StripeSubscriptionId,
 	)
 	if err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve subscription from stripe for recon", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve subscription from stripe for recon",
+			"err",
+			err,
+		)
 		return err
 	}
 
@@ -72,12 +91,28 @@ func (b *baseBilling) ReconcileSubscription(ctx context.Context, accountId ID[Ac
 		actualSubscriptionId = nil
 	}
 
-	log.InfoContext(span.Context(), "subscription is being reconciled",
+	log.InfoContext(
+		span.Context(),
+		"subscription is being reconciled",
 		slog.Group("status", "old", currentStatus, "new", actualStatus),
-		slog.Group("activeUntil", "old", currentActiveUntil, "new", actualActiveUntil),
-		slog.Group("stripe",
-			"customerId", account.StripeCustomerId,
-			slog.Group("subscriptionId", "old", currentSubscriptionId, "new", actualSubscriptionId),
+		slog.Group(
+			"activeUntil",
+			"old",
+			currentActiveUntil,
+			"new",
+			actualActiveUntil,
+		),
+		slog.Group(
+			"stripe",
+			"customerId",
+			account.StripeCustomerId,
+			slog.Group(
+				"subscriptionId",
+				"old",
+				currentSubscriptionId,
+				"new",
+				actualSubscriptionId,
+			),
 		),
 	)
 

@@ -30,7 +30,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -62,8 +68,18 @@ func TestPostTransactionUpload(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args ofx_jobs.ProcessOFXUploadArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
 					)
 				}),
 			).
@@ -79,7 +95,10 @@ func TestPostTransactionUpload(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Path("$.transactionUploadId").String().NotEmpty()
-		response.JSON().Path("$.bankAccountId").String().IsEqual(bank.BankAccountId.String())
+		response.JSON().
+			Path("$.bankAccountId").
+			String().
+			IsEqual(bank.BankAccountId.String())
 		response.JSON().Path("$.fileId").String().NotEmpty()
 		response.JSON().Path("$.status").String().IsEqual("pending")
 	})
@@ -94,7 +113,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -123,7 +148,10 @@ func TestPostTransactionUpload(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Failed to read file upload")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to read file upload")
 	})
 
 	t.Run("upload camt.053 to the wrong endpoint", func(t *testing.T) {
@@ -136,7 +164,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -181,7 +215,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -212,7 +252,9 @@ func TestPostTransactionUpload(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").IsEqual("File name must not be longer than 300 characters")
+		response.JSON().
+			Path("$.error").
+			IsEqual("File name must not be longer than 300 characters")
 	})
 
 	t.Run("storage disabled", func(t *testing.T) {
@@ -227,7 +269,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -259,7 +307,10 @@ func TestPostTransactionUpload(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("File uploads are not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("File uploads are not enabled on this server")
 	})
 
 	t.Run("storage failure", func(t *testing.T) {
@@ -272,7 +323,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -311,7 +368,10 @@ func TestPostTransactionUpload(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusInternalServerError)
-		response.JSON().Path("$.error").String().IsEqual("Failed to upload file")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to upload file")
 	})
 
 	t.Run("with a valid api key", func(t *testing.T) {
@@ -324,7 +384,13 @@ func TestPostTransactionUpload(t *testing.T) {
 		{ // Seed data, cloning the OFX upload happy path.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 			token = GivenILogin(t, e, user.Login.Email, password)
 		}
 
@@ -359,8 +425,18 @@ func TestPostTransactionUpload(t *testing.T) {
 				gomock.Any(),
 				testutils.NewGenericMatcher(func(args ofx_jobs.ProcessOFXUploadArguments) bool {
 					return myownsanity.Every(
-						assert.EqualValues(t, bank.AccountId, args.AccountId, "Account ID should match"),
-						assert.EqualValues(t, bank.BankAccountId, args.BankAccountId, "Bank Account ID should match"),
+						assert.EqualValues(
+							t,
+							bank.AccountId,
+							args.AccountId,
+							"Account ID should match",
+						),
+						assert.EqualValues(
+							t,
+							bank.BankAccountId,
+							args.BankAccountId,
+							"Bank Account ID should match",
+						),
 					)
 				}),
 			).
@@ -376,7 +452,10 @@ func TestPostTransactionUpload(t *testing.T) {
 
 		response.Status(http.StatusOK)
 		response.JSON().Path("$.transactionUploadId").String().NotEmpty()
-		response.JSON().Path("$.bankAccountId").String().IsEqual(bank.BankAccountId.String())
+		response.JSON().
+			Path("$.bankAccountId").
+			String().
+			IsEqual(bank.BankAccountId.String())
 		response.JSON().Path("$.fileId").String().NotEmpty()
 		response.JSON().Path("$.status").String().IsEqual("pending")
 	})
@@ -413,7 +492,13 @@ func TestGetTransactionUpload(t *testing.T) {
 			// there is something to read back by its Id.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
 			file := testutils.MustInsert(t, File{
 				AccountId:   user.AccountId,
@@ -445,7 +530,10 @@ func TestGetTransactionUpload(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusOK)
-		response.JSON().Path("$.transactionUploadId").String().IsEqual(upload.TransactionUploadId.String())
+		response.JSON().
+			Path("$.transactionUploadId").
+			String().
+			IsEqual(upload.TransactionUploadId.String())
 		response.JSON().Path("$.status").String().IsEqual("complete")
 	})
 
@@ -484,7 +572,13 @@ func TestGetTransactionUploadProgress(t *testing.T) {
 			// and close promptly instead of waiting for progress notifications.
 			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
 			file := testutils.MustInsert(t, File{
 				AccountId:   user.AccountId,
@@ -513,6 +607,7 @@ func TestGetTransactionUploadProgress(t *testing.T) {
 			WithPath("bankAccountId", upload.BankAccountId).
 			WithPath("transactionUploadId", upload.TransactionUploadId).
 			WithBasicAuth(apiKeyId, apiKeySecret).
+
 			// The server's websocket handshake requires an Origin header, the default
 			// websocket client does not set one.
 			WithHeader("Origin", "https://monetr.local").

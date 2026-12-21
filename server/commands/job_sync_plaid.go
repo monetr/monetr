@@ -34,10 +34,14 @@ func jobSyncPlaid(parent *cobra.Command) {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			clock := clock.New()
 			if arguments.AccountID == "" && !arguments.All {
-				return errors.New("--account must be specified if you are not running against --all")
+				return errors.New(
+					"--account must be specified if you are not running against --all",
+				)
 			}
 			if arguments.LinkID == "" && arguments.AccountID != "" {
-				return errors.New("--link must be specified if you are running against a single account")
+				return errors.New(
+					"--link must be specified if you are running against a single account",
+				)
 			}
 
 			configuration := config.LoadConfiguration()
@@ -84,11 +88,13 @@ func jobSyncPlaid(parent *cobra.Command) {
 				jobs = append(jobs, jobArgs)
 			} else {
 				var links []models.Link
-				db.NewSelect().
+				if err := db.NewSelect().
 					Model(&links).
 					Where(`"link"."link_type" = ?`, models.PlaidLinkType).
 					Where(`"link"."plaid_link_id" IS NOT NULL`).
-					Scan(ctx)
+					Scan(ctx); err != nil {
+					return errors.Wrap(err, "failed to retrieve plaid links")
+				}
 				for _, link := range links {
 					jobs = append(jobs, plaid_jobs.SyncPlaidArguments{
 						AccountId: link.AccountId,
@@ -104,7 +110,11 @@ func jobSyncPlaid(parent *cobra.Command) {
 				if arguments.Local || arguments.DryRun {
 					txn, err := db.BeginTx(ctx, nil)
 					if err != nil {
-						log.Error("failed to begin transaction to cleanup jobs", "err", err)
+						log.Error(
+							"failed to begin transaction to cleanup jobs",
+							"err",
+							err,
+						)
 						return err
 					}
 
@@ -117,7 +127,13 @@ func jobSyncPlaid(parent *cobra.Command) {
 						configuration,
 						txn,
 						pubsub.NewPostgresPubSub(log, db),
-						platypus.NewPlaid(log, clock, kms, txn, configuration.Plaid),
+						platypus.NewPlaid(
+							log,
+							clock,
+							kms,
+							txn,
+							configuration.Plaid,
+						),
 						kms,
 						nil,
 						nil,
@@ -128,7 +144,11 @@ func jobSyncPlaid(parent *cobra.Command) {
 						jobQueue.JobContext(cmd.Context(), nil),
 						jobArgs,
 					); err != nil {
-						log.Error("failed to run sync latest transactions", "err", err)
+						log.Error(
+							"failed to run sync latest transactions",
+							"err",
+							err,
+						)
 						_ = txn.Rollback()
 						continue
 					}
@@ -167,11 +187,16 @@ func jobSyncPlaid(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().BoolVar(&arguments.All, "all", false, "Pull transactions for all accounts. This job should not be run locally unless you are debugging as it may take a very long time. Will ignore 'account' and 'link' flags.")
-	command.PersistentFlags().StringVarP(&arguments.AccountID, "account", "a", "", "Account ID to target for the task. Will only run against this account. (required)")
-	command.PersistentFlags().StringVarP(&arguments.LinkID, "link", "l", "", "Link ID to target for the task. Will only affect objects for this Link. Must belong to the account specified. (required)")
-	command.PersistentFlags().BoolVarP(&arguments.DryRun, "dry-run", "d", false, "Dry run the retrieval of transactions, this will log what transactions might be changed or created. No changes will be persisted. [local]")
-	command.PersistentFlags().BoolVar(&arguments.Local, "local", false, "Run the job locally, this means the job is not dispatched to the external scheduler like RabbitMQ or Redis. This defaults to true when dry running or when the job engine is in-memory.")
+	command.PersistentFlags().
+		BoolVar(&arguments.All, "all", false, "Pull transactions for all accounts. This job should not be run locally unless you are debugging as it may take a very long time. Will ignore 'account' and 'link' flags.")
+	command.PersistentFlags().
+		StringVarP(&arguments.AccountID, "account", "a", "", "Account ID to target for the task. Will only run against this account. (required)")
+	command.PersistentFlags().
+		StringVarP(&arguments.LinkID, "link", "l", "", "Link ID to target for the task. Will only affect objects for this Link. Must belong to the account specified. (required)")
+	command.PersistentFlags().
+		BoolVarP(&arguments.DryRun, "dry-run", "d", false, "Dry run the retrieval of transactions, this will log what transactions might be changed or created. No changes will be persisted. [local]")
+	command.PersistentFlags().
+		BoolVar(&arguments.Local, "local", false, "Run the job locally, this means the job is not dispatched to the external scheduler like RabbitMQ or Redis. This defaults to true when dry running or when the job engine is in-memory.")
 
 	parent.AddCommand(command)
 }

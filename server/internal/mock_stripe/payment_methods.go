@@ -12,7 +12,11 @@ import (
 )
 
 func MockStripeAttachPaymentMethodInternalServerError(t *testing.T) {
-	mockStripeAttachPaymentMethodError(t, NewInternalServerError(t, "payment_method"), http.StatusInternalServerError)
+	mockStripeAttachPaymentMethodError(
+		t,
+		NewInternalServerError(t, "payment_method"),
+		http.StatusInternalServerError,
+	)
 }
 
 func MockStripeAttachPaymentMethodCardDeclinedError(t *testing.T) {
@@ -33,12 +37,23 @@ func MockStripeAttachPaymentMethodCardDeclinedError(t *testing.T) {
 	}, http.StatusPaymentRequired)
 }
 
-func mockStripeAttachPaymentMethodError(t *testing.T, stripeError StripeError, statusCode int) {
+func mockStripeAttachPaymentMethodError(
+	t *testing.T,
+	stripeError StripeError,
+	statusCode int,
+) {
 	mock_http_helper.NewHttpMockJsonResponder(t,
 		"POST", RegexPath(t, `/v1/payment_methods/.+/attach`),
 		func(t *testing.T, request *http.Request) (any, int) {
-			paymentMethodId := strings.TrimSuffix(strings.TrimPrefix(request.URL.Path, "/v1/payment_methods/"), "/attach")
-			require.NotEmpty(t, paymentMethodId, "payment method Id must be provided")
+			paymentMethodId := strings.TrimSuffix(
+				strings.TrimPrefix(request.URL.Path, "/v1/payment_methods/"),
+				"/attach",
+			)
+			require.NotEmpty(
+				t,
+				paymentMethodId,
+				"payment method Id must be provided",
+			)
 
 			body, err := io.ReadAll(request.Body)
 			require.NoError(t, err, "failed to read request body")

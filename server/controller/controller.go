@@ -52,7 +52,12 @@ type Controller struct {
 
 func (c *Controller) Close() error {
 	if err := c.PlaidWebhookVerification.Close(); err != nil {
-		c.Log.ErrorContext(context.Background(), "failed to dispose of plaid webhook verification gracefully", "err", err)
+		c.Log.ErrorContext(
+			context.Background(),
+			"failed to dispose of plaid webhook verification gracefully",
+			"err",
+			err,
+		)
 		return err
 	}
 
@@ -96,7 +101,12 @@ func (c *Controller) getLog(ctx *echo.Context) *slog.Logger {
 
 // reportWrappedError just includes an errors.Wrapf around reportError. It does not modify the response body to include
 // the error.
-func (c *Controller) reportWrappedError(ctx *echo.Context, err error, message string, args ...any) {
+func (c *Controller) reportWrappedError(
+	ctx *echo.Context,
+	err error,
+	message string,
+	args ...any,
+) {
 	c.reportError(ctx, errors.Wrapf(err, message, args...))
 }
 
@@ -133,11 +143,14 @@ func (c *Controller) reportError(ctx *echo.Context, err error) {
 	reqCtx := c.getContext(ctx)
 	switch level {
 	case sentry.LevelError:
-		c.getLog(ctx).ErrorContext(reqCtx, fmt.Sprintf("error in request: %s", err), "err", err)
+		c.getLog(ctx).
+			ErrorContext(reqCtx, fmt.Sprintf("error in request: %s", err), "err", err)
 	case sentry.LevelWarning:
-		c.getLog(ctx).WarnContext(reqCtx, fmt.Sprintf("error in request: %s", err), "err", err)
+		c.getLog(ctx).
+			WarnContext(reqCtx, fmt.Sprintf("error in request: %s", err), "err", err)
 	default:
-		c.getLog(ctx).DebugContext(reqCtx, fmt.Sprintf("error in request: %s", err), "err", err)
+		c.getLog(ctx).
+			DebugContext(reqCtx, fmt.Sprintf("error in request: %s", err), "err", err)
 	}
 }
 
@@ -154,7 +167,11 @@ func urlParamIntDefault(ctx *echo.Context, param string, defaultValue int) int {
 	return int(parsed)
 }
 
-func urlParamBoolDefault(ctx *echo.Context, param string, defaultValue bool) bool {
+func urlParamBoolDefault(
+	ctx *echo.Context,
+	param string,
+	defaultValue bool,
+) bool {
 	value := ctx.QueryParam(param)
 	if value == "" {
 		return defaultValue

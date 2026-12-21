@@ -16,7 +16,11 @@ func GetKMS(
 	log *slog.Logger,
 	configuration config.Configuration,
 ) (KeyManagement, error) {
-	log.Log(context.Background(), logging.LevelTrace, "setting up key management interface")
+	log.Log(
+		context.Background(),
+		logging.LevelTrace,
+		"setting up key management interface",
+	)
 	if configuration.KeyManagement.Provider == "" {
 		return nil, errors.New("a key management provider must be specified")
 	}
@@ -29,7 +33,13 @@ func GetKMS(
 	switch strings.ToLower(configuration.KeyManagement.Provider) {
 	case "aws":
 		kmsConfig := configuration.KeyManagement.AWS
-		log.Log(context.Background(), logging.LevelTrace, "using AWS KMS", "keyId", kmsConfig.KeyID)
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"using AWS KMS",
+			"keyId",
+			kmsConfig.KeyID,
+		)
 		kms, err = NewAWSKMS(ctx, AWSKMSConfig{
 			Log:          log,
 			KeyID:        kmsConfig.KeyID,
@@ -41,8 +51,17 @@ func GetKMS(
 		})
 	case "vault":
 		vaultConfig := configuration.KeyManagement.Vault
-		log.Log(context.Background(), logging.LevelTrace, "using vault transit KMS", "keyId", vaultConfig.KeyID)
-		log.WarnContext(context.Background(), "vault transit KMS is going to be deprecated in a future release, see guide for migrating to another KMS provider")
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"using vault transit KMS",
+			"keyId",
+			vaultConfig.KeyID,
+		)
+		log.WarnContext(
+			context.Background(),
+			"vault transit KMS is going to be deprecated in a future release, see guide for migrating to another KMS provider",
+		)
 		kms, err = NewVaultTransit(ctx, VaultTransitConfig{
 			Log:                log,
 			KeyID:              vaultConfig.KeyID,
@@ -62,7 +81,13 @@ func GetKMS(
 		})
 	case "openbao":
 		openbaoConfig := configuration.KeyManagement.OpenBao
-		log.Log(context.Background(), logging.LevelTrace, "using openbao transit KMS", "keyId", openbaoConfig.KeyID)
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"using openbao transit KMS",
+			"keyId",
+			openbaoConfig.KeyID,
+		)
 		kms, err = NewOpenBaoTransit(ctx, OpenBaoTransitConfig{
 			Log:                log,
 			KeyID:              openbaoConfig.KeyID,
@@ -81,14 +106,26 @@ func GetKMS(
 			IdleConnTimeout:    15 * time.Second,
 		})
 	case "plaintext":
-		log.Log(context.Background(), logging.LevelTrace, "using plaintext KMS, secrets will not be encrypted")
+		log.Log(
+			context.Background(),
+			logging.LevelTrace,
+			"using plaintext KMS, secrets will not be encrypted",
+		)
 		kms = NewPlaintextKMS()
 	default:
-		return nil, errors.Errorf("invalid kms provider: %s", configuration.KeyManagement.Provider)
+		return nil, errors.Errorf(
+			"invalid kms provider: %s",
+			configuration.KeyManagement.Provider,
+		)
 	}
 
 	if err != nil {
-		log.ErrorContext(context.Background(), "failed to configure KMS interface", "err", err)
+		log.ErrorContext(
+			context.Background(),
+			"failed to configure KMS interface",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -97,25 +134,53 @@ func GetKMS(
 		defer span.Finish()
 		span.Sampled = sentry.SampledFalse
 		testText := "Hello World!"
-		keyID, keyVersion, cipherText, err := kms.Encrypt(span.Context(), testText)
+		keyID, keyVersion, cipherText, err := kms.Encrypt(
+			span.Context(),
+			testText,
+		)
 		if err != nil {
-			log.ErrorContext(context.Background(), "failed to test KMS, encryption failed; is everything configured properly?", "err", err)
+			log.ErrorContext(
+				context.Background(),
+				"failed to test KMS, encryption failed; is everything configured properly?",
+				"err",
+				err,
+			)
 			return nil, err
 		}
 		if cipherText == "" {
-			log.ErrorContext(context.Background(), "ciphertext returned from KMS test was empty, something is very wrong!")
-			return nil, errors.Errorf("ciphertext returned from KMS test was empty, something is very wrong!")
+			log.ErrorContext(
+				context.Background(),
+				"ciphertext returned from KMS test was empty, something is very wrong!",
+			)
+			return nil, errors.Errorf(
+				"ciphertext returned from KMS test was empty, something is very wrong!",
+			)
 		}
 
-		decrypted, err := kms.Decrypt(span.Context(), keyID, keyVersion, cipherText)
+		decrypted, err := kms.Decrypt(
+			span.Context(),
+			keyID,
+			keyVersion,
+			cipherText,
+		)
 		if err != nil {
-			log.ErrorContext(context.Background(), "failed to test KMS, decryption failed; is everything configured properly?", "err", err)
+			log.ErrorContext(
+				context.Background(),
+				"failed to test KMS, decryption failed; is everything configured properly?",
+				"err",
+				err,
+			)
 			return nil, err
 		}
 
 		if testText != decrypted {
-			log.ErrorContext(context.Background(), "failed to test KMS, decrypted value is different from the original!")
-			return nil, errors.New("failed to test KMS, decrypted value is different from the original!")
+			log.ErrorContext(
+				context.Background(),
+				"failed to test KMS, decrypted value is different from the original!",
+			)
+			return nil, errors.New(
+				"failed to test KMS, decrypted value is different from the original!",
+			)
 		}
 		log.DebugContext(context.Background(), "KMS test succeeded")
 	}

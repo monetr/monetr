@@ -35,7 +35,12 @@ func (c *Controller) storeLinkTokenInCache(
 	return errors.Wrap(
 		// Cache TTL's should not use the internal clock. Because redis has it's own
 		// clock.
-		c.Cache.SetEzTTL(span.Context(), key, linkToken, time.Until(expiration)),
+		c.Cache.SetEzTTL(
+			span.Context(),
+			key,
+			linkToken,
+			time.Until(expiration),
+		),
 		"failed to cache link token",
 	)
 }
@@ -113,7 +118,8 @@ func (c *Controller) newPlaidToken(ctx *echo.Context) error {
 	}
 
 	// If there is a configured limit on Plaid links then enforce that limit.
-	if maxLinks := c.Configuration.Links.MaxNumberOfLinks; maxLinks > 0 && numberOfLinks >= maxLinks {
+	if maxLinks := c.Configuration.Links.MaxNumberOfLinks; maxLinks > 0 &&
+		numberOfLinks >= maxLinks {
 		return c.badRequest(ctx, "max number of Plaid links already reached")
 	}
 
@@ -140,24 +146,36 @@ func (c *Controller) newPlaidToken(ctx *echo.Context) error {
 				"numberOfLinks", numberOfLinks,
 				"trialing", trialing,
 			)
-			return c.badRequest(ctx, "Cannot add additional Plaid links during trial")
+			return c.badRequest(
+				ctx,
+				"Cannot add additional Plaid links during trial",
+			)
 		}
 	}
 
 	// If we are trying to not send a ton of requests then check the cache to see if we still have a valid link token that
 	// we can use.
-	if checkCache, err := strconv.ParseBool(ctx.QueryParam("use_cache")); err == nil && checkCache {
+	if checkCache, err := strconv.ParseBool(
+		ctx.QueryParam("use_cache"),
+	); err == nil &&
+		checkCache {
 		if linkToken, err := c.checkCacheForLinkToken(
 			c.getContext(ctx),
 			userId,
 			"",
 		); err == nil && linkToken != "" {
-			log.InfoContext(c.getContext(ctx), "successfully found existing link token in cache")
+			log.InfoContext(
+				c.getContext(ctx),
+				"successfully found existing link token in cache",
+			)
 			return ctx.JSON(http.StatusOK, map[string]any{
 				"linkToken": linkToken,
 			})
 		}
-		log.InfoContext(c.getContext(ctx), "no link token was found in the cache")
+		log.InfoContext(
+			c.getContext(ctx),
+			"no link token was found in the cache",
+		)
 	}
 
 	legalName := ""
@@ -166,14 +184,22 @@ func (c *Controller) newPlaidToken(ctx *echo.Context) error {
 	}
 
 	log.Log(c.getContext(ctx), logging.LevelTrace, "creating Plaid link token")
-	token, err := c.Plaid.CreateLinkToken(c.getContext(ctx), platypus.LinkTokenOptions{
-		ClientUserID:             userId.String(),
-		LegalName:                legalName,
-		EmailAddress:             me.Login.Email,
-		EmailAddressVerifiedTime: me.Login.EmailVerifiedAt,
-	})
+	token, err := c.Plaid.CreateLinkToken(
+		c.getContext(ctx),
+		platypus.LinkTokenOptions{
+			ClientUserID:             userId.String(),
+			LegalName:                legalName,
+			EmailAddress:             me.Login.Email,
+			EmailAddressVerifiedTime: me.Login.EmailVerifiedAt,
+		},
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create link token")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create link token",
+		)
 	}
 
 	if err = c.storeLinkTokenInCache(
@@ -183,7 +209,12 @@ func (c *Controller) newPlaidToken(ctx *echo.Context) error {
 		token.Token(),
 		token.Expiration(),
 	); err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to cache link token", "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to cache link token",
+			"err",
+			err,
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{
@@ -193,7 +224,11 @@ func (c *Controller) newPlaidToken(ctx *echo.Context) error {
 
 func (c *Controller) putUpdatePlaidLink(ctx *echo.Context) error {
 	if !c.Configuration.Plaid.Enabled {
-		return c.returnError(ctx, http.StatusNotAcceptable, "Plaid is not enabled on this server, only manual links are allowed.")
+		return c.returnError(
+			ctx,
+			http.StatusNotAcceptable,
+			"Plaid is not enabled on this server, only manual links are allowed.",
+		)
 	}
 
 	linkId, err := ParseID[Link](ctx.Param("linkId"))
@@ -201,7 +236,11 @@ func (c *Controller) putUpdatePlaidLink(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must specify a valid link Id")
 	}
 
-	updateAccountSelection := urlParamBoolDefault(ctx, "update_account_selection", false)
+	updateAccountSelection := urlParamBoolDefault(
+		ctx,
+		"update_account_selection",
+		false,
+	)
 
 	log := c.getLog(ctx).With("linkId", linkId)
 
@@ -218,7 +257,11 @@ func (c *Controller) putUpdatePlaidLink(ctx *echo.Context) error {
 	}
 
 	if link.PlaidLink == nil {
-		return c.returnError(ctx, http.StatusInternalServerError, "no Plaid details associated with link")
+		return c.returnError(
+			ctx,
+			http.StatusInternalServerError,
+			"no Plaid details associated with link",
+		)
 	}
 
 	me, err := repo.GetMe(c.getContext(ctx))
@@ -226,14 +269,28 @@ func (c *Controller) putUpdatePlaidLink(ctx *echo.Context) error {
 		return c.wrapPgError(ctx, err, "failed to retrieve user details")
 	}
 
-	client, err := c.Plaid.NewClientFromLink(c.getContext(ctx), me.AccountId, linkId)
+	client, err := c.Plaid.NewClientFromLink(
+		c.getContext(ctx),
+		me.AccountId,
+		linkId,
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create Plaid client for link")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create Plaid client for link",
+		)
 	}
 
 	token, err := client.UpdateItem(c.getContext(ctx), updateAccountSelection)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create link token to update Plaid link")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create link token to update Plaid link",
+		)
 	}
 
 	if err = c.storeLinkTokenInCache(
@@ -243,7 +300,12 @@ func (c *Controller) putUpdatePlaidLink(ctx *echo.Context) error {
 		token.Token(),
 		token.Expiration(),
 	); err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to cache link token", "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to cache link token",
+			"err",
+			err,
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, map[string]any{
@@ -253,7 +315,11 @@ func (c *Controller) putUpdatePlaidLink(ctx *echo.Context) error {
 
 func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 	if !c.Configuration.Plaid.Enabled {
-		return c.returnError(ctx, http.StatusNotAcceptable, "Plaid is not enabled on this server, only manual links are allowed.")
+		return c.returnError(
+			ctx,
+			http.StatusNotAcceptable,
+			"Plaid is not enabled on this server, only manual links are allowed.",
+		)
 	}
 
 	var callbackRequest struct {
@@ -278,40 +344,84 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 		c.mustGetUserId(ctx),
 		link.LinkId,
 	); err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to remove link token from cache", "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to remove link token from cache",
+			"err",
+			err,
+		)
 	}
 
-	result, err := c.Plaid.ExchangePublicToken(c.getContext(ctx), callbackRequest.PublicToken)
+	result, err := c.Plaid.ExchangePublicToken(
+		c.getContext(ctx),
+		callbackRequest.PublicToken,
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to exchange token")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to exchange token",
+		)
 	}
 
 	secrets := c.mustGetSecretsRepository(ctx)
 	secret, err := secrets.Read(c.getContext(ctx), link.PlaidLink.SecretId)
 	if err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to retrieve access token for existing plaid link", "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to retrieve access token for existing plaid link",
+			"err",
+			err,
+		)
 	}
 
 	if secret.Value != result.AccessToken {
-		log.InfoContext(c.getContext(ctx), "access token for link has been updated")
+		log.InfoContext(
+			c.getContext(ctx),
+			"access token for link has been updated",
+		)
 		secret.Value = result.AccessToken
 		if err = secrets.Store(c.getContext(ctx), secret); err != nil {
-			log.WarnContext(c.getContext(ctx), "failed to store updated access token", "err", err)
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to store updated access token")
+			log.WarnContext(
+				c.getContext(ctx),
+				"failed to store updated access token",
+				"err",
+				err,
+			)
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to store updated access token",
+			)
 		}
 	} else {
-		log.InfoContext(c.getContext(ctx), "access token for link has not changed")
+		log.InfoContext(
+			c.getContext(ctx),
+			"access token for link has not changed",
+		)
 	}
 
 	link.PlaidLink.Status = PlaidLinkStatusSetup
 	link.PlaidLink.ErrorCode = nil
-	if err = repo.UpdatePlaidLink(c.getContext(ctx), link.PlaidLink); err != nil {
+	if err = repo.UpdatePlaidLink(
+		c.getContext(ctx),
+		link.PlaidLink,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "failed to update link status")
 	}
 
-	currentBankAccounts, err := repo.GetPlaidBankAccountsByLinkId(c.getContext(ctx), link.LinkId)
+	currentBankAccounts, err := repo.GetPlaidBankAccountsByLinkId(
+		c.getContext(ctx),
+		link.LinkId,
+	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to retrieve existing bank accounts")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to retrieve existing bank accounts",
+		)
 	}
 	currentBankAccountPlaidIds := map[string]struct{}{}
 	for _, bankAccount := range currentBankAccounts {
@@ -328,9 +438,18 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 
 	// If there are any new bank accounts due to the updated selection.
 	if len(newBankAccountPlaidIds) > 0 {
-		client, err := c.Plaid.NewClientFromLink(c.getContext(ctx), link.AccountId, link.LinkId)
+		client, err := c.Plaid.NewClientFromLink(
+			c.getContext(ctx),
+			link.AccountId,
+			link.LinkId,
+		)
 		if err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create plaid client for link")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to create plaid client for link",
+			)
 		}
 
 		// Retrieve the details for those bank accounts from Plaid.
@@ -338,9 +457,16 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 		// this list were probably removed during the account update selection
 		// anyway. Don't delete those bank accounts, but mark them as no longer in
 		// sync.
-		plaidAccounts, err := client.GetAccounts(c.getContext(ctx), newBankAccountPlaidIds...)
+		plaidAccounts, err := client.GetAccounts(
+			c.getContext(ctx),
+			newBankAccountPlaidIds...)
 		if err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to retrieve new bank accounts")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to retrieve new bank accounts",
+			)
 		}
 
 		now := time.Now()
@@ -358,8 +484,15 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 				LimitBalance:     plaidAccount.GetBalances().GetLimit(),
 				Currency:         plaidAccount.GetCurrencyCode(),
 			}
-			if err := repo.CreatePlaidBankAccount(c.getContext(ctx), &plaidBankAccount); err != nil {
-				return c.wrapPgError(ctx, err, "failed to create plaid bank account")
+			if err := repo.CreatePlaidBankAccount(
+				c.getContext(ctx),
+				&plaidBankAccount,
+			); err != nil {
+				return c.wrapPgError(
+					ctx,
+					err,
+					"failed to create plaid bank account",
+				)
 			}
 
 			accounts[i] = &BankAccount{
@@ -373,13 +506,22 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 				Name:               plaidAccount.GetName(),
 				Mask:               new(plaidAccount.GetMask()),
 				AccountType:        BankAccountType(plaidAccount.GetType()),
-				AccountSubType:     BankAccountSubType(plaidAccount.GetSubType()),
-				Currency:           plaidAccount.GetCurrencyCode(),
-				LastUpdated:        now,
+				AccountSubType: BankAccountSubType(
+					plaidAccount.GetSubType(),
+				),
+				Currency:    plaidAccount.GetCurrencyCode(),
+				LastUpdated: now,
 			}
 		}
-		if err = repo.CreateBankAccounts(c.getContext(ctx), accounts...); err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create new bank accounts")
+		if err = repo.CreateBankAccounts(
+			c.getContext(ctx),
+			accounts...); err != nil {
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to create new bank accounts",
+			)
 		}
 	}
 
@@ -396,7 +538,8 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 		log.WarnContext(
 			c.getContext(ctx),
 			"failed to trigger pulling latest transactions after updating plaid link",
-			"err", err,
+			"err",
+			err,
 		)
 	}
 
@@ -405,7 +548,11 @@ func (c *Controller) updatePlaidTokenCallback(ctx *echo.Context) error {
 
 func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 	if !c.Configuration.Plaid.Enabled {
-		return c.returnError(ctx, http.StatusNotAcceptable, "Plaid is not enabled on this server, only manual links are allowed.")
+		return c.returnError(
+			ctx,
+			http.StatusNotAcceptable,
+			"Plaid is not enabled on this server, only manual links are allowed.",
+		)
 	}
 
 	var callbackRequest struct {
@@ -425,7 +572,12 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		c.mustGetUserId(ctx),
 		"",
 	); err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to remove link token from cache", "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to remove link token from cache",
+			"err",
+			err,
+		)
 	}
 
 	if len(callbackRequest.AccountIds) == 0 {
@@ -437,10 +589,21 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		return c.badRequest(ctx, "must provide a public token")
 	}
 
-	log.DebugContext(c.getContext(ctx), "exchanging public token for plaid access token")
-	result, err := c.Plaid.ExchangePublicToken(c.getContext(ctx), callbackRequest.PublicToken)
+	log.DebugContext(
+		c.getContext(ctx),
+		"exchanging public token for plaid access token",
+	)
+	result, err := c.Plaid.ExchangePublicToken(
+		c.getContext(ctx),
+		callbackRequest.PublicToken,
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to exchange token")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to exchange token",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -449,7 +612,10 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 	if c.Configuration.Plaid.WebhooksEnabled {
 		webhook = c.Configuration.Plaid.GetWebhooksURL()
 		if webhook == "" {
-			log.ErrorContext(c.getContext(ctx), "plaid webhooks are enabled, but they cannot be registered with without a domain")
+			log.ErrorContext(
+				c.getContext(ctx),
+				"plaid webhooks are enabled, but they cannot be registered with without a domain",
+			)
 		}
 	}
 
@@ -459,8 +625,18 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		Value: result.AccessToken,
 	}
 	if err = secrets.Store(c.getContext(ctx), &secret); err != nil {
-		log.ErrorContext(c.getContext(ctx), "failed to store access token", "err", err)
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to store access token")
+		log.ErrorContext(
+			c.getContext(ctx),
+			"failed to store access token",
+			"err",
+			err,
+		)
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to store access token",
+		)
 	}
 
 	plaidLink := PlaidLink{
@@ -473,7 +649,12 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		InstitutionName: callbackRequest.InstitutionName,
 	}
 	if err = repo.CreatePlaidLink(c.getContext(ctx), &plaidLink); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create Plaid link")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create Plaid link",
+		)
 	}
 
 	link := Link{
@@ -483,23 +664,49 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		LinkType:        PlaidLinkType,
 	}
 	if err = repo.CreateLink(c.getContext(ctx), &link); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create link")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create link",
+		)
 	}
 
 	// Create a plaid client for the new link.
-	client, err := c.Plaid.NewClient(c.getContext(ctx), &link, result.AccessToken, result.ItemId)
+	client, err := c.Plaid.NewClient(
+		c.getContext(ctx),
+		&link,
+		result.AccessToken,
+		result.ItemId,
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create Plaid client")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create Plaid client",
+		)
 	}
 
 	// Then use that client to retrieve that link's bank accounts.
-	plaidAccounts, err := client.GetAccounts(c.getContext(ctx), callbackRequest.AccountIds...)
+	plaidAccounts, err := client.GetAccounts(
+		c.getContext(ctx),
+		callbackRequest.AccountIds...)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to retrieve accounts")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to retrieve accounts",
+		)
 	}
 
 	if len(plaidAccounts) == 0 {
-		return c.returnError(ctx, http.StatusInternalServerError, "could not retrieve details for any accounts")
+		return c.returnError(
+			ctx,
+			http.StatusInternalServerError,
+			"could not retrieve details for any accounts",
+		)
 	}
 
 	now := c.Clock.Now().UTC()
@@ -521,7 +728,11 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 			c.getContext(ctx),
 			&plaidBankAccount,
 		); err != nil {
-			return c.wrapPgError(ctx, err, "failed to create plaid bank account")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to create plaid bank account",
+			)
 		}
 
 		accounts[i] = &BankAccount{
@@ -540,8 +751,15 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 		}
 	}
 
-	if err = repo.CreateBankAccounts(c.getContext(ctx), accounts...); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to create bank accounts")
+	if err = repo.CreateBankAccounts(
+		c.getContext(ctx),
+		accounts...); err != nil {
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to create bank accounts",
+		)
 	}
 
 	if !c.Configuration.Plaid.WebhooksEnabled {
@@ -580,7 +798,11 @@ func (c *Controller) postPlaidTokenCallback(ctx *echo.Context) error {
 
 func (c *Controller) getWaitForPlaid(ctx *echo.Context) error {
 	if !c.Configuration.Plaid.Enabled {
-		return c.returnError(ctx, http.StatusNotAcceptable, "Plaid is not enabled on this server, only manual links are allowed.")
+		return c.returnError(
+			ctx,
+			http.StatusNotAcceptable,
+			"Plaid is not enabled on this server, only manual links are allowed.",
+		)
 	}
 	linkId, err := ParseID[Link](ctx.Param("linkId"))
 	if err != nil || linkId.IsZero() {
@@ -605,7 +827,11 @@ func (c *Controller) getWaitForPlaid(ctx *echo.Context) error {
 		return ctx.NoContent(http.StatusOK)
 	}
 
-	channelName := fmt.Sprintf("initial:plaid:link:%s:%s", link.AccountId, link.LinkId)
+	channelName := fmt.Sprintf(
+		"initial:plaid:link:%s:%s",
+		link.AccountId,
+		link.LinkId,
+	)
 
 	listener, err := c.PubSub.Subscribe(
 		c.getContext(ctx),
@@ -617,15 +843,31 @@ func (c *Controller) getWaitForPlaid(ctx *echo.Context) error {
 	}
 	defer func() {
 		if err = listener.Close(); err != nil {
-			log.ErrorContext(c.getContext(ctx), "failed to gracefully close listener", "accountId", c.mustGetAccountId(ctx), "linkId", linkId, "err", err)
+			log.ErrorContext(
+				c.getContext(ctx),
+				"failed to gracefully close listener",
+				"accountId",
+				c.mustGetAccountId(ctx),
+				"linkId",
+				linkId,
+				"err",
+				err,
+			)
 		}
 	}()
 
-	crumbs.Debug(c.getContext(ctx), "Waiting for notification on channel", map[string]any{
-		"channel": channelName,
-	})
+	crumbs.Debug(
+		c.getContext(ctx),
+		"Waiting for notification on channel",
+		map[string]any{
+			"channel": channelName,
+		},
+	)
 
-	log.DebugContext(c.getContext(ctx), fmt.Sprintf("waiting for link to be setup on channel: %s", channelName))
+	log.DebugContext(
+		c.getContext(ctx),
+		fmt.Sprintf("waiting for link to be setup on channel: %s", channelName),
+	)
 
 	span := sentry.StartSpan(c.getContext(ctx), "Wait For Notification")
 	defer span.Finish()
@@ -635,18 +877,30 @@ func (c *Controller) getWaitForPlaid(ctx *echo.Context) error {
 
 	select {
 	case <-deadLine.C:
-		log.Log(c.getContext(ctx), logging.LevelTrace, "timed out waiting for link to be setup")
+		log.Log(
+			c.getContext(ctx),
+			logging.LevelTrace,
+			"timed out waiting for link to be setup",
+		)
 		return ctx.NoContent(http.StatusRequestTimeout)
 	case <-listener.Channel():
 		// Just exit successfully, any message on this channel is considered a success.
-		log.Log(c.getContext(ctx), logging.LevelTrace, "link setup successfully")
+		log.Log(
+			c.getContext(ctx),
+			logging.LevelTrace,
+			"link setup successfully",
+		)
 		return ctx.NoContent(http.StatusOK)
 	}
 }
 
 func (c *Controller) postPlaidLinkSync(ctx *echo.Context) error {
 	if !c.Configuration.Plaid.Enabled {
-		return c.returnError(ctx, http.StatusNotAcceptable, "Plaid is not enabled on this server, only manual links are allowed.")
+		return c.returnError(
+			ctx,
+			http.StatusNotAcceptable,
+			"Plaid is not enabled on this server, only manual links are allowed.",
+		)
 	}
 
 	var request struct {
@@ -670,15 +924,27 @@ func (c *Controller) postPlaidLinkSync(ctx *echo.Context) error {
 
 	switch link.PlaidLink.Status {
 	case PlaidLinkStatusSetup, PlaidLinkStatusError:
-		log.DebugContext(c.getContext(ctx), "link is not revoked, triggering manual sync")
+		log.DebugContext(
+			c.getContext(ctx),
+			"link is not revoked, triggering manual sync",
+		)
 	default:
-		log.With("status", link.PlaidLink.Status).WarnContext(c.getContext(ctx), "link is not in a valid status, it cannot be manually synced")
-		return c.badRequest(ctx, "link is not in a valid status, it cannot be manually synced")
+		log.With("status", link.PlaidLink.Status).
+			WarnContext(c.getContext(ctx), "link is not in a valid status, it cannot be manually synced")
+		return c.badRequest(
+			ctx,
+			"link is not in a valid status, it cannot be manually synced",
+		)
 	}
 
 	plaidLink := link.PlaidLink
-	if lastManualSync := plaidLink.LastManualSync; lastManualSync != nil && lastManualSync.After(c.Clock.Now().Add(-30*time.Minute)) {
-		return c.returnError(ctx, http.StatusTooEarly, "link has been manually synced too recently")
+	if lastManualSync := plaidLink.LastManualSync; lastManualSync != nil &&
+		lastManualSync.After(c.Clock.Now().Add(-30*time.Minute)) {
+		return c.returnError(
+			ctx,
+			http.StatusTooEarly,
+			"link has been manually synced too recently",
+		)
 	}
 
 	plaidLink.LastManualSync = new(c.Clock.Now().UTC())

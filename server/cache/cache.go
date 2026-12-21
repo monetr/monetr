@@ -14,16 +14,31 @@ import (
 
 type Cache interface {
 	Set(ctx context.Context, key string, value []byte) error
-	SetTTL(ctx context.Context, key string, value []byte, lifetime time.Duration) error
+	SetTTL(
+		ctx context.Context,
+		key string,
+		value []byte,
+		lifetime time.Duration,
+	) error
 	SetEz(ctx context.Context, key string, object any) error
-	SetEzTTL(ctx context.Context, key string, object any, lifetime time.Duration) error
+	SetEzTTL(
+		ctx context.Context,
+		key string,
+		object any,
+		lifetime time.Duration,
+	) error
 	Get(ctx context.Context, key string) ([]byte, error)
 	GetEz(ctx context.Context, key string, output any) error
 	Delete(ctx context.Context, key string) error
 	// CompareAndSwap atomically sets key to next only if its current value equals
 	// expected; a missing key or mismatch writes nothing and returns false. On a
 	// swap the expiry is refreshed to ttl, or kept (KEEPTTL) when ttl <= 0.
-	CompareAndSwap(ctx context.Context, key string, expected, next []byte, ttl time.Duration) (swapped bool, err error)
+	CompareAndSwap(
+		ctx context.Context,
+		key string,
+		expected, next []byte,
+		ttl time.Duration,
+	) (swapped bool, err error)
 	// Increment will add one to the counter at key and return the new value. If
 	// the key does not exist yet then it is created at 1 and will expire after
 	// the ttl, later increments do not change the expiry. Counters should only be
@@ -67,7 +82,8 @@ func GetCache(
 			log.WarnContext(
 				ctx,
 				"Config warning! cache.kind is unset and redis is not enabled, monetr will use an in memory cache. Set cache.kind to memory or valkey to remove this warning",
-				"documentation", "https://monetr.app/documentation/configure/cache",
+				"documentation",
+				"https://monetr.app/documentation/configure/cache",
 			)
 			kind = "memory"
 		}
@@ -78,7 +94,8 @@ func GetCache(
 		log.WarnContext(
 			ctx,
 			"Config warning! redis.enabled is true and the config has not been migrated to use cache.valkey instead!",
-			"documentation", "https://monetr.app/documentation/configure/cache",
+			"documentation",
+			"https://monetr.app/documentation/configure/cache",
 		)
 		fallthrough
 	case "valkey":

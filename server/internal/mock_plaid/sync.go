@@ -21,10 +21,18 @@ func MockSync(t *testing.T, transactions []*plaid.Transaction) {
 				Cursor string `json:"cursor"`
 				Count  int    `json:"count"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&syncTransactionsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&syncTransactionsRequest),
+				"must decode request",
+			)
 			count := syncTransactionsRequest.Count
 
-			filteredTransactions := make([]*plaid.Transaction, 0, len(transactions))
+			filteredTransactions := make(
+				[]*plaid.Transaction,
+				0,
+				len(transactions),
+			)
 			filteredTransactions = append(filteredTransactions, transactions...)
 
 			endingOffset := min(len(filteredTransactions), count)
@@ -51,7 +59,11 @@ func MockSyncError(t *testing.T, plaidError plaid.PlaidError) {
 				Cursor string `json:"cursor"`
 				Count  int    `json:"count"`
 			}
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&syncTransactionsRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&syncTransactionsRequest),
+				"must decode request",
+			)
 
 			var status int
 			if s := plaidError.Status; s != nil {

@@ -14,60 +14,152 @@ import (
 type BaseRepository interface {
 	AccountId() ID[Account]
 
-	CreatePlaidBankAccount(ctx context.Context, bankAccount *PlaidBankAccount) error
-	UpdatePlaidBankAccount(ctx context.Context, bankAccount *PlaidBankAccount) error
+	CreatePlaidBankAccount(
+		ctx context.Context,
+		bankAccount *PlaidBankAccount,
+	) error
+	UpdatePlaidBankAccount(
+		ctx context.Context,
+		bankAccount *PlaidBankAccount,
+	) error
 
-	GetPlaidBankAccountsByLinkId(ctx context.Context, linkId ID[Link]) ([]PlaidBankAccount, error)
+	GetPlaidBankAccountsByLinkId(
+		ctx context.Context,
+		linkId ID[Link],
+	) ([]PlaidBankAccount, error)
 
-	AddExpenseToTransaction(ctx context.Context, transaction *Transaction, spending *Spending) error
+	AddExpenseToTransaction(
+		ctx context.Context,
+		transaction *Transaction,
+		spending *Spending,
+	) error
 	CreateBankAccounts(ctx context.Context, bankAccounts ...*BankAccount) error
-	CreateFundingSchedule(ctx context.Context, fundingSchedule *FundingSchedule) error
+	CreateFundingSchedule(
+		ctx context.Context,
+		fundingSchedule *FundingSchedule,
+	) error
 	CreateLink(ctx context.Context, link *Link) error
 	CreatePlaidLink(ctx context.Context, link *PlaidLink) error
 	CreateSpending(ctx context.Context, expense *Spending) error
-	CreateTransaction(ctx context.Context, bankAccountId ID[BankAccount], transaction *Transaction) error
+	CreateTransaction(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		transaction *Transaction,
+	) error
 
 	// CreatePlaidTransactions takes a Plaid transaction model and ensures the
 	// account ID and the created at timestamp are properly set then stores the
 	// transaction in the database.
-	CreatePlaidTransactions(ctx context.Context, transactions ...*PlaidTransaction) error
+	CreatePlaidTransactions(
+		ctx context.Context,
+		transactions ...*PlaidTransaction,
+	) error
 
-	DeleteFundingSchedule(ctx context.Context, bankAccountId ID[BankAccount], fundingScheduleId ID[FundingSchedule]) error
+	DeleteFundingSchedule(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		fundingScheduleId ID[FundingSchedule],
+	) error
 	DeletePlaidLink(ctx context.Context, plaidLinkId ID[PlaidLink]) error
-	DeleteSpending(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending]) error
-	DeleteTransaction(ctx context.Context, bankAccountId ID[BankAccount], transactionId ID[Transaction]) error
-	SoftDeleteTransaction(ctx context.Context, bankAccountId ID[BankAccount], transactionId ID[Transaction]) error
+	DeleteSpending(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		spendingId ID[Spending],
+	) error
+	DeleteTransaction(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		transactionId ID[Transaction],
+	) error
+	SoftDeleteTransaction(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		transactionId ID[Transaction],
+	) error
 	GetAccount(ctx context.Context) (*Account, error)
 	// GetAccountOwner will return a User object for the currently authenticated
 	// account, as well as the Login and Account sub object for that user. If one
 	// is not found then an error is returned.
 	GetAccountOwner(ctx context.Context) (*User, error)
-	GetBalances(ctx context.Context, bankAccountId ID[BankAccount]) (*Balances, error)
-	GetBankAccount(ctx context.Context, bankAccountId ID[BankAccount]) (*BankAccount, error)
+	GetBalances(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+	) (*Balances, error)
+	GetBankAccount(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+	) (*BankAccount, error)
 	GetBankAccounts(ctx context.Context) ([]BankAccount, error)
-	GetBankAccountsByLinkId(ctx context.Context, linkId ID[Link]) ([]BankAccount, error)
+	GetBankAccountsByLinkId(
+		ctx context.Context,
+		linkId ID[Link],
+	) ([]BankAccount, error)
 	// GetBankAccountsWithPlaidByLinkId will return all the bank accounts
 	// associated with the provided link ID that also have a Plaid bank account
 	// associated with them.
-	GetBankAccountsWithPlaidByLinkId(ctx context.Context, linkId ID[Link]) ([]BankAccount, error)
-	GetFundingSchedule(ctx context.Context, bankAccountId ID[BankAccount], fundingScheduleId ID[FundingSchedule]) (*FundingSchedule, error)
-	GetFundingSchedules(ctx context.Context, bankAccountId ID[BankAccount]) ([]FundingSchedule, error)
+	GetBankAccountsWithPlaidByLinkId(
+		ctx context.Context,
+		linkId ID[Link],
+	) ([]BankAccount, error)
+	GetFundingSchedule(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		fundingScheduleId ID[FundingSchedule],
+	) (*FundingSchedule, error)
+	GetFundingSchedules(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+	) ([]FundingSchedule, error)
 	GetIsSetup(ctx context.Context) (bool, error)
 	GetLink(ctx context.Context, linkId ID[Link]) (*Link, error)
-	GetLinkIsManualByBankAccountId(ctx context.Context, bankAccountId ID[BankAccount]) (bool, error)
+	GetLinkIsManualByBankAccountId(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+	) (bool, error)
 	GetLinks(ctx context.Context) ([]Link, error)
 
 	// Plaid syncing
-	GetLastPlaidSync(ctx context.Context, plaidLinkId ID[PlaidLink]) (*PlaidSync, error)
-	RecordPlaidSync(ctx context.Context, plaidLinkId ID[PlaidLink], trigger, nextCursor string, added, modified, removed int) error
+	GetLastPlaidSync(
+		ctx context.Context,
+		plaidLinkId ID[PlaidLink],
+	) (*PlaidSync, error)
+	RecordPlaidSync(
+		ctx context.Context,
+		plaidLinkId ID[PlaidLink],
+		trigger, nextCursor string,
+		added, modified, removed int,
+	) error
 
 	GetNumberOfPlaidLinks(ctx context.Context) (int, error)
-	GetSpending(ctx context.Context, bankAccountId ID[BankAccount]) ([]Spending, error)
-	GetSpendingByFundingSchedule(ctx context.Context, bankAccountId ID[BankAccount], fundingScheduleId ID[FundingSchedule]) ([]Spending, error)
-	GetSpendingById(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending]) (*Spending, error)
-	GetSpendingExists(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending]) (bool, error)
-	GetTransaction(ctx context.Context, bankAccountId ID[BankAccount], transactionId ID[Transaction]) (*Transaction, error)
-	GetTransactions(ctx context.Context, bankAccountId ID[BankAccount], limit, offset int) ([]Transaction, error)
+	GetSpending(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+	) ([]Spending, error)
+	GetSpendingByFundingSchedule(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		fundingScheduleId ID[FundingSchedule],
+	) ([]Spending, error)
+	GetSpendingById(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		spendingId ID[Spending],
+	) (*Spending, error)
+	GetSpendingExists(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		spendingId ID[Spending],
+	) (bool, error)
+	GetTransaction(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		transactionId ID[Transaction],
+	) (*Transaction, error)
+	GetTransactions(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		limit, offset int,
+	) ([]Transaction, error)
 	// GetTransactionsForSimilarity will return all of the non-deleted
 	// transactions for an account in date ascending order. This is the opposite
 	// of what [BaseRepository.GetTransactions] does, and this function also does
@@ -80,11 +172,22 @@ type BaseRepository interface {
 	// GetPendingTransactions is the same as GetTransactions but will only return
 	// transactions that are currently in a pending state. It will not return
 	// transactions that have been deleted.
-	GetPendingTransactions(ctx context.Context, bankAccountId ID[BankAccount], limit, offset int) ([]Transaction, error)
+	GetPendingTransactions(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		limit, offset int,
+	) ([]Transaction, error)
 	// GetRecentDepositTransactions will return all deposit transactions for the specified bank account within the past
 	// 24 hours.
-	GetRecentDepositTransactions(ctx context.Context, bankAccountId ID[BankAccount]) ([]Transaction, error)
-	GetTransactionsByPlaidId(ctx context.Context, linkId ID[Link], plaidTransactionIds []string) (map[string]Transaction, error)
+	GetRecentDepositTransactions(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+	) ([]Transaction, error)
+	GetTransactionsByPlaidId(
+		ctx context.Context,
+		linkId ID[Link],
+		plaidTransactionIds []string,
+	) (map[string]Transaction, error)
 
 	// GetTransactonsByUploadIdentifier is meant to be used by the file import
 	// processing code. It will retrieve transactions that already exist in the
@@ -109,17 +212,46 @@ type BaseRepository interface {
 	) (map[string]Transaction, error)
 
 	// Deprecated: Use GetTransactionsByPlaidId
-	GetTransactionsByPlaidTransactionId(ctx context.Context, linkId ID[Link], plaidTransactionIds []string) ([]Transaction, error)
-	GetTransactionsForSpending(ctx context.Context, bankAccountId ID[BankAccount], spendingId ID[Spending], limit, offset int) ([]Transaction, error)
-	GetTransactionsForRecurring(ctx context.Context, bankAccountId ID[BankAccount], transactionRecurringId ID[TransactionRecurring], limit, offset int) ([]Transaction, error)
+	GetTransactionsByPlaidTransactionId(
+		ctx context.Context,
+		linkId ID[Link],
+		plaidTransactionIds []string,
+	) ([]Transaction, error)
+	GetTransactionsForSpending(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		spendingId ID[Spending],
+		limit, offset int,
+	) ([]Transaction, error)
+	GetTransactionsForRecurring(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		transactionRecurringId ID[TransactionRecurring],
+		limit, offset int,
+	) ([]Transaction, error)
 	InsertTransactions(ctx context.Context, transactions []Transaction) error
-	ProcessTransactionSpentFrom(ctx context.Context, bankAccountId ID[BankAccount], input, existing *Transaction) (updatedExpenses []Spending, _ error)
+	ProcessTransactionSpentFrom(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		input, existing *Transaction,
+	) (updatedExpenses []Spending, _ error)
 	UpdateBankAccount(ctx context.Context, bankAccount *BankAccount) error
-	UpdateSpending(ctx context.Context, bankAccountId ID[BankAccount], updates []Spending) error
+	UpdateSpending(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		updates []Spending,
+	) error
 	UpdateLink(ctx context.Context, link *Link) error
-	UpdateFundingSchedule(ctx context.Context, fundingSchedule *FundingSchedule) error
+	UpdateFundingSchedule(
+		ctx context.Context,
+		fundingSchedule *FundingSchedule,
+	) error
 	UpdatePlaidLink(ctx context.Context, plaidLink *PlaidLink) error
-	UpdateTransaction(ctx context.Context, bankAccountId ID[BankAccount], transaction *Transaction) error
+	UpdateTransaction(
+		ctx context.Context,
+		bankAccountId ID[BankAccount],
+		transaction *Transaction,
+	) error
 
 	// UpdateTransactions is unique in that it REQUIRES that all data on each transaction object be populated. It is
 	// doing a bulk update, so if data is missing it has the potential to overwrite a transaction incorrectly.
@@ -296,9 +428,15 @@ type BaseRepository interface {
 	UpdateLunchFlowLink(ctx context.Context, link *LunchFlowLink) error
 	RemoveLunchFlowLink(ctx context.Context, id ID[LunchFlowLink]) error
 	GetLunchFlowLinks(ctx context.Context) ([]LunchFlowLink, error)
-	GetLunchFlowLink(ctx context.Context, id ID[LunchFlowLink]) (*LunchFlowLink, error)
+	GetLunchFlowLink(
+		ctx context.Context,
+		id ID[LunchFlowLink],
+	) (*LunchFlowLink, error)
 
-	CreateLunchFlowBankAccount(ctx context.Context, bankAccount *LunchFlowBankAccount) error
+	CreateLunchFlowBankAccount(
+		ctx context.Context,
+		bankAccount *LunchFlowBankAccount,
+	) error
 	GetLunchFlowBankAccountsByLunchFlowLink(
 		ctx context.Context, id ID[LunchFlowLink],
 	) ([]LunchFlowBankAccount, error)
@@ -319,17 +457,32 @@ type BaseRepository interface {
 		bankAccount *LunchFlowBankAccount,
 	) error
 
-	CreateLunchFlowTransactions(ctx context.Context, transaction []LunchFlowTransaction) error
-	CreateSimpleFinTransactions(ctx context.Context, transactions []SimpleFinTransaction) error
+	CreateLunchFlowTransactions(
+		ctx context.Context,
+		transaction []LunchFlowTransaction,
+	) error
+	CreateSimpleFinTransactions(
+		ctx context.Context,
+		transactions []SimpleFinTransaction,
+	) error
 
 	CreateSimpleFinLink(ctx context.Context, link *SimpleFinLink) error
 	UpdateSimpleFinLink(ctx context.Context, link *SimpleFinLink) error
 	RemoveSimpleFinLink(ctx context.Context, id ID[SimpleFinLink]) error
 	GetSimpleFinLinks(ctx context.Context) ([]SimpleFinLink, error)
-	GetSimpleFinLink(ctx context.Context, id ID[SimpleFinLink]) (*SimpleFinLink, error)
+	GetSimpleFinLink(
+		ctx context.Context,
+		id ID[SimpleFinLink],
+	) (*SimpleFinLink, error)
 
-	CreateSimpleFinBankAccount(ctx context.Context, bankAccount *SimpleFinBankAccount) error
-	UpdateSimpleFinBankAccount(ctx context.Context, bankAccount *SimpleFinBankAccount) error
+	CreateSimpleFinBankAccount(
+		ctx context.Context,
+		bankAccount *SimpleFinBankAccount,
+	) error
+	UpdateSimpleFinBankAccount(
+		ctx context.Context,
+		bankAccount *SimpleFinBankAccount,
+	) error
 	GetSimpleFinBankAccountForSimpleFinLink(
 		ctx context.Context,
 		linkId ID[SimpleFinLink],
@@ -367,12 +520,23 @@ type Repository interface {
 
 type UnauthenticatedRepository interface {
 	CreateAccountV2(ctx context.Context, account *Account) error
-	CreateLogin(ctx context.Context, email, password string, firstName, lastName string) (*Login, error)
+	CreateLogin(
+		ctx context.Context,
+		email, password string,
+		firstName, lastName string,
+	) (*Login, error)
 	CreateUser(ctx context.Context, user *User) error
 	GetLinksForItem(ctx context.Context, itemId string) (*Link, error)
 	GetLoginForEmail(ctx context.Context, emailAddress string) (*Login, error)
-	GetLoginSessionsNotBefore(ctx context.Context, loginId ID[Login]) (time.Time, error)
-	ResetPassword(ctx context.Context, loginId ID[Login], hashedPassword string) error
+	GetLoginSessionsNotBefore(
+		ctx context.Context,
+		loginId ID[Login],
+	) (time.Time, error)
+	ResetPassword(
+		ctx context.Context,
+		loginId ID[Login],
+		hashedPassword string,
+	) error
 	SetEmailVerified(ctx context.Context, emailAddress string) error
 	UseBetaCode(ctx context.Context, betaId ID[Beta], usedBy ID[User]) error
 	ValidateBetaCode(ctx context.Context, betaCode string) (*Beta, error)

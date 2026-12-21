@@ -9,5 +9,9 @@ import (
 func TestPlaidProductStrings(t *testing.T) {
 	t.Parallel()
 
-	assert.NotEmpty(t, PlaidProductStrings(), "must return at least one product string no matter what")
+	assert.NotEmpty(
+		t,
+		PlaidProductStrings(),
+		"must return at least one product string no matter what",
+	)
 }

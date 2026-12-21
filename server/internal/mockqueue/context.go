@@ -115,21 +115,25 @@ func (m *mockContext) Publisher() pubsub.Publisher {
 }
 
 // RunInTransaction implements [queue.Context].
-func (m *mockContext) RunInTransaction(ctx context.Context, callback func(ctx queue.Context) error) error {
+func (m *mockContext) RunInTransaction(
+	ctx context.Context,
+	callback func(ctx queue.Context) error,
+) error {
 	if err := m.context.RunInTransaction(ctx, callback); err != nil {
 		return err
 	}
 
-	return m.context.DB().RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		// TODO this currently doesnt propagate properly
-		span := sentry.StartSpan(ctx, "db.transaction")
-		defer span.Finish()
+	return m.context.DB().
+		RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+			// TODO this currently doesnt propagate properly
+			span := sentry.StartSpan(ctx, "db.transaction")
+			defer span.Finish()
 
-		processorClone := *m
-		processorClone.db = tx
+			processorClone := *m
+			processorClone.db = tx
 
-		return callback(&processorClone)
-	})
+			return callback(&processorClone)
+		})
 }
 
 // Storage implements [queue.Context].

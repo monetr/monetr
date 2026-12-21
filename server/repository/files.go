@@ -91,6 +91,10 @@ func (r *repositoryBase) UpdateFile(
 
 	file.AccountId = r.AccountId()
 
-	_, err := r.txn.NewUpdate().Model(file).WherePK().Returning("*").Exec(span.Context())
+	_, err := r.txn.NewUpdate().
+		Model(file).
+		WherePK().
+		Returning("*").
+		Exec(span.Context())
 	return errors.Wrap(err, "failed to update file")
 }

@@ -48,7 +48,9 @@ func GenerateRuleSet(
 	timezone *time.Location,
 ) (*models.RuleSet, error) {
 	if len(members) == 0 {
-		return nil, errors.New("cannot generate a ruleset without any transactions")
+		return nil, errors.New(
+			"cannot generate a ruleset without any transactions",
+		)
 	}
 
 	// Only look at the most recent transactions, the members are already sorted
@@ -82,15 +84,21 @@ func GenerateRuleSet(
 		interval := frequency / 30
 		position = func(day time.Time) float64 {
 			months := day.Year()*12 + int(day.Month()) - 1
-			return (float64(months%interval) + monthFraction(day)) / float64(interval)
+			return (float64(months%interval) + monthFraction(day)) / float64(
+				interval,
+			)
 		}
 	case 365:
 		position = func(day time.Time) float64 {
-			daysInYear := time.Date(day.Year(), 12, 31, 0, 0, 0, 0, day.Location()).YearDay()
+			daysInYear := time.Date(day.Year(), 12, 31, 0, 0, 0, 0, day.Location()).
+				YearDay()
 			return float64(day.YearDay()-1) / float64(daysInYear)
 		}
 	default:
-		return nil, errors.Errorf("cannot generate a ruleset for a frequency of [%d] days", frequency)
+		return nil, errors.Errorf(
+			"cannot generate a ruleset for a frequency of [%d] days",
+			frequency,
+		)
 	}
 
 	// The earliest transaction is the one right after the largest gap on that
@@ -104,7 +112,16 @@ func GenerateRuleSet(
 	// in, at midnight in the account's timezone. Starting on the transaction
 	// itself would skip that month's occurrence whenever the day was capped.
 	// Weekly rules need to start on the transaction to keep their phase.
-	monthStart := time.Date(earliest.Year(), earliest.Month(), 1, 0, 0, 0, 0, timezone)
+	monthStart := time.Date(
+		earliest.Year(),
+		earliest.Month(),
+		1,
+		0,
+		0,
+		0,
+		0,
+		timezone,
+	)
 
 	var options rrule.ROption
 	switch frequency {
@@ -221,7 +238,9 @@ func semiMonthlyMajorityDays(days []time.Time) (int, int, error) {
 	}
 	values := slices.Sorted(maps.Keys(present))
 	if len(values) < 2 {
-		return 0, 0, errors.New("cannot generate a twice a month ruleset from a single day of the month")
+		return 0, 0, errors.New(
+			"cannot generate a twice a month ruleset from a single day of the month",
+		)
 	}
 
 	type gap struct {
@@ -244,7 +263,8 @@ func semiMonthlyMajorityDays(days []time.Time) (int, int, error) {
 
 	first, second := map[int]int{}, map[int]int{}
 	for _, day := range days {
-		daysInMonth := time.Date(day.Year(), day.Month()+1, 0, 0, 0, 0, 0, day.Location()).Day()
+		daysInMonth := time.Date(day.Year(), day.Month()+1, 0, 0, 0, 0, 0, day.Location()).
+			Day()
 		value := day.Day()
 		if value == daysInMonth {
 			value = -1
@@ -303,5 +323,9 @@ func monthFraction(day time.Time) float64 {
 // daysSinceEpoch counts whole calendar days since 1970-01-01, ignoring the
 // timezone offset so that every day is exactly one apart.
 func daysSinceEpoch(day time.Time) int {
-	return int(time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC).Unix() / 86400)
+	return int(
+		time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC).
+			Unix() /
+			86400,
+	)
 }

@@ -121,7 +121,9 @@ func TestLunchFlowClient_Redirects(t *testing.T) {
 			},
 			func(_ *testing.T, _ *http.Request, _ any, _ int) map[string][]string {
 				return map[string][]string{
-					"Location": {config.DefaultLunchFlowAPIURL + "/accounts/current"},
+					"Location": {
+						config.DefaultLunchFlowAPIURL + "/accounts/current",
+					},
 				}
 			},
 		)
@@ -154,7 +156,11 @@ func TestLunchFlowClient_Redirects(t *testing.T) {
 		assert.NotNil(t, client, "client must have a value")
 
 		accounts, err := client.GetAccounts(t.Context())
-		assert.NoError(t, err, "must follow redirects that stay under the configured API URL")
+		assert.NoError(
+			t,
+			err,
+			"must follow redirects that stay under the configured API URL",
+		)
 		assert.EqualValues(t, []lunch_flow.Account{account}, accounts)
 
 		assert.EqualValues(t, httpmock.GetCallCountInfo(), map[string]int{
@@ -208,7 +214,11 @@ func TestLunchFlowClient_Redirects(t *testing.T) {
 		assert.NotNil(t, client, "client must have a value")
 
 		accounts, err := client.GetAccounts(t.Context())
-		assert.Error(t, err, "must reject redirects outside the configured API URL")
+		assert.Error(
+			t,
+			err,
+			"must reject redirects outside the configured API URL",
+		)
 		assert.Contains(t, err.Error(), "blocked Lunch Flow redirect")
 		assert.Empty(t, accounts)
 		assert.EqualValues(t, httpmock.GetCallCountInfo(), map[string]int{
@@ -261,7 +271,11 @@ func TestLunchFlowClient_Redirects(t *testing.T) {
 		assert.NotNil(t, client, "client must have a value")
 
 		accounts, err := client.GetAccounts(t.Context())
-		assert.Error(t, err, "must reject redirects outside the configured API path")
+		assert.Error(
+			t,
+			err,
+			"must reject redirects outside the configured API path",
+		)
 		assert.Contains(t, err.Error(), "blocked Lunch Flow redirect")
 		assert.Empty(t, accounts)
 		assert.EqualValues(t, httpmock.GetCallCountInfo(), map[string]int{
@@ -288,7 +302,11 @@ func TestLunchFlowClient_Constructor(t *testing.T) {
 				AllowedApiUrls: []string{config.DefaultLunchFlowAPIURL},
 			},
 		)
-		assert.EqualError(t, err, "Lunch Flow API URL is not in the configured allowlist")
+		assert.EqualError(
+			t,
+			err,
+			"Lunch Flow API URL is not in the configured allowlist",
+		)
 		assert.Nil(t, client, "client must be nil on rejection")
 	})
 
@@ -306,7 +324,11 @@ func TestLunchFlowClient_Constructor(t *testing.T) {
 				AllowedApiUrls: []string{},
 			},
 		)
-		assert.EqualError(t, err, "Lunch Flow API URL is not in the configured allowlist")
+		assert.EqualError(
+			t,
+			err,
+			"Lunch Flow API URL is not in the configured allowlist",
+		)
 		assert.Nil(t, client)
 	})
 
@@ -358,7 +380,12 @@ func TestLunchFlowClient_GetBalance(t *testing.T) {
 		balance, err := client.GetBalance(t.Context(), "1234")
 		assert.NoError(t, err, "must successfully retrieve accounts")
 		assert.NotNil(t, balance, "balance cannot be nil here")
-		assert.EqualValues(t, expectedBalance, *balance, "balance response should match expectation")
+		assert.EqualValues(
+			t,
+			expectedBalance,
+			*balance,
+			"balance response should match expectation",
+		)
 
 		assert.EqualValues(t, httpmock.GetCallCountInfo(), map[string]int{
 			"GET https://www.lunchflow.app/api/v1/accounts/1234/balance": 1,

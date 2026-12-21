@@ -15,7 +15,10 @@ import (
 )
 
 func (c *Controller) mustGetTimezone(ctx *echo.Context) *time.Location {
-	account, err := c.Accounts.GetAccount(c.getContext(ctx), c.mustGetAccountId(ctx))
+	account, err := c.Accounts.GetAccount(
+		c.getContext(ctx),
+		c.mustGetAccountId(ctx),
+	)
 	if err != nil {
 		panic(err)
 	}
@@ -32,7 +35,10 @@ func (c *Controller) midnightInLocal(
 	ctx *echo.Context,
 	input time.Time,
 ) (time.Time, error) {
-	account, err := c.Accounts.GetAccount(c.getContext(ctx), c.mustGetAccountId(ctx))
+	account, err := c.Accounts.GetAccount(
+		c.getContext(ctx),
+		c.mustGetAccountId(ctx),
+	)
 	if err != nil {
 		return input, errors.Wrap(err, "failed to retrieve account's timezone")
 	}
@@ -71,7 +77,10 @@ func (c *Controller) getLoginId(ctx *echo.Context) (ID[Login], error) {
 
 	parsed, err := ParseID[Login](claims.LoginId)
 	if err != nil {
-		return "", errors.Wrap(err, "unauthorized: loginId on request is invalid")
+		return "", errors.Wrap(
+			err,
+			"unauthorized: loginId on request is invalid",
+		)
 	}
 
 	return parsed, nil
@@ -102,7 +111,10 @@ func (c *Controller) getUserId(ctx *echo.Context) (ID[User], error) {
 
 	parsed, err := ParseID[User](claims.UserId)
 	if err != nil {
-		return "", errors.Wrap(err, "unauthorized: userId on request is invalid")
+		return "", errors.Wrap(
+			err,
+			"unauthorized: userId on request is invalid",
+		)
 	}
 
 	return parsed, nil
@@ -129,7 +141,10 @@ func (c *Controller) getAccountId(ctx *echo.Context) (ID[Account], error) {
 
 	parsed, err := ParseID[Account](claims.AccountId)
 	if err != nil {
-		return "", errors.Wrap(err, "unauthorized: accountId on request is invalid")
+		return "", errors.Wrap(
+			err,
+			"unauthorized: accountId on request is invalid",
+		)
 	}
 
 	return parsed, nil
@@ -157,7 +172,9 @@ func (*Controller) mustGetDatabase(ctx *echo.Context) bun.IDB {
 // that can interact with more security sensitive parts of the data layer. This
 // interface is not specific to a single tenant. If the interface cannot be
 // created due then this method will panic.
-func (c *Controller) mustGetSecurityRepository(ctx *echo.Context) repository.SecurityRepository {
+func (c *Controller) mustGetSecurityRepository(
+	ctx *echo.Context,
+) repository.SecurityRepository {
 	db, ok := ctx.Get(databaseContextKey).(bun.IDB)
 	if !ok {
 		panic("failed to retrieve database object from controller context")
@@ -166,7 +183,9 @@ func (c *Controller) mustGetSecurityRepository(ctx *echo.Context) repository.Sec
 	return repository.NewSecurityRepository(db, c.Clock)
 }
 
-func (c *Controller) getUnauthenticatedRepository(ctx *echo.Context) (repository.UnauthenticatedRepository, error) {
+func (c *Controller) getUnauthenticatedRepository(
+	ctx *echo.Context,
+) (repository.UnauthenticatedRepository, error) {
 	txn, ok := ctx.Get(databaseContextKey).(bun.IDB)
 	if !ok {
 		return nil, errors.Errorf("no transaction for request")
@@ -175,7 +194,9 @@ func (c *Controller) getUnauthenticatedRepository(ctx *echo.Context) (repository
 	return repository.NewUnauthenticatedRepository(c.Clock, txn), nil
 }
 
-func (c *Controller) mustGetUnauthenticatedRepository(ctx *echo.Context) repository.UnauthenticatedRepository {
+func (c *Controller) mustGetUnauthenticatedRepository(
+	ctx *echo.Context,
+) repository.UnauthenticatedRepository {
 	repo, err := c.getUnauthenticatedRepository(ctx)
 	if err != nil {
 		panic(err)
@@ -211,7 +232,9 @@ func (c *Controller) getAuthenticatedRepository(
 	), nil
 }
 
-func (c *Controller) mustGetAuthenticatedRepository(ctx *echo.Context) repository.Repository {
+func (c *Controller) mustGetAuthenticatedRepository(
+	ctx *echo.Context,
+) repository.Repository {
 	repo, err := c.getAuthenticatedRepository(ctx)
 	if err != nil {
 		panic("unauthorized")
@@ -220,7 +243,9 @@ func (c *Controller) mustGetAuthenticatedRepository(ctx *echo.Context) repositor
 	return repo
 }
 
-func (c *Controller) getSecretsRepository(ctx *echo.Context) (repository.SecretsRepository, error) {
+func (c *Controller) getSecretsRepository(
+	ctx *echo.Context,
+) (repository.SecretsRepository, error) {
 	accountId, err := c.getAccountId(ctx)
 	if err != nil {
 		return nil, errors.Wrap(err, "you are not authenticated to an account")
@@ -242,7 +267,9 @@ func (c *Controller) getSecretsRepository(ctx *echo.Context) (repository.Secrets
 	), nil
 }
 
-func (c *Controller) mustGetSecretsRepository(ctx *echo.Context) repository.SecretsRepository {
+func (c *Controller) mustGetSecretsRepository(
+	ctx *echo.Context,
+) repository.SecretsRepository {
 	repo, err := c.getSecretsRepository(ctx)
 	if err != nil {
 		panic("unauthorized")

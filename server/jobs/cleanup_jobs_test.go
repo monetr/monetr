@@ -33,7 +33,11 @@ func TestCleanupJobsJob_Run(t *testing.T) {
 		context.EXPECT().Log().Return(log).AnyTimes()
 
 		err := jobs.CleanupJobsCron(mockqueue.NewMockContext(context))
-		assert.NoError(t, err, "should not return an error when there are no jobs to cleanup")
+		assert.NoError(
+			t,
+			err,
+			"should not return an error when there are no jobs to cleanup",
+		)
 	})
 
 	t.Run("removes old jobs", func(t *testing.T) {
@@ -69,40 +73,43 @@ func TestCleanupJobsJob_Run(t *testing.T) {
 		testutils.MustDBNotExist(t, job)
 	})
 
-	t.Run("will not remove a pending job with future priority", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"will not remove a pending job with future priority",
+		func(t *testing.T) {
+			t.Parallel()
 
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
-		clock := clock.NewMock()
-		clock.Set(time.Date(2026, 3, 15, 0, 0, 0, 0, time.UTC))
-		now := clock.Now()
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+			clock := clock.NewMock()
+			clock.Set(time.Date(2026, 3, 15, 0, 0, 0, 0, time.UTC))
+			now := clock.Now()
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
-		// Old pending job but with a future priority (scheduled to run later).
-		// Should NOT be deleted even though created_at is past the 15 day cutoff.
-		job := testutils.MustInsert(t, models.Job{
-			Queue:     "test queue",
-			Signature: "future-pending",
-			Input:     "",
-			Output:    "",
-			Status:    models.PendingJobStatus,
-			Priority:  int64(now.Add(24 * time.Hour).Unix()),
-			CreatedAt: now.Add(-30 * 24 * time.Hour),
-			UpdatedAt: now.Add(-30 * 24 * time.Hour),
-		})
+			// Old pending job but with a future priority (scheduled to run later).
+			// Should NOT be deleted even though created_at is past the 15 day cutoff.
+			job := testutils.MustInsert(t, models.Job{
+				Queue:     "test queue",
+				Signature: "future-pending",
+				Input:     "",
+				Output:    "",
+				Status:    models.PendingJobStatus,
+				Priority:  int64(now.Add(24 * time.Hour).Unix()),
+				CreatedAt: now.Add(-30 * 24 * time.Hour),
+				UpdatedAt: now.Add(-30 * 24 * time.Hour),
+			})
 
-		context := mockgen.NewMockContext(ctrl)
-		context.EXPECT().Clock().Return(clock).AnyTimes()
-		context.EXPECT().DB().Return(db).AnyTimes()
-		context.EXPECT().Log().Return(log).AnyTimes()
+			context := mockgen.NewMockContext(ctrl)
+			context.EXPECT().Clock().Return(clock).AnyTimes()
+			context.EXPECT().DB().Return(db).AnyTimes()
+			context.EXPECT().Log().Return(log).AnyTimes()
 
-		err := jobs.CleanupJobsCron(mockqueue.NewMockContext(context))
-		assert.NoError(t, err)
+			err := jobs.CleanupJobsCron(mockqueue.NewMockContext(context))
+			assert.NoError(t, err)
 
-		testutils.MustDBExist(t, job)
-	})
+			testutils.MustDBExist(t, job)
+		},
+	)
 
 	t.Run("removes old pending job with past priority", func(t *testing.T) {
 		t.Parallel()

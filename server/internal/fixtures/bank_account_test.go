@@ -15,6 +15,16 @@ func TestGivenIHaveABankAccount(t *testing.T) {
 	user, _ := GivenIHaveABasicAccount(t, clock)
 	link := GivenIHaveAPlaidLink(t, clock, user)
 
-	bankAccount := GivenIHaveABankAccount(t, clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-	assert.NotZero(t, bankAccount.BankAccountId, "bank account must have been created")
+	bankAccount := GivenIHaveABankAccount(
+		t,
+		clock,
+		&link,
+		models.DepositoryBankAccountType,
+		models.CheckingBankAccountSubType,
+	)
+	assert.NotZero(
+		t,
+		bankAccount.BankAccountId,
+		"bank account must have been created",
+	)
 }

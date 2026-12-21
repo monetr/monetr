@@ -27,19 +27,38 @@ func ProcessFundingSchedulesCron(ctx queue.Context) error {
 	log.InfoContext(ctx, "retrieving funding schedules to process")
 	fundingSchedules, err := jobRepo.GetFundingSchedulesToProcess(ctx)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve funding schedules to process")
+		return errors.Wrap(
+			err,
+			"failed to retrieve funding schedules to process",
+		)
 	}
 
 	if len(fundingSchedules) == 0 {
-		crumbs.Debug(ctx, "No funding schedules to be processed at this time.", nil)
-		log.InfoContext(ctx, "no funding schedules to be processed at this time")
+		crumbs.Debug(
+			ctx,
+			"No funding schedules to be processed at this time.",
+			nil,
+		)
+		log.InfoContext(
+			ctx,
+			"no funding schedules to be processed at this time",
+		)
 		return nil
 	}
 
-	log.InfoContext(ctx, "preparing to enqueue funding schedules for processing", "count", len(fundingSchedules))
-	crumbs.Debug(ctx, "Preparing to enqueue funding schedules for processing.", map[string]any{
-		"count": len(fundingSchedules),
-	})
+	log.InfoContext(
+		ctx,
+		"preparing to enqueue funding schedules for processing",
+		"count",
+		len(fundingSchedules),
+	)
+	crumbs.Debug(
+		ctx,
+		"Preparing to enqueue funding schedules for processing.",
+		map[string]any{
+			"count": len(fundingSchedules),
+		},
+	)
 
 	if err = queue.BulkEnqueue(
 		ctx,
@@ -53,7 +72,8 @@ func ProcessFundingSchedulesCron(ctx queue.Context) error {
 					BankAccountId:      item.BankAccountId,
 					FundingScheduleIds: item.FundingScheduleIds,
 				}
-			}),
+			},
+		),
 	); err != nil {
 		log.WarnContext(
 			ctx,
@@ -74,7 +94,10 @@ func ProcessFundingSchedulesCron(ctx queue.Context) error {
 	return nil
 }
 
-func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArguments) error {
+func ProcessFundingSchedule(
+	ctx queue.Context,
+	args ProcessFundingScheduleArguments,
+) error {
 	return ctx.RunInTransaction(ctx, func(ctx queue.Context) error {
 		span := sentry.SpanFromContext(ctx)
 		log := ctx.Log().With("bankAccountId", args.BankAccountId)
@@ -89,22 +112,40 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 
 		account, err := repo.GetAccount(ctx)
 		if err != nil {
-			log.ErrorContext(ctx, "could not retrieve account for funding schedule processing", "err", err)
+			log.ErrorContext(
+				ctx,
+				"could not retrieve account for funding schedule processing",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		timezone, err := account.GetTimezone()
 		if err != nil {
-			log.ErrorContext(ctx, "could not parse account's timezone", "err", err)
+			log.ErrorContext(
+				ctx,
+				"could not parse account's timezone",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		// Only manual links can have transactions auto-created on their behalf;
 		// Plaid links and others already receive real transactions from the
 		// institution.
-		isManual, err := repo.GetLinkIsManualByBankAccountId(ctx, args.BankAccountId)
+		isManual, err := repo.GetLinkIsManualByBankAccountId(
+			ctx,
+			args.BankAccountId,
+		)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to determine if link is manual", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to determine if link is manual",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -114,15 +155,29 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 
 		initialBalances, err := repo.GetBalances(ctx, args.BankAccountId)
 		if err != nil {
-			log.WarnContext(ctx, "failed to retrieve initial balances", "err", err)
+			log.WarnContext(
+				ctx,
+				"failed to retrieve initial balances",
+				"err",
+				err,
+			)
 		}
 
 		for _, fundingScheduleId := range args.FundingScheduleIds {
 			fundingLog := log.With("fundingScheduleId", fundingScheduleId)
 
-			fundingSchedule, err := repo.GetFundingSchedule(ctx, args.BankAccountId, fundingScheduleId)
+			fundingSchedule, err := repo.GetFundingSchedule(
+				ctx,
+				args.BankAccountId,
+				fundingScheduleId,
+			)
 			if err != nil {
-				fundingLog.ErrorContext(ctx, "failed to retrieve funding schedule for processing", "err", err)
+				fundingLog.ErrorContext(
+					ctx,
+					"failed to retrieve funding schedule for processing",
+					"err",
+					err,
+				)
 				return err
 			}
 
@@ -134,22 +189,42 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 			// other scenario. We would continue to try and process these over and over
 			// again.
 			if fundingSchedule.WaitForDeposit {
-				log.InfoContext(ctx, "funding schedule requires a deposit to be present before processing")
+				log.InfoContext(
+					ctx,
+					"funding schedule requires a deposit to be present before processing",
+				)
 				// TODO Eventually this should be moved out of the for loop.
 				// TODO Maybe this could just be a count? Idk what I'd like to use these
 				// transactions for in the future.
-				deposits, err := repo.GetRecentDepositTransactions(ctx, args.BankAccountId)
+				deposits, err := repo.GetRecentDepositTransactions(
+					ctx,
+					args.BankAccountId,
+				)
 				if err != nil {
-					fundingLog.ErrorContext(ctx, "failed to retrieve recent deposits to process funding schedule", "err", err)
+					fundingLog.ErrorContext(
+						ctx,
+						"failed to retrieve recent deposits to process funding schedule",
+						"err",
+						err,
+					)
 					return err
 				}
 
 				// If there were any deposits then process the funding schedule, if there
 				// were not any deposits then do nothing.
 				if count := len(deposits); count > 0 {
-					fundingLog.InfoContext(ctx, fmt.Sprintf("found %d deposits in the last 24 hours", count))
+					fundingLog.InfoContext(
+						ctx,
+						fmt.Sprintf(
+							"found %d deposits in the last 24 hours",
+							count,
+						),
+					)
 				} else {
-					fundingLog.InfoContext(ctx, "did not find any deposits in the past 24 hours, funding schedule will not be processed")
+					fundingLog.InfoContext(
+						ctx,
+						"did not find any deposits in the past 24 hours, funding schedule will not be processed",
+					)
 					continue
 				}
 			}
@@ -157,19 +232,39 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 			// Capture the funding date before CalculateNextOccurrence bumps the
 			// recurrence forward; this is the date the funding schedule fired.
 			fundingDate := fundingSchedule.NextRecurrence
-			if !fundingSchedule.CalculateNextOccurrence(ctx, ctx.Clock().Now(), timezone) {
-				crumbs.IndicateBug(ctx, "bug: funding schedule for processing occurs in the future", map[string]any{
-					"nextOccurrence": fundingSchedule.NextRecurrence,
-				})
+			//nolint:staticcheck // not moved to the forecasting code yet
+			if !fundingSchedule.CalculateNextOccurrence(
+				ctx,
+				ctx.Clock().Now(),
+				timezone,
+			) {
+				crumbs.IndicateBug(
+					ctx,
+					"bug: funding schedule for processing occurs in the future",
+					map[string]any{
+						"nextOccurrence": fundingSchedule.NextRecurrence,
+					},
+				)
 				if span != nil {
 					span.Status = sentry.SpanStatusInvalidArgument
 				}
-				fundingLog.WarnContext(ctx, "skipping processing funding schedule, it does not occur yet")
+				fundingLog.WarnContext(
+					ctx,
+					"skipping processing funding schedule, it does not occur yet",
+				)
 				continue
 			}
 
-			if err = repo.UpdateFundingSchedule(ctx, fundingSchedule); err != nil {
-				fundingLog.ErrorContext(ctx, "failed to update the funding schedule with the updated next recurrence", "err", err)
+			if err = repo.UpdateFundingSchedule(
+				ctx,
+				fundingSchedule,
+			); err != nil {
+				fundingLog.ErrorContext(
+					ctx,
+					"failed to update the funding schedule with the updated next recurrence",
+					"err",
+					err,
+				)
 				return err
 			}
 
@@ -180,12 +275,16 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 				fundingSchedule.EstimatedDeposit != nil &&
 				*fundingSchedule.EstimatedDeposit > 0 {
 				if bankAccount == nil {
-					bankAccount, err = repo.GetBankAccount(ctx, args.BankAccountId)
+					bankAccount, err = repo.GetBankAccount(
+						ctx,
+						args.BankAccountId,
+					)
 					if err != nil {
 						fundingLog.ErrorContext(
 							ctx,
 							"failed to retrieve bank account for auto created deposit",
-							"err", err,
+							"err",
+							err,
 						)
 						return err
 					}
@@ -237,7 +336,10 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 			default:
 				for i := range expenses {
 					spending := expenses[i]
-					spendingLog := fundingLog.With("spendingId", spending.SpendingId)
+					spendingLog := fundingLog.With(
+						"spendingId",
+						spending.SpendingId,
+					)
 
 					if spending.IsPaused {
 						crumbs.Debug(
@@ -248,7 +350,10 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 								"spendingId":        spending.SpendingId,
 							},
 						)
-						spendingLog.DebugContext(ctx, "skipping funding spending item, it is paused")
+						spendingLog.DebugContext(
+							ctx,
+							"skipping funding spending item, it is paused",
+						)
 						continue
 					}
 
@@ -304,12 +409,16 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 						spending.TargetAmount > 0 &&
 						dueDate.Before(ctx.Clock().Now()) {
 						if bankAccount == nil {
-							bankAccount, err = repo.GetBankAccount(ctx, args.BankAccountId)
+							bankAccount, err = repo.GetBankAccount(
+								ctx,
+								args.BankAccountId,
+							)
 							if err != nil {
 								log.ErrorContext(
 									ctx,
 									"failed to retrieve bank account for auto created transaction",
-									"err", err,
+									"err",
+									err,
 								)
 								return err
 							}
@@ -339,7 +448,8 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 							log.ErrorContext(
 								ctx,
 								"failed to add expense to auto created transaction",
-								"err", err,
+								"err",
+								err,
 							)
 							return err
 						}
@@ -358,19 +468,40 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 		}
 
 		if len(expensesToUpdate) == 0 && len(transactionsToCreate) == 0 {
-			crumbs.Debug(ctx, "No spending objects to update for funding schedule", nil)
-			log.InfoContext(ctx, "no spending objects to update for funding schedule")
+			crumbs.Debug(
+				ctx,
+				"No spending objects to update for funding schedule",
+				nil,
+			)
+			log.InfoContext(
+				ctx,
+				"no spending objects to update for funding schedule",
+			)
 			return nil
 		}
 
 		if len(expensesToUpdate) > 0 {
-			log.DebugContext(ctx, fmt.Sprintf("preparing to update %d spending(s)", len(expensesToUpdate)))
+			log.DebugContext(
+				ctx,
+				fmt.Sprintf(
+					"preparing to update %d spending(s)",
+					len(expensesToUpdate),
+				),
+			)
 
-			crumbs.Debug(ctx, "Updating spending objects with recalculated contributions", map[string]any{
-				"count": len(expensesToUpdate),
-			})
+			crumbs.Debug(
+				ctx,
+				"Updating spending objects with recalculated contributions",
+				map[string]any{
+					"count": len(expensesToUpdate),
+				},
+			)
 
-			if err = repo.UpdateSpending(ctx, args.BankAccountId, expensesToUpdate); err != nil {
+			if err = repo.UpdateSpending(
+				ctx,
+				args.BankAccountId,
+				expensesToUpdate,
+			); err != nil {
 				log.ErrorContext(ctx, "failed to update spending", "err", err)
 				return err
 			}
@@ -378,19 +509,34 @@ func ProcessFundingSchedule(ctx queue.Context, args ProcessFundingScheduleArgume
 
 		if bankAccount != nil {
 			if err = repo.UpdateBankAccount(ctx, bankAccount); err != nil {
-				return errors.Wrap(err, "failed to update bank account for auto created deposits")
+				return errors.Wrap(
+					err,
+					"failed to update bank account for auto created deposits",
+				)
 			}
 		}
 
 		for i := range transactionsToCreate {
-			if err = repo.CreateTransaction(ctx, args.BankAccountId, &transactionsToCreate[i]); err != nil {
-				return errors.Wrap(err, "failed to create auto created deposit transaction")
+			if err = repo.CreateTransaction(
+				ctx,
+				args.BankAccountId,
+				&transactionsToCreate[i],
+			); err != nil {
+				return errors.Wrap(
+					err,
+					"failed to create auto created deposit transaction",
+				)
 			}
 		}
 
 		updatedBalances, err := repo.GetBalances(ctx, args.BankAccountId)
 		if err != nil {
-			log.WarnContext(ctx, "failed to retrieve updated balances", "err", err)
+			log.WarnContext(
+				ctx,
+				"failed to retrieve updated balances",
+				"err",
+				err,
+			)
 		}
 
 		// Trying to determine how often balances go negative.

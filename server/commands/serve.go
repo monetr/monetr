@@ -67,8 +67,13 @@ func ServeCommand(parent *cobra.Command) {
 				log.Info("config file loaded", "config", configFileName)
 			}
 
-			if configuration.Email.Enabled && len(configuration.Email.BlockedDomains) > 0 {
-				log.Info("blocked email domains loaded", "count", len(configuration.Email.BlockedDomains))
+			if configuration.Email.Enabled &&
+				len(configuration.Email.BlockedDomains) > 0 {
+				log.Info(
+					"blocked email domains loaded",
+					"count",
+					len(configuration.Email.BlockedDomains),
+				)
 			}
 
 			// Icon indexes are built lazily so that other commands don't pay for
@@ -117,7 +122,8 @@ func ServeCommand(parent *cobra.Command) {
 				if !secureContext {
 					log.Warn(
 						"proof of work is enabled but the external URL is not a secure context; browsers only expose the Web Crypto API over HTTPS or on localhost, so clients will not be able to solve challenges and authentication will fail. Serve monetr over HTTPS or disable proof of work.",
-						"externalUrl", baseURL.String(),
+						"externalUrl",
+						baseURL.String(),
 					)
 				}
 			}
@@ -130,7 +136,11 @@ func ServeCommand(parent *cobra.Command) {
 				arguments.GenerateCertificates,
 			)
 			if err != nil {
-				log.Error("failed to load ed25519 public and private key", "err", err)
+				log.Error(
+					"failed to load ed25519 public and private key",
+					"err",
+					err,
+				)
 				return err
 			}
 
@@ -141,12 +151,22 @@ func ServeCommand(parent *cobra.Command) {
 				privateKey,
 			)
 			if err != nil {
-				log.Error("failed to init paseto client tokens interface", "err", err)
+				log.Error(
+					"failed to init paseto client tokens interface",
+					"err",
+					err,
+				)
 				return err
 			}
 
 			if configuration.Plaid.WebhooksEnabled {
-				log.Log(cmd.Context(), logging.LevelTrace, "plaid webhooks are enabled", "domain", configuration.Plaid.WebhooksDomain)
+				log.Log(
+					cmd.Context(),
+					logging.LevelTrace,
+					"plaid webhooks are enabled",
+					"domain",
+					configuration.Plaid.WebhooksDomain,
+				)
 			}
 
 			stats := metrics.NewStats()
@@ -166,14 +186,20 @@ func ServeCommand(parent *cobra.Command) {
 					AttachStacktrace: true,
 					ServerName:       hostname,
 					Dist:             build.Revision,
-					Release:          "v" + strings.TrimPrefix(build.Release, "v"),
+					Release: "v" + strings.TrimPrefix(
+						build.Release,
+						"v",
+					),
 					Environment:      configuration.Environment,
 					SampleRate:       configuration.Sentry.SampleRate,
 					EnableTracing:    configuration.Sentry.TraceSampleRate > 0,
 					TracesSampleRate: configuration.Sentry.TraceSampleRate,
 					Integrations: func(i []sentry.Integration) []sentry.Integration {
 						// Add our own contextify frames integration
-						return append(i, new(source.ContextifyFramesIntegration))
+						return append(
+							i,
+							new(source.ContextifyFramesIntegration),
+						)
 					},
 					BeforeSend: func(event *sentry.Event, _ *sentry.EventHint) *sentry.Event {
 						// Make sure user authentication doesn't make its way into sentry.
@@ -184,8 +210,14 @@ func ServeCommand(parent *cobra.Command) {
 								delete(event.Request.Headers, "Cookie")
 								delete(event.Request.Headers, "Cookies")
 								delete(event.Request.Headers, "M-Token")
-								delete(event.Request.Headers, "Plaid-Verification")
-								delete(event.Request.Headers, "Stripe-Signature")
+								delete(
+									event.Request.Headers,
+									"Plaid-Verification",
+								)
+								delete(
+									event.Request.Headers,
+									"Stripe-Signature",
+								)
 							}
 						}
 
@@ -197,20 +229,31 @@ func ServeCommand(parent *cobra.Command) {
 				}
 
 				sentry.ConfigureScope(func(scope *sentry.Scope) {
-					scope.AddEventProcessor(func(event *sentry.Event, _ *sentry.EventHint) *sentry.Event {
-						if event.Request != nil {
-							event.Request.Cookies = ""
-							if event.Request.Headers != nil {
-								delete(event.Request.Headers, "Authorization")
-								delete(event.Request.Headers, "Cookie")
-								delete(event.Request.Headers, "Cookies")
-								delete(event.Request.Headers, "M-Token")
-								delete(event.Request.Headers, "Plaid-Verification")
-								delete(event.Request.Headers, "Stripe-Signature")
+					scope.AddEventProcessor(
+						func(event *sentry.Event, _ *sentry.EventHint) *sentry.Event {
+							if event.Request != nil {
+								event.Request.Cookies = ""
+								if event.Request.Headers != nil {
+									delete(
+										event.Request.Headers,
+										"Authorization",
+									)
+									delete(event.Request.Headers, "Cookie")
+									delete(event.Request.Headers, "Cookies")
+									delete(event.Request.Headers, "M-Token")
+									delete(
+										event.Request.Headers,
+										"Plaid-Verification",
+									)
+									delete(
+										event.Request.Headers,
+										"Stripe-Signature",
+									)
+								}
 							}
-						}
-						return event
-					})
+							return event
+						},
+					)
 				})
 
 				defer sentry.Flush(10 * time.Second)
@@ -293,9 +336,20 @@ func ServeCommand(parent *cobra.Command) {
 			if configuration.Plaid.Enabled {
 				log.Debug("plaid is enabled and will be setup")
 				if configuration.Plaid.WebhooksEnabled {
-					log.Debug(fmt.Sprintf("plaid webhooks are enabled and will be sent to: %s", configuration.Plaid.WebhooksDomain))
+					log.Debug(
+						fmt.Sprintf(
+							"plaid webhooks are enabled and will be sent to: %s",
+							configuration.Plaid.WebhooksDomain,
+						),
+					)
 				}
-				plaidClient = platypus.NewPlaid(log, clock, kms, db, configuration.Plaid)
+				plaidClient = platypus.NewPlaid(
+					log,
+					clock,
+					kms,
+					db,
+					configuration.Plaid,
+				)
 			}
 
 			plaidInstitutions := platypus.NewPlaidInstitutionWrapper(
@@ -362,7 +416,11 @@ func ServeCommand(parent *cobra.Command) {
 				}
 				defer func() {
 					if err := jobQueue.Close(); err != nil {
-						log.Error("failed to close job queue processor gracefully", "err", err)
+						log.Error(
+							"failed to close job queue processor gracefully",
+							"err",
+							err,
+						)
 					}
 				}()
 			}
@@ -395,7 +453,8 @@ func ServeCommand(parent *cobra.Command) {
 			app := application.NewApp(configuration, applicationControllers...)
 
 			protocol := "http"
-			if configuration.Server.TLSCertificate != "" && configuration.Server.TLSKey != "" {
+			if configuration.Server.TLSCertificate != "" &&
+				configuration.Server.TLSKey != "" {
 				protocol = "https"
 			}
 			listenAddress := net.JoinHostPort(
@@ -421,7 +480,11 @@ func ServeCommand(parent *cobra.Command) {
 				HidePort:        true,
 				GracefulTimeout: 10 * time.Second,
 				OnShutdownError: func(err error) {
-					log.Error("failed to gracefully shutdown the server", "err", err)
+					log.Error(
+						"failed to gracefully shutdown the server",
+						"err",
+						err,
+					)
 				},
 				// BeforeServeFunc runs after echo sets its own defaults, so our
 				// slowloris timeouts win. This replaces the old app.Server
@@ -432,10 +495,13 @@ func ServeCommand(parent *cobra.Command) {
 				},
 			}
 
-			if configuration.Server.TLSCertificate != "" && configuration.Server.TLSKey != "" {
+			if configuration.Server.TLSCertificate != "" &&
+				configuration.Server.TLSKey != "" {
 				log.Info("server will start a TLS listener")
 				if configuration.Server.TLSClientCertificateAuthority != "" {
-					log.Info("server will require client certificates signed by the configured certificate authority")
+					log.Info(
+						"server will require client certificates signed by the configured certificate authority",
+					)
 				}
 				certificates, err := certs.NewFileSource(log, certs.Options{
 					CertificatePath:   configuration.Server.TLSCertificate,
@@ -449,7 +515,9 @@ func ServeCommand(parent *cobra.Command) {
 				// The certificates are watched while the server is running, new
 				// connections will pick up rotated certificates without restarting the
 				// listener.
-				certificates.Start()
+				if err := certificates.Start(); err != nil {
+					return errors.Wrap(err, "failed to watch TLS certificates")
+				}
 				defer certificates.Stop()
 
 				// Echo wraps its listener in TLS whenever a TLS config is provided, so
@@ -469,8 +537,10 @@ func ServeCommand(parent *cobra.Command) {
 
 			log.Info(
 				"monetr is running",
-				"listenAddress", fmt.Sprintf("%s://%s", protocol, listenAddress),
-				"externalAddress", configuration.Server.GetBaseURL().String(),
+				"listenAddress",
+				fmt.Sprintf("%s://%s", protocol, listenAddress),
+				"externalAddress",
+				configuration.Server.GetBaseURL().String(),
 			)
 
 			// Block until we receive a shutdown signal, then wait for echo to
@@ -488,18 +558,24 @@ func ServeCommand(parent *cobra.Command) {
 			case <-serverCtx.Done():
 			}
 			log.Info("shutting down")
-			<-serverErr
+			<-serverErr //nolint:errcheck // the server goroutine already logs it
 			log.Info("http server shutdown complete")
 
 			return nil
 		},
 	}
 
-	command.PersistentFlags().BoolVarP(&arguments.MigrateDatabase, "migrate", "m", false, "Automatically run database migrations on startup. Defaults to: false")
-	command.PersistentFlags().BoolVarP(&arguments.GenerateCertificates, "generate-certificates", "g", false, "Generate certificates for authentication if they do not already exist. Defaults to: false")
-	command.PersistentFlags().IntVarP(&arguments.Port, "port", "p", 0, "Specify a port to serve HTTP traffic on for monetr.")
+	command.PersistentFlags().
+		BoolVarP(&arguments.MigrateDatabase, "migrate", "m", false, "Automatically run database migrations on startup. Defaults to: false")
+	command.PersistentFlags().
+		BoolVarP(&arguments.GenerateCertificates, "generate-certificates", "g", false, "Generate certificates for authentication if they do not already exist. Defaults to: false")
+	command.PersistentFlags().
+		IntVarP(&arguments.Port, "port", "p", 0, "Specify a port to serve HTTP traffic on for monetr.")
 
-	viper.BindPFlag("PostgreSQL.Migrate", command.PersistentFlags().Lookup("migrate"))
+	_ = viper.BindPFlag(
+		"PostgreSQL.Migrate",
+		command.PersistentFlags().Lookup("migrate"),
+	)
 
 	parent.AddCommand(command)
 }

@@ -19,16 +19,26 @@ import (
 //go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=client.go -package=mockgen -destination=../internal/mockgen/platypus_client.go Client
 type (
 	Client interface {
-		GetAccounts(ctx context.Context, accountIds ...string) ([]BankAccount, error)
+		GetAccounts(
+			ctx context.Context,
+			accountIds ...string,
+		) ([]BankAccount, error)
 		// GetAccountsRaw retrieves all of the accounts for the current link and
 		// returns Plaid's response as is, without converting it to monetr's own
 		// bank account interface. This is intended for debugging links.
 		GetAccountsRaw(ctx context.Context) (*plaid.AccountsGetResponse, error)
-		GetAllTransactions(ctx context.Context, start, end time.Time, accountIds []string) ([]Transaction, error)
+		GetAllTransactions(
+			ctx context.Context,
+			start, end time.Time,
+			accountIds []string,
+		) ([]Transaction, error)
 		// UpdateItem will create a LinkToken that is used to allow the client to update this particular link. This can be
 		// used to resolve issues with the link and its authentication. Or can be used to add/remove accounts that monetr
 		// has access to via Plaid's API.
-		UpdateItem(ctx context.Context, updateAccountSelection bool) (LinkToken, error)
+		UpdateItem(
+			ctx context.Context,
+			updateAccountSelection bool,
+		) (LinkToken, error)
 		// UpdateWebhook will update the webhook endpoint for the current link based
 		// on the currently configured webhook domain.
 		UpdateWebhook(ctx context.Context) error
@@ -65,7 +75,10 @@ func (p *PlaidClient) getLog(span *sentry.Span) *slog.Logger {
 	)
 }
 
-func (p *PlaidClient) GetAccounts(ctx context.Context, accountIds ...string) ([]BankAccount, error) {
+func (p *PlaidClient) GetAccounts(
+	ctx context.Context,
+	accountIds ...string,
+) ([]BankAccount, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -79,7 +92,11 @@ func (p *PlaidClient) GetAccounts(ctx context.Context, accountIds ...string) ([]
 		"accountIds": "ALL_BANK_ACCOUNTS",
 	}
 
-	log.Log(span.Context(), logging.LevelTrace, "retrieving bank accounts from plaid")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"retrieving bank accounts from plaid",
+	)
 
 	var options *plaid.AccountsGetRequestOptions
 	// If however we are requesting specific accounts, overwrite the value.
@@ -105,7 +122,12 @@ func (p *PlaidClient) GetAccounts(ctx context.Context, accountIds ...string) ([]
 		"Retrieving bank accounts from Plaid",
 		"failed to retrieve bank accounts from plaid",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve bank accounts from plaid", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve bank accounts from plaid",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -120,12 +142,17 @@ func (p *PlaidClient) GetAccounts(ctx context.Context, accountIds ...string) ([]
 				"err", err,
 				"bankAccountId", plaidAccount.GetAccountID(),
 			)
-			crumbs.Error(span.Context(), "failed to convert bank account", "debug", map[string]any{
-				// Maybe we don't want to report the entire account object here, but it'll sure save us a ton of time
-				// if there is ever a problem with actually converting the account. This way we can actually see the
-				// account object that caused the problem -> when it caused the problem.
-				"bankAccount": plaidAccount,
-			})
+			crumbs.Error(
+				span.Context(),
+				"failed to convert bank account",
+				"debug",
+				map[string]any{
+					// Maybe we don't want to report the entire account object here, but it'll sure save us a ton of time
+					// if there is ever a problem with actually converting the account. This way we can actually see the
+					// account object that caused the problem -> when it caused the problem.
+					"bankAccount": plaidAccount,
+				},
+			)
 			return nil, err
 		}
 	}
@@ -133,7 +160,9 @@ func (p *PlaidClient) GetAccounts(ctx context.Context, accountIds ...string) ([]
 	return accounts, nil
 }
 
-func (p *PlaidClient) GetAccountsRaw(ctx context.Context) (*plaid.AccountsGetResponse, error) {
+func (p *PlaidClient) GetAccountsRaw(
+	ctx context.Context,
+) (*plaid.AccountsGetResponse, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -141,7 +170,11 @@ func (p *PlaidClient) GetAccountsRaw(ctx context.Context) (*plaid.AccountsGetRes
 
 	log := p.getLog(span)
 
-	log.Log(span.Context(), logging.LevelTrace, "retrieving raw bank accounts from plaid")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"retrieving raw bank accounts from plaid",
+	)
 
 	// Send the request.
 	result, err := p.client.Accounts.Get(
@@ -157,7 +190,12 @@ func (p *PlaidClient) GetAccountsRaw(ctx context.Context) (*plaid.AccountsGetRes
 		"Retrieving raw bank accounts from Plaid",
 		"failed to retrieve raw bank accounts from plaid",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve raw bank accounts from plaid", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve raw bank accounts from plaid",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -244,7 +282,12 @@ func (p *PlaidClient) GetTransactions(
 		"Retrieving transactions from Plaid",
 		"failed to retrieve transactions from plaid",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve transactions from plaid", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve transactions from plaid",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -286,14 +329,23 @@ func (p *PlaidClient) UpdateItem(
 	var webhooksUrl *string
 	if p.config.WebhooksEnabled {
 		if p.config.WebhooksDomain == "" {
-			crumbs.Warn(span.Context(), "BUG: Plaid webhook domain is not present but webhooks are enabled.", "bug", nil)
+			crumbs.Warn(
+				span.Context(),
+				"BUG: Plaid webhook domain is not present but webhooks are enabled.",
+				"bug",
+				nil,
+			)
 		} else {
 			webhooksUrl = new(p.config.GetWebhooksURL())
 			log = log.With("webhooksUrl", *webhooksUrl)
 		}
 	}
 
-	log.Log(span.Context(), logging.LevelTrace, "creating link token for update")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"creating link token for update",
+	)
 
 	result, err := p.client.Link.CreateToken(
 		span.Context(),
@@ -320,7 +372,12 @@ func (p *PlaidClient) UpdateItem(
 		"Updating Plaid link token",
 		"failed to update Plaid link token",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to create link token", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to create link token",
+			"err",
+			err,
+		)
 		return nil, err
 	}
 
@@ -354,7 +411,12 @@ func (p *PlaidClient) RemoveItem(ctx context.Context) error {
 		"Removing Plaid item",
 		"failed to remove Plaid item",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to remove Plaid item", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to remove Plaid item",
+			"err",
+			err,
+		)
 		return err
 	}
 
@@ -370,7 +432,11 @@ func (p *PlaidClient) RefeshTransactions(ctx context.Context) error {
 
 	log := p.getLog(span)
 
-	log.Log(span.Context(), logging.LevelTrace, "force refreshing transactions for item")
+	log.Log(
+		span.Context(),
+		logging.LevelTrace,
+		"force refreshing transactions for item",
+	)
 
 	// Send the request.
 	_, err := p.client.Transactions.Refresh(
@@ -386,7 +452,12 @@ func (p *PlaidClient) RefeshTransactions(ctx context.Context) error {
 		"Triggering transaction refresh for Plaid item",
 		"failed to trigger transaction refresh for Plaid item",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to trigger transaction refresh for Plaid item", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to trigger transaction refresh for Plaid item",
+			"err",
+			err,
+		)
 		return err
 	}
 
@@ -426,7 +497,12 @@ func (p *PlaidClient) UpdateWebhook(ctx context.Context) error {
 		"Updating webhook URL for Plaid link",
 		"failed to update webhook url for plaid link",
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to update webhook url for plaid link", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to update webhook url for plaid link",
+			"err",
+			err,
+		)
 		return err
 	}
 

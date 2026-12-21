@@ -30,7 +30,9 @@ func NewFilesystemStorage(
 	// This will make it so that the base directory path cannot be a relative path
 	// or be blank.
 	if !path.IsAbs(baseDirectory) {
-		return nil, errors.New("base directory for filesystem storage must be an absolute path")
+		return nil, errors.New(
+			"base directory for filesystem storage must be an absolute path",
+		)
 	}
 
 	// The base directory path must also exist and be accessible.
@@ -38,16 +40,27 @@ func NewFilesystemStorage(
 	if err != nil {
 		// If the directory does not exist
 		if os.IsNotExist(err) {
-			if err := os.MkdirAll(baseDirectory, filesystemDirPermissions); err != nil {
-				return nil, errors.Wrap(err, "failed to create storage directory")
+			if err := os.MkdirAll(
+				baseDirectory,
+				filesystemDirPermissions,
+			); err != nil {
+				return nil, errors.Wrap(
+					err,
+					"failed to create storage directory",
+				)
 			}
 		} else {
-			return nil, errors.Wrap(err, "must provide a valid base directory for filesystem storage")
+			return nil, errors.Wrap(
+				err,
+				"must provide a valid base directory for filesystem storage",
+			)
 		}
 	}
 	// If the path exists and is not a directory then that's a problem.
 	if stat != nil && !stat.IsDir() {
-		return nil, errors.New("filesystem base directory specified is not a directory, it is a file")
+		return nil, errors.New(
+			"filesystem base directory specified is not a directory, it is a file",
+		)
 	}
 
 	return &filesystemStorage{
@@ -76,9 +89,18 @@ func (f *filesystemStorage) Store(
 
 	span.SetData("destination", filePath)
 
-	f.log.DebugContext(span.Context(), "writing file to filesystem", "uri", filePath)
+	f.log.DebugContext(
+		span.Context(),
+		"writing file to filesystem",
+		"uri",
+		filePath,
+	)
 
-	fd, err := os.OpenFile(filePath, os.O_CREATE|os.O_WRONLY, filesystemFilePermissions)
+	fd, err := os.OpenFile(
+		filePath,
+		os.O_CREATE|os.O_WRONLY,
+		filesystemFilePermissions,
+	)
 	if err != nil {
 		return errors.Wrap(err, "failed to open file")
 	}
@@ -152,11 +174,19 @@ func (f *filesystemStorage) Remove(
 	// If the file is already gone then there is nothing to remove, treat it the
 	// same as a successful remove. This matches S3 where deleting a key that
 	// doesn't exist is not an error.
-	if err := os.Remove(filePath); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if err := os.Remove(
+		filePath,
+	); err != nil &&
+		!errors.Is(err, os.ErrNotExist) {
 		return errors.Wrap(err, "failed to remove file from filesystem")
 	}
 
-	f.log.DebugContext(span.Context(), "file was removed from storage", "uri", filePath)
+	f.log.DebugContext(
+		span.Context(),
+		"file was removed from storage",
+		"uri",
+		filePath,
+	)
 
 	return nil
 }

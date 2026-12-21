@@ -9,7 +9,10 @@ import (
 	"github.com/uptrace/bun"
 )
 
-func (r *repositoryBase) CreatePlaidLink(ctx context.Context, link *PlaidLink) error {
+func (r *repositoryBase) CreatePlaidLink(
+	ctx context.Context,
+	link *PlaidLink,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -20,7 +23,10 @@ func (r *repositoryBase) CreatePlaidLink(ctx context.Context, link *PlaidLink) e
 	return errors.Wrap(err, "failed to create plaid link")
 }
 
-func (r *repositoryBase) UpdatePlaidLink(ctx context.Context, link *PlaidLink) error {
+func (r *repositoryBase) UpdatePlaidLink(
+	ctx context.Context,
+	link *PlaidLink,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -64,7 +70,11 @@ func (r *repositoryBase) DeletePlaidLink(
 
 type PlaidRepository interface {
 	GetLinkByItemId(ctx context.Context, itemId string) (*Link, error)
-	GetLink(ctx context.Context, accountId ID[Account], linkId ID[Link]) (*Link, error)
+	GetLink(
+		ctx context.Context,
+		accountId ID[Account],
+		linkId ID[Link],
+	) (*Link, error)
 }
 
 func NewPlaidRepository(db bun.IDB) PlaidRepository {
@@ -77,7 +87,10 @@ type plaidRepositoryBase struct {
 	txn bun.IDB
 }
 
-func (r *plaidRepositoryBase) GetLinkByItemId(ctx context.Context, itemId string) (*Link, error) {
+func (r *plaidRepositoryBase) GetLinkByItemId(
+	ctx context.Context,
+	itemId string,
+) (*Link, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 	span.Data = map[string]any{
@@ -97,7 +110,11 @@ func (r *plaidRepositoryBase) GetLinkByItemId(ctx context.Context, itemId string
 	return &link, nil
 }
 
-func (r *plaidRepositoryBase) GetLink(ctx context.Context, accountId ID[Account], linkId ID[Link]) (*Link, error) {
+func (r *plaidRepositoryBase) GetLink(
+	ctx context.Context,
+	accountId ID[Account],
+	linkId ID[Link],
+) (*Link, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 

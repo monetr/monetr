@@ -52,7 +52,10 @@ func (cfi *ContextifyFramesIntegration) SetupOnce(client *sentry.Client) {
 	client.AddEventProcessor(cfi.processor)
 }
 
-func (cfi *ContextifyFramesIntegration) processor(event *sentry.Event, _ *sentry.EventHint) *sentry.Event {
+func (cfi *ContextifyFramesIntegration) processor(
+	event *sentry.Event,
+	_ *sentry.EventHint,
+) *sentry.Event {
 	// Range over all exceptions
 	for _, ex := range event.Exception {
 		// If it has no stacktrace, just bail out
@@ -78,7 +81,9 @@ func (cfi *ContextifyFramesIntegration) processor(event *sentry.Event, _ *sentry
 	return event
 }
 
-func (cfi *ContextifyFramesIntegration) contextify(frames []sentry.Frame) []sentry.Frame {
+func (cfi *ContextifyFramesIntegration) contextify(
+	frames []sentry.Frame,
+) []sentry.Frame {
 	contextifiedFrames := make([]sentry.Frame, 0, len(frames))
 
 	for _, frame := range frames {
@@ -93,14 +98,25 @@ func (cfi *ContextifyFramesIntegration) contextify(frames []sentry.Frame) []sent
 			continue
 		}
 
-		lines, contextLine := cfi.sr.readContextLines(path, frame.Lineno, cfi.contextLines)
-		contextifiedFrames = append(contextifiedFrames, cfi.addContextLinesToFrame(frame, lines, contextLine))
+		lines, contextLine := cfi.sr.readContextLines(
+			path,
+			frame.Lineno,
+			cfi.contextLines,
+		)
+		contextifiedFrames = append(
+			contextifiedFrames,
+			cfi.addContextLinesToFrame(frame, lines, contextLine),
+		)
 	}
 
 	return contextifiedFrames
 }
 
-func (*ContextifyFramesIntegration) addContextLinesToFrame(frame sentry.Frame, lines [][]byte, contextLine int) sentry.Frame {
+func (*ContextifyFramesIntegration) addContextLinesToFrame(
+	frame sentry.Frame,
+	lines [][]byte,
+	contextLine int,
+) sentry.Frame {
 	for i, line := range lines {
 		switch {
 		case i < contextLine:

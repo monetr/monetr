@@ -11,7 +11,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func GetTestAuthenticatedRepository(t *testing.T, clock clock.Clock) repository.Repository {
+func GetTestAuthenticatedRepository(
+	t *testing.T,
+	clock clock.Clock,
+) repository.Repository {
 	log := testutils.GetLog(t)
 	db := testutils.GetPgDatabase(t)
 

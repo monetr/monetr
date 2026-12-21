@@ -21,7 +21,11 @@ const (
 func Path(t *testing.T, relative string) string {
 	require.NotEmpty(t, relative, "relative url cannot be empty")
 	parsed, err := url.Parse(config.DefaultLunchFlowAPIURL)
-	require.NoError(t, err, "must be able to parse lunch flow's default base URL")
+	require.NoError(
+		t,
+		err,
+		"must be able to parse lunch flow's default base URL",
+	)
 	parsed.Path = relative
 	return parsed.String()
 }
@@ -43,7 +47,12 @@ func ValidateLunchFlowAuthentication(
 	// things like unauthorized errors can be implemented by the mock handler!
 	if requireAccessToken {
 		assert.NotEqual(t, "", authorization, "Token cannot be empty!")
-		assert.Equal(t, authorization, original, "Bearer token format does not match the expected format")
+		assert.Equal(
+			t,
+			authorization,
+			original,
+			"Bearer token format does not match the expected format",
+		)
 	}
 	return authorization
 }

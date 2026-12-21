@@ -55,7 +55,10 @@ func (r *repositoryBase) RemoveLunchFlowLink(
 		Where(`"link"."lunch_flow_link_id" = ?`, id).
 		Exec(span.Context())
 	if err != nil {
-		return errors.Wrap(err, "failed to clean Lunch Flow link prior to removal")
+		return errors.Wrap(
+			err,
+			"failed to clean Lunch Flow link prior to removal",
+		)
 	}
 
 	// Then delete the Plaid link itself.

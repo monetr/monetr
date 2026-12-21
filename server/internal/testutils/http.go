@@ -47,5 +47,12 @@ func (p DebugPrinter) Response(resp *http.Response, duration time.Duration) {
 	text := strings.ReplaceAll(string(dump), "\r\n", "\n")
 	lines := strings.SplitN(text, "\n", 2)
 
-	p.logger.Debug(fmt.Sprintf("Logging Response\n%s %s\n%s\t", lines[0], duration, lines[1]))
+	p.logger.Debug(
+		fmt.Sprintf(
+			"Logging Response\n%s %s\n%s\t",
+			lines[0],
+			duration,
+			lines[1],
+		),
+	)
 }

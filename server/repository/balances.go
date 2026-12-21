@@ -11,14 +11,14 @@ import (
 
 type Balances struct {
 	BankAccountId ID[BankAccount] `json:"bankAccountId" bun:"bank_account_id"`
-	AccountId     ID[Account]     `json:"-" bun:"account_id"`
-	Currency      string          `json:"currency" bun:"currency"`
-	Current       int64           `json:"current" bun:"current"`
-	Available     int64           `json:"available" bun:"available"`
-	Limit         int64           `json:"limit" bun:"limit"`
-	Free          int64           `json:"free" bun:"free"`
-	Expenses      int64           `json:"expenses" bun:"expenses"`
-	Goals         int64           `json:"goals" bun:"goals"`
+	AccountId     ID[Account]     `json:"-"             bun:"account_id"`
+	Currency      string          `json:"currency"      bun:"currency"`
+	Current       int64           `json:"current"       bun:"current"`
+	Available     int64           `json:"available"     bun:"available"`
+	Limit         int64           `json:"limit"         bun:"limit"`
+	Free          int64           `json:"free"          bun:"free"`
+	Expenses      int64           `json:"expenses"      bun:"expenses"`
+	Goals         int64           `json:"goals"         bun:"goals"`
 }
 
 func (r *repositoryBase) GetBalances(

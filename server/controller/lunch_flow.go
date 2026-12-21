@@ -31,7 +31,10 @@ func (c *Controller) getLunchFlowLinks(ctx *echo.Context) error {
 func (c *Controller) getLunchFlowLink(ctx *echo.Context) error {
 	id, err := ParseID[LunchFlowLink](ctx.Param("lunchFlowLinkId"))
 	if err != nil || id.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid Lunch Flow Link Id to retrieve")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid Lunch Flow Link Id to retrieve",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -97,10 +100,15 @@ func (c *Controller) postLunchFlowLink(ctx *echo.Context) error {
 // add new ones if they become available. It does not return content but should
 // be called during the setup process to fetch accounts and validate that the
 // API is working properly.
-func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) error {
+func (c *Controller) postLunchFlowLinkBankAccountsRefresh(
+	ctx *echo.Context,
+) error {
 	linkId, err := ParseID[LunchFlowLink](ctx.Param("lunchFlowLinkId"))
 	if err != nil || linkId.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid Lunch Flow Link Id to retrieve")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid Lunch Flow Link Id to retrieve",
+		)
 	}
 
 	log := c.getLog(ctx)
@@ -114,7 +122,11 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 	secretsRepo := c.mustGetSecretsRepository(ctx)
 	secret, err := secretsRepo.Read(c.getContext(ctx), link.SecretId)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve Lunch Flow link secret")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve Lunch Flow link secret",
+		)
 	}
 
 	client, err := lunch_flow.NewLunchFlowClient(
@@ -153,7 +165,11 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 		link.LunchFlowLinkId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve stored Lunch Flow accounts")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve stored Lunch Flow accounts",
+		)
 	}
 
 	// Join the stored accounts against what we get from the API
@@ -165,15 +181,26 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 		},
 	) {
 		if len(joined.Join) == 0 {
-			log.InfoContext(c.getContext(ctx), "Found Lunch Flow account with no record in monetr, creating")
+			log.InfoContext(
+				c.getContext(ctx),
+				"Found Lunch Flow account with no record in monetr, creating",
+			)
 
-			log.DebugContext(c.getContext(ctx), "requesting balance information first!")
+			log.DebugContext(
+				c.getContext(ctx),
+				"requesting balance information first!",
+			)
 
 			var currentBalance int64
 			var currencyCode string
 			balance, err := client.GetBalance(c.getContext(ctx), joined.From.Id)
 			if err != nil {
-				log.WarnContext(c.getContext(ctx), "failed to retrieve balance information for Lunch Flow account", "err", err)
+				log.WarnContext(
+					c.getContext(ctx),
+					"failed to retrieve balance information for Lunch Flow account",
+					"err",
+					err,
+				)
 			} else {
 				currencyCode = myownsanity.CoalesceStrings(
 					balance.Currency,
@@ -185,7 +212,12 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 				var balanceCurrency currency.Currency
 				balanceCurrency, err = currency.GetCurrency("en", currencyCode)
 				if err != nil {
-					log.WarnContext(c.getContext(ctx), "failed to parse account balance, will default to 0", "err", err)
+					log.WarnContext(
+						c.getContext(ctx),
+						"failed to parse account balance, will default to 0",
+						"err",
+						err,
+					)
 				} else {
 					currentBalance, err = currency.ParseCurrency(
 						balance.Amount.String(),
@@ -208,7 +240,9 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 				&LunchFlowBankAccount{
 					LunchFlowLinkId: linkId,
 					LunchFlowId:     joined.From.Id.String(),
-					LunchFlowStatus: LunchFlowBankAccountExternalStatus(joined.From.Status),
+					LunchFlowStatus: LunchFlowBankAccountExternalStatus(
+						joined.From.Status,
+					),
 					Name:            joined.From.Name,
 					InstitutionName: joined.From.InstitutionName,
 					Provider:        joined.From.Provider,
@@ -222,18 +256,26 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 					CreatedBy:      c.mustGetUserId(ctx),
 				},
 			); err != nil {
-				return c.wrapPgError(ctx, err, "Failed to Lunch Flow bank account")
+				return c.wrapPgError(
+					ctx,
+					err,
+					"Failed to Lunch Flow bank account",
+				)
 			}
 		} else if len(joined.Join) > 1 {
 			// Report a bug here! If anyone ever sees this in their logs please know
 			// that there is a bug and you should report it via github issues on
 			// monetr. You may be asked to provide additional information upon
 			// reporting this bug!
-			log.ErrorContext(c.getContext(ctx),
+			log.ErrorContext(
+				c.getContext(ctx),
 				"multiple Lunch Flow bank accounts found for the same external ID, this should not be possible!",
-				"bug", true,
-				"lunchFlowId", joined.From.Id,
-				"count", len(joined.Join),
+				"bug",
+				true,
+				"lunchFlowId",
+				joined.From.Id,
+				"count",
+				len(joined.Join),
 			)
 			crumbs.IndicateBug(
 				c.getContext(ctx),
@@ -255,7 +297,10 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 func (c *Controller) getLunchFlowLinkBankAccounts(ctx *echo.Context) error {
 	id, err := ParseID[LunchFlowLink](ctx.Param("lunchFlowLinkId"))
 	if err != nil || id.IsZero() {
-		return c.badRequest(ctx, "Must specify a valid Lunch Flow Link Id to retrieve")
+		return c.badRequest(
+			ctx,
+			"Must specify a valid Lunch Flow Link Id to retrieve",
+		)
 	}
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
@@ -269,7 +314,11 @@ func (c *Controller) getLunchFlowLinkBankAccounts(ctx *echo.Context) error {
 		link.LunchFlowLinkId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve Lunch Flow bank accounts")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve Lunch Flow bank accounts",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, lunchFlowAccounts)
@@ -310,12 +359,20 @@ func (c *Controller) postLunchFlowLinkSync(ctx *echo.Context) error {
 	}
 
 	lunchFlowLink := link.LunchFlowLink
-	if lastManualSync := lunchFlowLink.LastManualSync; lastManualSync != nil && lastManualSync.After(c.Clock.Now().Add(-30*time.Minute)) {
-		return c.returnError(ctx, http.StatusTooEarly, "Link has been manually synced too recently")
+	if lastManualSync := lunchFlowLink.LastManualSync; lastManualSync != nil &&
+		lastManualSync.After(c.Clock.Now().Add(-30*time.Minute)) {
+		return c.returnError(
+			ctx,
+			http.StatusTooEarly,
+			"Link has been manually synced too recently",
+		)
 	}
 
 	lunchFlowLink.LastManualSync = new(c.Clock.Now())
-	if err := repo.UpdateLunchFlowLink(c.getContext(ctx), lunchFlowLink); err != nil {
+	if err := repo.UpdateLunchFlowLink(
+		c.getContext(ctx),
+		lunchFlowLink,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "could not manually sync link")
 	}
 
@@ -324,7 +381,11 @@ func (c *Controller) postLunchFlowLinkSync(ctx *echo.Context) error {
 		link.LinkId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to retrieve bank accounts to sync")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to retrieve bank accounts to sync",
+		)
 	}
 
 	// Get the database instance from the request context, this should be a
@@ -404,7 +465,10 @@ func (c *Controller) getLunchFlowLinkSyncProgress(ctx *echo.Context) error {
 
 	websocket.Handler(func(ws *websocket.Conn) {
 		defer ws.Close()
-		log.DebugContext(c.getContext(ctx), "started Lunch Flow sync websocket!")
+		log.DebugContext(
+			c.getContext(ctx),
+			"started Lunch Flow sync websocket!",
+		)
 	ListenerLoop:
 		for {
 			select {
@@ -438,7 +502,10 @@ func (c *Controller) getLunchFlowLinkSyncProgress(ctx *echo.Context) error {
 			}
 		}
 
-		log.DebugContext(c.getContext(ctx), "finished listening for Lunch Flow sync updates")
+		log.DebugContext(
+			c.getContext(ctx),
+			"finished listening for Lunch Flow sync updates",
+		)
 	}).ServeHTTP(ctx.Response(), ctx.Request())
 
 	return nil

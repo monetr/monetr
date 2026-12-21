@@ -69,7 +69,9 @@ func TestPostedSpec_Validate(t *testing.T) {
 		{
 			name: "row number field, empty posted",
 			spec: table.PostedSpec{
-				Fields: []table.FieldRef{{DerivedKind: table.DerivedKindRowNumber}},
+				Fields: []table.FieldRef{
+					{DerivedKind: table.DerivedKindRowNumber},
+				},
 			},
 			wantErr: "",
 		},
@@ -103,7 +105,11 @@ func TestPostedSpec_Validate(t *testing.T) {
 		{
 			name: "three fields",
 			spec: table.PostedSpec{
-				Fields: []table.FieldRef{{Name: "Status"}, {Name: "Date"}, {Name: "Amount"}},
+				Fields: []table.FieldRef{
+					{Name: "Status"},
+					{Name: "Date"},
+					{Name: "Amount"},
+				},
 			},
 			wantErr: "failed to validate *table.PostedSpec: fields: the length must be exactly 1.",
 		},
@@ -133,14 +139,18 @@ func TestPostedSpec_Validate(t *testing.T) {
 		{
 			name: "child field with name and derived",
 			spec: table.PostedSpec{
-				Fields: []table.FieldRef{{Name: "Status", DerivedKind: table.DerivedKindRowNumber}},
+				Fields: []table.FieldRef{
+					{Name: "Status", DerivedKind: table.DerivedKindRowNumber},
+				},
 			},
 			wantErr: "failed to validate *table.PostedSpec: fields: (0: must match one of: (derivedKind: must be blank.) or (name: must be blank.).).",
 		},
 		{
 			name: "child field with unknown derived",
 			spec: table.PostedSpec{
-				Fields: []table.FieldRef{{DerivedKind: table.DerivedKind("bogus")}},
+				Fields: []table.FieldRef{
+					{DerivedKind: table.DerivedKind("bogus")},
+				},
 			},
 			wantErr: "failed to validate *table.PostedSpec: fields: (0: must match one of: (derivedKind: must be blank; name: cannot be blank.) or (derivedKind: must be one of: [\"rowNumber\"].).).",
 		},
@@ -233,11 +243,18 @@ func TestPostedSpec_Validate(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := tc.spec.Validate(ctx)
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "PostedSpec must be accepted")
 			} else {
-				assert.EqualError(t, err, tc.wantErr, "PostedSpec must be rejected with the expected message")
+				assert.EqualError(
+					t,
+					err,
+					tc.wantErr,
+					"PostedSpec must be rejected with the expected message",
+				)
 			}
 		})
 	}

@@ -24,10 +24,27 @@ var (
 )
 
 type FundingInstructions interface {
-	GetNFundingEventsAfter(ctx context.Context, n int, input time.Time, timezone *time.Location) ([]FundingEvent, error)
-	GetNumberOfFundingEventsBetween(ctx context.Context, start, end time.Time, timezone *time.Location) (int64, error)
-	GetNextFundingEventAfter(ctx context.Context, input time.Time, timezone *time.Location) (FundingEvent, error)
-	GetFundingEventsBetween(ctx context.Context, start, end time.Time, timezone *time.Location) ([]FundingEvent, error)
+	GetNFundingEventsAfter(
+		ctx context.Context,
+		n int,
+		input time.Time,
+		timezone *time.Location,
+	) ([]FundingEvent, error)
+	GetNumberOfFundingEventsBetween(
+		ctx context.Context,
+		start, end time.Time,
+		timezone *time.Location,
+	) (int64, error)
+	GetNextFundingEventAfter(
+		ctx context.Context,
+		input time.Time,
+		timezone *time.Location,
+	) (FundingEvent, error)
+	GetFundingEventsBetween(
+		ctx context.Context,
+		start, end time.Time,
+		timezone *time.Location,
+	) ([]FundingEvent, error)
 }
 
 type fundingScheduleBase struct {
@@ -59,9 +76,15 @@ func (f *fundingScheduleBase) GetNextFundingEventAfter(
 	rule.DTStart(util.Midnight(rule.GetDTStart(), timezone))
 	var nextContributionDate time.Time
 	if f.fundingSchedule.NextRecurrence.IsZero() {
-		nextContributionDate = util.Midnight(rule.Before(input, false), timezone)
+		nextContributionDate = util.Midnight(
+			rule.Before(input, false),
+			timezone,
+		)
 	} else {
-		nextContributionDate = util.Midnight(f.fundingSchedule.NextRecurrence, timezone)
+		nextContributionDate = util.Midnight(
+			f.fundingSchedule.NextRecurrence,
+			timezone,
+		)
 	}
 	if input.Before(nextContributionDate) {
 		// If now is before the already established next occurrence, then just return that.
@@ -143,16 +166,39 @@ func (f *fundingScheduleBase) GetNFundingEventsAfter(
 		select {
 		case <-ctx.Done():
 			if err := ctx.Err(); err != nil {
-				f.log.ErrorContext(ctx, "timed out while trying to determine N funding events after", "n", n, "input", input, "timezone", timezone.String(), "i", i, "err", err)
-				crumbs.Error(ctx, "Timed out while trying to determine N funding events after", "forecast", map[string]any{
-					"n":        n,
-					"input":    input,
-					"timezone": timezone.String(),
-					"i":        i,
-				})
+				f.log.ErrorContext(
+					ctx,
+					"timed out while trying to determine N funding events after",
+					"n",
+					n,
+					"input",
+					input,
+					"timezone",
+					timezone.String(),
+					"i",
+					i,
+					"err",
+					err,
+				)
+				crumbs.Error(
+					ctx,
+					"Timed out while trying to determine N funding events after",
+					"forecast",
+					map[string]any{
+						"n":        n,
+						"input":    input,
+						"timezone": timezone.String(),
+						"i":        i,
+					},
+				)
 				return events, errors.WithStack(err)
 			}
-			crumbs.Warn(ctx, "Received done context signal with no error", "funding", nil)
+			crumbs.Warn(
+				ctx,
+				"Received done context signal with no error",
+				"funding",
+				nil,
+			)
 			return events, nil
 		default:
 			// Do nothing
@@ -167,7 +213,11 @@ func (f *fundingScheduleBase) GetNFundingEventsAfter(
 			continue
 		}
 
-		events[i], err = f.GetNextFundingEventAfter(ctx, events[i-1].Date, timezone)
+		events[i], err = f.GetNextFundingEventAfter(
+			ctx,
+			events[i-1].Date,
+			timezone,
+		)
 		if err != nil {
 			return events, err
 		}
@@ -202,7 +252,12 @@ func (f *fundingScheduleBase) GetFundingEventsBetween(
 			if err := ctx.Err(); err != nil {
 				return nil, errors.WithStack(err)
 			}
-			crumbs.Warn(ctx, "Received done context signal with no error", "funding", nil)
+			crumbs.Warn(
+				ctx,
+				"Received done context signal with no error",
+				"funding",
+				nil,
+			)
 			return events, nil
 		default:
 			// Do nothing
@@ -214,7 +269,8 @@ func (f *fundingScheduleBase) GetFundingEventsBetween(
 		// If we are excluding weekends then do that. But don't do it if the actual
 		// next recurrence for the funding schedule is hard set on a weekend. If its
 		// hard set, then just use that date.
-		if f.fundingSchedule.ExcludeWeekends && !date.Equal(f.fundingSchedule.NextRecurrence) {
+		if f.fundingSchedule.ExcludeWeekends &&
+			!date.Equal(f.fundingSchedule.NextRecurrence) {
 			switch date.Weekday() {
 			case time.Sunday:
 				nextContributionDate = nextContributionDate.AddDate(0, 0, -2)
@@ -262,7 +318,9 @@ type multipleFundingInstructions struct {
 	instructions []FundingInstructions
 }
 
-func NewMultipleFundingInstructions(instructions []FundingInstructions) FundingInstructions {
+func NewMultipleFundingInstructions(
+	instructions []FundingInstructions,
+) FundingInstructions {
 	return &multipleFundingInstructions{
 		instructions: instructions,
 	}
@@ -285,7 +343,11 @@ func (m *multipleFundingInstructions) GetNFundingEventsAfter(
 			continue
 		}
 
-		events[i], err = m.GetNextFundingEventAfter(ctx, events[i-1].Date, timezone)
+		events[i], err = m.GetNextFundingEventAfter(
+			ctx,
+			events[i-1].Date,
+			timezone,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -301,7 +363,12 @@ func (m *multipleFundingInstructions) GetFundingEventsBetween(
 ) ([]FundingEvent, error) {
 	result := make([]FundingEvent, 0)
 	for _, instruction := range m.instructions {
-		events, err := instruction.GetFundingEventsBetween(ctx, start, end, timezone)
+		events, err := instruction.GetFundingEventsBetween(
+			ctx,
+			start,
+			end,
+			timezone,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -329,7 +396,11 @@ func (m *multipleFundingInstructions) GetNextFundingEventAfter(
 	var err error
 	for _, instruction := range m.instructions {
 		if earliest.Date.IsZero() {
-			earliest, err = instruction.GetNextFundingEventAfter(ctx, input, timezone)
+			earliest, err = instruction.GetNextFundingEventAfter(
+				ctx,
+				input,
+				timezone,
+			)
 			if err != nil {
 				return earliest, err
 			}
@@ -347,7 +418,9 @@ func (m *multipleFundingInstructions) GetNextFundingEventAfter(
 	}
 
 	if earliest.Date.IsZero() {
-		return earliest, errors.New("the earliest next contribution cannot be zero, something is wrong with the provided instructions")
+		return earliest, errors.New(
+			"the earliest next contribution cannot be zero, something is wrong with the provided instructions",
+		)
 	}
 
 	return earliest, nil

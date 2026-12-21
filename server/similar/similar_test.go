@@ -20,7 +20,11 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 
 		fixtureJson := fixtures.LoadFile(t, "monetr_sample_data_1.json")
 		var data []models.Transaction
-		require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
+		require.NoError(
+			t,
+			json.Unmarshal(fixtureJson, &data),
+			"must be able to decode fixture data",
+		)
 		log := testutils.GetLog(t)
 		detector := NewSimilarTransactions_TFIDF_DBSCAN(log)
 
@@ -29,11 +33,24 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 		}
 
 		groups := detector.DetectSimilarTransactions(t.Context())
-		assert.NotEmpty(t, groups, "must return an array of groups of similar transactions")
+		assert.NotEmpty(
+			t,
+			groups,
+			"must return an array of groups of similar transactions",
+		)
 		for _, group := range groups {
-			assert.NotEmpty(t, group.Members, "a groups matches should not be empty!")
+			assert.NotEmpty(
+				t,
+				group.Members,
+				"a groups matches should not be empty!",
+			)
 			assert.NotEmpty(t, group.Name, "a groups name should not be empty!")
-			assert.NotEmpty(t, group.Signature, "a groups signature should not be empty!")
+			//nolint:staticcheck // backs the cluster unique index
+			assert.NotEmpty(
+				t,
+				group.Signature,
+				"a groups signature should not be empty!",
+			)
 		}
 		// TODO, add specific assertions here about what the groups are.
 		j, _ := json.MarshalIndent(groups, "", "  ")
@@ -50,14 +67,18 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 		data := make([]models.Transaction, 0, 240)
 		for range 22 {
 			data = append(data, models.Transaction{
-				TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+				TransactionId: models.ID[models.Transaction](
+					fmt.Sprintf("txn_%03d", len(data)),
+				),
 				OriginalName:         "Deposit 5176 Treasury Pr  Deposit",
 				OriginalMerchantName: "Deposit 5176 Treasury Pr Deposit",
 			})
 		}
 		for range 11 {
 			data = append(data, models.Transaction{
-				TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+				TransactionId: models.ID[models.Transaction](
+					fmt.Sprintf("txn_%03d", len(data)),
+				),
 				OriginalName:         "Deposit 5176 Treasury Pr  Payroll",
 				OriginalMerchantName: "Deposit 5176 Treasury Pr Payroll",
 			})
@@ -65,12 +86,16 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 		// The merchant names sometimes get cut off, these are what bridge the plain
 		// deposits and the payroll deposits into a single cluster.
 		data = append(data, models.Transaction{
-			TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+			TransactionId: models.ID[models.Transaction](
+				fmt.Sprintf("txn_%03d", len(data)),
+			),
 			OriginalName:         "Deposit 5176 Treasury Pr  Deposit",
 			OriginalMerchantName: "Deposit 5176 Treasury Pr  Deposi",
 		})
 		data = append(data, models.Transaction{
-			TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+			TransactionId: models.ID[models.Transaction](
+				fmt.Sprintf("txn_%03d", len(data)),
+			),
 			OriginalName:         "Deposit 5176 Treasury Pr  Payroll",
 			OriginalMerchantName: "Deposit 5176 Treasury Pr  Payrol",
 		})
@@ -89,7 +114,9 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 			name := "ACH Debit - Pwp " + merchant + " Privacycom 2111508"
 			for range 20 {
 				data = append(data, models.Transaction{
-					TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+					TransactionId: models.ID[models.Transaction](
+						fmt.Sprintf("txn_%03d", len(data)),
+					),
 					OriginalName:         name,
 					OriginalMerchantName: name,
 				})
@@ -97,14 +124,18 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 		}
 		for range 20 {
 			data = append(data, models.Transaction{
-				TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+				TransactionId: models.ID[models.Transaction](
+					fmt.Sprintf("txn_%03d", len(data)),
+				),
 				OriginalName:         "POS DEBIT-BDC 2069 PLOVER DIGITAL PLOVER",
 				OriginalMerchantName: "POS DEBIT-BDC 2069 PLOVER DIGITAL PLOVER",
 			})
 		}
 		for range 25 {
 			data = append(data, models.Transaction{
-				TransactionId:        models.ID[models.Transaction](fmt.Sprintf("txn_%03d", len(data))),
+				TransactionId: models.ID[models.Transaction](
+					fmt.Sprintf("txn_%03d", len(data)),
+				),
 				OriginalName:         "Dividend",
 				OriginalMerchantName: "Dividend",
 			})
@@ -119,13 +150,26 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 		groups := detector.DetectSimilarTransactions(t.Context())
 		var treasury *models.TransactionCluster
 		for i := range groups {
-			assert.NotEmpty(t, groups[i].Name, "a groups name should not be empty!")
+			assert.NotEmpty(
+				t,
+				groups[i].Name,
+				"a groups name should not be empty!",
+			)
 			if len(groups[i].Members) == 35 {
 				treasury = &groups[i]
 			}
 		}
-		require.NotNil(t, treasury, "the deposits and payroll deposits must be clustered together")
-		assert.Equal(t, "Payroll", treasury.Name, "cluster should be named after the payroll deposits")
+		require.NotNil(
+			t,
+			treasury,
+			"the deposits and payroll deposits must be clustered together",
+		)
+		assert.Equal(
+			t,
+			"Payroll",
+			treasury.Name,
+			"cluster should be named after the payroll deposits",
+		)
 	})
 
 	t.Run("amazon dataset", func(t *testing.T) {
@@ -133,7 +177,11 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 
 		fixtureJson := fixtures.LoadFile(t, "amazon_sample_data_1.json")
 		var data []models.Transaction
-		require.NoError(t, json.Unmarshal(fixtureJson, &data), "must be able to decode fixture data")
+		require.NoError(
+			t,
+			json.Unmarshal(fixtureJson, &data),
+			"must be able to decode fixture data",
+		)
 		log := testutils.GetLog(t)
 		detector := NewSimilarTransactions_TFIDF_DBSCAN(log)
 
@@ -142,7 +190,11 @@ func TestSimilarTransactions_TFIDF_DBSCAN(t *testing.T) {
 		}
 
 		groups := detector.DetectSimilarTransactions(t.Context())
-		assert.NotEmpty(t, groups, "must return an array of groups of similar transactions")
+		assert.NotEmpty(
+			t,
+			groups,
+			"must return an array of groups of similar transactions",
+		)
 
 		j, _ := json.MarshalIndent(groups, "", "  ")
 		fmt.Println(string(j))

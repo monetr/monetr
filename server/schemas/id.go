@@ -22,7 +22,10 @@ func ValidID[T models.Identifiable]() validation.Rule {
 			case string:
 				_, err := models.ParseID[T](value)
 				if err != nil {
-					return errors.Errorf("id does not match format %s_...", prefix)
+					return errors.Errorf(
+						"id does not match format %s_...",
+						prefix,
+					)
 				}
 
 				return nil
@@ -31,6 +34,7 @@ func ValidID[T models.Identifiable]() validation.Rule {
 			}
 		}),
 		is.PrintableASCII,
-		validation.Length(28, 32).Error("id should be between 28 and 32 characters"),
+		validation.Length(28, 32).
+			Error("id should be between 28 and 32 characters"),
 	)
 }

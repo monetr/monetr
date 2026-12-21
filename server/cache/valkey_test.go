@@ -30,15 +30,23 @@ func NewTestCacheWithRedis(t *testing.T) (cache.Cache, *miniredis.Miniredis) {
 	miniRedis := miniredis.NewMiniRedis()
 	require.NoError(t, miniRedis.Start())
 
-	valkeyCache, err := cache.NewValkeyCache(t.Context(), testutils.GetLog(t), config.Valkey{
-		Address:  miniRedis.Server().Addr().IP.String(),
-		Port:     miniRedis.Server().Addr().Port,
-		Database: 0,
-	})
+	valkeyCache, err := cache.NewValkeyCache(
+		t.Context(),
+		testutils.GetLog(t),
+		config.Valkey{
+			Address:  miniRedis.Server().Addr().IP.String(),
+			Port:     miniRedis.Server().Addr().Port,
+			Database: 0,
+		},
+	)
 	require.NoError(t, err, "must be able to setup miniredis/valkey for test")
 
 	t.Cleanup(func() {
-		require.NoError(t, valkeyCache.Close(), "must close valkey cache successfully")
+		require.NoError(
+			t,
+			valkeyCache.Close(),
+			"must close valkey cache successfully",
+		)
 		miniRedis.Close()
 	})
 
@@ -72,7 +80,12 @@ func TestRedisCache_Set(t *testing.T) {
 		memoryCache := NewTestCache(t)
 
 		err := memoryCache.Set(t.Context(), "", TestValue)
-		assert.Equal(t, cache.ErrBlankKey, errors.Cause(err), "should be blank key error")
+		assert.Equal(
+			t,
+			cache.ErrBlankKey,
+			errors.Cause(err),
+			"should be blank key error",
+		)
 	})
 }
 
@@ -108,7 +121,12 @@ func TestRedisCache_WritesSurfaceErrors(t *testing.T) {
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		miniRedis.SetError(redisIsUnhappy)
 
-		err := memoryCache.SetTTL(t.Context(), "test:data", TestValue, time.Minute)
+		err := memoryCache.SetTTL(
+			t.Context(),
+			"test:data",
+			TestValue,
+			time.Minute,
+		)
 		assert.Error(t, err, "must return the error redis replied with")
 	})
 
@@ -134,33 +152,72 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 
 		// Seed the key with our "expected" value. CompareAndSwap relies on the key
 		// already existing, that way an absent key cannot be swapped.
-		require.NoError(t, memoryCache.SetTTL(ctx, "test:cas", []byte("unused"), time.Minute))
+		require.NoError(
+			t,
+			memoryCache.SetTTL(ctx, "test:cas", []byte("unused"), time.Minute),
+		)
 
-		swapped, err := memoryCache.CompareAndSwap(ctx, "test:cas", []byte("unused"), []byte("consumed"), time.Minute)
+		swapped, err := memoryCache.CompareAndSwap(
+			ctx,
+			"test:cas",
+			[]byte("unused"),
+			[]byte("consumed"),
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to compare and swap")
-		assert.True(t, swapped, "should swap because the current value matched expected")
+		assert.True(
+			t,
+			swapped,
+			"should swap because the current value matched expected",
+		)
 
 		// The value should now be the new value.
 		value, err := memoryCache.Get(ctx, "test:cas")
 		assert.NoError(t, err, "should be able to read back the swapped value")
-		assert.Equal(t, []byte("consumed"), value, "value must have been swapped")
+		assert.Equal(
+			t,
+			[]byte("consumed"),
+			value,
+			"value must have been swapped",
+		)
 	})
 
-	t.Run("does not swap when the current value does not match", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"does not swap when the current value does not match",
+		func(t *testing.T) {
+			t.Parallel()
 
-		memoryCache := NewTestCache(t)
-		ctx := t.Context()
+			memoryCache := NewTestCache(t)
+			ctx := t.Context()
 
-		require.NoError(t, memoryCache.SetTTL(ctx, "test:cas", []byte("consumed"), time.Minute))
+			require.NoError(
+				t,
+				memoryCache.SetTTL(
+					ctx,
+					"test:cas",
+					[]byte("consumed"),
+					time.Minute,
+				),
+			)
 
-		// We expect "unused" but the value is already "consumed", so nothing should
-		// happen. This is what stops a proof of work challenge from being used a
-		// second time.
-		swapped, err := memoryCache.CompareAndSwap(ctx, "test:cas", []byte("unused"), []byte("consumed"), time.Minute)
-		assert.NoError(t, err, "comparison itself should not error")
-		assert.False(t, swapped, "must not swap when the current value does not match expected")
-	})
+			// We expect "unused" but the value is already "consumed", so nothing should
+			// happen. This is what stops a proof of work challenge from being used a
+			// second time.
+			swapped, err := memoryCache.CompareAndSwap(
+				ctx,
+				"test:cas",
+				[]byte("unused"),
+				[]byte("consumed"),
+				time.Minute,
+			)
+			assert.NoError(t, err, "comparison itself should not error")
+			assert.False(
+				t,
+				swapped,
+				"must not swap when the current value does not match expected",
+			)
+		},
+	)
 
 	t.Run("does not swap when the key is absent", func(t *testing.T) {
 		t.Parallel()
@@ -171,7 +228,13 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 		// The key was never set, so there is nothing to swap. We want this to fail
 		// closed (no write) so that an expired or never-issued challenge cannot be
 		// consumed.
-		swapped, err := memoryCache.CompareAndSwap(ctx, "test:cas", []byte("unused"), []byte("consumed"), time.Minute)
+		swapped, err := memoryCache.CompareAndSwap(
+			ctx,
+			"test:cas",
+			[]byte("unused"),
+			[]byte("consumed"),
+			time.Minute,
+		)
 		assert.NoError(t, err, "comparison itself should not error")
 		assert.False(t, swapped, "must not swap when the key does not exist")
 
@@ -185,8 +248,19 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 
 		memoryCache := NewTestCache(t)
 
-		_, err := memoryCache.CompareAndSwap(t.Context(), "", []byte("unused"), []byte("consumed"), time.Minute)
-		assert.Equal(t, cache.ErrBlankKey, errors.Cause(err), "should be blank key error")
+		_, err := memoryCache.CompareAndSwap(
+			t.Context(),
+			"",
+			[]byte("unused"),
+			[]byte("consumed"),
+			time.Minute,
+		)
+		assert.Equal(
+			t,
+			cache.ErrBlankKey,
+			errors.Cause(err),
+			"should be blank key error",
+		)
 	})
 
 	// These two subtests prove that the Lua script's TTL handling actually works
@@ -198,17 +272,40 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 		memoryCache, miniRedis := NewTestCacheWithRedis(t)
 		ctx := t.Context()
 
-		require.NoError(t, memoryCache.SetTTL(ctx, "test:cas", []byte("unused"), time.Minute))
+		require.NoError(
+			t,
+			memoryCache.SetTTL(ctx, "test:cas", []byte("unused"), time.Minute),
+		)
 
 		// A ttl of zero means KEEPTTL, the script should leave whatever expiry the
 		// key already had in place.
-		swapped, err := memoryCache.CompareAndSwap(ctx, "test:cas", []byte("unused"), []byte("consumed"), 0)
+		swapped, err := memoryCache.CompareAndSwap(
+			ctx,
+			"test:cas",
+			[]byte("unused"),
+			[]byte("consumed"),
+			0,
+		)
 		assert.NoError(t, err, "should be able to compare and swap")
-		assert.True(t, swapped, "should swap because the current value matched expected")
+		assert.True(
+			t,
+			swapped,
+			"should swap because the current value matched expected",
+		)
 
 		ttl := miniRedis.TTL("test:cas")
-		assert.Greater(t, ttl, time.Duration(0), "the key must still have an expiry after a KEEPTTL swap")
-		assert.LessOrEqual(t, ttl, time.Minute, "the expiry should not have been extended")
+		assert.Greater(
+			t,
+			ttl,
+			time.Duration(0),
+			"the key must still have an expiry after a KEEPTTL swap",
+		)
+		assert.LessOrEqual(
+			t,
+			ttl,
+			time.Minute,
+			"the expiry should not have been extended",
+		)
 	})
 
 	t.Run("refreshes the TTL when one is provided", func(t *testing.T) {
@@ -218,61 +315,133 @@ func TestRedisCache_CompareAndSwap(t *testing.T) {
 		ctx := t.Context()
 
 		// Start with a short expiry.
-		require.NoError(t, memoryCache.SetTTL(ctx, "test:cas", []byte("unused"), 10*time.Second))
+		require.NoError(
+			t,
+			memoryCache.SetTTL(
+				ctx,
+				"test:cas",
+				[]byte("unused"),
+				10*time.Second,
+			),
+		)
 
 		// Swapping with a longer ttl should refresh the expiry to the new value.
-		swapped, err := memoryCache.CompareAndSwap(ctx, "test:cas", []byte("unused"), []byte("consumed"), time.Hour)
+		swapped, err := memoryCache.CompareAndSwap(
+			ctx,
+			"test:cas",
+			[]byte("unused"),
+			[]byte("consumed"),
+			time.Hour,
+		)
 		assert.NoError(t, err, "should be able to compare and swap")
-		assert.True(t, swapped, "should swap because the current value matched expected")
+		assert.True(
+			t,
+			swapped,
+			"should swap because the current value matched expected",
+		)
 
 		ttl := miniRedis.TTL("test:cas")
-		assert.Greater(t, ttl, 10*time.Second, "the expiry should have been refreshed to the longer ttl")
+		assert.Greater(
+			t,
+			ttl,
+			10*time.Second,
+			"the expiry should have been refreshed to the longer ttl",
+		)
 	})
 }
 
 func TestRedisCache_Increment(t *testing.T) {
+	t.Parallel()
+
 	t.Run("simple", func(t *testing.T) {
+		t.Parallel()
+
 		valkeyCache, miniRedis := NewTestCacheWithRedis(t)
 
-		result, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		result, err := valkeyCache.Increment(
+			t.Context(),
+			"test:counter",
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to increment")
 		assert.EqualValues(t, 1, result, "new counter should start at 1")
 
-		result, err = valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		result, err = valkeyCache.Increment(
+			t.Context(),
+			"test:counter",
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to increment")
 		assert.EqualValues(t, 2, result, "existing counter should go up by 1")
 
-		assert.Equal(t, time.Minute, miniRedis.TTL("test:counter"), "counter should have the ttl")
+		assert.Equal(
+			t,
+			time.Minute,
+			miniRedis.TTL("test:counter"),
+			"counter should have the ttl",
+		)
 	})
 
 	t.Run("keeps ttl", func(t *testing.T) {
+		t.Parallel()
+
 		valkeyCache, miniRedis := NewTestCacheWithRedis(t)
 
-		_, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		_, err := valkeyCache.Increment(
+			t.Context(),
+			"test:counter",
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to increment")
 
 		miniRedis.FastForward(30 * time.Second)
 
-		result, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		result, err := valkeyCache.Increment(
+			t.Context(),
+			"test:counter",
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to increment")
 		assert.EqualValues(t, 2, result, "counter should not have expired yet")
-		assert.Equal(t, 30*time.Second, miniRedis.TTL("test:counter"), "second increment should not refresh the ttl")
+		assert.Equal(
+			t,
+			30*time.Second,
+			miniRedis.TTL("test:counter"),
+			"second increment should not refresh the ttl",
+		)
 	})
 
 	t.Run("expires", func(t *testing.T) {
+		t.Parallel()
+
 		valkeyCache, miniRedis := NewTestCacheWithRedis(t)
 
-		_, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		_, err := valkeyCache.Increment(
+			t.Context(),
+			"test:counter",
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to increment")
 
 		miniRedis.FastForward(time.Minute)
 
-		result, err := valkeyCache.Increment(t.Context(), "test:counter", time.Minute)
+		result, err := valkeyCache.Increment(
+			t.Context(),
+			"test:counter",
+			time.Minute,
+		)
 		assert.NoError(t, err, "should be able to increment")
-		assert.EqualValues(t, 1, result, "counter should have expired and started over")
+		assert.EqualValues(
+			t,
+			1,
+			result,
+			"counter should have expired and started over",
+		)
 	})
 
 	t.Run("blank key", func(t *testing.T) {
+		t.Parallel()
+
 		valkeyCache := NewTestCache(t)
 
 		_, err := valkeyCache.Increment(t.Context(), "", time.Minute)

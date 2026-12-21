@@ -87,7 +87,8 @@ func VersionCommand(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().BoolVarP(&arguments.detailed, "detailed", "d", false, "Print detailed version information.")
+	command.PersistentFlags().
+		BoolVarP(&arguments.detailed, "detailed", "d", false, "Print detailed version information.")
 
 	parent.AddCommand(command)
 }

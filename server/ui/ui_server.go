@@ -22,7 +22,10 @@ type UIController struct {
 // filesystem to serve UI files to the client. This requires that the UI files
 // have been built and have been placed in the correct directory at the time
 // that the go executable is compiled.
-func NewUIController(log *slog.Logger, configuration config.Configuration) *UIController {
+func NewUIController(
+	log *slog.Logger,
+	configuration config.Configuration,
+) *UIController {
 	return NewUIControllerCustomFS(log, configuration, http.FS(builtUi))
 }
 

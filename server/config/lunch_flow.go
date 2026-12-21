@@ -30,13 +30,20 @@ func (l LunchFlow) ValidateConfig() error {
 	for _, allowed := range l.AllowedApiUrls {
 		parsed, err := url.Parse(allowed)
 		if err != nil {
-			return errors.Wrapf(err, "configured Lunch Flow url (%s) is not valid", allowed)
+			return errors.Wrapf(
+				err,
+				"configured Lunch Flow url (%s) is not valid",
+				allowed,
+			)
 		}
 
 		// Do not allow query parameters in the URL as these will be removed when
 		// requests are made!
 		if len(parsed.Query()) > 0 {
-			return errors.Errorf("Lunch Flow url (%s) cannot contain query parameters", allowed)
+			return errors.Errorf(
+				"Lunch Flow url (%s) cannot contain query parameters",
+				allowed,
+			)
 		}
 
 		// Require a scheme to be specified
@@ -45,7 +52,10 @@ func (l LunchFlow) ValidateConfig() error {
 			// These are considered valid!
 		default:
 			// Any other scheme is not considered valid here!
-			return errors.Errorf("Lunch Flow url (%s) must use an http or https scheme", allowed)
+			return errors.Errorf(
+				"Lunch Flow url (%s) must use an http or https scheme",
+				allowed,
+			)
 		}
 	}
 

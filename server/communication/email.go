@@ -28,7 +28,10 @@ type EmailCommunication interface {
 	SendEmail(ctx context.Context, email Email) error
 }
 
-func NewEmailCommunication(log *slog.Logger, configuration config.Configuration) EmailCommunication {
+func NewEmailCommunication(
+	log *slog.Logger,
+	configuration config.Configuration,
+) EmailCommunication {
 	return &emailCommunicationBase{
 		log:    log,
 		config: configuration,
@@ -41,10 +44,16 @@ type emailCommunicationBase struct {
 }
 
 func (e *emailCommunicationBase) fromAddress(msg *mail.Msg) error {
-	return msg.FromFormat("monetr", fmt.Sprintf("no-reply@%s", e.config.Email.Domain))
+	return msg.FromFormat(
+		"monetr",
+		fmt.Sprintf("no-reply@%s", e.config.Email.Domain),
+	)
 }
 
-func (*emailCommunicationBase) toAddress(msg *mail.Msg, firstName, lastName, emailAddress string) error {
+func (*emailCommunicationBase) toAddress(
+	msg *mail.Msg,
+	firstName, lastName, emailAddress string,
+) error {
 	// Clean up the things that I **know** will cause problems with SMTP.
 	firstName = strings.ReplaceAll(firstName, "\n", "")
 	firstName = strings.ReplaceAll(firstName, "\r", "")
@@ -56,7 +65,10 @@ func (*emailCommunicationBase) toAddress(msg *mail.Msg, firstName, lastName, ema
 	return msg.AddToFormat(name, emailAddress)
 }
 
-func (e *emailCommunicationBase) SendEmail(ctx context.Context, params Email) error {
+func (e *emailCommunicationBase) SendEmail(
+	ctx context.Context,
+	params Email,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -66,10 +78,18 @@ func (e *emailCommunicationBase) SendEmail(ctx context.Context, params Email) er
 	m := mail.NewMsg()
 	m.Subject(params.Subject())
 	first, last := params.Name()
-	e.toAddress(m, first, last, params.EmailAddress())
-	e.fromAddress(m)
-	m.SetBodyTextTemplate(text, params)
-	m.AddAlternativeHTMLTemplate(html, params)
+	if err := e.toAddress(m, first, last, params.EmailAddress()); err != nil {
+		return errors.Wrap(err, "failed to set email recipient")
+	}
+	if err := e.fromAddress(m); err != nil {
+		return errors.Wrap(err, "failed to set email sender")
+	}
+	if err := m.SetBodyTextTemplate(text, params); err != nil {
+		return errors.Wrap(err, "failed to render text email body")
+	}
+	if err := m.AddAlternativeHTMLTemplate(html, params); err != nil {
+		return errors.Wrap(err, "failed to render html email body")
+	}
 
 	labels := prometheus.Labels{
 		"template": params.Template(),
@@ -83,38 +103,71 @@ func (e *emailCommunicationBase) SendEmail(ctx context.Context, params Email) er
 	return nil
 }
 
-func (*emailCommunicationBase) getTemplates(name string) (html *htmlTemplate.Template, text *textTemplate.Template) {
+func (*emailCommunicationBase) getTemplates(
+	name string,
+) (html *htmlTemplate.Template, text *textTemplate.Template) {
 	{ // HTML template
-		data, err := templates.ReadFile(fmt.Sprintf("email_templates/%s.html", name))
+		data, err := templates.ReadFile(
+			fmt.Sprintf("email_templates/%s.html", name),
+		)
 		if err != nil {
-			panic(fmt.Sprintf("failed to load embedded email template %s: %+v", name, err))
+			panic(
+				fmt.Sprintf(
+					"failed to load embedded email template %s: %+v",
+					name,
+					err,
+				),
+			)
 		}
 		data = bytes.Join(bytes.Split(data, []byte("\n")), []byte{})
 
 		html = htmlTemplate.New(name)
 		html, err = html.Parse(string(data))
 		if err != nil {
-			panic(fmt.Sprintf("failed to parse embedded email template %s: %+v", name, err))
+			panic(
+				fmt.Sprintf(
+					"failed to parse embedded email template %s: %+v",
+					name,
+					err,
+				),
+			)
 		}
 	}
 
 	{ // Plain text template
-		data, err := templates.ReadFile(fmt.Sprintf("email_templates/%s.txt", name))
+		data, err := templates.ReadFile(
+			fmt.Sprintf("email_templates/%s.txt", name),
+		)
 		if err != nil {
-			panic(fmt.Sprintf("failed to load embedded email template %s: %+v", name, err))
+			panic(
+				fmt.Sprintf(
+					"failed to load embedded email template %s: %+v",
+					name,
+					err,
+				),
+			)
 		}
 
 		text = textTemplate.New(name)
 		text, err = text.Parse(string(data))
 		if err != nil {
-			panic(fmt.Sprintf("failed to parse embedded email template %s: %+v", name, err))
+			panic(
+				fmt.Sprintf(
+					"failed to parse embedded email template %s: %+v",
+					name,
+					err,
+				),
+			)
 		}
 	}
 
 	return html, text
 }
 
-func (e *emailCommunicationBase) sendMessage(ctx context.Context, payload *mail.Msg) error {
+func (e *emailCommunicationBase) sendMessage(
+	ctx context.Context,
+	payload *mail.Msg,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -133,7 +186,9 @@ func (e *emailCommunicationBase) sendMessage(ctx context.Context, payload *mail.
 	defer c.Close()
 
 	payload.SetDate()
-	payload.SetUserAgent(strings.TrimSpace(fmt.Sprintf("monetr %s", build.Release)))
+	payload.SetUserAgent(
+		strings.TrimSpace(fmt.Sprintf("monetr %s", build.Release)),
+	)
 
 	e.log.DebugContext(span.Context(), "sending email message")
 	if err := c.DialAndSendWithContext(span.Context(), payload); err != nil {

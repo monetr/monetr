@@ -12,7 +12,6 @@ import (
 	"github.com/monetr/monetr/server/internal/mock_lunch_flow"
 	"github.com/monetr/monetr/server/internal/mock_simplefin"
 	"github.com/monetr/monetr/server/internal/testutils"
-	"github.com/monetr/monetr/server/models"
 	. "github.com/monetr/monetr/server/models"
 	"github.com/stretchr/testify/assert"
 )
@@ -37,9 +36,16 @@ func TestPostBankAccount(t *testing.T) {
 			response.JSON().Path("$.linkId").String().IsASCII().NotEmpty()
 			response.JSON().Path("$.linkType").IsEqual(ManualLinkType)
 			response.JSON().Path("$.institutionName").String().NotEmpty()
-			response.JSON().Path("$.description").String().IsEqual("My personal link")
+			response.JSON().
+				Path("$.description").
+				String().
+				IsEqual("My personal link")
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
+			assert.False(
+				t,
+				linkId.IsZero(),
+				"must be able to extract the link ID",
+			)
 		}
 
 		{ // Create the manual bank account
@@ -60,17 +66,33 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
 			response.JSON().Path("$.availableBalance").Number().IsEqual(100)
 			response.JSON().Path("$.currentBalance").Number().IsEqual(100)
 			response.JSON().Path("$.limitBalance").Number().IsEqual(0)
 			response.JSON().Path("$.mask").String().IsEqual("1234")
 			response.JSON().Path("$.name").String().IsEqual("Checking Account")
-			response.JSON().Path("$.originalName").String().IsEqual("PERSONAL CHECKING")
-			response.JSON().Path("$.accountType").String().IsEqual(string(DepositoryBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CheckingBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
+			response.JSON().
+				Path("$.originalName").
+				String().
+				IsEqual("PERSONAL CHECKING")
+			response.JSON().
+				Path("$.accountType").
+				String().
+				IsEqual(string(DepositoryBankAccountType))
+			response.JSON().
+				Path("$.accountSubType").
+				String().
+				IsEqual(string(CheckingBankAccountSubType))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
 		}
 	})
 
@@ -95,7 +117,9 @@ func TestPostBankAccount(t *testing.T) {
 			response.Status(http.StatusOK)
 			// Link should be in pending when its first created
 			response.JSON().Path("$.status").IsEqual(LunchFlowLinkStatusPending)
-			lunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			lunchFlowLinkId = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		mock_lunch_flow.MockFetchAccounts(t, []lunch_flow.Account{
@@ -133,7 +157,12 @@ func TestPostBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(1)
-			lunchFlowBankAccountId = ID[LunchFlowBankAccount](response.JSON().Path("$[0].lunchFlowBankAccountId").String().Raw())
+			lunchFlowBankAccountId = ID[LunchFlowBankAccount](
+				response.JSON().
+					Path("$[0].lunchFlowBankAccountId").
+					String().
+					Raw(),
+			)
 		}
 
 		var linkId ID[Link]
@@ -149,8 +178,11 @@ func TestPostBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.linkId").String().IsASCII()
-			response.JSON().Path("$.linkType").IsEqual(models.LunchFlowLinkType)
-			response.JSON().Path("$.lunchFlowLinkId").String().IsEqual(lunchFlowLinkId.String())
+			response.JSON().Path("$.linkType").IsEqual(LunchFlowLinkType)
+			response.JSON().
+				Path("$.lunchFlowLinkId").
+				String().
+				IsEqual(lunchFlowLinkId.String())
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
 		}
 
@@ -166,11 +198,23 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
-			bankAccountId = ID[BankAccount](response.JSON().Path("$.bankAccountId").String().Raw())
+			response.JSON().
+				Path("$.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
+			bankAccountId = ID[BankAccount](
+				response.JSON().Path("$.bankAccountId").String().Raw(),
+			)
 		}
 
 		{ // Read the bank account back to make sure its in the right status
@@ -180,216 +224,282 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.lunchFlowBankAccount.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.lunchFlowBankAccount.status").String().IsEqual(string(LunchFlowBankAccountStatusActive))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
+			response.JSON().
+				Path("$.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.lunchFlowBankAccount.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.lunchFlowBankAccount.status").
+				String().
+				IsEqual(string(LunchFlowBankAccountStatusActive))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
 		}
 	})
 
-	t.Run("cannot create a lunch flow bank account from another lunch flow link", func(t *testing.T) {
-		httpmock.Activate()
-		defer httpmock.DeactivateAndReset()
+	t.Run(
+		"cannot create a lunch flow bank account from another lunch flow link",
+		func(t *testing.T) {
+			httpmock.Activate()
+			defer httpmock.DeactivateAndReset()
 
-		_, e := NewTestApplication(t)
-		token := GivenIHaveToken(t, e)
+			_, e := NewTestApplication(t)
+			token := GivenIHaveToken(t, e)
 
-		var firstLunchFlowLinkId ID[LunchFlowLink]
-		{ // Create the first lunch flow link.
-			response := e.POST("/api/lunch_flow/link").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":         "First Lunch Flow Account",
-					"lunchFlowURL": "https://www.lunchflow.app/api/v1",
-					"apiKey":       "firstapikey",
-				}).
-				Expect()
+			var firstLunchFlowLinkId ID[LunchFlowLink]
+			{ // Create the first lunch flow link.
+				response := e.POST("/api/lunch_flow/link").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":         "First Lunch Flow Account",
+						"lunchFlowURL": "https://www.lunchflow.app/api/v1",
+						"apiKey":       "firstapikey",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.status").IsEqual(LunchFlowLinkStatusPending)
-			firstLunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.status").
+					IsEqual(LunchFlowLinkStatusPending)
+				firstLunchFlowLinkId = ID[LunchFlowLink](
+					response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+				)
+			}
 
-		mock_lunch_flow.MockFetchAccounts(t, []lunch_flow.Account{
-			{
-				Id:              "1234",
-				Name:            "First Lunch Flow Account",
-				InstitutionName: "US Bank",
-				Provider:        "Bogus",
-				Currency:        "USD",
-				Status:          "ACTIVE",
-			},
-		})
-		mock_lunch_flow.MockFetchBalance(t, "1234", lunch_flow.Balance{
-			Amount:   "1234.00",
-			Currency: "USD",
-		})
+			mock_lunch_flow.MockFetchAccounts(t, []lunch_flow.Account{
+				{
+					Id:              "1234",
+					Name:            "First Lunch Flow Account",
+					InstitutionName: "US Bank",
+					Provider:        "Bogus",
+					Currency:        "USD",
+					Status:          "ACTIVE",
+				},
+			})
+			mock_lunch_flow.MockFetchBalance(t, "1234", lunch_flow.Balance{
+				Amount:   "1234.00",
+				Currency: "USD",
+			})
 
-		{ // Refresh the first lunch flow link accounts.
-			response := e.POST("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts/refresh").
-				WithPath("lunchFlowLinkId", firstLunchFlowLinkId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Refresh the first lunch flow link accounts.
+				response := e.POST("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts/refresh").
+					WithPath("lunchFlowLinkId", firstLunchFlowLinkId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusNoContent)
-			response.Body().IsEmpty()
-		}
+				response.Status(http.StatusNoContent)
+				response.Body().IsEmpty()
+			}
 
-		var firstLunchFlowBankAccountId ID[LunchFlowBankAccount]
-		{ // Read the first lunch flow bank account.
-			response := e.GET("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts").
-				WithPath("lunchFlowLinkId", firstLunchFlowLinkId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			var firstLunchFlowBankAccountId ID[LunchFlowBankAccount]
+			{ // Read the first lunch flow bank account.
+				response := e.GET("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts").
+					WithPath("lunchFlowLinkId", firstLunchFlowLinkId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Array().Length().IsEqual(1)
-			firstLunchFlowBankAccountId = ID[LunchFlowBankAccount](response.JSON().Path("$[0].lunchFlowBankAccountId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Array().Length().IsEqual(1)
+				firstLunchFlowBankAccountId = ID[LunchFlowBankAccount](
+					response.JSON().
+						Path("$[0].lunchFlowBankAccountId").
+						String().
+						Raw(),
+				)
+			}
 
-		var firstLinkId ID[Link]
-		{ // Create the first actual link.
-			response := e.POST("/api/links").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"institutionName": "First Lunch Flow Account",
-					"description":     "My personal link",
-					"lunchFlowLinkId": firstLunchFlowLinkId,
-				}).
-				Expect()
+			var firstLinkId ID[Link]
+			{ // Create the first actual link.
+				response := e.POST("/api/links").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"institutionName": "First Lunch Flow Account",
+						"description":     "My personal link",
+						"lunchFlowLinkId": firstLunchFlowLinkId,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkType").IsEqual(models.LunchFlowLinkType)
-			response.JSON().Path("$.lunchFlowLinkId").String().IsEqual(firstLunchFlowLinkId.String())
-			firstLinkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.linkType").IsEqual(LunchFlowLinkType)
+				response.JSON().
+					Path("$.lunchFlowLinkId").
+					String().
+					IsEqual(firstLunchFlowLinkId.String())
+				firstLinkId = ID[Link](
+					response.JSON().Path("$.linkId").String().Raw(),
+				)
+			}
 
-		var secondLunchFlowLinkId ID[LunchFlowLink]
-		{ // Create the second lunch flow link.
-			response := e.POST("/api/lunch_flow/link").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":         "Second Lunch Flow Account",
-					"lunchFlowURL": "https://www.lunchflow.app/api/v1",
-					"apiKey":       "secondapikey",
-				}).
-				Expect()
+			var secondLunchFlowLinkId ID[LunchFlowLink]
+			{ // Create the second lunch flow link.
+				response := e.POST("/api/lunch_flow/link").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name":         "Second Lunch Flow Account",
+						"lunchFlowURL": "https://www.lunchflow.app/api/v1",
+						"apiKey":       "secondapikey",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.status").IsEqual(LunchFlowLinkStatusPending)
-			secondLunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.status").
+					IsEqual(LunchFlowLinkStatusPending)
+				secondLunchFlowLinkId = ID[LunchFlowLink](
+					response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+				)
+			}
 
-		mock_lunch_flow.MockFetchAccounts(t, []lunch_flow.Account{
-			{
-				Id:              "9876",
-				Name:            "Second Lunch Flow Account",
-				InstitutionName: "US Bank",
-				Provider:        "Bogus",
-				Currency:        "USD",
-				Status:          "ACTIVE",
-			},
-		})
-		mock_lunch_flow.MockFetchBalance(t, "9876", lunch_flow.Balance{
-			Amount:   "9876.00",
-			Currency: "USD",
-		})
+			mock_lunch_flow.MockFetchAccounts(t, []lunch_flow.Account{
+				{
+					Id:              "9876",
+					Name:            "Second Lunch Flow Account",
+					InstitutionName: "US Bank",
+					Provider:        "Bogus",
+					Currency:        "USD",
+					Status:          "ACTIVE",
+				},
+			})
+			mock_lunch_flow.MockFetchBalance(t, "9876", lunch_flow.Balance{
+				Amount:   "9876.00",
+				Currency: "USD",
+			})
 
-		{ // Refresh the second lunch flow link accounts.
-			response := e.POST("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts/refresh").
-				WithPath("lunchFlowLinkId", secondLunchFlowLinkId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Refresh the second lunch flow link accounts.
+				response := e.POST("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts/refresh").
+					WithPath("lunchFlowLinkId", secondLunchFlowLinkId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusNoContent)
-			response.Body().IsEmpty()
-		}
+				response.Status(http.StatusNoContent)
+				response.Body().IsEmpty()
+			}
 
-		var secondLunchFlowBankAccountId ID[LunchFlowBankAccount]
-		{ // Read the second lunch flow bank account.
-			response := e.GET("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts").
-				WithPath("lunchFlowLinkId", secondLunchFlowLinkId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			var secondLunchFlowBankAccountId ID[LunchFlowBankAccount]
+			{ // Read the second lunch flow bank account.
+				response := e.GET("/api/lunch_flow/link/{lunchFlowLinkId}/bank_accounts").
+					WithPath("lunchFlowLinkId", secondLunchFlowLinkId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Array().Length().IsEqual(1)
-			secondLunchFlowBankAccountId = ID[LunchFlowBankAccount](response.JSON().Path("$[0].lunchFlowBankAccountId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Array().Length().IsEqual(1)
+				secondLunchFlowBankAccountId = ID[LunchFlowBankAccount](
+					response.JSON().
+						Path("$[0].lunchFlowBankAccountId").
+						String().
+						Raw(),
+				)
+			}
 
-		var secondLinkId ID[Link]
-		{ // Create the second actual link.
-			response := e.POST("/api/links").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"institutionName": "Second Lunch Flow Account",
-					"description":     "My personal link",
-					"lunchFlowLinkId": secondLunchFlowLinkId,
-				}).
-				Expect()
+			var secondLinkId ID[Link]
+			{ // Create the second actual link.
+				response := e.POST("/api/links").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"institutionName": "Second Lunch Flow Account",
+						"description":     "My personal link",
+						"lunchFlowLinkId": secondLunchFlowLinkId,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkType").IsEqual(models.LunchFlowLinkType)
-			response.JSON().Path("$.lunchFlowLinkId").String().IsEqual(secondLunchFlowLinkId.String())
-			secondLinkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.linkType").IsEqual(LunchFlowLinkType)
+				response.JSON().
+					Path("$.lunchFlowLinkId").
+					String().
+					IsEqual(secondLunchFlowLinkId.String())
+				secondLinkId = ID[Link](
+					response.JSON().Path("$.linkId").String().Raw(),
+				)
+			}
 
-		{ // Try to create a bank account with the first link and a Lunch Flow bank account from the second link.
-			response := e.POST("/api/bank_accounts").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"linkId":                 firstLinkId,
-					"lunchFlowBankAccountId": secondLunchFlowBankAccountId,
-					"name":                   "Wrong account",
-				}).
-				Expect()
+			{ // Try to create a bank account with the first link and a Lunch Flow bank account from the second link.
+				response := e.POST("/api/bank_accounts").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"linkId":                 firstLinkId,
+						"lunchFlowBankAccountId": secondLunchFlowBankAccountId,
+						"name":                   "Wrong account",
+					}).
+					Expect()
 
-			// This check moved out of the schema and into the handler, so it now comes
-			// back as a plain bad request instead of a per field problem.
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Lunch Flow Bank Account ID must belong to the specified link")
-			response.JSON().Object().NotContainsKey("problems")
-		}
+				// This check moved out of the schema and into the handler, so it now comes
+				// back as a plain bad request instead of a per field problem.
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Lunch Flow Bank Account ID must belong to the specified link")
+				response.JSON().Object().NotContainsKey("problems")
+			}
 
-		{ // Make sure the first link still accepts the first Lunch Flow bank account.
-			response := e.POST("/api/bank_accounts").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"linkId":                 firstLinkId,
-					"lunchFlowBankAccountId": firstLunchFlowBankAccountId,
-					"name":                   "First account",
-				}).
-				Expect()
+			{ // Make sure the first link still accepts the first Lunch Flow bank account.
+				response := e.POST("/api/bank_accounts").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"linkId":                 firstLinkId,
+						"lunchFlowBankAccountId": firstLunchFlowBankAccountId,
+						"name":                   "First account",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkId").String().IsEqual(firstLinkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(firstLunchFlowBankAccountId))
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.linkId").
+					String().
+					IsEqual(firstLinkId.String())
+				response.JSON().
+					Path("$.lunchFlowBankAccountId").
+					String().
+					IsEqual(string(firstLunchFlowBankAccountId))
+			}
 
-		{ // Make sure the second link still accepts the second Lunch Flow bank account.
-			response := e.POST("/api/bank_accounts").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"linkId":                 secondLinkId,
-					"lunchFlowBankAccountId": secondLunchFlowBankAccountId,
-					"name":                   "Second account",
-				}).
-				Expect()
+			{ // Make sure the second link still accepts the second Lunch Flow bank account.
+				response := e.POST("/api/bank_accounts").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"linkId":                 secondLinkId,
+						"lunchFlowBankAccountId": secondLunchFlowBankAccountId,
+						"name":                   "Second account",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkId").String().IsEqual(secondLinkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(secondLunchFlowBankAccountId))
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.linkId").
+					String().
+					IsEqual(secondLinkId.String())
+				response.JSON().
+					Path("$.lunchFlowBankAccountId").
+					String().
+					IsEqual(string(secondLunchFlowBankAccountId))
+			}
+		},
+	)
 
 	t.Run("create a simplefin bank account", func(t *testing.T) {
 		httpmock.Activate()
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/bankaccount")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Connections: []simplefin.Connection{
 				{
@@ -424,7 +534,9 @@ func TestPostBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.status").IsEqual(SimpleFinLinkStatusPending)
-			simpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+			simpleFinLinkId = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
 		}
 
 		{ // Refresh the accounts
@@ -445,7 +557,12 @@ func TestPostBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(1)
-			simpleFinBankAccountId = ID[SimpleFinBankAccount](response.JSON().Path("$[0].simpleFinBankAccountId").String().Raw())
+			simpleFinBankAccountId = ID[SimpleFinBankAccount](
+				response.JSON().
+					Path("$[0].simpleFinBankAccountId").
+					String().
+					Raw(),
+			)
 		}
 
 		var linkId ID[Link]
@@ -459,7 +576,7 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkType").IsEqual(models.SimpleFinLinkType)
+			response.JSON().Path("$.linkType").IsEqual(SimpleFinLinkType)
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
 		}
 
@@ -475,12 +592,27 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.simpleFinBankAccountId").String().IsEqual(string(simpleFinBankAccountId))
-			response.JSON().Path("$.originalName").String().IsEqual("Test Account")
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
-			bankAccountId = ID[BankAccount](response.JSON().Path("$.bankAccountId").String().Raw())
+			response.JSON().
+				Path("$.simpleFinBankAccountId").
+				String().
+				IsEqual(string(simpleFinBankAccountId))
+			response.JSON().
+				Path("$.originalName").
+				String().
+				IsEqual("Test Account")
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
+			bankAccountId = ID[BankAccount](
+				response.JSON().Path("$.bankAccountId").String().Raw(),
+			)
 		}
 
 		{ // Read the bank account back to make sure its in the right status
@@ -490,10 +622,22 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.simpleFinBankAccountId").String().IsEqual(string(simpleFinBankAccountId))
-			response.JSON().Path("$.simpleFinBankAccount.simpleFinBankAccountId").String().IsEqual(string(simpleFinBankAccountId))
-			response.JSON().Path("$.simpleFinBankAccount.status").String().IsEqual(string(SimpleFinBankAccountStatusActive))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
+			response.JSON().
+				Path("$.simpleFinBankAccountId").
+				String().
+				IsEqual(string(simpleFinBankAccountId))
+			response.JSON().
+				Path("$.simpleFinBankAccount.simpleFinBankAccountId").
+				String().
+				IsEqual(string(simpleFinBankAccountId))
+			response.JSON().
+				Path("$.simpleFinBankAccount.status").
+				String().
+				IsEqual(string(SimpleFinBankAccountStatusActive))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
 		}
 	})
 
@@ -502,7 +646,11 @@ func TestPostBankAccount(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/missingid")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 
 		_, e := NewTestApplication(t)
 		token := GivenIHaveToken(t, e)
@@ -518,7 +666,9 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			simpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+			simpleFinLinkId = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
 		}
 
 		var linkId ID[Link]
@@ -545,123 +695,157 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("SimpleFIN Bank Account ID required to create a bank account for this link")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("SimpleFIN Bank Account ID required to create a bank account for this link")
 		}
 	})
 
-	t.Run("cannot create a simplefin bank account from another simplefin link", func(t *testing.T) {
-		httpmock.Activate()
-		defer httpmock.DeactivateAndReset()
+	t.Run(
+		"cannot create a simplefin bank account from another simplefin link",
+		func(t *testing.T) {
+			httpmock.Activate()
+			defer httpmock.DeactivateAndReset()
 
-		firstClaimUrl := mock_simplefin.Path(t, "/simplefin/claim/first")
-		mock_simplefin.MockClaimSetupToken(t, firstClaimUrl, mock_simplefin.AccessUrl(t))
-		secondClaimUrl := mock_simplefin.Path(t, "/simplefin/claim/second")
-		mock_simplefin.MockClaimSetupToken(t, secondClaimUrl, mock_simplefin.AccessUrl(t))
-		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
-			Accounts: []simplefin.Account{
-				{
-					Id:           "ACT-1",
-					Name:         "Test Account",
-					ConnectionId: "CON-1",
-					Currency:     "USD",
-					Balance:      "1234.00",
-					BalanceDate:  1729000000,
+			firstClaimUrl := mock_simplefin.Path(t, "/simplefin/claim/first")
+			mock_simplefin.MockClaimSetupToken(
+				t,
+				firstClaimUrl,
+				mock_simplefin.AccessUrl(t),
+			)
+			secondClaimUrl := mock_simplefin.Path(t, "/simplefin/claim/second")
+			mock_simplefin.MockClaimSetupToken(
+				t,
+				secondClaimUrl,
+				mock_simplefin.AccessUrl(t),
+			)
+			mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
+				Accounts: []simplefin.Account{
+					{
+						Id:           "ACT-1",
+						Name:         "Test Account",
+						ConnectionId: "CON-1",
+						Currency:     "USD",
+						Balance:      "1234.00",
+						BalanceDate:  1729000000,
+					},
 				},
-			},
-		})
+			})
 
-		_, e := NewTestApplication(t)
-		token := GivenIHaveToken(t, e)
+			_, e := NewTestApplication(t)
+			token := GivenIHaveToken(t, e)
 
-		var firstSimpleFinLinkId ID[SimpleFinLink]
-		{ // Create the first SimpleFIN link
-			response := e.POST("/api/simplefin/link").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":       "First SimpleFIN Bridge",
-					"setupToken": mock_simplefin.SetupToken(t, firstClaimUrl),
-				}).
-				Expect()
+			var firstSimpleFinLinkId ID[SimpleFinLink]
+			{ // Create the first SimpleFIN link
+				response := e.POST("/api/simplefin/link").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name": "First SimpleFIN Bridge",
+						"setupToken": mock_simplefin.SetupToken(
+							t,
+							firstClaimUrl,
+						),
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			firstSimpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				firstSimpleFinLinkId = ID[SimpleFinLink](
+					response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+				)
+			}
 
-		{ // Refresh the first SimpleFIN link accounts
-			response := e.POST("/api/simplefin/link/{simpleFinLinkId}/bank_accounts/refresh").
-				WithPath("simpleFinLinkId", firstSimpleFinLinkId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Refresh the first SimpleFIN link accounts
+				response := e.POST("/api/simplefin/link/{simpleFinLinkId}/bank_accounts/refresh").
+					WithPath("simpleFinLinkId", firstSimpleFinLinkId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusNoContent)
-		}
+				response.Status(http.StatusNoContent)
+			}
 
-		var firstSimpleFinBankAccountId ID[SimpleFinBankAccount]
-		{ // Read the first SimpleFIN bank account
-			response := e.GET("/api/simplefin/link/{simpleFinLinkId}/bank_accounts").
-				WithPath("simpleFinLinkId", firstSimpleFinLinkId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			var firstSimpleFinBankAccountId ID[SimpleFinBankAccount]
+			{ // Read the first SimpleFIN bank account
+				response := e.GET("/api/simplefin/link/{simpleFinLinkId}/bank_accounts").
+					WithPath("simpleFinLinkId", firstSimpleFinLinkId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Array().Length().IsEqual(1)
-			firstSimpleFinBankAccountId = ID[SimpleFinBankAccount](response.JSON().Path("$[0].simpleFinBankAccountId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Array().Length().IsEqual(1)
+				firstSimpleFinBankAccountId = ID[SimpleFinBankAccount](
+					response.JSON().
+						Path("$[0].simpleFinBankAccountId").
+						String().
+						Raw(),
+				)
+			}
 
-		{ // Create the first actual link
-			response := e.POST("/api/links").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"institutionName": "First SimpleFIN Bridge",
-					"simpleFinLinkId": firstSimpleFinLinkId,
-				}).
-				Expect()
+			{ // Create the first actual link
+				response := e.POST("/api/links").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"institutionName": "First SimpleFIN Bridge",
+						"simpleFinLinkId": firstSimpleFinLinkId,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-		}
+				response.Status(http.StatusOK)
+			}
 
-		var secondSimpleFinLinkId ID[SimpleFinLink]
-		{ // Create the second SimpleFIN link
-			response := e.POST("/api/simplefin/link").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name":       "Second SimpleFIN Bridge",
-					"setupToken": mock_simplefin.SetupToken(t, secondClaimUrl),
-				}).
-				Expect()
+			var secondSimpleFinLinkId ID[SimpleFinLink]
+			{ // Create the second SimpleFIN link
+				response := e.POST("/api/simplefin/link").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name": "Second SimpleFIN Bridge",
+						"setupToken": mock_simplefin.SetupToken(
+							t,
+							secondClaimUrl,
+						),
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			secondSimpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				secondSimpleFinLinkId = ID[SimpleFinLink](
+					response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+				)
+			}
 
-		var secondLinkId ID[Link]
-		{ // Create the second actual link
-			response := e.POST("/api/links").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"institutionName": "Second SimpleFIN Bridge",
-					"simpleFinLinkId": secondSimpleFinLinkId,
-				}).
-				Expect()
+			var secondLinkId ID[Link]
+			{ // Create the second actual link
+				response := e.POST("/api/links").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"institutionName": "Second SimpleFIN Bridge",
+						"simpleFinLinkId": secondSimpleFinLinkId,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			secondLinkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-		}
+				response.Status(http.StatusOK)
+				secondLinkId = ID[Link](
+					response.JSON().Path("$.linkId").String().Raw(),
+				)
+			}
 
-		{ // Try to use the first SimpleFIN bank account on the second link
-			response := e.POST("/api/bank_accounts").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"linkId":                 secondLinkId,
-					"simpleFinBankAccountId": firstSimpleFinBankAccountId,
-					"name":                   "Test account",
-				}).
-				Expect()
+			{ // Try to use the first SimpleFIN bank account on the second link
+				response := e.POST("/api/bank_accounts").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"linkId":                 secondLinkId,
+						"simpleFinBankAccountId": firstSimpleFinBankAccountId,
+						"name":                   "Test account",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("SimpleFIN Bank Account ID must belong to the specified link")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("SimpleFIN Bank Account ID must belong to the specified link")
+			}
+		},
+	)
 
 	t.Run("minimal creation", func(t *testing.T) {
 		_, e := NewTestApplication(t)
@@ -681,9 +865,16 @@ func TestPostBankAccount(t *testing.T) {
 			response.JSON().Path("$.linkId").String().IsASCII().NotEmpty()
 			response.JSON().Path("$.linkType").IsEqual(ManualLinkType)
 			response.JSON().Path("$.institutionName").String().NotEmpty()
-			response.JSON().Path("$.description").String().IsEqual("My personal link")
+			response.JSON().
+				Path("$.description").
+				String().
+				IsEqual("My personal link")
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
+			assert.False(
+				t,
+				linkId.IsZero(),
+				"must be able to extract the link ID",
+			)
 		}
 
 		{ // Create the manual bank account
@@ -696,7 +887,11 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
 			response.JSON().Path("$.availableBalance").Number().IsEqual(0)
 			response.JSON().Path("$.currentBalance").Number().IsEqual(0)
@@ -704,9 +899,18 @@ func TestPostBankAccount(t *testing.T) {
 			response.JSON().Path("$.mask").IsNull()
 			response.JSON().Path("$.name").String().IsEqual("Checking Account")
 			response.JSON().Path("$.originalName").String().IsEmpty()
-			response.JSON().Path("$.accountType").String().IsEqual(string(DepositoryBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CheckingBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
+			response.JSON().
+				Path("$.accountType").
+				String().
+				IsEqual(string(DepositoryBankAccountType))
+			response.JSON().
+				Path("$.accountSubType").
+				String().
+				IsEqual(string(CheckingBankAccountSubType))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
 		}
 	})
 
@@ -756,9 +960,16 @@ func TestPostBankAccount(t *testing.T) {
 			response.JSON().Path("$.linkId").String().IsASCII().NotEmpty()
 			response.JSON().Path("$.linkType").IsEqual(ManualLinkType)
 			response.JSON().Path("$.institutionName").String().NotEmpty()
-			response.JSON().Path("$.description").String().IsEqual("My personal link")
+			response.JSON().
+				Path("$.description").
+				String().
+				IsEqual("My personal link")
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
+			assert.False(
+				t,
+				linkId.IsZero(),
+				"must be able to extract the link ID",
+			)
 		}
 
 		{ // Create the manual bank account
@@ -779,101 +990,151 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
 			response.JSON().Path("$.availableBalance").Number().IsEqual(100)
 			response.JSON().Path("$.currentBalance").Number().IsEqual(100)
 			response.JSON().Path("$.limitBalance").Number().IsEqual(0)
 			response.JSON().Path("$.mask").String().IsEqual("1234")
 			response.JSON().Path("$.name").String().IsEqual("Checking Account")
-			response.JSON().Path("$.originalName").String().IsEqual("PERSONAL CHECKING")
-			response.JSON().Path("$.accountType").String().IsEqual(string(DepositoryBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CheckingBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
+			response.JSON().
+				Path("$.originalName").
+				String().
+				IsEqual("PERSONAL CHECKING")
+			response.JSON().
+				Path("$.accountType").
+				String().
+				IsEqual(string(DepositoryBankAccountType))
+			response.JSON().
+				Path("$.accountSubType").
+				String().
+				IsEqual(string(CheckingBankAccountSubType))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
 			// Make sure that we do not default to USD when we have a locale with it's
 			// own currency.
 			response.JSON().Path("$.currency").String().IsEqual("JPY")
 		}
 	})
 
-	t.Run("create a bank account overriding the currency code", func(t *testing.T) {
-		_, e := NewTestApplication(t)
-		var token string
-		{ // Register a new user
-			email := testutils.GetUniqueEmail(t)
-			password := gofakeit.Password(true, true, true, true, false, 32)
-			response := e.POST(`/api/authentication/register`).
-				WithJSON(map[string]any{
-					"email":     email,
-					"password":  password,
-					"firstName": gofakeit.FirstName(),
-					"lastName":  gofakeit.LastName(),
-					// Create an account with a non-default locale such that the currency
-					// code should be different.
-					"locale":   "ja_JP",
-					"timezone": "Asia/Tokyo",
-				}).
-				Expect()
+	t.Run(
+		"create a bank account overriding the currency code",
+		func(t *testing.T) {
+			_, e := NewTestApplication(t)
+			var token string
+			{ // Register a new user
+				email := testutils.GetUniqueEmail(t)
+				password := gofakeit.Password(true, true, true, true, false, 32)
+				response := e.POST(`/api/authentication/register`).
+					WithJSON(map[string]any{
+						"email":     email,
+						"password":  password,
+						"firstName": gofakeit.FirstName(),
+						"lastName":  gofakeit.LastName(),
+						// Create an account with a non-default locale such that the currency
+						// code should be different.
+						"locale":   "ja_JP",
+						"timezone": "Asia/Tokyo",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			token = GivenILogin(t, e, email, password)
-		}
+				response.Status(http.StatusOK)
+				token = GivenILogin(t, e, email, password)
+			}
 
-		var linkId ID[Link]
-		{ // Create the manual link
-			response := e.POST("/api/links").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"institutionName": "U.S. Bank",
-					"description":     "My personal link",
-				}).
-				Expect()
+			var linkId ID[Link]
+			{ // Create the manual link
+				response := e.POST("/api/links").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"institutionName": "U.S. Bank",
+						"description":     "My personal link",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.linkId").String().IsASCII().NotEmpty()
-			response.JSON().Path("$.linkType").IsEqual(ManualLinkType)
-			response.JSON().Path("$.institutionName").String().NotEmpty()
-			response.JSON().Path("$.description").String().IsEqual("My personal link")
-			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.linkId").String().IsASCII().NotEmpty()
+				response.JSON().Path("$.linkType").IsEqual(ManualLinkType)
+				response.JSON().Path("$.institutionName").String().NotEmpty()
+				response.JSON().
+					Path("$.description").
+					String().
+					IsEqual("My personal link")
+				linkId = ID[Link](
+					response.JSON().Path("$.linkId").String().Raw(),
+				)
+				assert.False(
+					t,
+					linkId.IsZero(),
+					"must be able to extract the link ID",
+				)
+			}
 
-		{ // Create the manual bank account
-			response := e.POST("/api/bank_accounts").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"linkId":           linkId,
-					"availableBalance": 100,
-					"currentBalance":   100,
-					"limitBalance":     0,
-					"mask":             "1234",
-					"name":             "Checking Account",
-					"originalName":     "PERSONAL CHECKING",
-					"accountType":      DepositoryBankAccountType,
-					"accountSubType":   CheckingBankAccountSubType,
-					"status":           BankAccountStatusActive,
-					"currency":         "EUR",
-				}).
-				Expect()
+			{ // Create the manual bank account
+				response := e.POST("/api/bank_accounts").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"linkId":           linkId,
+						"availableBalance": 100,
+						"currentBalance":   100,
+						"limitBalance":     0,
+						"mask":             "1234",
+						"name":             "Checking Account",
+						"originalName":     "PERSONAL CHECKING",
+						"accountType":      DepositoryBankAccountType,
+						"accountSubType":   CheckingBankAccountSubType,
+						"status":           BankAccountStatusActive,
+						"currency":         "EUR",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
-			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.availableBalance").Number().IsEqual(100)
-			response.JSON().Path("$.currentBalance").Number().IsEqual(100)
-			response.JSON().Path("$.limitBalance").Number().IsEqual(0)
-			response.JSON().Path("$.mask").String().IsEqual("1234")
-			response.JSON().Path("$.name").String().IsEqual("Checking Account")
-			response.JSON().Path("$.originalName").String().IsEqual("PERSONAL CHECKING")
-			response.JSON().Path("$.accountType").String().IsEqual(string(DepositoryBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CheckingBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
-			// Because we specified a currency code in our request, and the currency
-			// code is valid, we should respect it regardless of the client's actual
-			// locale.
-			response.JSON().Path("$.currency").String().IsEqual("EUR")
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.bankAccountId").
+					String().
+					IsASCII().
+					NotEmpty()
+				response.JSON().
+					Path("$.linkId").
+					String().
+					IsEqual(linkId.String())
+				response.JSON().Path("$.availableBalance").Number().IsEqual(100)
+				response.JSON().Path("$.currentBalance").Number().IsEqual(100)
+				response.JSON().Path("$.limitBalance").Number().IsEqual(0)
+				response.JSON().Path("$.mask").String().IsEqual("1234")
+				response.JSON().
+					Path("$.name").
+					String().
+					IsEqual("Checking Account")
+				response.JSON().
+					Path("$.originalName").
+					String().
+					IsEqual("PERSONAL CHECKING")
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(DepositoryBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CheckingBankAccountSubType))
+				response.JSON().
+					Path("$.status").
+					String().
+					IsEqual(string(BankAccountStatusActive))
+				// Because we specified a currency code in our request, and the currency
+				// code is valid, we should respect it regardless of the client's actual
+				// locale.
+				response.JSON().Path("$.currency").String().IsEqual("EUR")
+			}
+		},
+	)
 
 	t.Run("invalid currency code", func(t *testing.T) {
 		_, e := NewTestApplication(t)
@@ -893,9 +1154,16 @@ func TestPostBankAccount(t *testing.T) {
 			response.JSON().Path("$.linkId").String().IsASCII().NotEmpty()
 			response.JSON().Path("$.linkType").IsEqual(ManualLinkType)
 			response.JSON().Path("$.institutionName").String().NotEmpty()
-			response.JSON().Path("$.description").String().IsEqual("My personal link")
+			response.JSON().
+				Path("$.description").
+				String().
+				IsEqual("My personal link")
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
+			assert.False(
+				t,
+				linkId.IsZero(),
+				"must be able to extract the link ID",
+			)
 		}
 
 		{ // Create the manual bank account
@@ -920,7 +1188,10 @@ func TestPostBankAccount(t *testing.T) {
 			// the alphabetical rule that the new currency schema added.
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].currency").String().IsEqual("Currency must be alphabetical characters only")
+			response.JSON().
+				Path("$.problems.oneOf[0].currency").
+				String().
+				IsEqual("Currency must be alphabetical characters only")
 		}
 	})
 
@@ -949,7 +1220,10 @@ func TestPostBankAccount(t *testing.T) {
 			// link doesn't exist at all.
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").IsEqual("Invalid request")
-			response.JSON().Path("$.problems.oneOf[0].linkId").String().IsEqual("required key is missing")
+			response.JSON().
+				Path("$.problems.oneOf[0].linkId").
+				String().
+				IsEqual("required key is missing")
 		}
 	})
 
@@ -980,7 +1254,10 @@ func TestPostBankAccount(t *testing.T) {
 			// The non-manual link rejection happens in the handler now, so it is a
 			// plain bad request rather than a per field problem.
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Cannot create a bank account for a non-manual link, specify a manual Link ID")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Cannot create a bank account for a non-manual link, specify a manual Link ID")
 			response.JSON().Object().NotContainsKey("problems")
 		}
 	})
@@ -1001,7 +1278,10 @@ func TestPostBankAccount(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.oneOf[0].linkId").String().IsEqual("id does not match format link_...")
+		response.JSON().
+			Path("$.problems.oneOf[0].linkId").
+			String().
+			IsEqual("id does not match format link_...")
 	})
 
 	t.Run("mask must be exactly four digits", func(t *testing.T) {
@@ -1025,7 +1305,10 @@ func TestPostBankAccount(t *testing.T) {
 		// Mask is a one of null or a real mask, and the one of error now serializes as
 		// a structured envelope with a branch per alternative. We only care that the
 		// four digit rule shows up as the reason the real mask branch failed.
-		response.JSON().Path("$.problems.oneOf[0].mask.oneOf").Array().ContainsAll("Mask must be exactly 4 digits")
+		response.JSON().
+			Path("$.problems.oneOf[0].mask.oneOf").
+			Array().
+			ContainsAll("Mask must be exactly 4 digits")
 	})
 
 	t.Run("mask can be explicitly null", func(t *testing.T) {
@@ -1047,7 +1330,11 @@ func TestPostBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
+			assert.False(
+				t,
+				linkId.IsZero(),
+				"must be able to extract the link ID",
+			)
 		}
 
 		{ // Create the bank account with an explicit null mask
@@ -1061,7 +1348,11 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.mask").IsNull()
 		}
 	})
@@ -1083,7 +1374,10 @@ func TestPostBankAccount(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.oneOf[0].currency").String().IsEqual("Currency must be all upper case")
+		response.JSON().
+			Path("$.problems.oneOf[0].currency").
+			String().
+			IsEqual("Currency must be all upper case")
 	})
 
 	t.Run("currency must be exactly three characters", func(t *testing.T) {
@@ -1102,7 +1396,10 @@ func TestPostBankAccount(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.oneOf[0].currency").String().IsEqual("Currency must be exactly 3 characters long")
+		response.JSON().
+			Path("$.problems.oneOf[0].currency").
+			String().
+			IsEqual("Currency must be exactly 3 characters long")
 	})
 
 	t.Run("limit balance cannot be negative", func(t *testing.T) {
@@ -1123,7 +1420,10 @@ func TestPostBankAccount(t *testing.T) {
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
 		// Same structured one of envelope as the mask, we just want the negative branch
 		// message to be present.
-		response.JSON().Path("$.problems.oneOf[0].limitBalance.oneOf").Array().ContainsAll("Limit balance cannot be negative")
+		response.JSON().
+			Path("$.problems.oneOf[0].limitBalance.oneOf").
+			Array().
+			ContainsAll("Limit balance cannot be negative")
 	})
 
 	t.Run("balance must be an integer", func(t *testing.T) {
@@ -1142,85 +1442,133 @@ func TestPostBankAccount(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.oneOf[0].currentBalance").String().IsEqual("must be an integer")
+		response.JSON().
+			Path("$.problems.oneOf[0].currentBalance").
+			String().
+			IsEqual("must be an integer")
 	})
 
-	t.Run("merges non-default fields over the controller defaults", func(t *testing.T) {
-		// The schema only validates a subset of the fields, but the merge step
-		// applies the WHOLE request body onto the bank account. The controller
-		// pre-sets some defaults (depository, checking, active) before parsing, so
-		// this test sends non-default values for all of those to prove the merge
-		// actually overrides the defaults rather than the defaults winning. We read
-		// the account back afterwards to make sure the merged values were persisted
-		// and not just echoed.
-		_, e := NewTestApplication(t)
-		token := GivenIHaveToken(t, e)
+	t.Run(
+		"merges non-default fields over the controller defaults",
+		func(t *testing.T) {
+			// The schema only validates a subset of the fields, but the merge step
+			// applies the WHOLE request body onto the bank account. The controller
+			// pre-sets some defaults (depository, checking, active) before parsing, so
+			// this test sends non-default values for all of those to prove the merge
+			// actually overrides the defaults rather than the defaults winning. We read
+			// the account back afterwards to make sure the merged values were persisted
+			// and not just echoed.
+			_, e := NewTestApplication(t)
+			token := GivenIHaveToken(t, e)
 
-		var linkId ID[Link]
-		{ // Create the manual link
-			response := e.POST("/api/links").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"institutionName": "Manual Link",
-					"description":     "My personal link",
-				}).
-				Expect()
+			var linkId ID[Link]
+			{ // Create the manual link
+				response := e.POST("/api/links").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"institutionName": "Manual Link",
+						"description":     "My personal link",
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
-		}
+				response.Status(http.StatusOK)
+				linkId = ID[Link](
+					response.JSON().Path("$.linkId").String().Raw(),
+				)
+				assert.False(
+					t,
+					linkId.IsZero(),
+					"must be able to extract the link ID",
+				)
+			}
 
-		var bankAccountId ID[BankAccount]
-		{ // Create the bank account with everything set to a non-default value
-			response := e.POST("/api/bank_accounts").
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"linkId":           linkId,
-					"name":             "Credit Card Account",
-					"originalName":     "ORIGINAL CREDIT",
-					"mask":             "9876",
-					"availableBalance": 1500,
-					"currentBalance":   1200,
-					"limitBalance":     5000,
-					"accountType":      CreditBankAccountType,
-					"accountSubType":   CreditCardBankAccountSubType,
-					"status":           BankAccountStatusInactive,
-				}).
-				Expect()
+			var bankAccountId ID[BankAccount]
+			{ // Create the bank account with everything set to a non-default value
+				response := e.POST("/api/bank_accounts").
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"linkId":           linkId,
+						"name":             "Credit Card Account",
+						"originalName":     "ORIGINAL CREDIT",
+						"mask":             "9876",
+						"availableBalance": 1500,
+						"currentBalance":   1200,
+						"limitBalance":     5000,
+						"accountType":      CreditBankAccountType,
+						"accountSubType":   CreditCardBankAccountSubType,
+						"status":           BankAccountStatusInactive,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			bankAccountId = ID[BankAccount](response.JSON().Path("$.bankAccountId").String().Raw())
-			assert.False(t, bankAccountId.IsZero(), "must be able to extract the bank account ID")
-			// Every one of these is a non-default value, so seeing them come back
-			// proves the merge applied the request body over the pre-set defaults.
-			response.JSON().Path("$.originalName").String().IsEqual("ORIGINAL CREDIT")
-			response.JSON().Path("$.mask").String().IsEqual("9876")
-			response.JSON().Path("$.availableBalance").Number().IsEqual(1500)
-			response.JSON().Path("$.currentBalance").Number().IsEqual(1200)
-			response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusInactive))
-		}
+				response.Status(http.StatusOK)
+				bankAccountId = ID[BankAccount](
+					response.JSON().Path("$.bankAccountId").String().Raw(),
+				)
+				assert.False(
+					t,
+					bankAccountId.IsZero(),
+					"must be able to extract the bank account ID",
+				)
+				// Every one of these is a non-default value, so seeing them come back
+				// proves the merge applied the request body over the pre-set defaults.
+				response.JSON().
+					Path("$.originalName").
+					String().
+					IsEqual("ORIGINAL CREDIT")
+				response.JSON().Path("$.mask").String().IsEqual("9876")
+				response.JSON().
+					Path("$.availableBalance").
+					Number().
+					IsEqual(1500)
+				response.JSON().Path("$.currentBalance").Number().IsEqual(1200)
+				response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(CreditBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CreditCardBankAccountSubType))
+				response.JSON().
+					Path("$.status").
+					String().
+					IsEqual(string(BankAccountStatusInactive))
+			}
 
-		{ // Read it back to make sure the merged values were actually persisted
-			response := e.GET("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bankAccountId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Read it back to make sure the merged values were actually persisted
+				response := e.GET("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bankAccountId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.originalName").String().IsEqual("ORIGINAL CREDIT")
-			response.JSON().Path("$.mask").String().IsEqual("9876")
-			response.JSON().Path("$.availableBalance").Number().IsEqual(1500)
-			response.JSON().Path("$.currentBalance").Number().IsEqual(1200)
-			response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusInactive))
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.originalName").
+					String().
+					IsEqual("ORIGINAL CREDIT")
+				response.JSON().Path("$.mask").String().IsEqual("9876")
+				response.JSON().
+					Path("$.availableBalance").
+					Number().
+					IsEqual(1500)
+				response.JSON().Path("$.currentBalance").Number().IsEqual(1200)
+				response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(CreditBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CreditCardBankAccountSubType))
+				response.JSON().
+					Path("$.status").
+					String().
+					IsEqual(string(BankAccountStatusInactive))
+			}
+		},
+	)
 
 	t.Run("with a valid api key", func(t *testing.T) {
 		// Creating a bank account is part of the key or token route group, so an
@@ -1243,7 +1591,11 @@ func TestPostBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
-			assert.False(t, linkId.IsZero(), "must be able to extract the link ID")
+			assert.False(
+				t,
+				linkId.IsZero(),
+				"must be able to extract the link ID",
+			)
 		}
 
 		{ // Create the manual bank account authenticating with the API key.
@@ -1264,7 +1616,11 @@ func TestPostBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
 			response.JSON().Path("$.name").String().IsEqual("Checking Account")
 		}
@@ -1298,7 +1654,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		fixtures.GivenIHaveNTransactions(t, app.Clock, bank, 10)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
@@ -1328,11 +1690,20 @@ func TestPatchBankAccount(t *testing.T) {
 			response.JSON().Path("$.availableBalance").Number().IsEqual(-100)
 			response.JSON().Path("$.currentBalance").Number().IsEqual(200)
 			response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
+			response.JSON().
+				Path("$.accountType").
+				String().
+				IsEqual(string(CreditBankAccountType))
+			response.JSON().
+				Path("$.accountSubType").
+				String().
+				IsEqual(string(CreditCardBankAccountSubType))
 			// Status is intentionally not part of the manual patch schema so it
 			// should come back exactly as it was seeded.
-			response.JSON().Path("$.status").String().IsEqual(string(bank.Status))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(bank.Status))
 		}
 
 		{ // Read it back to make sure the patched values were actually persisted
@@ -1349,9 +1720,18 @@ func TestPatchBankAccount(t *testing.T) {
 			response.JSON().Path("$.availableBalance").Number().IsEqual(-100)
 			response.JSON().Path("$.currentBalance").Number().IsEqual(200)
 			response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-			response.JSON().Path("$.status").String().IsEqual(string(bank.Status))
+			response.JSON().
+				Path("$.accountType").
+				String().
+				IsEqual(string(CreditBankAccountType))
+			response.JSON().
+				Path("$.accountSubType").
+				String().
+				IsEqual(string(CreditCardBankAccountSubType))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(bank.Status))
 		}
 	})
 
@@ -1368,7 +1748,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1383,67 +1769,100 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.status").String().IsEqual("key not expected")
+			response.JSON().
+				Path("$.problems.status").
+				String().
+				IsEqual("key not expected")
 		}
 	})
 
-	t.Run("manual bank account rejects a negative limit balance", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"manual bank account rejects a negative limit balance",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// The limit balance is a one of null or a non negative integer just like on
-		// the create path, so a negative value should be rejected.
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			// The limit balance is a one of null or a non negative integer just like on
+			// the create path, so a negative value should be rejected.
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"limitBalance": -5,
-				}).
-				Expect()
+			{
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"limitBalance": -5,
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.limitBalance.oneOf").Array().ContainsAll("Limit balance cannot be negative")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.limitBalance.oneOf").
+					Array().
+					ContainsAll("Limit balance cannot be negative")
+			}
+		},
+	)
 
-	t.Run("manual bank account rejects an invalid account type", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"manual bank account rejects an invalid account type",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"accountType": "something",
-				}).
-				Expect()
+			{
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"accountType": "something",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.accountType").String().IsEqual("Invalid bank account type")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.accountType").
+					String().
+					IsEqual("Invalid bank account type")
+			}
+		},
+	)
 
 	t.Run("manual bank account can clear the mask", func(t *testing.T) {
 		t.Parallel()
@@ -1460,7 +1879,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1498,60 +1923,69 @@ func TestPatchBankAccount(t *testing.T) {
 		}
 	})
 
-	t.Run("manual bank account can set a balance back to zero", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"manual bank account can set a balance back to zero",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// Balances are non-nullable integers where zero is a totally valid value.
-		// We set a balance to a non-zero number and then back to zero to prove the
-		// zero actually persists. This is the case the old UpdateNotZero behavior
-		// got wrong, it would have skipped writing the zero and left the previous
-		// value in place. The full Update fixes that.
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			// Balances are non-nullable integers where zero is a totally valid value.
+			// We set a balance to a non-zero number and then back to zero to prove the
+			// zero actually persists. This is the case the old UpdateNotZero behavior
+			// got wrong, it would have skipped writing the zero and left the previous
+			// value in place. The full Update fixes that.
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{ // First set the limit balance to a non-zero value.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"limitBalance": 5000,
-				}).
-				Expect()
+			{ // First set the limit balance to a non-zero value.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"limitBalance": 5000,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.limitBalance").Number().IsEqual(5000)
+			}
 
-		{ // Then set it back to zero.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"limitBalance": 0,
-				}).
-				Expect()
+			{ // Then set it back to zero.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"limitBalance": 0,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.limitBalance").Number().IsEqual(0)
-		}
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.limitBalance").Number().IsEqual(0)
+			}
 
-		{ // And make sure the zero actually persisted rather than being skipped.
-			response := e.GET("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // And make sure the zero actually persisted rather than being skipped.
+				response := e.GET("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.limitBalance").Number().IsEqual(0)
-		}
-	})
+				response.Status(http.StatusOK)
+				response.JSON().Path("$.limitBalance").Number().IsEqual(0)
+			}
+		},
+	)
 
 	t.Run("empty patch is a no-op", func(t *testing.T) {
 		t.Parallel()
@@ -1565,7 +1999,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1580,11 +2020,26 @@ func TestPatchBankAccount(t *testing.T) {
 			response.JSON().Path("$.name").String().IsEqual(bank.Name)
 			response.JSON().Path("$.mask").String().IsEqual(*bank.Mask)
 			response.JSON().Path("$.currency").String().IsEqual(bank.Currency)
-			response.JSON().Path("$.availableBalance").Number().IsEqual(bank.AvailableBalance)
-			response.JSON().Path("$.currentBalance").Number().IsEqual(bank.CurrentBalance)
-			response.JSON().Path("$.status").String().IsEqual(string(bank.Status))
-			response.JSON().Path("$.accountType").String().IsEqual(string(bank.AccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(bank.AccountSubType))
+			response.JSON().
+				Path("$.availableBalance").
+				Number().
+				IsEqual(bank.AvailableBalance)
+			response.JSON().
+				Path("$.currentBalance").
+				Number().
+				IsEqual(bank.CurrentBalance)
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(bank.Status))
+			response.JSON().
+				Path("$.accountType").
+				String().
+				IsEqual(string(bank.AccountType))
+			response.JSON().
+				Path("$.accountSubType").
+				String().
+				IsEqual(string(bank.AccountSubType))
 		}
 	})
 
@@ -1600,7 +2055,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1615,7 +2076,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.name").String().IsEqual("Name is required")
+			response.JSON().
+				Path("$.problems.name").
+				String().
+				IsEqual("Name is required")
 		}
 	})
 
@@ -1632,7 +2096,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1647,7 +2117,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.name").String().IsEqual("Name is required")
+			response.JSON().
+				Path("$.problems.name").
+				String().
+				IsEqual("Name is required")
 		}
 	})
 
@@ -1663,7 +2136,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1678,7 +2157,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.currency").String().IsEqual("Currency is required")
+			response.JSON().
+				Path("$.problems.currency").
+				String().
+				IsEqual("Currency is required")
 		}
 	})
 
@@ -1693,7 +2175,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1708,7 +2196,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.availableBalance").String().IsEqual("must not be nil")
+			response.JSON().
+				Path("$.problems.availableBalance").
+				String().
+				IsEqual("must not be nil")
 		}
 	})
 
@@ -1721,7 +2212,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1738,102 +2235,150 @@ func TestPatchBankAccount(t *testing.T) {
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
 			// Same structured one of envelope as the create path. We only care that
 			// the four digit rule is the reason the real mask branch failed.
-			response.JSON().Path("$.problems.mask.oneOf").Array().ContainsAll("Mask must be exactly 4 digits")
+			response.JSON().
+				Path("$.problems.mask.oneOf").
+				Array().
+				ContainsAll("Mask must be exactly 4 digits")
 		}
 	})
 
-	t.Run("manual bank account rejects an invalid currency", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"manual bank account rejects an invalid currency",
+		func(t *testing.T) {
+			t.Parallel()
 
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{ // A lower case currency passes the length and alpha rules but trips the
-			// upper case rule.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"currency": "usd",
-				}).
-				Expect()
+			{ // A lower case currency passes the length and alpha rules but trips the
+				// upper case rule.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"currency": "usd",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.currency").String().IsEqual("Currency must be all upper case")
-		}
-	})
-
-	t.Run("manual bank account rejects an unsupported currency", func(t *testing.T) {
-		t.Parallel()
-
-		// A currency that is the right shape (three upper case letters) but is not
-		// a currency the server actually knows about should trip the supported list
-		// rule. This is the same case the put endpoint covers.
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
-
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-
-		token = GivenILogin(t, e, user.Login.Email, password)
-
-		{
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"currency": "ZZZ",
-				}).
-				Expect()
-
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.currency").String().IsEqual("Currency must be one supported by the server")
-		}
-	})
-
-	t.Run("manual bank account rejects a name that is too long", func(t *testing.T) {
-		t.Parallel()
-
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
-
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
-
-		token = GivenILogin(t, e, user.Login.Email, password)
-
-		{ // The name rule caps at 300 characters, so something longer should be
-			// rejected.
-			tooLong := ""
-			for i := 0; i < 301; i++ {
-				tooLong += "a"
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.currency").
+					String().
+					IsEqual("Currency must be all upper case")
 			}
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"name": tooLong,
-				}).
-				Expect()
+		},
+	)
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.name").String().IsEqual("Name must be between 1 and 300 characters")
-		}
-	})
+	t.Run(
+		"manual bank account rejects an unsupported currency",
+		func(t *testing.T) {
+			t.Parallel()
+
+			// A currency that is the right shape (three upper case letters) but is not
+			// a currency the server actually knows about should trip the supported list
+			// rule. This is the same case the put endpoint covers.
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
+
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+
+			token = GivenILogin(t, e, user.Login.Email, password)
+
+			{
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"currency": "ZZZ",
+					}).
+					Expect()
+
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.currency").
+					String().
+					IsEqual("Currency must be one supported by the server")
+			}
+		},
+	)
+
+	t.Run(
+		"manual bank account rejects a name that is too long",
+		func(t *testing.T) {
+			t.Parallel()
+
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
+
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
+
+			token = GivenILogin(t, e, user.Login.Email, password)
+
+			{ // The name rule caps at 300 characters, so something longer should be
+				// rejected.
+				tooLong := ""
+				for i := 0; i < 301; i++ {
+					tooLong += "a"
+				}
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"name": tooLong,
+					}).
+					Expect()
+
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.name").
+					String().
+					IsEqual("Name must be between 1 and 300 characters")
+			}
+		},
+	)
 
 	t.Run("plaid bank account can only patch the name", func(t *testing.T) {
 		t.Parallel()
@@ -1847,7 +2392,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveAPlaidBankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveAPlaidBankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token = GivenILogin(t, e, user.Login.Email, password)
 
@@ -1864,70 +2415,106 @@ func TestPatchBankAccount(t *testing.T) {
 			response.JSON().Path("$.name").String().IsEqual("My New Name")
 			// Everything else should be untouched since it is not part of the schema.
 			response.JSON().Path("$.mask").String().IsEqual(*bank.Mask)
-			response.JSON().Path("$.availableBalance").Number().IsEqual(bank.AvailableBalance)
-			response.JSON().Path("$.currentBalance").Number().IsEqual(bank.CurrentBalance)
-			response.JSON().Path("$.status").String().IsEqual(string(bank.Status))
+			response.JSON().
+				Path("$.availableBalance").
+				Number().
+				IsEqual(bank.AvailableBalance)
+			response.JSON().
+				Path("$.currentBalance").
+				Number().
+				IsEqual(bank.CurrentBalance)
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(bank.Status))
 		}
 	})
 
-	t.Run("plaid bank account cannot patch mask currency or balances", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"plaid bank account cannot patch mask currency or balances",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// This is the whole reason there are two patch schemas. A Plaid bank
-		// account is not allowed to change its mask, currency, or balances, so
-		// those keys should come back as unexpected.
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			// This is the whole reason there are two patch schemas. A Plaid bank
+			// account is not allowed to change its mask, currency, or balances, so
+			// those keys should come back as unexpected.
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveAPlaidBankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveAPlaidBankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{ // The mask is allowed on a manual account but NOT on a Plaid one.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"mask": "4321",
-				}).
-				Expect()
+			{ // The mask is allowed on a manual account but NOT on a Plaid one.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"mask": "4321",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.mask").String().IsEqual("key not expected")
-		}
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.mask").
+					String().
+					IsEqual("key not expected")
+			}
 
-		{ // Same for the currency.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"currency": "EUR",
-				}).
-				Expect()
+			{ // Same for the currency.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"currency": "EUR",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.currency").String().IsEqual("key not expected")
-		}
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.currency").
+					String().
+					IsEqual("key not expected")
+			}
 
-		{ // And the balances.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"availableBalance": -100,
-				}).
-				Expect()
+			{ // And the balances.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"availableBalance": -100,
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.availableBalance").String().IsEqual("key not expected")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.availableBalance").
+					String().
+					IsEqual("key not expected")
+			}
+		},
+	)
 
 	t.Run("happy path patch a lunch flow bank account", func(t *testing.T) {
 		t.Parallel()
@@ -2010,7 +2597,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.availableBalance").String().IsEqual("key not expected")
+			response.JSON().
+				Path("$.problems.availableBalance").
+				String().
+				IsEqual("key not expected")
 		}
 
 		{ // Same for the limit balance.
@@ -2024,117 +2614,160 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.limitBalance").String().IsEqual("key not expected")
+			response.JSON().
+				Path("$.problems.limitBalance").
+				String().
+				IsEqual("key not expected")
 		}
 	})
 
-	t.Run("lunch flow bank account can patch the account type", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"lunch flow bank account can patch the account type",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// Lunch Flow doesn't give us the account type, every account starts as a
-		// checking account. So the user needs to be able to fix it.
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			// Lunch Flow doesn't give us the account type, every account starts as a
+			// checking account. So the user needs to be able to fix it.
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveALunchFlowLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveALunchFlowBankAccount(t, app.Clock, &link)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveALunchFlowLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveALunchFlowBankAccount(t, app.Clock, &link)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{ // Change it to a credit card.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"accountType":    CreditBankAccountType,
-					"accountSubType": CreditCardBankAccountSubType,
-				}).
-				Expect()
+			{ // Change it to a credit card.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"accountType":    CreditBankAccountType,
+						"accountSubType": CreditCardBankAccountSubType,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(CreditBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CreditCardBankAccountSubType))
+			}
 
-		{ // Read it back to make sure it was persisted.
-			response := e.GET("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Read it back to make sure it was persisted.
+				response := e.GET("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(CreditBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CreditCardBankAccountSubType))
+			}
 
-		{ // But it still has to be a real account type.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"accountType": "something",
-				}).
-				Expect()
+			{ // But it still has to be a real account type.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"accountType": "something",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.accountType").String().IsEqual("Invalid bank account type")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.accountType").
+					String().
+					IsEqual("Invalid bank account type")
+			}
+		},
+	)
 
-	t.Run("simplefin bank account can patch the account type", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"simplefin bank account can patch the account type",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// SimpleFIN doesn't give us the account type either, so the user needs to
-		// be able to fix it like with Lunch Flow.
-		app, e := NewTestApplication(t)
+			// SimpleFIN doesn't give us the account type either, so the user needs to
+			// be able to fix it like with Lunch Flow.
+			app, e := NewTestApplication(t)
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveASimpleFinLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveASimpleFinBankAccount(t, app.Clock, &link)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveASimpleFinLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveASimpleFinBankAccount(
+				t,
+				app.Clock,
+				&link,
+			)
 
-		token := GivenILogin(t, e, user.Login.Email, password)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		{ // Change it to a credit card.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"accountType":    CreditBankAccountType,
-					"accountSubType": CreditCardBankAccountSubType,
-				}).
-				Expect()
+			{ // Change it to a credit card.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"accountType":    CreditBankAccountType,
+						"accountSubType": CreditCardBankAccountSubType,
+					}).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(CreditBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CreditCardBankAccountSubType))
+			}
 
-		{ // Read it back to make sure it was persisted.
-			response := e.GET("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				Expect()
+			{ // Read it back to make sure it was persisted.
+				response := e.GET("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					Expect()
 
-			response.Status(http.StatusOK)
-			response.JSON().Path("$.accountType").String().IsEqual(string(CreditBankAccountType))
-			response.JSON().Path("$.accountSubType").String().IsEqual(string(CreditCardBankAccountSubType))
-		}
+				response.Status(http.StatusOK)
+				response.JSON().
+					Path("$.accountType").
+					String().
+					IsEqual(string(CreditBankAccountType))
+				response.JSON().
+					Path("$.accountSubType").
+					String().
+					IsEqual(string(CreditCardBankAccountSubType))
+			}
 
-		{ // But it can't patch the balances, those come from SimpleFIN
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"currentBalance": 100,
-				}).
-				Expect()
+			{ // But it can't patch the balances, those come from SimpleFIN
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"currentBalance": 100,
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-		}
-	})
+				response.Status(http.StatusBadRequest)
+			}
+		},
+	)
 
 	t.Run("lunch flow bank account can clear the mask", func(t *testing.T) {
 		t.Parallel()
@@ -2186,52 +2819,67 @@ func TestPatchBankAccount(t *testing.T) {
 		}
 	})
 
-	t.Run("lunch flow bank account rejects an invalid currency", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"lunch flow bank account rejects an invalid currency",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// The currency goes through the same CurrencyCode rule as the manual
-		// schema, so a lower case value trips the upper case rule and an
-		// unsupported value trips the supported list rule.
-		app, e := NewTestApplication(t)
-		var token string
-		var bank BankAccount
+			// The currency goes through the same CurrencyCode rule as the manual
+			// schema, so a lower case value trips the upper case rule and an
+			// unsupported value trips the supported list rule.
+			app, e := NewTestApplication(t)
+			var token string
+			var bank BankAccount
 
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveALunchFlowLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveALunchFlowBankAccount(t, app.Clock, &link)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveALunchFlowLink(t, app.Clock, user)
+			bank = fixtures.GivenIHaveALunchFlowBankAccount(t, app.Clock, &link)
 
-		token = GivenILogin(t, e, user.Login.Email, password)
+			token = GivenILogin(t, e, user.Login.Email, password)
 
-		{ // A lower case currency passes the length and alpha rules but trips the
-			// upper case rule.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"currency": "usd",
-				}).
-				Expect()
+			{ // A lower case currency passes the length and alpha rules but trips the
+				// upper case rule.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"currency": "usd",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.currency").String().IsEqual("Currency must be all upper case")
-		}
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.currency").
+					String().
+					IsEqual("Currency must be all upper case")
+			}
 
-		{ // A correctly shaped but unsupported currency trips the supported list
-			// rule.
-			response := e.PATCH("/api/bank_accounts/{bankAccountId}").
-				WithPath("bankAccountId", bank.BankAccountId).
-				WithCookie(TestCookieName, token).
-				WithJSON(map[string]any{
-					"currency": "ZZZ",
-				}).
-				Expect()
+			{ // A correctly shaped but unsupported currency trips the supported list
+				// rule.
+				response := e.PATCH("/api/bank_accounts/{bankAccountId}").
+					WithPath("bankAccountId", bank.BankAccountId).
+					WithCookie(TestCookieName, token).
+					WithJSON(map[string]any{
+						"currency": "ZZZ",
+					}).
+					Expect()
 
-			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.currency").String().IsEqual("Currency must be one supported by the server")
-		}
-	})
+				response.Status(http.StatusBadRequest)
+				response.JSON().
+					Path("$.error").
+					String().
+					IsEqual("Invalid request")
+				response.JSON().
+					Path("$.problems.currency").
+					String().
+					IsEqual("Currency must be one supported by the server")
+			}
+		},
+	)
 
 	t.Run("lunch flow bank account rejects a null name", func(t *testing.T) {
 		t.Parallel()
@@ -2259,7 +2907,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 			response.Status(http.StatusBadRequest)
 			response.JSON().Path("$.error").String().IsEqual("Invalid request")
-			response.JSON().Path("$.problems.name").String().IsEqual("Name is required")
+			response.JSON().
+				Path("$.problems.name").
+				String().
+				IsEqual("Name is required")
 		}
 	})
 
@@ -2280,7 +2931,10 @@ func TestPatchBankAccount(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("must specify a valid bank account Id")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("must specify a valid bank account Id")
 	})
 
 	t.Run("cant patch someone elses bank account", func(t *testing.T) {
@@ -2293,7 +2947,13 @@ func TestPatchBankAccount(t *testing.T) {
 		{ // Create a bank account under one user
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 		}
 
 		{ // Create another user
@@ -2311,7 +2971,9 @@ func TestPatchBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").IsEqual("failed to retrieve bank account: record does not exist")
+			response.JSON().
+				Path("$.error").
+				IsEqual("failed to retrieve bank account: record does not exist")
 		}
 	})
 
@@ -2324,7 +2986,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token = GivenILogin(t, e, user.Login.Email, password)
 
 		{ // Delete the bank account
@@ -2364,7 +3032,9 @@ func TestPatchBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$[0].bankAccountId").
+				IsEqual(bank.BankAccountId)
 			response.JSON().Array().Length().IsEqual(1)
 		}
 	})
@@ -2416,7 +3086,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveAPlaidBankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveAPlaidBankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token = GivenILogin(t, e, user.Login.Email, password)
 
 		// Plaid accounts can only be deleted once they are inactive, we don't have
@@ -2461,7 +3137,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token = GivenILogin(t, e, user.Login.Email, password)
 
 		response := e.PATCH("/api/bank_accounts/{bankAccountId}").
@@ -2474,7 +3156,10 @@ func TestPatchBankAccount(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.deletedAt").String().IsEqual("Deleted at can only be set to null")
+		response.JSON().
+			Path("$.problems.deletedAt").
+			String().
+			IsEqual("Deleted at can only be set to null")
 
 		stored := testutils.MustDBRead(t, bank)
 		assert.Nil(t, stored.DeletedAt, "deleted at should not be set")
@@ -2491,7 +3176,13 @@ func TestPatchBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -2545,7 +3236,13 @@ func TestDeleteBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token = GivenILogin(t, e, user.Login.Email, password)
 
 		{ // See the bank account in an API response
@@ -2554,7 +3251,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$[0].bankAccountId").
+				IsEqual(bank.BankAccountId)
 			response.JSON().Array().Length().IsEqual(1)
 		}
 
@@ -2596,7 +3295,13 @@ func TestDeleteBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveAPlaidBankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveAPlaidBankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token = GivenILogin(t, e, user.Login.Email, password)
 
 		{ // See the bank account in an API response
@@ -2605,7 +3310,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$[0].bankAccountId").
+				IsEqual(bank.BankAccountId)
 			response.JSON().Array().Length().IsEqual(1)
 		}
 
@@ -2616,7 +3323,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusBadRequest)
-			response.JSON().Path("$.error").IsEqual("Plaid bank account cannot be removed this way")
+			response.JSON().
+				Path("$.error").
+				IsEqual("Plaid bank account cannot be removed this way")
 		}
 
 		{ // See the bank account in an API response
@@ -2625,7 +3334,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$[0].bankAccountId").IsEqual(bank.BankAccountId)
+			response.JSON().
+				Path("$[0].bankAccountId").
+				IsEqual(bank.BankAccountId)
 			response.JSON().Array().Length().IsEqual(1)
 		}
 	})
@@ -2637,7 +3348,13 @@ func TestDeleteBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAPlaidLink(t, app.Clock, user)
-		bank = fixtures.GivenIHaveAPlaidBankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank = fixtures.GivenIHaveAPlaidBankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		token = GivenILogin(t, e, user.Login.Email, password)
 
 		// The sync marks the account as inactive when Plaid stops returning it, we
@@ -2671,8 +3388,14 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsEqual(bank.BankAccountId.String())
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusInactive))
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsEqual(bank.BankAccountId.String())
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusInactive))
 			response.JSON().Path("$.deletedAt").String().NotEmpty()
 		}
 	})
@@ -2685,7 +3408,13 @@ func TestDeleteBankAccount(t *testing.T) {
 		{ // Create a bank account under one user
 			user, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-			bank = fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+			bank = fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				DepositoryBankAccountType,
+				CheckingBankAccountSubType,
+			)
 		}
 
 		{ // Create another user
@@ -2709,7 +3438,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusNotFound)
-			response.JSON().Path("$.error").IsEqual("Failed to retrieve bank account: record does not exist")
+			response.JSON().
+				Path("$.error").
+				IsEqual("Failed to retrieve bank account: record does not exist")
 		}
 	})
 
@@ -2718,7 +3449,11 @@ func TestDeleteBankAccount(t *testing.T) {
 		defer httpmock.DeactivateAndReset()
 
 		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/deletebankaccount")
-		mock_simplefin.MockClaimSetupToken(t, claimUrl, mock_simplefin.AccessUrl(t))
+		mock_simplefin.MockClaimSetupToken(
+			t,
+			claimUrl,
+			mock_simplefin.AccessUrl(t),
+		)
 		mock_simplefin.MockFetchAccounts(t, simplefin.AccountSet{
 			Accounts: []simplefin.Account{
 				{
@@ -2746,7 +3481,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			simpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+			simpleFinLinkId = ID[SimpleFinLink](
+				response.JSON().Path("$.simpleFinLinkId").String().Raw(),
+			)
 		}
 
 		{ // Refresh the accounts
@@ -2767,7 +3504,12 @@ func TestDeleteBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(1)
-			simpleFinBankAccountId = ID[SimpleFinBankAccount](response.JSON().Path("$[0].simpleFinBankAccountId").String().Raw())
+			simpleFinBankAccountId = ID[SimpleFinBankAccount](
+				response.JSON().
+					Path("$[0].simpleFinBankAccountId").
+					String().
+					Raw(),
+			)
 		}
 
 		var linkId ID[Link]
@@ -2796,7 +3538,9 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			bankAccountId = ID[BankAccount](response.JSON().Path("$.bankAccountId").String().Raw())
+			bankAccountId = ID[BankAccount](
+				response.JSON().Path("$.bankAccountId").String().Raw(),
+			)
 		}
 
 		{ // Delete the actual bank account now
@@ -2816,10 +3560,19 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.simpleFinBankAccountId").String().IsEqual(string(simpleFinBankAccountId))
-			response.JSON().Path("$.simpleFinBankAccount.status").String().IsEqual(string(SimpleFinBankAccountStatusInactive))
+			response.JSON().
+				Path("$.simpleFinBankAccountId").
+				String().
+				IsEqual(string(simpleFinBankAccountId))
+			response.JSON().
+				Path("$.simpleFinBankAccount.status").
+				String().
+				IsEqual(string(SimpleFinBankAccountStatusInactive))
 			response.JSON().Path("$.simpleFinBankAccount.deletedAt").NotNull()
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusInactive))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusInactive))
 		}
 
 		{ // And it shouldn't show up in the SimpleFIN list anymore
@@ -2854,7 +3607,9 @@ func TestDeleteBankAccount(t *testing.T) {
 			response.Status(http.StatusOK)
 			// Link should be in pending when its first created
 			response.JSON().Path("$.status").IsEqual(LunchFlowLinkStatusPending)
-			lunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			lunchFlowLinkId = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		mock_lunch_flow.MockFetchAccounts(t, []lunch_flow.Account{
@@ -2892,7 +3647,12 @@ func TestDeleteBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(1)
-			lunchFlowBankAccountId = ID[LunchFlowBankAccount](response.JSON().Path("$[0].lunchFlowBankAccountId").String().Raw())
+			lunchFlowBankAccountId = ID[LunchFlowBankAccount](
+				response.JSON().
+					Path("$[0].lunchFlowBankAccountId").
+					String().
+					Raw(),
+			)
 		}
 
 		var linkId ID[Link]
@@ -2908,8 +3668,11 @@ func TestDeleteBankAccount(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.linkId").String().IsASCII()
-			response.JSON().Path("$.linkType").IsEqual(models.LunchFlowLinkType)
-			response.JSON().Path("$.lunchFlowLinkId").String().IsEqual(lunchFlowLinkId.String())
+			response.JSON().Path("$.linkType").IsEqual(LunchFlowLinkType)
+			response.JSON().
+				Path("$.lunchFlowLinkId").
+				String().
+				IsEqual(lunchFlowLinkId.String())
 			linkId = ID[Link](response.JSON().Path("$.linkId").String().Raw())
 		}
 
@@ -2925,11 +3688,23 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
-			bankAccountId = ID[BankAccount](response.JSON().Path("$.bankAccountId").String().Raw())
+			response.JSON().
+				Path("$.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
+			bankAccountId = ID[BankAccount](
+				response.JSON().Path("$.bankAccountId").String().Raw(),
+			)
 		}
 
 		{ // Read the bank account back to make sure its in the right status
@@ -2939,12 +3714,28 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.lunchFlowBankAccount.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.lunchFlowBankAccount.status").String().IsEqual(string(LunchFlowBankAccountStatusActive))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusActive))
+			response.JSON().
+				Path("$.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.lunchFlowBankAccount.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.lunchFlowBankAccount.status").
+				String().
+				IsEqual(string(LunchFlowBankAccountStatusActive))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusActive))
 		}
 
 		{ // Delete the actual bank account now
@@ -2964,12 +3755,28 @@ func TestDeleteBankAccount(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			response.JSON().Path("$.bankAccountId").String().IsASCII().NotEmpty()
+			response.JSON().
+				Path("$.bankAccountId").
+				String().
+				IsASCII().
+				NotEmpty()
 			response.JSON().Path("$.linkId").String().IsEqual(linkId.String())
-			response.JSON().Path("$.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.lunchFlowBankAccount.lunchFlowBankAccountId").String().IsEqual(string(lunchFlowBankAccountId))
-			response.JSON().Path("$.lunchFlowBankAccount.status").String().IsEqual(string(LunchFlowBankAccountStatusInactive))
-			response.JSON().Path("$.status").String().IsEqual(string(BankAccountStatusInactive))
+			response.JSON().
+				Path("$.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.lunchFlowBankAccount.lunchFlowBankAccountId").
+				String().
+				IsEqual(string(lunchFlowBankAccountId))
+			response.JSON().
+				Path("$.lunchFlowBankAccount.status").
+				String().
+				IsEqual(string(LunchFlowBankAccountStatusInactive))
+			response.JSON().
+				Path("$.status").
+				String().
+				IsEqual(string(BankAccountStatusInactive))
 		}
 	})
 
@@ -2982,7 +3789,13 @@ func TestDeleteBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -3024,7 +3837,13 @@ func TestGetBankAccounts(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -3063,7 +3882,13 @@ func TestGetBankAccount(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -3105,7 +3930,13 @@ func TestGetBankAccountBalances(t *testing.T) {
 
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, DepositoryBankAccountType, CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			DepositoryBankAccountType,
+			CheckingBankAccountSubType,
+		)
 		fixtures.GivenIHaveNTransactions(t, app.Clock, bank, 10)
 
 		token := GivenILogin(t, e, user.Login.Email, password)

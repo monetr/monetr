@@ -18,7 +18,9 @@ var (
 			),
 			validation.Key(
 				"status",
-				validators.In(string(models.TransactionImportStatusPendingPreview)),
+				validators.In(
+					string(models.TransactionImportStatusPendingPreview),
+				),
 				validation.Required,
 			),
 		),
@@ -26,7 +28,9 @@ var (
 		validation.Map(
 			validation.Key(
 				"status",
-				validators.In(string(models.TransactionImportStatusPendingProcessing)),
+				validators.In(
+					string(models.TransactionImportStatusPendingProcessing),
+				),
 				validation.Required,
 			),
 		),

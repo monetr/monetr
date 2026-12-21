@@ -98,7 +98,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Lunch Flow is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Lunch Flow is not enabled on this server")
 	})
 
 	t.Run("invalid API URL, no protocol", func(t *testing.T) {
@@ -117,7 +120,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.lunchFlowURL").String().IsEqual("Lunch Flow API URL must be a full valid URL")
+		response.JSON().
+			Path("$.problems.lunchFlowURL").
+			String().
+			IsEqual("Lunch Flow API URL must be a full valid URL")
 	})
 
 	t.Run("invalid API URL, query params", func(t *testing.T) {
@@ -136,7 +142,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.lunchFlowURL").String().IsEqual("Lunch Flow API URL must be a full valid URL")
+		response.JSON().
+			Path("$.problems.lunchFlowURL").
+			String().
+			IsEqual("Lunch Flow API URL must be a full valid URL")
 	})
 
 	t.Run("invalid API URL, scheme", func(t *testing.T) {
@@ -155,7 +164,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.lunchFlowURL").String().IsEqual("Lunch Flow API URL must be a full valid URL")
+		response.JSON().
+			Path("$.problems.lunchFlowURL").
+			String().
+			IsEqual("Lunch Flow API URL must be a full valid URL")
 	})
 
 	t.Run("IP address is not in the allowlist", func(t *testing.T) {
@@ -177,7 +189,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Invalid Lunch Flow API URL provided")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Invalid Lunch Flow API URL provided")
 		response.JSON().Object().NotContainsKey("problems")
 	})
 
@@ -197,30 +212,39 @@ func TestPostLunchFlowLink(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Invalid Lunch Flow API URL provided")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Invalid Lunch Flow API URL provided")
 		response.JSON().Object().NotContainsKey("problems")
 	})
 
-	t.Run("attacker controlled URL is not in the allowlist", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"attacker controlled URL is not in the allowlist",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// And a perfectly well formed external URL that just is not one we trust
-		// should be rejected too.
-		_, e := NewTestApplication(t)
-		token := GivenIHaveToken(t, e)
-		response := e.POST("/api/lunch_flow/link").
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"name":         "Not Allowed",
-				"lunchFlowURL": "https://attacker.example.com/api/v1",
-				"apiKey":       "foobar",
-			}).
-			Expect()
+			// And a perfectly well formed external URL that just is not one we trust
+			// should be rejected too.
+			_, e := NewTestApplication(t)
+			token := GivenIHaveToken(t, e)
+			response := e.POST("/api/lunch_flow/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":         "Not Allowed",
+					"lunchFlowURL": "https://attacker.example.com/api/v1",
+					"apiKey":       "foobar",
+				}).
+				Expect()
 
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Invalid Lunch Flow API URL provided")
-		response.JSON().Object().NotContainsKey("problems")
-	})
+			response.Status(http.StatusBadRequest)
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Invalid Lunch Flow API URL provided")
+			response.JSON().Object().NotContainsKey("problems")
+		},
+	)
 
 	t.Run("allowlist with multiple entries accepts any", func(t *testing.T) {
 		t.Parallel()
@@ -260,7 +284,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.apiKey").String().IsEqual("Lunch Flow API Key must be provided to setup a Lunch Flow link")
+		response.JSON().
+			Path("$.problems.apiKey").
+			String().
+			IsEqual("Lunch Flow API Key must be provided to setup a Lunch Flow link")
 	})
 
 	t.Run("empty name", func(t *testing.T) {
@@ -282,7 +309,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.name").String().IsEqual("Name is required")
+		response.JSON().
+			Path("$.problems.name").
+			String().
+			IsEqual("Name is required")
 	})
 
 	t.Run("api key with invalid characters", func(t *testing.T) {
@@ -303,7 +333,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.apiKey").String().IsEqual("must contain unicode letters and numbers only")
+		response.JSON().
+			Path("$.problems.apiKey").
+			String().
+			IsEqual("must contain unicode letters and numbers only")
 	})
 
 	t.Run("lunch flow URL is not a string", func(t *testing.T) {
@@ -325,7 +358,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.lunchFlowURL").String().IsEqual("must be a string")
+		response.JSON().
+			Path("$.problems.lunchFlowURL").
+			String().
+			IsEqual("must be a string")
 	})
 
 	t.Run("api key is not a string", func(t *testing.T) {
@@ -346,7 +382,10 @@ func TestPostLunchFlowLink(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.apiKey").String().IsEqual("must be a string")
+		response.JSON().
+			Path("$.problems.apiKey").
+			String().
+			IsEqual("must be a string")
 	})
 }
 
@@ -389,7 +428,9 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.lunchFlowLinkId").String().IsASCII()
 			response.JSON().Path("$.status").String().IsEqual("pending")
-			id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			id = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		{ // Refresh the accounts
@@ -410,12 +451,21 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 
 			response.Status(http.StatusOK)
 			response.JSON().Array().Length().IsEqual(1)
-			response.JSON().Path("$[0].lunchFlowBankAccountId").String().IsASCII()
+			response.JSON().
+				Path("$[0].lunchFlowBankAccountId").
+				String().
+				IsASCII()
 			response.JSON().Path("$[0].lunchFlowId").String().IsEqual("1234")
 			response.JSON().Path("$[0].name").String().IsEqual("Main Account")
-			response.JSON().Path("$[0].institutionName").String().IsEqual("Finance")
+			response.JSON().
+				Path("$[0].institutionName").
+				String().
+				IsEqual("Finance")
 			response.JSON().Path("$[0].provider").String().IsEqual("gocardless")
-			response.JSON().Path("$[0].lunchFlowStatus").String().IsEqual("ACTIVE")
+			response.JSON().
+				Path("$[0].lunchFlowStatus").
+				String().
+				IsEqual("ACTIVE")
 			response.JSON().Path("$[0].status").String().IsEqual("inactive")
 			response.JSON().Path("$[0].currency").String().IsEqual("USD")
 			response.JSON().Path("$[0].currentBalance").Number().IsEqual(123456)
@@ -434,10 +484,25 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 			currency string
 			expected int64
 		}{
-			{name: "no decimal places", amount: "1234", currency: "JPY", expected: 1234},
-			{name: "three decimal places", amount: "1.234", currency: "BHD", expected: 1234},
+			{
+				name:     "no decimal places",
+				amount:   "1234",
+				currency: "JPY",
+				expected: 1234,
+			},
+			{
+				name:     "three decimal places",
+				amount:   "1.234",
+				currency: "BHD",
+				expected: 1234,
+			},
 			// Unsupported currencies can't be parsed so the balance defaults to 0
-			{name: "unsupported currency", amount: "1234.56", currency: "ZZZ", expected: 0},
+			{
+				name:     "unsupported currency",
+				amount:   "1234.56",
+				currency: "ZZZ",
+				expected: 0,
+			},
 		}
 		for _, item := range cases {
 			t.Run(item.name, func(t *testing.T) {
@@ -474,7 +539,12 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 						Expect()
 
 					response.Status(http.StatusOK)
-					id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+					id = ID[LunchFlowLink](
+						response.JSON().
+							Path("$.lunchFlowLinkId").
+							String().
+							Raw(),
+					)
 				}
 
 				{ // Refresh the accounts
@@ -494,8 +564,14 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 
 					response.Status(http.StatusOK)
 					response.JSON().Array().Length().IsEqual(1)
-					response.JSON().Path("$[0].currency").String().IsEqual(item.currency)
-					response.JSON().Path("$[0].currentBalance").Number().IsEqual(item.expected)
+					response.JSON().
+						Path("$[0].currency").
+						String().
+						IsEqual(item.currency)
+					response.JSON().
+						Path("$[0].currentBalance").
+						Number().
+						IsEqual(item.expected)
 				}
 			})
 		}
@@ -539,7 +615,9 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			id = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -586,7 +664,9 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.lunchFlowLinkId").String().IsASCII()
 			response.JSON().Path("$.status").String().IsEqual("pending")
-			id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			id = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		{ // Refresh the accounts
@@ -638,7 +718,9 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 			response.Status(http.StatusOK)
 			response.JSON().Path("$.lunchFlowLinkId").String().IsASCII()
 			response.JSON().Path("$.status").String().IsEqual("pending")
-			id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			id = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		{ // Refresh the accounts
@@ -648,7 +730,10 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusInternalServerError)
-			response.JSON().Path("$.error").String().Contains("Failed to retrieve Lunch Flow accounts:")
+			response.JSON().
+				Path("$.error").
+				String().
+				Contains("Failed to retrieve Lunch Flow accounts:")
 		}
 
 		{ // Check for bank account in the responsne
@@ -677,7 +762,10 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Lunch Flow is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Lunch Flow is not enabled on this server")
 	})
 }
 
@@ -705,7 +793,9 @@ func TestGetLunchFlowLinks(t *testing.T) {
 					Expect()
 
 				response.Status(http.StatusOK)
-				firstLink = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+				firstLink = ID[LunchFlowLink](
+					response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+				)
 			}
 
 			{
@@ -719,7 +809,9 @@ func TestGetLunchFlowLinks(t *testing.T) {
 					Expect()
 
 				response.Status(http.StatusOK)
-				secondLink = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+				secondLink = ID[LunchFlowLink](
+					response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+				)
 			}
 		}
 
@@ -820,7 +912,10 @@ func TestGetLunchFlowLinks(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Lunch Flow is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Lunch Flow is not enabled on this server")
 	})
 }
 
@@ -901,7 +996,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.linkId").String().IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.linkId").
+			String().
+			IsEqual("required key is missing")
 	})
 
 	t.Run("link Id is not a valid Id", func(t *testing.T) {
@@ -920,7 +1018,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.linkId").String().IsEqual("id does not match format link_...")
+		response.JSON().
+			Path("$.problems.linkId").
+			String().
+			IsEqual("id does not match format link_...")
 	})
 
 	t.Run("link does not exist", func(t *testing.T) {
@@ -941,7 +1042,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("failed to retrieve link: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("failed to retrieve link: record does not exist")
 	})
 
 	t.Run("cannot sync a non-Lunch Flow link", func(t *testing.T) {
@@ -962,7 +1066,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("cannot manually sync a non-Lunch Flow link")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("cannot manually sync a non-Lunch Flow link")
 	})
 
 	t.Run("deactivated link will not sync", func(t *testing.T) {
@@ -986,7 +1093,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Link is not active and will not be synced")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Link is not active and will not be synced")
 	})
 
 	t.Run("cannot sync too recently", func(t *testing.T) {
@@ -1021,7 +1131,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusTooEarly)
-			response.JSON().Path("$.error").String().IsEqual("Link has been manually synced too recently")
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Link has been manually synced too recently")
 		}
 	})
 
@@ -1040,7 +1153,10 @@ func TestPostLunchFlowLinkSync(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Lunch Flow is not enabled on this server")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Lunch Flow is not enabled on this server")
 	})
 }
 
@@ -1067,7 +1183,9 @@ func TestGetLunchFlowLink(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			id = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -1119,7 +1237,9 @@ func TestGetLunchFlowLinkBankAccounts(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			id = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			id = ID[LunchFlowLink](
+				response.JSON().Path("$.lunchFlowLinkId").String().Raw(),
+			)
 		}
 
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
@@ -1159,7 +1279,11 @@ func TestGetLunchFlowLinkSyncProgress(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveALunchFlowLink(t, app.Clock, user)
-		bankAccount := fixtures.GivenIHaveALunchFlowBankAccount(t, app.Clock, &link)
+		bankAccount := fixtures.GivenIHaveALunchFlowBankAccount(
+			t,
+			app.Clock,
+			&link,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 

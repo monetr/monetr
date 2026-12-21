@@ -14,14 +14,21 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func MockCreateLinkToken(t *testing.T, callbacks ...func(t *testing.T, request plaid.LinkTokenCreateRequest)) {
+func MockCreateLinkToken(
+	t *testing.T,
+	callbacks ...func(t *testing.T, request plaid.LinkTokenCreateRequest),
+) {
 	mock_http_helper.NewHttpMockJsonResponder(
 		t,
 		"POST", Path(t, "/link/token/create"),
 		func(t *testing.T, request *http.Request) (any, int) {
 			ValidatePlaidAuthentication(t, request, DoNotRequireAccessToken)
 			var createLinkTokenRequest plaid.LinkTokenCreateRequest
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&createLinkTokenRequest), "must decode request")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&createLinkTokenRequest),
+				"must decode request",
+			)
 
 			if len(callbacks) > 0 {
 				var called int
@@ -29,20 +36,42 @@ func MockCreateLinkToken(t *testing.T, callbacks ...func(t *testing.T, request p
 					callback(t, createLinkTokenRequest)
 					called++
 				}
-				require.Equal(t, called, len(callbacks), "must have called every callback provided")
+				require.Equal(
+					t,
+					called,
+					len(callbacks),
+					"must have called every callback provided",
+				)
 			}
 
-			require.Equal(t, consts.PlaidClientName, createLinkTokenRequest.ClientName, "client name must match the shared const")
-			require.NotEmpty(t, createLinkTokenRequest.Language, "language is required")
+			require.Equal(
+				t,
+				consts.PlaidClientName,
+				createLinkTokenRequest.ClientName,
+				"client name must match the shared const",
+			)
+			require.NotEmpty(
+				t,
+				createLinkTokenRequest.Language,
+				"language is required",
+			)
 
 			if createLinkTokenRequest.AccessToken != nil {
-				require.Empty(t, createLinkTokenRequest.Products, "products array must be empty when updating a link")
+				require.Empty(
+					t,
+					createLinkTokenRequest.Products,
+					"products array must be empty when updating a link",
+				)
 			}
 
 			if createLinkTokenRequest.Webhook != nil {
 				webhookUrl, err := url.Parse(*createLinkTokenRequest.Webhook)
 				require.NoError(t, err, "webhook URL provided must be valid")
-				require.NotEmpty(t, webhookUrl.String(), "webhook URL must be properly parsed")
+				require.NotEmpty(
+					t,
+					webhookUrl.String(),
+					"webhook URL must be properly parsed",
+				)
 			}
 
 			return &plaid.LinkTokenCreateResponse{
@@ -62,12 +91,29 @@ func MockCreateLinkTokenFailure(t *testing.T) {
 		func(t *testing.T, request *http.Request) (any, int) {
 			ValidatePlaidAuthentication(t, request, DoNotRequireAccessToken)
 			var createLinkTokenRequest plaid.LinkTokenCreateRequest
-			require.NoError(t, json.NewDecoder(request.Body).Decode(&createLinkTokenRequest), "must decode request")
-			require.Equal(t, consts.PlaidClientName, createLinkTokenRequest.ClientName, "client name must match the shared const")
-			require.NotEmpty(t, createLinkTokenRequest.Language, "language is required")
+			require.NoError(
+				t,
+				json.NewDecoder(request.Body).Decode(&createLinkTokenRequest),
+				"must decode request",
+			)
+			require.Equal(
+				t,
+				consts.PlaidClientName,
+				createLinkTokenRequest.ClientName,
+				"client name must match the shared const",
+			)
+			require.NotEmpty(
+				t,
+				createLinkTokenRequest.Language,
+				"language is required",
+			)
 
 			if createLinkTokenRequest.AccessToken != nil {
-				require.Empty(t, createLinkTokenRequest.Products, "products array must be empty when updating a link")
+				require.Empty(
+					t,
+					createLinkTokenRequest.Products,
+					"products array must be empty when updating a link",
+				)
 			}
 
 			return &plaid.PlaidError{

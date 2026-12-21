@@ -68,7 +68,9 @@ func newSimpleIconsIndex() *simpleIconsIndex {
 	}
 
 	var metadata []Metadata
-	metadataBytes, err := simpleIconsFiles.ReadFile("sources/simple-icons/_data/simple-icons.json")
+	metadataBytes, err := simpleIconsFiles.ReadFile(
+		"sources/simple-icons/_data/simple-icons.json",
+	)
 	if err == nil {
 		_ = json.Unmarshal(metadataBytes, &metadata)
 	}
@@ -86,7 +88,9 @@ func newSimpleIconsIndex() *simpleIconsIndex {
 
 	icons := map[string]Icon{}
 	for title, slug := range nameToSlug {
-		iconFile, err := simpleIconsFiles.ReadFile(fmt.Sprintf("sources/simple-icons/icons/%s.svg", slug))
+		iconFile, err := simpleIconsFiles.ReadFile(
+			fmt.Sprintf("sources/simple-icons/icons/%s.svg", slug),
+		)
 		if err != nil {
 			return nil
 		}
@@ -111,7 +115,9 @@ func newSimpleIconsIndex() *simpleIconsIndex {
 	var packageInfo struct {
 		Version string `json:"version"`
 	}
-	packageJsonBytes, err := simpleIconsFiles.ReadFile("sources/simple-icons/package.json")
+	packageJsonBytes, err := simpleIconsFiles.ReadFile(
+		"sources/simple-icons/package.json",
+	)
 	if err == nil {
 		_ = json.Unmarshal(packageJsonBytes, &packageInfo)
 	}

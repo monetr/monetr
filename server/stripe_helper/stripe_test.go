@@ -50,7 +50,10 @@ func TestStripeBase_GetProductsById(t *testing.T) {
 	})
 
 	t.Run("integration", func(t *testing.T) {
-		client := NewStripeHelper(testutils.GetLog(t), GetStripeAPIKeyForTest(t))
+		client := NewStripeHelper(
+			testutils.GetLog(t),
+			GetStripeAPIKeyForTest(t),
+		)
 
 		products, err := client.GetProductsById(t.Context(), []string{
 			IntegrationTestProductID,
@@ -79,7 +82,10 @@ func TestStripeBase_GetCheckoutSession(t *testing.T) {
 
 		client := NewStripeHelper(testutils.GetLog(t), gofakeit.UUID())
 
-		checkoutSession, err := client.GetCheckoutSession(t.Context(), checkoutSessionId)
+		checkoutSession, err := client.GetCheckoutSession(
+			t.Context(),
+			checkoutSessionId,
+		)
 		assert.NoError(t, err, "should retrieve checkout session by id")
 		assert.NotNil(t, checkoutSession, "should not be nil")
 		assert.Equal(t, checkoutSessionId, checkoutSession.ID, "ID must match")
@@ -95,7 +101,12 @@ func TestStripeBase_GetCheckoutSession(t *testing.T) {
 		client := NewStripeHelper(testutils.GetLog(t), gofakeit.UUID())
 
 		checkoutSession, err := client.GetCheckoutSession(t.Context(), "")
-		assert.IsType(t, &stripe.Error{}, errors.Cause(err), "should be a stripe error")
+		assert.IsType(
+			t,
+			&stripe.Error{},
+			errors.Cause(err),
+			"should be a stripe error",
+		)
 		assert.Nil(t, checkoutSession, "checkout session should be nil")
 	})
 }

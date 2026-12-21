@@ -30,7 +30,11 @@ func databaseMigrate(parent *cobra.Command) {
 			}
 			defer db.Close()
 
-			migrator, err := migrations.NewMigrationsManager(cmd.Context(), log, db)
+			migrator, err := migrations.NewMigrationsManager(
+				cmd.Context(),
+				log,
+				db,
+			)
 			if err != nil {
 				log.Error("failed to create migration manager", "err", err)
 				return err
@@ -43,7 +47,13 @@ func databaseMigrate(parent *cobra.Command) {
 			}
 
 			if oldVersion != newVersion {
-				log.Info(fmt.Sprintf("successfully upgraded database from %d to %d", oldVersion, newVersion))
+				log.Info(
+					fmt.Sprintf(
+						"successfully upgraded database from %d to %d",
+						oldVersion,
+						newVersion,
+					),
+				)
 			} else {
 				log.Info("database is up to date, no migrations were run")
 			}

@@ -74,13 +74,30 @@ func TestTokenize(t *testing.T) {
 			original := make([]string, 0, len(tokens))
 			final := make([]string, 0, len(tokens))
 			for _, token := range tokens {
-				assert.False(t, token.Excluded, "no token should be excluded for %q", name)
+				assert.False(
+					t,
+					token.Excluded,
+					"no token should be excluded for %q",
+					name,
+				)
 				original = append(original, token.Original)
 				final = append(final, token.Final...)
 			}
 
-			assert.Equal(t, []string{"chuck", "&", "dons"}, original, "original tokens for %q", name)
-			assert.Equal(t, []string{"chuck", "&", "dons"}, final, "final tokens for %q", name)
+			assert.Equal(
+				t,
+				[]string{"chuck", "&", "dons"},
+				original,
+				"original tokens for %q",
+				name,
+			)
+			assert.Equal(
+				t,
+				[]string{"chuck", "&", "dons"},
+				final,
+				"final tokens for %q",
+				name,
+			)
 		}
 	})
 }
@@ -98,7 +115,16 @@ func TestCleanNameRegex(t *testing.T) {
 
 		lower, _ := similar.CleanNameRegex(&txn)
 		assert.EqualValues(t, []string{
-			"when", "work", "inc", "courant", "elliot", "merchant", "name", "when", "work", "inc",
+			"when",
+			"work",
+			"inc",
+			"courant",
+			"elliot",
+			"merchant",
+			"name",
+			"when",
+			"work",
+			"inc",
 		}, lower, "should match the cleaned string")
 	})
 

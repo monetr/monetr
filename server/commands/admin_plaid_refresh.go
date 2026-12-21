@@ -84,7 +84,9 @@ func adminPlaidRefresh(parent *cobra.Command) {
 
 			log.Info("triggering transaction refresh")
 
-			if err := client.RefeshTransactions(context.Background()); err != nil {
+			if err := client.RefeshTransactions(
+				context.Background(),
+			); err != nil {
 				log.Error("failed to refresh transactions", "err", err)
 				return err
 			}
@@ -95,7 +97,8 @@ func adminPlaidRefresh(parent *cobra.Command) {
 		},
 	}
 
-	command.PersistentFlags().StringVar(&arguments.LinkID, "link", "", "Link Id to trigger the Plaid refresh on")
+	command.PersistentFlags().
+		StringVar(&arguments.LinkID, "link", "", "Link Id to trigger the Plaid refresh on")
 
 	parent.AddCommand(command)
 }

@@ -91,8 +91,11 @@ func TestMapping_Validate(t *testing.T) {
 			name: "valid with derived id",
 			mutate: func(m *table.Mapping) {
 				m.ID = table.IDSpec{
-					Kind:   table.IDSpecKindHashed,
-					Fields: []table.FieldRef{{Name: "Date"}, {DerivedKind: table.DerivedKindRowNumber}},
+					Kind: table.IDSpecKindHashed,
+					Fields: []table.FieldRef{
+						{Name: "Date"},
+						{DerivedKind: table.DerivedKindRowNumber},
+					},
 				}
 			},
 		},
@@ -100,8 +103,11 @@ func TestMapping_Validate(t *testing.T) {
 			name: "valid with amount type",
 			mutate: func(m *table.Mapping) {
 				m.Amount = table.AmountSpec{
-					Kind:   table.AmountKindType,
-					Fields: []table.FieldRef{{Name: "Amount"}, {Name: "TransType"}},
+					Kind: table.AmountKindType,
+					Fields: []table.FieldRef{
+						{Name: "Amount"},
+						{Name: "TransType"},
+					},
 					Credit: "CREDIT",
 					Debit:  "DEBIT",
 				}
@@ -111,8 +117,11 @@ func TestMapping_Validate(t *testing.T) {
 			name: "valid with amount column",
 			mutate: func(m *table.Mapping) {
 				m.Amount = table.AmountSpec{
-					Kind:   table.AmountKindColumn,
-					Fields: []table.FieldRef{{Name: "DebitAmt"}, {Name: "CreditAmt"}},
+					Kind: table.AmountKindColumn,
+					Fields: []table.FieldRef{
+						{Name: "DebitAmt"},
+						{Name: "CreditAmt"},
+					},
 				}
 			},
 		},
@@ -226,13 +235,21 @@ func TestMapping_Validate(t *testing.T) {
 	for _, tc := range cases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			m := validMapping()
 			tc.mutate(&m)
 			err := m.Validate(t.Context())
 			if tc.wantErr == "" {
 				assert.NoError(t, err, "Mapping must be accepted")
 			} else {
-				assert.EqualErrorf(t, err, tc.wantErr, "Mapping must be rejected with the expected message, wanted: %s", tc.wantErr)
+				assert.EqualErrorf(
+					t,
+					err,
+					tc.wantErr,
+					"Mapping must be rejected with the expected message, wanted: %s",
+					tc.wantErr,
+				)
 			}
 		})
 	}
@@ -290,9 +307,24 @@ func TestMapping_Validate_JSONShape(t *testing.T) {
 		}
 		require.NoError(t, json.Unmarshal(raw, &decoded))
 
-		assert.Len(t, decoded.Amount.OneOf, 3, "amount has three union variants")
-		assert.Len(t, decoded.Balance.OneOf, 2, "balance has two union variants")
-		assert.Len(t, decoded.Memo.OneOf, 2, "memo (FieldRef) has two union variants")
+		assert.Len(
+			t,
+			decoded.Amount.OneOf,
+			3,
+			"amount has three union variants",
+		)
+		assert.Len(
+			t,
+			decoded.Balance.OneOf,
+			2,
+			"balance has two union variants",
+		)
+		assert.Len(
+			t,
+			decoded.Memo.OneOf,
+			2,
+			"memo (FieldRef) has two union variants",
+		)
 		assert.Equal(t, map[string]string{
 			"fields": "cannot be blank",
 			"format": "cannot be blank",
@@ -326,10 +358,29 @@ func TestMapping_Validate_JSONShape(t *testing.T) {
 		require.NoError(t, json.Unmarshal(raw, &decoded))
 		require.Len(t, decoded.Amount.OneOf, 3)
 
-		assert.NotContains(t, decoded.Amount.OneOf[0], "kind", "sign variant: kind passes")
-		assert.Equal(t, "the length must be exactly 1", decoded.Amount.OneOf[0]["fields"])
-		assert.Equal(t, `must equal "type"`, decoded.Amount.OneOf[1]["kind"], "type variant: kind fails")
-		assert.Equal(t, `must equal "column"`, decoded.Amount.OneOf[2]["kind"], "column variant: kind fails")
+		assert.NotContains(
+			t,
+			decoded.Amount.OneOf[0],
+			"kind",
+			"sign variant: kind passes",
+		)
+		assert.Equal(
+			t,
+			"the length must be exactly 1",
+			decoded.Amount.OneOf[0]["fields"],
+		)
+		assert.Equal(
+			t,
+			`must equal "type"`,
+			decoded.Amount.OneOf[1]["kind"],
+			"type variant: kind fails",
+		)
+		assert.Equal(
+			t,
+			`must equal "column"`,
+			decoded.Amount.OneOf[2]["kind"],
+			"column variant: kind fails",
+		)
 	})
 
 	t.Run("nested union recurses", func(t *testing.T) {
@@ -365,7 +416,17 @@ func TestMapping_Validate_JSONShape(t *testing.T) {
 			OneOf []map[string]string `json:"oneOf"`
 		}
 		require.NoError(t, json.Unmarshal(signFields, &indexed))
-		require.Contains(t, indexed, "0", "fields[0] must surface as the '0' key")
-		assert.Len(t, indexed["0"].OneOf, 2, "inner FieldRef has two union variants")
+		require.Contains(
+			t,
+			indexed,
+			"0",
+			"fields[0] must surface as the '0' key",
+		)
+		assert.Len(
+			t,
+			indexed["0"].OneOf,
+			2,
+			"inner FieldRef has two union variants",
+		)
 	})
 }

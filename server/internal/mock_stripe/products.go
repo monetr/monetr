@@ -42,15 +42,19 @@ func MockStripeListProductsSuccess(t *testing.T) {
 				}
 
 				products[i] = &stripe.Product{
-					Active:              true,
-					Created:             time.Now().Unix(),
-					Deleted:             false,
-					Description:         "I am a description",
-					ID:                  id,
-					Images:              nil,
-					Livemode:            false,
-					Metadata:            nil,
-					Name:                fmt.Sprintf("%s %d", gofakeit.Noun(), i+1),
+					Active:      true,
+					Created:     time.Now().Unix(),
+					Deleted:     false,
+					Description: "I am a description",
+					ID:          id,
+					Images:      nil,
+					Livemode:    false,
+					Metadata:    nil,
+					Name: fmt.Sprintf(
+						"%s %d",
+						gofakeit.Noun(),
+						i+1,
+					),
 					Object:              "product",
 					PackageDimensions:   nil,
 					Shippable:           false,
@@ -78,7 +82,10 @@ func MockStripeListProductsFailure(t *testing.T) {
 	mock_http_helper.NewHttpMockJsonResponder(t,
 		"GET", RegexPath(t, `/v1/products(?)*\z`),
 		func(t *testing.T, _ *http.Request) (any, int) {
-			return NewInternalServerError(t, "product"), http.StatusInternalServerError
+			return NewInternalServerError(
+				t,
+				"product",
+			), http.StatusInternalServerError
 		},
 		StripeHeaders,
 	)

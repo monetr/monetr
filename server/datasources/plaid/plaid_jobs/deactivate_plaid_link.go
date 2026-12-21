@@ -18,8 +18,15 @@ func DeactivatePlaidLinkCron(ctx queue.Context) error {
 	log := ctx.Log()
 
 	if !ctx.Configuration().Stripe.IsBillingEnabled() {
-		log.DebugContext(ctx, "billing is not enabled, plaid links will not automatically be deactivated")
-		crumbs.Debug(ctx, "Billing is not enabled, plaid links will not automatically be deactivated", nil)
+		log.DebugContext(
+			ctx,
+			"billing is not enabled, plaid links will not automatically be deactivated",
+		)
+		crumbs.Debug(
+			ctx,
+			"Billing is not enabled, plaid links will not automatically be deactivated",
+			nil,
+		)
 		return nil
 	}
 
@@ -28,16 +35,31 @@ func DeactivatePlaidLinkCron(ctx queue.Context) error {
 	log.InfoContext(ctx, "retrieving links for expired accounts")
 	expiredLinks, err := jobRepo.GetLinksForExpiredAccounts(ctx)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve funding schedules to process")
+		return errors.Wrap(
+			err,
+			"failed to retrieve funding schedules to process",
+		)
 	}
 
 	if len(expiredLinks) == 0 {
-		crumbs.Debug(ctx, "No expired links were found at this time, no work to be done.", nil)
-		log.InfoContext(ctx, "no expired links were found at this time, no work to be done")
+		crumbs.Debug(
+			ctx,
+			"No expired links were found at this time, no work to be done.",
+			nil,
+		)
+		log.InfoContext(
+			ctx,
+			"no expired links were found at this time, no work to be done",
+		)
 		return nil
 	}
 
-	log.InfoContext(ctx, "preparing to enqueue jobs to remove expired links", "count", len(expiredLinks))
+	log.InfoContext(
+		ctx,
+		"preparing to enqueue jobs to remove expired links",
+		"count",
+		len(expiredLinks),
+	)
 
 	if err = queue.BulkEnqueue(
 		ctx,
@@ -52,17 +74,30 @@ func DeactivatePlaidLinkCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to remove expired links", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to remove expired links", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to remove expired links",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to remove expired links",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
 	return nil
 }
 
-func DeactivatePlaidLink(ctx queue.Context, args DeactivateLinksArguments) error {
+func DeactivatePlaidLink(
+	ctx queue.Context,
+	args DeactivateLinksArguments,
+) error {
 	return ctx.RunInTransaction(ctx, func(ctx queue.Context) error {
 		crumbs.IncludeUserInScope(ctx, args.AccountId)
 		log := ctx.Log().With(
@@ -87,15 +122,28 @@ func DeactivatePlaidLink(ctx queue.Context, args DeactivateLinksArguments) error
 
 		link, err := repo.GetLink(ctx, args.LinkId)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to retrieve link for deactivation", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to retrieve link for deactivation",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		if link.PlaidLink == nil {
-			log.WarnContext(ctx, "provided link does not have any plaid credentials")
-			crumbs.Warn(ctx, "BUG: Link was queued to be deactivated, but has no plaid details", "jobs", map[string]any{
-				"link": link,
-			})
+			log.WarnContext(
+				ctx,
+				"provided link does not have any plaid credentials",
+			)
+			crumbs.Warn(
+				ctx,
+				"BUG: Link was queued to be deactivated, but has no plaid details",
+				"jobs",
+				map[string]any{
+					"link": link,
+				},
+			)
 			return nil
 		}
 
@@ -110,19 +158,38 @@ func DeactivatePlaidLink(ctx queue.Context, args DeactivateLinksArguments) error
 		log.InfoContext(ctx, "removing plaid link")
 
 		secret, err := secretsRepo.Read(ctx, link.PlaidLink.SecretId)
-		if err = errors.Wrap(err, "failed to retrieve access token for plaid link"); err != nil {
-			log.ErrorContext(ctx, "could not retrieve API credentials for Plaid for link, this job will be retried", "err", err)
+		if err = errors.Wrap(
+			err,
+			"failed to retrieve access token for plaid link",
+		); err != nil {
+			log.ErrorContext(
+				ctx,
+				"could not retrieve API credentials for Plaid for link, this job will be retried",
+				"err",
+				err,
+			)
 			return err
 		}
 
-		client, err := ctx.Platypus().NewClient(ctx, link, secret.Value, link.PlaidLink.PlaidId)
+		client, err := ctx.Platypus().
+			NewClient(ctx, link, secret.Value, link.PlaidLink.PlaidId)
 		if err != nil {
-			log.ErrorContext(ctx, "failed to create client for link deactivation", "err", err)
+			log.ErrorContext(
+				ctx,
+				"failed to create client for link deactivation",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		if err = repo.DeletePlaidLink(ctx, *link.PlaidLinkId); err != nil {
-			log.WarnContext(ctx, "failed to remove Plaid details, link cannot be removed at this time", "err", err)
+			log.WarnContext(
+				ctx,
+				"failed to remove Plaid details, link cannot be removed at this time",
+				"err",
+				err,
+			)
 			return err
 		}
 

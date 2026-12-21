@@ -52,8 +52,16 @@ func TestSyncLunchFlow(t *testing.T) {
 					LinkId:        "link_bogus",
 				},
 			)
-			assert.NoError(t, err, "should return without error when lunch flow is disabled")
-			assert.Empty(t, httpmock.GetCallCountInfo(), "must not make any lunch flow API calls when disabled")
+			assert.NoError(
+				t,
+				err,
+				"should return without error when lunch flow is disabled",
+			)
+			assert.Empty(
+				t,
+				httpmock.GetCallCountInfo(),
+				"must not make any lunch flow API calls when disabled",
+			)
 		}()
 
 	})
@@ -75,8 +83,10 @@ func TestSyncLunchFlow(t *testing.T) {
 
 		firstTransactions := []lunch_flow.Transaction{
 			{
-				Id:          gofakeit.UUID(),
-				AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				Id: gofakeit.UUID(),
+				AccountId: lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				Amount:      "19.99",
 				Currency:    "USD",
 				Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -84,8 +94,10 @@ func TestSyncLunchFlow(t *testing.T) {
 				Description: "POS DEBIT - 1234 TACO BELL STPAUL MN",
 			},
 			{
-				Id:          gofakeit.UUID(),
-				AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				Id: gofakeit.UUID(),
+				AccountId: lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				Amount:      "2000.00",
 				Currency:    "USD",
 				Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -96,8 +108,10 @@ func TestSyncLunchFlow(t *testing.T) {
 
 		secondTransactions := []lunch_flow.Transaction{
 			{
-				Id:          gofakeit.UUID(),
-				AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				Id: gofakeit.UUID(),
+				AccountId: lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				Amount:      "500.00",
 				Currency:    "USD",
 				Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -131,13 +145,17 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchTransactions(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				firstTransactions,
 			)
 
 			mock_lunch_flow.MockFetchBalance(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				lunch_flow.Balance{
 					Amount:   "1234.56",
 					Currency: "USD",
@@ -158,7 +176,9 @@ func TestSyncLunchFlow(t *testing.T) {
 				context.EXPECT().Log().Return(log).AnyTimes()
 				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
 				context.EXPECT().Publisher().Return(publisher).AnyTimes()
-				context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
 				err := lunch_flow_jobs.SyncLunchFlow(
 					mockqueue.NewMockContext(context),
 					lunch_flow_jobs.SyncLunchFlowArguments{
@@ -175,10 +195,30 @@ func TestSyncLunchFlow(t *testing.T) {
 			assert.EqualValues(t, 2, count, "should have one transaction now!")
 
 			lunchFlowLink := testutils.MustDBRead(t, *link.LunchFlowLink)
-			require.NotNil(t, lunchFlowLink.LastSuccessfulUpdate, "must record the successful update")
-			require.NotNil(t, lunchFlowLink.LastAttemptedUpdate, "must record the attempted update")
-			assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastSuccessfulUpdate, 0, "last successful update should be now")
-			assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastAttemptedUpdate, 0, "last attempted update should be now")
+			require.NotNil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must record the successful update",
+			)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastAttemptedUpdate,
+				"must record the attempted update",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastSuccessfulUpdate,
+				0,
+				"last successful update should be now",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastAttemptedUpdate,
+				0,
+				"last attempted update should be now",
+			)
 
 			assert.EqualValues(t, httpmock.GetCallCountInfo(), map[string]int{
 				fmt.Sprintf("GET https://www.lunchflow.app/api/v1/accounts/%s/balance", bankAccount.LunchFlowBankAccount.LunchFlowId):      1,
@@ -210,7 +250,9 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchTransactions(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				// Now build a new array that is the first transactions appended to the
 				// end of the second transactions.
 				append(secondTransactions, firstTransactions...),
@@ -218,7 +260,9 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchBalance(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				lunch_flow.Balance{
 					Amount:   "5000.12",
 					Currency: "USD",
@@ -239,7 +283,9 @@ func TestSyncLunchFlow(t *testing.T) {
 				context.EXPECT().Log().Return(log).AnyTimes()
 				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
 				context.EXPECT().Publisher().Return(publisher).AnyTimes()
-				context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
 				err := lunch_flow_jobs.SyncLunchFlow(
 					mockqueue.NewMockContext(context),
 					lunch_flow_jobs.SyncLunchFlowArguments{
@@ -256,10 +302,30 @@ func TestSyncLunchFlow(t *testing.T) {
 			assert.EqualValues(t, 3, count, "should have one transaction now!")
 
 			lunchFlowLink := testutils.MustDBRead(t, *link.LunchFlowLink)
-			require.NotNil(t, lunchFlowLink.LastSuccessfulUpdate, "must record the successful update")
-			require.NotNil(t, lunchFlowLink.LastAttemptedUpdate, "must record the attempted update")
-			assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastSuccessfulUpdate, 0, "last successful update should be bumped by the second sync")
-			assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastAttemptedUpdate, 0, "last attempted update should be bumped by the second sync")
+			require.NotNil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must record the successful update",
+			)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastAttemptedUpdate,
+				"must record the attempted update",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastSuccessfulUpdate,
+				0,
+				"last successful update should be bumped by the second sync",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastAttemptedUpdate,
+				0,
+				"last attempted update should be bumped by the second sync",
+			)
 
 			assert.EqualValues(t, httpmock.GetCallCountInfo(), map[string]int{
 				fmt.Sprintf("GET https://www.lunchflow.app/api/v1/accounts/%s/balance", bankAccount.LunchFlowBankAccount.LunchFlowId):      1,
@@ -291,8 +357,10 @@ func TestSyncLunchFlow(t *testing.T) {
 
 		firstTransactions := []lunch_flow.Transaction{
 			{
-				Id:          gofakeit.UUID(),
-				AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				Id: gofakeit.UUID(),
+				AccountId: lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				Amount:      "1900.00",
 				Currency:    "JPY",
 				Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -300,8 +368,10 @@ func TestSyncLunchFlow(t *testing.T) {
 				Description: "POS DEBIT - 1234 TACO BELL STPAUL MN",
 			},
 			{
-				Id:          gofakeit.UUID(),
-				AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				Id: gofakeit.UUID(),
+				AccountId: lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				Amount:      "200000.00",
 				Currency:    "JPY",
 				Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -335,13 +405,17 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchTransactions(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				firstTransactions,
 			)
 
 			mock_lunch_flow.MockFetchBalance(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				lunch_flow.Balance{
 					Amount:   "1234.00",
 					Currency: "JPY",
@@ -362,7 +436,9 @@ func TestSyncLunchFlow(t *testing.T) {
 				context.EXPECT().Log().Return(log).AnyTimes()
 				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
 				context.EXPECT().Publisher().Return(publisher).AnyTimes()
-				context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
 				err := lunch_flow_jobs.SyncLunchFlow(
 					mockqueue.NewMockContext(context),
 					lunch_flow_jobs.SyncLunchFlowArguments{
@@ -427,7 +503,9 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchTransactionsError(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 			)
 
 			{
@@ -444,7 +522,9 @@ func TestSyncLunchFlow(t *testing.T) {
 				context.EXPECT().Log().Return(log).AnyTimes()
 				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
 				context.EXPECT().Publisher().Return(publisher).AnyTimes()
-				context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
 				err := lunch_flow_jobs.SyncLunchFlow(
 					mockqueue.NewMockContext(context),
 					lunch_flow_jobs.SyncLunchFlowArguments{
@@ -453,15 +533,33 @@ func TestSyncLunchFlow(t *testing.T) {
 						LinkId:        bankAccount.LinkId,
 					},
 				)
-				assert.Error(t, err, "must return an error if the API call fails")
+				assert.Error(
+					t,
+					err,
+					"must return an error if the API call fails",
+				)
 			}
 
 			// The attempt should persist even though the sync failed, but it must not
 			// count as a successful update.
 			lunchFlowLink := testutils.MustDBRead(t, *link.LunchFlowLink)
-			require.NotNil(t, lunchFlowLink.LastAttemptedUpdate, "must record the attempted update even on failure")
-			assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastAttemptedUpdate, 0, "last attempted update should be now")
-			assert.Nil(t, lunchFlowLink.LastSuccessfulUpdate, "must not record a successful update when the sync fails")
+			require.NotNil(
+				t,
+				lunchFlowLink.LastAttemptedUpdate,
+				"must record the attempted update even on failure",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastAttemptedUpdate,
+				0,
+				"last attempted update should be now",
+			)
+			assert.Nil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must not record a successful update when the sync fails",
+			)
 
 			// If it fails we should not create any transactions
 			fixtures.AssertThatIHaveZeroTransactions(t, user.AccountId)
@@ -509,11 +607,15 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchTransactions(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 				[]lunch_flow.Transaction{
 					{
-						Id:          gofakeit.UUID(),
-						AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+						Id: gofakeit.UUID(),
+						AccountId: lunch_flow.LunchFlowAccountId(
+							bankAccount.LunchFlowBankAccount.LunchFlowId,
+						),
 						Amount:      "19.99",
 						Currency:    "USD",
 						Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -521,8 +623,10 @@ func TestSyncLunchFlow(t *testing.T) {
 						Description: "POS DEBIT - 1234 TACO BELL STPAUL MN",
 					},
 					{
-						Id:          gofakeit.UUID(),
-						AccountId:   lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+						Id: gofakeit.UUID(),
+						AccountId: lunch_flow.LunchFlowAccountId(
+							bankAccount.LunchFlowBankAccount.LunchFlowId,
+						),
 						Amount:      "2000.00",
 						Currency:    "USD",
 						Date:        clock.Now().Format(lunch_flow.DateFormat),
@@ -534,7 +638,9 @@ func TestSyncLunchFlow(t *testing.T) {
 
 			mock_lunch_flow.MockFetchBalanceError(
 				t,
-				lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId),
+				lunch_flow.LunchFlowAccountId(
+					bankAccount.LunchFlowBankAccount.LunchFlowId,
+				),
 			)
 
 			{
@@ -551,7 +657,9 @@ func TestSyncLunchFlow(t *testing.T) {
 				context.EXPECT().Log().Return(log).AnyTimes()
 				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
 				context.EXPECT().Publisher().Return(publisher).AnyTimes()
-				context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
 				err := lunch_flow_jobs.SyncLunchFlow(
 					mockqueue.NewMockContext(context),
 					lunch_flow_jobs.SyncLunchFlowArguments{
@@ -560,15 +668,33 @@ func TestSyncLunchFlow(t *testing.T) {
 						LinkId:        bankAccount.LinkId,
 					},
 				)
-				assert.Error(t, err, "must return an error if the balance API call fails")
+				assert.Error(
+					t,
+					err,
+					"must return an error if the balance API call fails",
+				)
 			}
 
 			// The attempt should persist even though the sync failed, but it must not
 			// count as a successful update.
 			lunchFlowLink := testutils.MustDBRead(t, *link.LunchFlowLink)
-			require.NotNil(t, lunchFlowLink.LastAttemptedUpdate, "must record the attempted update even on failure")
-			assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastAttemptedUpdate, 0, "last attempted update should be now")
-			assert.Nil(t, lunchFlowLink.LastSuccessfulUpdate, "must not record a successful update when the sync fails")
+			require.NotNil(
+				t,
+				lunchFlowLink.LastAttemptedUpdate,
+				"must record the attempted update even on failure",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastAttemptedUpdate,
+				0,
+				"last attempted update should be now",
+			)
+			assert.Nil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must not record a successful update when the sync fails",
+			)
 
 			// If it fails we should not create any transactions
 			fixtures.AssertThatIHaveZeroTransactions(t, user.AccountId)
@@ -580,111 +706,176 @@ func TestSyncLunchFlow(t *testing.T) {
 		}()
 	})
 
-	t.Run("last successful update only moves when data changes", func(t *testing.T) {
-		clock := clock.NewMock()
-		ctrl := gomock.NewController(t)
-		defer ctrl.Finish()
+	t.Run(
+		"last successful update only moves when data changes",
+		func(t *testing.T) {
+			clock := clock.NewMock()
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
 
-		log := testutils.GetLog(t)
-		db := testutils.GetPgDatabase(t)
-		publisher := pubsub.NewPostgresPubSub(log, db)
-		kms := secrets.NewPlaintextKMS()
-		enqueuer := mockgen.NewMockProcessor(ctrl)
-		enqueuer.EXPECT().
-			EnqueueAt(
-				gomock.Any(),
-				mockqueue.EqQueue(similar_jobs.CalculateTransactionClusters),
-				gomock.Any(),
-				gomock.Any(),
-			).
-			Return(nil).
-			Times(4)
+			log := testutils.GetLog(t)
+			db := testutils.GetPgDatabase(t)
+			publisher := pubsub.NewPostgresPubSub(log, db)
+			kms := secrets.NewPlaintextKMS()
+			enqueuer := mockgen.NewMockProcessor(ctrl)
+			enqueuer.EXPECT().
+				EnqueueAt(
+					gomock.Any(),
+					mockqueue.EqQueue(similar_jobs.CalculateTransactionClusters),
+					gomock.Any(),
+					gomock.Any(),
+				).
+				Return(nil).
+				Times(4)
 
-		user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
-		link := fixtures.GivenIHaveALunchFlowLink(t, clock, user)
-		bankAccount := fixtures.GivenIHaveALunchFlowBankAccount(t, clock, &link)
-		lunchFlowAccountId := lunch_flow.LunchFlowAccountId(bankAccount.LunchFlowBankAccount.LunchFlowId)
-
-		sync := func(transactions []lunch_flow.Transaction, balance lunch_flow.Balance) {
-			httpmock.Activate()
-			defer httpmock.DeactivateAndReset()
-			mock_lunch_flow.MockFetchTransactions(t, lunchFlowAccountId, transactions)
-			mock_lunch_flow.MockFetchBalance(t, lunchFlowAccountId, balance)
-
-			context := mockgen.NewMockContext(ctrl)
-			context.EXPECT().Clock().Return(clock).AnyTimes()
-			context.EXPECT().Configuration().Return(config.Configuration{
-				LunchFlow: config.LunchFlow{
-					Enabled:        true,
-					AllowedApiUrls: []string{config.DefaultLunchFlowAPIURL},
-				},
-			}).AnyTimes()
-			context.EXPECT().KMS().Return(kms).AnyTimes()
-			context.EXPECT().DB().Return(db).AnyTimes()
-			context.EXPECT().Log().Return(log).AnyTimes()
-			context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
-			context.EXPECT().Publisher().Return(publisher).AnyTimes()
-			context.EXPECT().RunInTransaction(gomock.Any(), gomock.Any()).Times(1)
-			err := lunch_flow_jobs.SyncLunchFlow(
-				mockqueue.NewMockContext(context),
-				lunch_flow_jobs.SyncLunchFlowArguments{
-					AccountId:     bankAccount.AccountId,
-					BankAccountId: bankAccount.BankAccountId,
-					LinkId:        bankAccount.LinkId,
-				},
+			user, _ := fixtures.GivenIHaveABasicAccount(t, clock)
+			link := fixtures.GivenIHaveALunchFlowLink(t, clock, user)
+			bankAccount := fixtures.GivenIHaveALunchFlowBankAccount(
+				t,
+				clock,
+				&link,
 			)
-			require.NoError(t, err, "must sync lunch flow successfully")
-		}
+			lunchFlowAccountId := lunch_flow.LunchFlowAccountId(
+				bankAccount.LunchFlowBankAccount.LunchFlowId,
+			)
 
-		transactions := []lunch_flow.Transaction{}
-		balance := lunch_flow.Balance{
-			Amount:   "1234.56",
-			Currency: "USD",
-		}
+			sync := func(transactions []lunch_flow.Transaction, balance lunch_flow.Balance) {
+				httpmock.Activate()
+				defer httpmock.DeactivateAndReset()
+				mock_lunch_flow.MockFetchTransactions(
+					t,
+					lunchFlowAccountId,
+					transactions,
+				)
+				mock_lunch_flow.MockFetchBalance(t, lunchFlowAccountId, balance)
 
-		// The first sync always sets it so the link doesn't look like it has never
-		// synced.
-		firstSyncAt := clock.Now()
-		sync(transactions, balance)
-		lunchFlowLink := testutils.MustDBRead(t, *link.LunchFlowLink)
-		require.NotNil(t, lunchFlowLink.LastSuccessfulUpdate, "must record the first successful update")
-		assert.WithinDuration(t, firstSyncAt, *lunchFlowLink.LastSuccessfulUpdate, 0, "first sync should set the last successful update")
+				context := mockgen.NewMockContext(ctrl)
+				context.EXPECT().Clock().Return(clock).AnyTimes()
+				context.EXPECT().Configuration().Return(config.Configuration{
+					LunchFlow: config.LunchFlow{
+						Enabled:        true,
+						AllowedApiUrls: []string{config.DefaultLunchFlowAPIURL},
+					},
+				}).AnyTimes()
+				context.EXPECT().KMS().Return(kms).AnyTimes()
+				context.EXPECT().DB().Return(db).AnyTimes()
+				context.EXPECT().Log().Return(log).AnyTimes()
+				context.EXPECT().Enqueuer().Return(enqueuer).AnyTimes()
+				context.EXPECT().Publisher().Return(publisher).AnyTimes()
+				context.EXPECT().
+					RunInTransaction(gomock.Any(), gomock.Any()).
+					Times(1)
+				err := lunch_flow_jobs.SyncLunchFlow(
+					mockqueue.NewMockContext(context),
+					lunch_flow_jobs.SyncLunchFlowArguments{
+						AccountId:     bankAccount.AccountId,
+						BankAccountId: bankAccount.BankAccountId,
+						LinkId:        bankAccount.LinkId,
+					},
+				)
+				require.NoError(t, err, "must sync lunch flow successfully")
+			}
 
-		// Same balance and no transactions, nothing changed.
-		clock.Add(time.Hour)
-		sync(transactions, balance)
-		lunchFlowLink = testutils.MustDBRead(t, *link.LunchFlowLink)
-		require.NotNil(t, lunchFlowLink.LastSuccessfulUpdate, "must still have the last successful update")
-		require.NotNil(t, lunchFlowLink.LastAttemptedUpdate, "must record the attempted update")
-		assert.WithinDuration(t, firstSyncAt, *lunchFlowLink.LastSuccessfulUpdate, 0, "should not move when nothing changed")
-		assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastAttemptedUpdate, 0, "last attempted update should still move")
+			transactions := []lunch_flow.Transaction{}
+			balance := lunch_flow.Balance{
+				Amount:   "1234.56",
+				Currency: "USD",
+			}
 
-		// Only the balance changed.
-		clock.Add(time.Hour)
-		balance.Amount = "1300.00"
-		sync(transactions, balance)
-		lunchFlowLink = testutils.MustDBRead(t, *link.LunchFlowLink)
-		require.NotNil(t, lunchFlowLink.LastSuccessfulUpdate, "must still have the last successful update")
-		assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastSuccessfulUpdate, 0, "should move when the balance changes")
+			// The first sync always sets it so the link doesn't look like it has never
+			// synced.
+			firstSyncAt := clock.Now()
+			sync(transactions, balance)
+			lunchFlowLink := testutils.MustDBRead(t, *link.LunchFlowLink)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must record the first successful update",
+			)
+			assert.WithinDuration(
+				t,
+				firstSyncAt,
+				*lunchFlowLink.LastSuccessfulUpdate,
+				0,
+				"first sync should set the last successful update",
+			)
 
-		// Only a new transaction, the balance is the same as the last sync.
-		clock.Add(time.Hour)
-		transactions = []lunch_flow.Transaction{
-			{
-				Id:          gofakeit.UUID(),
-				AccountId:   lunchFlowAccountId,
-				Amount:      "19.99",
-				Currency:    "USD",
-				Date:        clock.Now().Format(lunch_flow.DateFormat),
-				Merchant:    "Taco Bell",
-				Description: "POS DEBIT - 1234 TACO BELL STPAUL MN",
-			},
-		}
-		sync(transactions, balance)
-		lunchFlowLink = testutils.MustDBRead(t, *link.LunchFlowLink)
-		require.NotNil(t, lunchFlowLink.LastSuccessfulUpdate, "must still have the last successful update")
-		assert.WithinDuration(t, clock.Now(), *lunchFlowLink.LastSuccessfulUpdate, 0, "should move when there is a new transaction")
-	})
+			// Same balance and no transactions, nothing changed.
+			clock.Add(time.Hour)
+			sync(transactions, balance)
+			lunchFlowLink = testutils.MustDBRead(t, *link.LunchFlowLink)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must still have the last successful update",
+			)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastAttemptedUpdate,
+				"must record the attempted update",
+			)
+			assert.WithinDuration(
+				t,
+				firstSyncAt,
+				*lunchFlowLink.LastSuccessfulUpdate,
+				0,
+				"should not move when nothing changed",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastAttemptedUpdate,
+				0,
+				"last attempted update should still move",
+			)
+
+			// Only the balance changed.
+			clock.Add(time.Hour)
+			balance.Amount = "1300.00"
+			sync(transactions, balance)
+			lunchFlowLink = testutils.MustDBRead(t, *link.LunchFlowLink)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must still have the last successful update",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastSuccessfulUpdate,
+				0,
+				"should move when the balance changes",
+			)
+
+			// Only a new transaction, the balance is the same as the last sync.
+			clock.Add(time.Hour)
+			transactions = []lunch_flow.Transaction{
+				{
+					Id:          gofakeit.UUID(),
+					AccountId:   lunchFlowAccountId,
+					Amount:      "19.99",
+					Currency:    "USD",
+					Date:        clock.Now().Format(lunch_flow.DateFormat),
+					Merchant:    "Taco Bell",
+					Description: "POS DEBIT - 1234 TACO BELL STPAUL MN",
+				},
+			}
+			sync(transactions, balance)
+			lunchFlowLink = testutils.MustDBRead(t, *link.LunchFlowLink)
+			require.NotNil(
+				t,
+				lunchFlowLink.LastSuccessfulUpdate,
+				"must still have the last successful update",
+			)
+			assert.WithinDuration(
+				t,
+				clock.Now(),
+				*lunchFlowLink.LastSuccessfulUpdate,
+				0,
+				"should move when there is a new transaction",
+			)
+		},
+	)
 }
 
 func TestSyncLunchFlowCron(t *testing.T) {

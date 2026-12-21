@@ -47,11 +47,17 @@ func TestPlaidClient_GetAccount(t *testing.T) {
 			account,
 		})
 
-		client := NewPlaid(log, clock, secrets.NewPlaintextKMS(), nil, config.Plaid{
-			ClientID:     gofakeit.UUID(),
-			ClientSecret: gofakeit.UUID(),
-			Environment:  plaid.Environments.Sandbox,
-		})
+		client := NewPlaid(
+			log,
+			clock,
+			secrets.NewPlaintextKMS(),
+			nil,
+			config.Plaid{
+				ClientID:     gofakeit.UUID(),
+				ClientSecret: gofakeit.UUID(),
+				Environment:  plaid.Environments.Sandbox,
+			},
+		)
 
 		link := &models.Link{
 			LinkId:    "link_foo",
@@ -67,7 +73,10 @@ func TestPlaidClient_GetAccount(t *testing.T) {
 		assert.NoError(t, err, "should create platypus")
 		assert.NotNil(t, platypus, "should not be nil")
 
-		accounts, err := platypus.GetAccounts(t.Context(), account.GetAccountID())
+		accounts, err := platypus.GetAccounts(
+			t.Context(),
+			account.GetAccountID(),
+		)
 		assert.NoError(t, err, "should not return an error retrieving accounts")
 		assert.NotEmpty(t, accounts, "should return some accounts")
 	})
@@ -102,11 +111,17 @@ func TestPlaidClient_GetAccountsRaw(t *testing.T) {
 			account,
 		})
 
-		client := NewPlaid(log, clock, secrets.NewPlaintextKMS(), nil, config.Plaid{
-			ClientID:     gofakeit.UUID(),
-			ClientSecret: gofakeit.UUID(),
-			Environment:  plaid.Environments.Sandbox,
-		})
+		client := NewPlaid(
+			log,
+			clock,
+			secrets.NewPlaintextKMS(),
+			nil,
+			config.Plaid{
+				ClientID:     gofakeit.UUID(),
+				ClientSecret: gofakeit.UUID(),
+				Environment:  plaid.Environments.Sandbox,
+			},
+		)
 
 		link := &models.Link{
 			LinkId:    "link_foo",
@@ -126,7 +141,12 @@ func TestPlaidClient_GetAccountsRaw(t *testing.T) {
 		assert.NoError(t, err, "should not return an error retrieving accounts")
 		assert.NotNil(t, result, "should return a response")
 		assert.Len(t, result.Accounts, 1, "should return the one account")
-		assert.Equal(t, account.GetAccountID(), result.Accounts[0].GetAccountID(), "should return the same account")
+		assert.Equal(
+			t,
+			account.GetAccountID(),
+			result.Accounts[0].GetAccountID(),
+			"should return the same account",
+		)
 	})
 }
 
@@ -244,7 +264,11 @@ func TestPlaidClient_UpdateItem(t *testing.T) {
 		assert.NotNil(t, client, "should not be nil")
 
 		linkToken, err := client.UpdateItem(t.Context(), false)
-		assert.NoError(t, err, "should not return an error creating an update link token")
+		assert.NoError(
+			t,
+			err,
+			"should not return an error creating an update link token",
+		)
 		assert.NotEmpty(t, linkToken.Token(), "must not be empty")
 	})
 }

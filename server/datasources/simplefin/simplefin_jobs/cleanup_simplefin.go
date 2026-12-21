@@ -47,10 +47,20 @@ func CleanupSimpleFinCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to cleanup SimpleFIN links", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to cleanup SimpleFIN links", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to cleanup SimpleFIN links",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to cleanup SimpleFIN links",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
@@ -91,15 +101,28 @@ func CleanupSimpleFin(ctx queue.Context, args CleanupSimpleFinArguments) error {
 		}
 
 		if simpleFinLink.Status != models.SimpleFinLinkStatusPending {
-			log.WarnContext(ctx, "SimpleFIN link is not in a pending status! There is a bug, please report this!", "bug", true)
+			log.WarnContext(
+				ctx,
+				"SimpleFIN link is not in a pending status! There is a bug, please report this!",
+				"bug",
+				true,
+			)
 			return nil
 		}
 
 		// The link has to go before the secret. The secret cascades to the link,
 		// but the monetr link is restricted on the SimpleFIN link so deleting the
 		// secret first could fail.
-		if err := repo.RemoveSimpleFinLink(ctx, simpleFinLink.SimpleFinLinkId); err != nil {
-			log.ErrorContext(ctx, "failed to remove SimpleFIN link!", "err", err)
+		if err := repo.RemoveSimpleFinLink(
+			ctx,
+			simpleFinLink.SimpleFinLinkId,
+		); err != nil {
+			log.ErrorContext(
+				ctx,
+				"failed to remove SimpleFIN link!",
+				"err",
+				err,
+			)
 			return err
 		}
 

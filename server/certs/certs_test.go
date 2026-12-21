@@ -39,7 +39,13 @@ func newTestAuthority(t *testing.T) *testAuthority {
 		BasicConstraintsValid: true,
 		KeyUsage:              x509.KeyUsageCertSign,
 	}
-	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	der, err := x509.CreateCertificate(
+		rand.Reader,
+		template,
+		template,
+		&key.PublicKey,
+		key,
+	)
 	require.NoError(t, err, "must create ca certificate")
 	certificate, err := x509.ParseCertificate(der)
 	require.NoError(t, err, "must parse ca certificate")
@@ -47,7 +53,9 @@ func newTestAuthority(t *testing.T) *testAuthority {
 	return &testAuthority{
 		certificate: certificate,
 		key:         key,
-		pem:         pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
+		pem: pem.EncodeToMemory(
+			&pem.Block{Type: "CERTIFICATE", Bytes: der},
+		),
 	}
 }
 
@@ -72,14 +80,22 @@ func (a *testAuthority) issue(
 			x509.ExtKeyUsageClientAuth,
 		},
 	}
-	der, err := x509.CreateCertificate(rand.Reader, template, a.certificate, &key.PublicKey, a.key)
+	der, err := x509.CreateCertificate(
+		rand.Reader,
+		template,
+		a.certificate,
+		&key.PublicKey,
+		a.key,
+	)
 	require.NoError(t, err, "must create certificate")
 
 	keyDER, err := x509.MarshalECPrivateKey(key)
 	require.NoError(t, err, "must marshal key")
 
 	certPEM = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
-	keyPEM = pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
+	keyPEM = pem.EncodeToMemory(
+		&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER},
+	)
 	pair, err = tls.X509KeyPair(certPEM, keyPEM)
 	require.NoError(t, err, "must parse key pair")
 
@@ -114,8 +130,8 @@ func handshake(
 	defer serverConn.Close()
 
 	deadline := time.Now().Add(5 * time.Second)
-	clientConn.SetDeadline(deadline)
-	serverConn.SetDeadline(deadline)
+	require.NoError(t, clientConn.SetDeadline(deadline), "must set deadline")
+	require.NoError(t, serverConn.SetDeadline(deadline), "must set deadline")
 
 	serverConfig := &tls.Config{
 		Certificates: []tls.Certificate{server},
@@ -134,16 +150,18 @@ func handshake(
 		conn := tls.Server(serverConn, serverConfig)
 		err := conn.Handshake()
 		var peer *x509.Certificate
-		if certificates := conn.ConnectionState().PeerCertificates; len(certificates) > 0 {
+		if certificates := conn.ConnectionState().PeerCertificates; len(
+			certificates,
+		) > 0 {
 			peer = certificates[0]
 		}
 		// Unblock the client if the server fails first.
-		serverConn.Close()
+		_ = serverConn.Close()
 		serverResult <- result{peer: peer, err: err}
 	}()
 
 	clientErr := tls.Client(clientConn, client).Handshake()
-	clientConn.Close()
+	_ = clientConn.Close()
 	serverSide := <-serverResult
 	if clientErr != nil {
 		return nil, clientErr
@@ -175,14 +193,14 @@ func serverHandshake(
 	defer serverConn.Close()
 
 	deadline := time.Now().Add(5 * time.Second)
-	clientConn.SetDeadline(deadline)
-	serverConn.SetDeadline(deadline)
+	require.NoError(t, clientConn.SetDeadline(deadline), "must set deadline")
+	require.NoError(t, serverConn.SetDeadline(deadline), "must set deadline")
 
 	serverResult := make(chan error, 1)
 	go func() {
 		err := tls.Server(serverConn, server).Handshake()
 		// Unblock the client if the server fails first.
-		serverConn.Close()
+		_ = serverConn.Close()
 		serverResult <- err
 	}()
 
@@ -193,10 +211,12 @@ func serverHandshake(
 	})
 	clientErr := conn.Handshake()
 	var peer *x509.Certificate
-	if certificates := conn.ConnectionState().PeerCertificates; len(certificates) > 0 {
+	if certificates := conn.ConnectionState().PeerCertificates; len(
+		certificates,
+	) > 0 {
 		peer = certificates[0]
 	}
-	clientConn.Close()
+	_ = clientConn.Close()
 	serverErr := <-serverResult
 	if clientErr != nil {
 		return nil, clientErr
@@ -284,7 +304,11 @@ func TestFileSource(t *testing.T) {
 		defer source.Stop()
 
 		_, err = handshake(t, source.ClientConfig(), server, nil)
-		assert.NoError(t, err, "handshake should succeed when skipping verification")
+		assert.NoError(
+			t,
+			err,
+			"handshake should succeed when skipping verification",
+		)
 	})
 
 	t.Run("presents client certificate", func(t *testing.T) {
@@ -333,7 +357,11 @@ func TestFileSource(t *testing.T) {
 		source, err := NewFileSource(testlog.GetLog(t), Options{
 			CertificatePath: "/tmp/tls.crt",
 		})
-		assert.ErrorContains(t, err, "certificate path and key path must both be provided")
+		assert.ErrorContains(
+			t,
+			err,
+			"certificate path and key path must both be provided",
+		)
 		assert.Nil(t, source)
 	})
 
@@ -361,7 +389,11 @@ func TestFileSource(t *testing.T) {
 		require.NoError(t, source.Reload(), "must reload")
 
 		_, err = handshake(t, config, server, nil)
-		assert.NoError(t, err, "existing config should trust the new ca after reload")
+		assert.NoError(
+			t,
+			err,
+			"existing config should trust the new ca after reload",
+		)
 	})
 
 	t.Run("failed reload keeps previous certificates", func(t *testing.T) {
@@ -379,8 +411,16 @@ func TestFileSource(t *testing.T) {
 		require.NoError(t, err, "must create source")
 		defer source.Stop()
 
-		writeFile(t, filepath.Join(directory, "ca.crt"), []byte("not a certificate"))
-		assert.ErrorContains(t, source.Reload(), "failed to parse ca certificate")
+		writeFile(
+			t,
+			filepath.Join(directory, "ca.crt"),
+			[]byte("not a certificate"),
+		)
+		assert.ErrorContains(
+			t,
+			source.Reload(),
+			"failed to parse ca certificate",
+		)
 
 		_, err = handshake(t, source.ClientConfig(), server, nil)
 		assert.NoError(t, err, "should still trust the previous ca")
@@ -478,40 +518,62 @@ func TestFileSource(t *testing.T) {
 
 		roots := x509.NewCertPool()
 		roots.AddCert(ca.certificate)
-		peer, err := serverHandshake(t, source.ServerConfig(), roots, "my.monetr.local")
+		peer, err := serverHandshake(
+			t,
+			source.ServerConfig(),
+			roots,
+			"my.monetr.local",
+		)
 		require.NoError(t, err, "handshake should succeed")
 		assert.Equal(t, "my.monetr.local", peer.Subject.CommonName)
 	})
 
-	t.Run("requires client certificate when ca is provided", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"requires client certificate when ca is provided",
+		func(t *testing.T) {
+			t.Parallel()
 
-		directory := t.TempDir()
-		ca := newTestAuthority(t)
-		serverCert, serverKey, _ := ca.issue(t, "my.monetr.local")
-		_, _, client := ca.issue(t, "nginx")
-		writeFile(t, filepath.Join(directory, "ca.crt"), ca.pem)
-		writeFile(t, filepath.Join(directory, "tls.crt"), serverCert)
-		writeFile(t, filepath.Join(directory, "tls.key"), serverKey)
+			directory := t.TempDir()
+			ca := newTestAuthority(t)
+			serverCert, serverKey, _ := ca.issue(t, "my.monetr.local")
+			_, _, client := ca.issue(t, "nginx")
+			writeFile(t, filepath.Join(directory, "ca.crt"), ca.pem)
+			writeFile(t, filepath.Join(directory, "tls.crt"), serverCert)
+			writeFile(t, filepath.Join(directory, "tls.key"), serverKey)
 
-		source, err := NewFileSource(testlog.GetLog(t), Options{
-			CACertificatePath: filepath.Join(directory, "ca.crt"),
-			CertificatePath:   filepath.Join(directory, "tls.crt"),
-			KeyPath:           filepath.Join(directory, "tls.key"),
-		})
-		require.NoError(t, err, "must create source")
-		defer source.Stop()
+			source, err := NewFileSource(testlog.GetLog(t), Options{
+				CACertificatePath: filepath.Join(directory, "ca.crt"),
+				CertificatePath:   filepath.Join(directory, "tls.crt"),
+				KeyPath:           filepath.Join(directory, "tls.key"),
+			})
+			require.NoError(t, err, "must create source")
+			defer source.Stop()
 
-		roots := x509.NewCertPool()
-		roots.AddCert(ca.certificate)
-		config := source.ServerConfig()
+			roots := x509.NewCertPool()
+			roots.AddCert(ca.certificate)
+			config := source.ServerConfig()
 
-		_, err = serverHandshake(t, config, roots, "my.monetr.local", client)
-		assert.NoError(t, err, "handshake should succeed with a client certificate")
+			_, err = serverHandshake(
+				t,
+				config,
+				roots,
+				"my.monetr.local",
+				client,
+			)
+			assert.NoError(
+				t,
+				err,
+				"handshake should succeed with a client certificate",
+			)
 
-		_, err = serverHandshake(t, config, roots, "my.monetr.local")
-		assert.Error(t, err, "handshake should fail without a client certificate")
-	})
+			_, err = serverHandshake(t, config, roots, "my.monetr.local")
+			assert.Error(
+				t,
+				err,
+				"handshake should fail without a client certificate",
+			)
+		},
+	)
 
 	t.Run("rejects client certificate from another ca", func(t *testing.T) {
 		t.Parallel()
@@ -535,8 +597,18 @@ func TestFileSource(t *testing.T) {
 
 		roots := x509.NewCertPool()
 		roots.AddCert(ca.certificate)
-		_, err = serverHandshake(t, source.ServerConfig(), roots, "my.monetr.local", client)
-		assert.Error(t, err, "handshake should fail with an untrusted client certificate")
+		_, err = serverHandshake(
+			t,
+			source.ServerConfig(),
+			roots,
+			"my.monetr.local",
+			client,
+		)
+		assert.Error(
+			t,
+			err,
+			"handshake should fail with an untrusted client certificate",
+		)
 	})
 
 	t.Run("does not require client certificate without ca", func(t *testing.T) {
@@ -556,13 +628,26 @@ func TestFileSource(t *testing.T) {
 		defer source.Stop()
 
 		config := source.ServerConfig()
-		assert.Equal(t, tls.NoClientCert, config.ClientAuth, "should not request client certificates")
-		assert.Nil(t, config.GetConfigForClient, "should not override the config per client")
+		assert.Equal(
+			t,
+			tls.NoClientCert,
+			config.ClientAuth,
+			"should not request client certificates",
+		)
+		assert.Nil(
+			t,
+			config.GetConfigForClient,
+			"should not override the config per client",
+		)
 
 		roots := x509.NewCertPool()
 		roots.AddCert(ca.certificate)
 		_, err = serverHandshake(t, config, roots, "my.monetr.local")
-		assert.NoError(t, err, "handshake should succeed without a client certificate")
+		assert.NoError(
+			t,
+			err,
+			"handshake should succeed without a client certificate",
+		)
 	})
 
 	t.Run("trusts rotated client ca", func(t *testing.T) {
@@ -597,7 +682,11 @@ func TestFileSource(t *testing.T) {
 		require.NoError(t, source.Reload(), "must reload")
 
 		_, err = serverHandshake(t, config, roots, "my.monetr.local", client)
-		assert.NoError(t, err, "existing config should trust the new ca after reload")
+		assert.NoError(
+			t,
+			err,
+			"existing config should trust the new ca after reload",
+		)
 	})
 
 	t.Run("server without certificate", func(t *testing.T) {
@@ -613,8 +702,17 @@ func TestFileSource(t *testing.T) {
 		require.NoError(t, err, "must create source")
 		defer source.Stop()
 
-		_, err = serverHandshake(t, source.ServerConfig(), nil, "my.monetr.local")
-		assert.Error(t, err, "handshake should fail without a server certificate")
+		_, err = serverHandshake(
+			t,
+			source.ServerConfig(),
+			nil,
+			"my.monetr.local",
+		)
+		assert.Error(
+			t,
+			err,
+			"handshake should fail without a server certificate",
+		)
 	})
 
 	t.Run("serves rotated certificate", func(t *testing.T) {
@@ -643,7 +741,11 @@ func TestFileSource(t *testing.T) {
 		config := source.ServerConfig()
 
 		_, err = serverHandshake(t, config, oldRoots, "my.monetr.local")
-		require.NoError(t, err, "handshake should succeed with the old certificate")
+		require.NoError(
+			t,
+			err,
+			"handshake should succeed with the old certificate",
+		)
 
 		// Write the certificate and key separately, the reload should wait for
 		// both instead of failing on a mismatched pair.

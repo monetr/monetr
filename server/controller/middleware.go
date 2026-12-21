@@ -25,7 +25,9 @@ const (
 	authenticationKey            = "_authentication_"
 )
 
-func (c *Controller) databaseRepositoryMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+func (c *Controller) databaseRepositoryMiddleware(
+	next echo.HandlerFunc,
+) echo.HandlerFunc {
 	return func(ctx *echo.Context) error {
 		var cleanup func()
 		var dbi bun.IDB
@@ -44,7 +46,12 @@ func (c *Controller) databaseRepositoryMiddleware(next echo.HandlerFunc) echo.Ha
 		case "PATCH", "PUT", "DELETE":
 			txn, err := c.DB.BeginTx(c.getContext(ctx), nil)
 			if err != nil {
-				c.Log.ErrorContext(c.getContext(ctx), "failed to begin transaction", "err", err)
+				c.Log.ErrorContext(
+					c.getContext(ctx),
+					"failed to begin transaction",
+					"err",
+					err,
+				)
 				return c.wrapAndReturnError(
 					ctx,
 					err,
@@ -64,7 +71,8 @@ func (c *Controller) databaseRepositoryMiddleware(next echo.HandlerFunc) echo.Ha
 							c.Log.WarnContext(
 								c.getContext(ctx),
 								"request cancelled, transaction was rolled back",
-								"err", err,
+								"err",
+								err,
 							)
 						} else {
 							c.Log.ErrorContext(
@@ -80,7 +88,8 @@ func (c *Controller) databaseRepositoryMiddleware(next echo.HandlerFunc) echo.Ha
 							c.Log.WarnContext(
 								c.getContext(ctx),
 								"request cancelled, transaction was rolled back",
-								"err", err,
+								"err",
+								err,
 							)
 						} else {
 							panic(err)
@@ -111,7 +120,9 @@ func (c *Controller) removeCookieIfPresent(ctx *echo.Context) {
 	c.updateAuthenticationCookie(ctx, ClearAuthentication)
 }
 
-func (c *Controller) requireActiveSubscriptionMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+func (c *Controller) requireActiveSubscriptionMiddleware(
+	next echo.HandlerFunc,
+) echo.HandlerFunc {
 	return func(ctx *echo.Context) error {
 		if !c.Configuration.Stripe.IsBillingEnabled() {
 			return next(ctx)
@@ -119,14 +130,26 @@ func (c *Controller) requireActiveSubscriptionMiddleware(next echo.HandlerFunc) 
 
 		accountId := c.mustGetAccountId(ctx)
 
-		active, err := c.Billing.GetSubscriptionIsActive(c.getContext(ctx), accountId)
+		active, err := c.Billing.GetSubscriptionIsActive(
+			c.getContext(ctx),
+			accountId,
+		)
 		if err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to validate subscription is active")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"failed to validate subscription is active",
+			)
 		}
 
 		if !active {
 			c.getSpan(ctx).Status = sentry.SpanStatusPermissionDenied
-			return c.returnError(ctx, http.StatusPaymentRequired, "subscription is not active")
+			return c.returnError(
+				ctx,
+				http.StatusPaymentRequired,
+				"subscription is not active",
+			)
 		}
 
 		return next(ctx)
@@ -139,7 +162,9 @@ func (c *Controller) requireActiveSubscriptionMiddleware(next echo.HandlerFunc) 
 // validated if they are specified. If they are specified and are invalid then
 // the request will fail even if a valid session token is present on the
 // request.
-func (c *Controller) maybeApiKeyMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+func (c *Controller) maybeApiKeyMiddleware(
+	next echo.HandlerFunc,
+) echo.HandlerFunc {
 	return func(ctx *echo.Context) error {
 		// The authentication work happens inside its own closure the same way it
 		// does in maybeTokenMiddleware. The breadcrumb below is deferred, so it
@@ -251,9 +276,21 @@ func (c *Controller) maybeApiKeyMiddleware(next echo.HandlerFunc) echo.HandlerFu
 
 			{ // Add some basic values onto our context for logging later on.
 				spanContext := ctx.Get(spanContextKey).(context.Context)
-				spanContext = context.WithValue(spanContext, ctxkeys.AccountID, claims.AccountId)
-				spanContext = context.WithValue(spanContext, ctxkeys.UserID, claims.UserId)
-				spanContext = context.WithValue(spanContext, ctxkeys.LoginID, claims.LoginId)
+				spanContext = context.WithValue(
+					spanContext,
+					ctxkeys.AccountID,
+					claims.AccountId,
+				)
+				spanContext = context.WithValue(
+					spanContext,
+					ctxkeys.UserID,
+					claims.UserId,
+				)
+				spanContext = context.WithValue(
+					spanContext,
+					ctxkeys.LoginID,
+					claims.LoginId,
+				)
 				ctx.Set(spanContextKey, spanContext)
 			}
 
@@ -274,7 +311,9 @@ func (c *Controller) maybeApiKeyMiddleware(next echo.HandlerFunc) echo.HandlerFu
 	}
 }
 
-func (c *Controller) maybeTokenMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
+func (c *Controller) maybeTokenMiddleware(
+	next echo.HandlerFunc,
+) echo.HandlerFunc {
 	return func(ctx *echo.Context) (err error) {
 		err = func(ctx *echo.Context) error {
 			// If there are already credentials on the scope of the request from
@@ -329,7 +368,12 @@ func (c *Controller) maybeTokenMiddleware(next echo.HandlerFunc) echo.HandlerFun
 						"error": err,
 					},
 				)
-				log.WarnContext(c.getContext(ctx), "invalid token provided", "err", err)
+				log.WarnContext(
+					c.getContext(ctx),
+					"invalid token provided",
+					"err",
+					err,
+				)
 				return nil
 			}
 
@@ -337,13 +381,24 @@ func (c *Controller) maybeTokenMiddleware(next echo.HandlerFunc) echo.HandlerFun
 			// issued then we don't honor it anymore. If we can't tell then let it
 			// through, the only way to get here is if the database is down and then
 			// pretty much every request will fail anyway.
-			notBefore, err := c.getSessionsNotBefore(ctx, models.ID[models.Login](claims.LoginId))
+			notBefore, err := c.getSessionsNotBefore(
+				ctx,
+				models.ID[models.Login](claims.LoginId),
+			)
 			switch {
 			case err != nil:
-				log.WarnContext(c.getContext(ctx), "failed to check if token was revoked", "err", err)
+				log.WarnContext(
+					c.getContext(ctx),
+					"failed to check if token was revoked",
+					"err",
+					err,
+				)
 			case notBefore.After(claims.CreatedAt):
 				c.updateAuthenticationCookie(ctx, ClearAuthentication)
-				log.InfoContext(c.getContext(ctx), "token was issued before sessions were revoked")
+				log.InfoContext(
+					c.getContext(ctx),
+					"token was issued before sessions were revoked",
+				)
 				return nil
 			}
 
@@ -371,9 +426,21 @@ func (c *Controller) maybeTokenMiddleware(next echo.HandlerFunc) echo.HandlerFun
 
 			{ // Add some basic values onto our context for logging later on.
 				spanContext := ctx.Get(spanContextKey).(context.Context)
-				spanContext = context.WithValue(spanContext, ctxkeys.AccountID, claims.AccountId)
-				spanContext = context.WithValue(spanContext, ctxkeys.UserID, claims.UserId)
-				spanContext = context.WithValue(spanContext, ctxkeys.LoginID, claims.LoginId)
+				spanContext = context.WithValue(
+					spanContext,
+					ctxkeys.AccountID,
+					claims.AccountId,
+				)
+				spanContext = context.WithValue(
+					spanContext,
+					ctxkeys.UserID,
+					claims.UserId,
+				)
+				spanContext = context.WithValue(
+					spanContext,
+					ctxkeys.LoginID,
+					claims.LoginId,
+				)
 				ctx.Set(spanContextKey, spanContext)
 			}
 
@@ -389,7 +456,12 @@ func (c *Controller) maybeTokenMiddleware(next echo.HandlerFunc) echo.HandlerFun
 			return nil
 		}(ctx)
 		if err != nil {
-			return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Internal error")
+			return c.wrapAndReturnError(
+				ctx,
+				err,
+				http.StatusInternalServerError,
+				"Internal error",
+			)
 		}
 
 		return next(ctx)

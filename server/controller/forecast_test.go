@@ -26,7 +26,13 @@ func TestGetForecast(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 
@@ -69,8 +75,20 @@ func TestPostForecastNewSpending(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 
@@ -92,34 +110,52 @@ func TestPostForecastNewSpending(t *testing.T) {
 		response.JSON().Object().ContainsKey("estimatedCost")
 	})
 
-	t.Run("rejects a recurrence rule more often than daily", func(t *testing.T) {
-		t.Parallel()
+	t.Run(
+		"rejects a recurrence rule more often than daily",
+		func(t *testing.T) {
+			t.Parallel()
 
-		// rrule-go walks every occurrence from DTSTART, so a secondly rule from 1900
-		// would pin a CPU forecasting it.
-		app, e := NewTestApplication(t)
-		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
-		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
-		token := GivenILogin(t, e, user.Login.Email, password)
+			// rrule-go walks every occurrence from DTSTART, so a secondly rule from 1900
+			// would pin a CPU forecasting it.
+			app, e := NewTestApplication(t)
+			user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+			link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
+			bank := fixtures.GivenIHaveABankAccount(
+				t,
+				app.Clock,
+				&link,
+				models.DepositoryBankAccountType,
+				models.CheckingBankAccountSubType,
+			)
+			fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+				t,
+				app.Clock,
+				&bank,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+				false,
+			)
+			token := GivenILogin(t, e, user.Login.Email, password)
 
-		response := e.POST(`/api/bank_accounts/{bankAccountId}/forecast/spending`).
-			WithPath("bankAccountId", bank.BankAccountId).
-			WithCookie(TestCookieName, token).
-			WithJSON(map[string]any{
-				"fundingScheduleId": fundingSchedule.FundingScheduleId,
-				"spendingType":      models.SpendingTypeExpense,
-				"targetAmount":      10000,
-				"currentAmount":     0,
-				"nextRecurrence":    app.Clock.Now().AddDate(0, 0, 1),
-				"recurrenceRule":    "DTSTART:19000101T000000Z\nRRULE:FREQ=SECONDLY",
-			}).
-			Expect()
+			response := e.POST(`/api/bank_accounts/{bankAccountId}/forecast/spending`).
+				WithPath("bankAccountId", bank.BankAccountId).
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"fundingScheduleId": fundingSchedule.FundingScheduleId,
+					"spendingType":      models.SpendingTypeExpense,
+					"targetAmount":      10000,
+					"currentAmount":     0,
+					"nextRecurrence":    app.Clock.Now().AddDate(0, 0, 1),
+					"recurrenceRule":    "DTSTART:19000101T000000Z\nRRULE:FREQ=SECONDLY",
+				}).
+				Expect()
 
-		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Recurrence rule must be valid")
-	})
+			response.Status(http.StatusBadRequest)
+			response.JSON().
+				Path("$.error").
+				String().
+				IsEqual("Recurrence rule must be valid")
+		},
+	)
 
 	t.Run("with an invalid api key", func(t *testing.T) {
 		t.Parallel()
@@ -156,8 +192,20 @@ func TestPostForecastNextFunding(t *testing.T) {
 		app, e := NewTestApplication(t)
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1", false)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=15,-1",
+			false,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		apiKeyId, apiKeySecret := GivenIHaveAnApiKey(t, e, token)
 
@@ -200,7 +248,13 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		// $8 on the 15th of every month
 		recurring := GivenIHaveATransactionRecurring(t, bank)
@@ -217,8 +271,14 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 				Expect()
 
 			response.Status(http.StatusOK)
-			fundingScheduleId = models.ID[models.FundingSchedule](response.JSON().Path("$.fundingScheduleId").String().Raw())
-			assert.NotZero(t, fundingScheduleId, "must be able to extract the funding schedule ID")
+			fundingScheduleId = models.ID[models.FundingSchedule](
+				response.JSON().Path("$.fundingScheduleId").String().Raw(),
+			)
+			assert.NotZero(
+				t,
+				fundingScheduleId,
+				"must be able to extract the funding schedule ID",
+			)
 		}
 
 		// The last charge was on the 15th and there are 5 fridays before the next
@@ -248,14 +308,26 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		// $8 on the 15th of every month
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		// Every other friday, the fixture starts it on the first one after now
 		// which is October 30th. This can't be created through the API right now,
 		// creating a funding schedule with no occurrence before now panics.
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=WEEKLY;INTERVAL=2;BYDAY=FR", false)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=WEEKLY;INTERVAL=2;BYDAY=FR",
+			false,
+		)
 
 		// Carried back, the paydays are the 16th, the 30th and November 13th. So
 		// each one puts aside a third of the $8 and only the 16th has happened
@@ -283,11 +355,23 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		// $8 on the 15th of every month
 		recurring := GivenIHaveATransactionRecurring(t, bank)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=WEEKLY;BYDAY=FR", false)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=WEEKLY;BYDAY=FR",
+			false,
+		)
 
 		// Same as every friday, 5 fridays before November 15th and two of them have
 		// happened since the charge.
@@ -313,17 +397,48 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		// The fixture can't make this, it panics on a rule with no next occurrence.
 		fundingSchedule := models.FundingSchedule{
-			AccountId:              bank.AccountId,
-			BankAccountId:          bank.BankAccountId,
-			Name:                   "Never",
-			RuleSet:                testutils.NewRuleSet(t, 2026, 10, 30, time.UTC, "FREQ=MONTHLY;INTERVAL=1;BYMONTH=2;BYMONTHDAY=31"),
-			NextRecurrence:         time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC),
-			NextRecurrenceOriginal: time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC),
+			AccountId:     bank.AccountId,
+			BankAccountId: bank.BankAccountId,
+			Name:          "Never",
+			RuleSet: testutils.NewRuleSet(
+				t,
+				2026,
+				10,
+				30,
+				time.UTC,
+				"FREQ=MONTHLY;INTERVAL=1;BYMONTH=2;BYMONTHDAY=31",
+			),
+			NextRecurrence: time.Date(
+				2026,
+				10,
+				30,
+				0,
+				0,
+				0,
+				0,
+				time.UTC,
+			),
+			NextRecurrenceOriginal: time.Date(
+				2026,
+				10,
+				30,
+				0,
+				0,
+				0,
+				0,
+				time.UTC,
+			),
 		}
 		testutils.MustDBInsert(t, &fundingSchedule)
 
@@ -337,7 +452,10 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Funding schedule never occurs")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Funding schedule never occurs")
 	})
 
 	t.Run("recurring paycheck", func(t *testing.T) {
@@ -347,9 +465,21 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR", false)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR",
+			false,
+		)
 		recurring := GivenIHaveATransactionRecurring(t, bank)
 		recurring.Direction = models.CreditDirection
 		testutils.MustDBUpdate(t, &recurring)
@@ -364,7 +494,10 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusBadRequest)
-		response.JSON().Path("$.error").String().IsEqual("Recurring transaction must be a debit")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Recurring transaction must be a debit")
 	})
 
 	t.Run("missing recurring transaction", func(t *testing.T) {
@@ -374,9 +507,21 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR", false)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR",
+			false,
+		)
 
 		response := e.Request("QUERY", "/api/bank_accounts/{bankAccountId}/forecast/initial").
 			WithPath("bankAccountId", bank.BankAccountId).
@@ -388,7 +533,10 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
-		response.JSON().Path("$.problems.transactionRecurringId").String().IsEqual("required key is missing")
+		response.JSON().
+			Path("$.problems.transactionRecurringId").
+			String().
+			IsEqual("required key is missing")
 	})
 
 	t.Run("cant use someone elses recurring transaction", func(t *testing.T) {
@@ -398,13 +546,31 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 		app.Clock.Set(time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC))
 		user, password := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		link := fixtures.GivenIHaveAManualLink(t, app.Clock, user)
-		bank := fixtures.GivenIHaveABankAccount(t, app.Clock, &link, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		bank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&link,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		token := GivenILogin(t, e, user.Login.Email, password)
-		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(t, app.Clock, &bank, "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR", false)
+		fundingSchedule := fixtures.GivenIHaveAFundingSchedule(
+			t,
+			app.Clock,
+			&bank,
+			"FREQ=WEEKLY;INTERVAL=1;BYDAY=FR",
+			false,
+		)
 
 		otherUser, _ := fixtures.GivenIHaveABasicAccount(t, app.Clock)
 		otherLink := fixtures.GivenIHaveAManualLink(t, app.Clock, otherUser)
-		otherBank := fixtures.GivenIHaveABankAccount(t, app.Clock, &otherLink, models.DepositoryBankAccountType, models.CheckingBankAccountSubType)
+		otherBank := fixtures.GivenIHaveABankAccount(
+			t,
+			app.Clock,
+			&otherLink,
+			models.DepositoryBankAccountType,
+			models.CheckingBankAccountSubType,
+		)
 		otherRecurring := GivenIHaveATransactionRecurring(t, otherBank)
 
 		response := e.Request("QUERY", "/api/bank_accounts/{bankAccountId}/forecast/initial").
@@ -417,6 +583,9 @@ func TestQueryInitialFundingForRecurringTransaction(t *testing.T) {
 			Expect()
 
 		response.Status(http.StatusNotFound)
-		response.JSON().Path("$.error").String().IsEqual("Failed to retrieve recurring transaction: record does not exist")
+		response.JSON().
+			Path("$.error").
+			String().
+			IsEqual("Failed to retrieve recurring transaction: record does not exist")
 	})
 }

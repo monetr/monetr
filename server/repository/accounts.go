@@ -25,7 +25,10 @@ func buildAccountCacheKey(accountId ID[Account]) string {
 // where as writes via other methods will not.
 type AccountsRepository interface {
 	GetAccount(ctx context.Context, accountId ID[Account]) (*Account, error)
-	GetAccountByCustomerId(ctx context.Context, stripeCustomerId string) (*Account, error)
+	GetAccountByCustomerId(
+		ctx context.Context,
+		stripeCustomerId string,
+	) (*Account, error)
 	UpdateAccount(ctx context.Context, account *Account) error
 }
 
@@ -68,11 +71,20 @@ func (p *accountsRepositoryBase) GetAccount(
 		buildAccountCacheKey(accountId),
 		&account,
 	); err != nil {
-		log.ErrorContext(span.Context(), "failed to retrieve account data from cache", "err", err)
+		log.ErrorContext(
+			span.Context(),
+			"failed to retrieve account data from cache",
+			"err",
+			err,
+		)
 	}
 
 	if !account.AccountId.IsZero() {
-		log.Log(span.Context(), slog.LevelDebug-4, "returning account from cache")
+		log.Log(
+			span.Context(),
+			slog.LevelDebug-4,
+			"returning account from cache",
+		)
 		return &account, nil
 	}
 
@@ -90,7 +102,12 @@ func (p *accountsRepositoryBase) GetAccount(
 		account,
 		30*time.Minute,
 	); err != nil {
-		log.WarnContext(span.Context(), "failed to store account in cache", "err", err)
+		log.WarnContext(
+			span.Context(),
+			"failed to store account in cache",
+			"err",
+			err,
+		)
 	}
 
 	return &account, nil
@@ -112,13 +129,19 @@ func (p *accountsRepositoryBase) GetAccountByCustomerId(
 		span.Status = sentry.SpanStatusInternalError
 		span.SetData("stripeCustomerId", stripeCustomerId)
 
-		return nil, errors.Wrap(err, "failed to retrieve account by customer Id")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve account by customer Id",
+		)
 	}
 
 	return &account, nil
 }
 
-func (p *accountsRepositoryBase) UpdateAccount(ctx context.Context, account *Account) error {
+func (p *accountsRepositoryBase) UpdateAccount(
+	ctx context.Context,
+	account *Account,
+) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -141,7 +164,12 @@ func (p *accountsRepositoryBase) UpdateAccount(ctx context.Context, account *Acc
 		account,
 		30*time.Minute,
 	); err != nil {
-		log.WarnContext(span.Context(), "failed to store account in cache", "err", err)
+		log.WarnContext(
+			span.Context(),
+			"failed to store account in cache",
+			"err",
+			err,
+		)
 	}
 
 	return nil

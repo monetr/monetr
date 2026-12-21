@@ -20,7 +20,10 @@ func (c *Controller) consumeFileUpload(
 	kind Uploadable,
 ) (*File, error) {
 	if !c.Configuration.Storage.Enabled {
-		return nil, c.notFound(ctx, "File uploads are not enabled on this server")
+		return nil, c.notFound(
+			ctx,
+			"File uploads are not enabled on this server",
+		)
 	}
 
 	log := c.getLog(ctx)
@@ -45,18 +48,31 @@ func (c *Controller) consumeFileUpload(
 
 	contentType := header.Header.Get("Content-Type")
 	extension := strings.ToLower(path.Ext(header.Filename))
-	log = log.With("contentType", contentType, "fileName", header.Filename, "extension", extension)
+	log = log.With(
+		"contentType",
+		contentType,
+		"fileName",
+		header.Filename,
+		"extension",
+		extension,
+	)
 	// If we only received an octet-stream then we need to try to interpret the
 	// file format using the extension. We can validate the file more later.
 	if contentType == "application/octet-stream" {
-		log.DebugContext(c.getContext(ctx), "upload content type is an octet stream, detecting file type by extension")
+		log.DebugContext(
+			c.getContext(ctx),
+			"upload content type is an octet stream, detecting file type by extension",
+		)
 		switch extension {
 		// TODO Make this based on [models.contentTypeExtensions]!
 		case ".qfx", ".ofx", ".qbo":
 			log.DebugContext(c.getContext(ctx), "detected OFX file format")
 			contentType = string(IntuitQFXContentType)
 		default:
-			log.WarnContext(c.getContext(ctx), "could not determine file format by file extension")
+			log.WarnContext(
+				c.getContext(ctx),
+				"could not determine file format by file extension",
+			)
 		}
 	}
 	valid := GetContentTypeIsValid(contentType)

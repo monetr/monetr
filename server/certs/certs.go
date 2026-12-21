@@ -87,7 +87,9 @@ type fileSource struct {
 
 func NewFileSource(log *slog.Logger, options Options) (Source, error) {
 	if (options.CertificatePath == "") != (options.KeyPath == "") {
-		return nil, errors.New("certificate path and key path must both be provided")
+		return nil, errors.New(
+			"certificate path and key path must both be provided",
+		)
 	}
 
 	source := &fileSource{
@@ -136,8 +138,11 @@ func NewFileSource(log *slog.Logger, options Options) (Source, error) {
 	// produce events on the files.
 	for _, path := range paths {
 		if err = watcher.Add(path); err != nil {
-			watcher.Close()
-			return nil, errors.Wrap(err, "failed to add certificate path to watcher")
+			_ = watcher.Close()
+			return nil, errors.Wrap(
+				err,
+				"failed to add certificate path to watcher",
+			)
 		}
 	}
 	source.watcher = watcher
@@ -227,7 +232,9 @@ func (f *fileSource) verifyConnection(state tls.ConnectionState) error {
 		serverName = f.options.ServerName
 	}
 	if serverName == "" {
-		return errors.New("server name is required to verify the server certificate")
+		return errors.New(
+			"server name is required to verify the server certificate",
+		)
 	}
 
 	intermediates := x509.NewCertPool()
@@ -290,7 +297,8 @@ func (f *fileSource) Reload() error {
 				continue
 			}
 
-			if expires, ok := notAfter[path]; !ok || parsed.NotAfter.Before(expires) {
+			if expires, ok := notAfter[path]; !ok ||
+				parsed.NotAfter.Before(expires) {
 				notAfter[path] = parsed.NotAfter
 			}
 		}

@@ -46,7 +46,13 @@ func TestPlaidSync(t *testing.T) {
 		bankAccounts := []string{
 			"1234",
 		}
-		transactions := mock_plaid.GenerateTransactions(t, start, end, 10, bankAccounts)
+		transactions := mock_plaid.GenerateTransactions(
+			t,
+			start,
+			end,
+			10,
+			bankAccounts,
+		)
 
 		mock_plaid.MockSync(t, transactions)
 
@@ -124,9 +130,23 @@ func TestPlaidSync(t *testing.T) {
 		assert.NotNil(t, platypus, "should not be nil")
 
 		result, err := client.Sync(t.Context(), nil)
-		assert.EqualError(t, err, "failed to sync data with Plaid: plaid API call failed with [TRANSACTIONS_ERROR - TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION]Underlying transaction data changed since last page was fetched. Please restart pagination from last update.")
+		assert.EqualError(
+			t,
+			err,
+			"failed to sync data with Plaid: plaid API call failed with [TRANSACTIONS_ERROR - TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION]Underlying transaction data changed since last page was fetched. Please restart pagination from last update.",
+		)
 		assert.Nil(t, result)
-		assert.IsType(t, errors.Cause(err), new(PlatypusError), "Should be a platypus error")
-		assert.Equal(t, "TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION", (errors.Cause(err).(*PlatypusError)).ErrorCode, "Must be able to extract error code")
+		assert.IsType(
+			t,
+			errors.Cause(err),
+			new(PlatypusError),
+			"Should be a platypus error",
+		)
+		assert.Equal(
+			t,
+			"TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION",
+			(errors.Cause(err).(*PlatypusError)).ErrorCode,
+			"Must be able to extract error code",
+		)
 	})
 }

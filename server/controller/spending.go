@@ -43,7 +43,11 @@ func (c *Controller) getSpendingById(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	spending, err := repo.GetSpendingById(c.getContext(ctx), bankAccountId, spendingId)
+	spending, err := repo.GetSpendingById(
+		c.getContext(ctx),
+		bankAccountId,
+		spendingId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "could not retrieve spending")
 	}
@@ -84,7 +88,11 @@ func (c *Controller) postSpending(ctx *echo.Context) error {
 		spending.FundingScheduleId,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "could not find funding schedule specified")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"could not find funding schedule specified",
+		)
 	}
 
 	spending.LastRecurrence = nil
@@ -95,18 +103,27 @@ func (c *Controller) postSpending(ctx *echo.Context) error {
 	if next.Before(c.Clock.Now()) {
 		return c.badRequest(ctx, "next due date cannot be in the past")
 	} else if !util.IsMidnight(next, timezone) {
-		return c.badRequest(ctx, "next due date must be midnight in your timezone")
+		return c.badRequest(
+			ctx,
+			"next due date must be midnight in your timezone",
+		)
 	}
 
 	// TODO This might not be needed with the schema validation
 	switch spending.SpendingType {
 	case SpendingTypeExpense:
 		if spending.RuleSet == nil {
-			return c.badRequest(ctx, "recurrence rule must be specified for expenses")
+			return c.badRequest(
+				ctx,
+				"recurrence rule must be specified for expenses",
+			)
 		}
 	case SpendingTypeGoal:
 		if spending.RuleSet != nil {
-			return c.badRequest(ctx, "recurrence rule cannot be specified for goals")
+			return c.badRequest(
+				ctx,
+				"recurrence rule cannot be specified for goals",
+			)
 		}
 	}
 
@@ -117,17 +134,27 @@ func (c *Controller) postSpending(ctx *echo.Context) error {
 
 	if spending.AutoCreateTransaction {
 		if spending.SpendingType != SpendingTypeExpense {
-			return c.badRequest(ctx, "auto create transaction is only supported for expenses")
+			return c.badRequest(
+				ctx,
+				"auto create transaction is only supported for expenses",
+			)
 		}
 		isManual, err := repo.GetLinkIsManualByBankAccountId(
 			c.getContext(ctx),
 			bankAccountId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "failed to validate if link is manual")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to validate if link is manual",
+			)
 		}
 		if !isManual {
-			return c.badRequest(ctx, "auto create transaction is only supported for manual links")
+			return c.badRequest(
+				ctx,
+				"auto create transaction is only supported for manual links",
+			)
 		}
 	}
 
@@ -190,7 +217,10 @@ func (c *Controller) postSpendingTransfer(ctx *echo.Context) error {
 
 	if (transfer.FromSpendingId == nil || transfer.FromSpendingId.IsZero()) &&
 		(transfer.ToSpendingId == nil || transfer.ToSpendingId.IsZero()) {
-		return c.badRequest(ctx, "Both a from and a to must be specified to transfer allocated funds")
+		return c.badRequest(
+			ctx,
+			"Both a from and a to must be specified to transfer allocated funds",
+		)
 	}
 
 	timezone := c.mustGetTimezone(ctx)
@@ -207,11 +237,18 @@ func (c *Controller) postSpendingTransfer(ctx *echo.Context) error {
 			*transfer.FromSpendingId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "Failed to retrieve source expense for transfer")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to retrieve source expense for transfer",
+			)
 		}
 
 		if fromExpense.CurrentAmount < transfer.Amount {
-			return c.badRequest(ctx, "Cannot transfer more than is available in source goal/expense")
+			return c.badRequest(
+				ctx,
+				"Cannot transfer more than is available in source goal/expense",
+			)
 		}
 
 		fundingSchedule, err = repo.GetFundingSchedule(
@@ -249,13 +286,18 @@ func (c *Controller) postSpendingTransfer(ctx *echo.Context) error {
 			*transfer.ToSpendingId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "Failed to get destination goal/expense for transfer")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"Failed to get destination goal/expense for transfer",
+			)
 		}
 
 		// If the funding schedule that we already have put aside is not the same as
 		// the one we need for this spending then we need to retrieve the proper
 		// one.
-		if fundingSchedule == nil || fundingSchedule.FundingScheduleId != toExpense.FundingScheduleId {
+		if fundingSchedule == nil ||
+			fundingSchedule.FundingScheduleId != toExpense.FundingScheduleId {
 			fundingSchedule, err = repo.GetFundingSchedule(
 				c.getContext(ctx),
 				bankAccountId,
@@ -282,7 +324,11 @@ func (c *Controller) postSpendingTransfer(ctx *echo.Context) error {
 		spendingToUpdate = append(spendingToUpdate, *toExpense)
 	}
 
-	if err = repo.UpdateSpending(c.getContext(ctx), bankAccountId, spendingToUpdate); err != nil {
+	if err = repo.UpdateSpending(
+		c.getContext(ctx),
+		bankAccountId,
+		spendingToUpdate,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "failed to update spending for transfer")
 	}
 
@@ -338,7 +384,9 @@ func (c *Controller) patchSpending(ctx *echo.Context) error {
 
 	// Make sure the rule starts at midnight in the user's timezone.
 	if updatedSpending.RuleSet != nil {
-		updatedSpending.RuleSet = updatedSpending.RuleSet.InUTC(c.mustGetTimezone(ctx))
+		updatedSpending.RuleSet = updatedSpending.RuleSet.InUTC(
+			c.mustGetTimezone(ctx),
+		)
 	}
 
 	log := c.getLog(ctx)
@@ -351,10 +399,17 @@ func (c *Controller) patchSpending(ctx *echo.Context) error {
 			bankAccountId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "failed to validate if link is manual")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to validate if link is manual",
+			)
 		}
 		if !isManual {
-			return c.badRequest(ctx, "auto create transaction is only supported for manual links")
+			return c.badRequest(
+				ctx,
+				"auto create transaction is only supported for manual links",
+			)
 		}
 	}
 
@@ -381,7 +436,8 @@ func (c *Controller) patchSpending(ctx *echo.Context) error {
 	// line up with a completely different occurrence now.
 	if updatedSpending.RuleSet != nil && existingSpending.RuleSet != nil {
 		timezone := c.mustGetTimezone(ctx)
-		if updatedSpending.RuleSet.String() != existingSpending.RuleSet.InUTC(timezone).String() {
+		if updatedSpending.RuleSet.String() != existingSpending.RuleSet.InUTC(timezone).
+			String() {
 			updatedSpending.LastSpentFrom = nil
 		}
 	}
@@ -411,7 +467,11 @@ func (c *Controller) patchSpending(ctx *echo.Context) error {
 			updatedSpending.FundingScheduleId,
 		)
 		if err != nil {
-			return c.wrapPgError(ctx, err, "failed to retrieve funding schedule")
+			return c.wrapPgError(
+				ctx,
+				err,
+				"failed to retrieve funding schedule",
+			)
 		}
 
 		updatedSpending.CalculateNextContribution(
@@ -451,7 +511,11 @@ func (c *Controller) deleteSpending(ctx *echo.Context) error {
 
 	// Verify the spending object belongs to the authenticated user before
 	// attempting to delete it.
-	ok, err := repo.GetSpendingExists(c.getContext(ctx), bankAccountId, spendingId)
+	ok, err := repo.GetSpendingExists(
+		c.getContext(ctx),
+		bankAccountId,
+		spendingId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "failed to verify spending exists")
 	}
@@ -459,7 +523,11 @@ func (c *Controller) deleteSpending(ctx *echo.Context) error {
 		return c.notFound(ctx, "spending object does not exist")
 	}
 
-	if err := repo.DeleteSpending(c.getContext(ctx), bankAccountId, spendingId); err != nil {
+	if err := repo.DeleteSpending(
+		c.getContext(ctx),
+		bankAccountId,
+		spendingId,
+	); err != nil {
 		return c.wrapPgError(ctx, err, "failed to delete spending")
 	}
 
@@ -497,13 +565,21 @@ func (c *Controller) getSpendingTransactions(ctx *echo.Context) error {
 
 	repo := c.mustGetAuthenticatedRepository(ctx)
 
-	ok, err := repo.GetSpendingExists(c.getContext(ctx), bankAccountId, spendingId)
+	ok, err := repo.GetSpendingExists(
+		c.getContext(ctx),
+		bankAccountId,
+		spendingId,
+	)
 	if err != nil {
 		return c.wrapPgError(ctx, err, "failed to verify spending exists")
 	}
 
 	if !ok {
-		return c.returnError(ctx, http.StatusNotFound, "spending object does not exist")
+		return c.returnError(
+			ctx,
+			http.StatusNotFound,
+			"spending object does not exist",
+		)
 	}
 
 	transactions, err := repo.GetTransactionsForSpending(
@@ -514,7 +590,11 @@ func (c *Controller) getSpendingTransactions(ctx *echo.Context) error {
 		offset,
 	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "failed to retrieve transactions for spending")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"failed to retrieve transactions for spending",
+		)
 	}
 
 	return ctx.JSON(http.StatusOK, transactions)

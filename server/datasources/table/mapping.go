@@ -45,9 +45,11 @@ func (m *Mapping) Validate(ctx context.Context) error {
 			),
 			validation.Field(
 				&m.Amount,
-				validators.By(func(ctx context.Context, field *AmountSpec) error {
-					return field.Validate(ctx)
-				}),
+				validators.By(
+					func(ctx context.Context, field *AmountSpec) error {
+						return field.Validate(ctx)
+					},
+				),
 				validation.Required,
 			),
 			validation.Field(
@@ -75,18 +77,22 @@ func (m *Mapping) Validate(ctx context.Context) error {
 			),
 			validation.Field(
 				&m.Posted,
-				validators.By(func(ctx context.Context, field *PostedSpec) error {
-					if field == nil {
-						return nil
-					}
-					return field.Validate(ctx)
-				}),
+				validators.By(
+					func(ctx context.Context, field *PostedSpec) error {
+						if field == nil {
+							return nil
+						}
+						return field.Validate(ctx)
+					},
+				),
 			),
 			validation.Field(
 				&m.Balance,
-				validators.By(func(ctx context.Context, field *BalanceSpec) error {
-					return field.Validate(ctx)
-				}),
+				validators.By(
+					func(ctx context.Context, field *BalanceSpec) error {
+						return field.Validate(ctx)
+					},
+				),
 				validation.Required,
 			),
 			validation.Field(

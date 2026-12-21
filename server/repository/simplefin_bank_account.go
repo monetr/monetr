@@ -89,7 +89,10 @@ func (r *repositoryBase) GetSimpleFinBankAccountForSimpleFinLink(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve SimpleFIN bank account")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve SimpleFIN bank account",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -115,7 +118,10 @@ func (r *repositoryBase) GetSimpleFinBankAccountsBySimpleFinLink(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve SimpleFIN bank accounts")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve SimpleFIN bank accounts",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -145,7 +151,10 @@ func (r *repositoryBase) GetAllSimpleFinBankAccountsBySimpleFinLink(
 		Scan(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "failed to retrieve SimpleFIN bank accounts")
+		return nil, errors.Wrap(
+			err,
+			"failed to retrieve SimpleFIN bank accounts",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

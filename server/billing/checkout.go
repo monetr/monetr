@@ -17,8 +17,12 @@ import (
 )
 
 var (
-	ErrSubscriptionAlreadyActive = errors.New("There is already an active subscription for your account")
-	ErrSubscriptionAlreadyExists = errors.New("There is already a subscription for your account")
+	ErrSubscriptionAlreadyActive = errors.New(
+		"There is already an active subscription for your account",
+	)
+	ErrSubscriptionAlreadyExists = errors.New(
+		"There is already a subscription for your account",
+	)
 )
 
 // CreateCheckout takes a Login object that represents the "billing owner" as
@@ -53,10 +57,14 @@ func (b *baseBilling) CreateCheckout(
 	account, err := b.accounts.GetAccount(span.Context(), accountId)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, errors.Wrap(err, "cannot determine if account subscription is active")
+		return nil, errors.Wrap(
+			err,
+			"cannot determine if account subscription is active",
+		)
 	}
 
-	if account.IsSubscriptionActive(b.clock.Now()) && !account.IsTrialing(b.clock.Now()) {
+	if account.IsSubscriptionActive(b.clock.Now()) &&
+		!account.IsTrialing(b.clock.Now()) {
 		return nil, errors.WithStack(ErrSubscriptionAlreadyActive)
 	}
 
@@ -69,7 +77,10 @@ func (b *baseBilling) CreateCheckout(
 	// If the account does not already have a customer ID associated with it, then
 	// we need to create one.
 	if account.StripeCustomerId == nil {
-		log.DebugContext(span.Context(), "account is missing a stripe customer ID, one will be created")
+		log.DebugContext(
+			span.Context(),
+			"account is missing a stripe customer ID, one will be created",
+		)
 		if err := b.CreateCustomer(span.Context(), owner, account); err != nil {
 			return nil, err
 		}
@@ -93,11 +104,15 @@ func (b *baseBilling) CreateCheckout(
 
 	taxesEnabled := b.config.Stripe.TaxesEnabled
 
-	crumbs.Debug(span.Context(), "Creating Stripe Checkout Session", map[string]any{
-		"successUrl":   successUrl,
-		"cancelUrl":    cancelUrl,
-		"collectTaxes": taxesEnabled,
-	})
+	crumbs.Debug(
+		span.Context(),
+		"Creating Stripe Checkout Session",
+		map[string]any{
+			"successUrl":   successUrl,
+			"cancelUrl":    cancelUrl,
+			"collectTaxes": taxesEnabled,
+		},
+	)
 	log.DebugContext(span.Context(), "creating stripe checkout session",
 		slog.Group("stripe",
 			"successUrl", successUrl,
@@ -118,37 +133,40 @@ func (b *baseBilling) CreateCheckout(
 		}
 	}
 
-	result, err := b.stripe.NewCheckoutSession(span.Context(), &stripe.CheckoutSessionParams{
-		Params: params,
-		AutomaticTax: &stripe.CheckoutSessionAutomaticTaxParams{
-			Enabled: new(taxesEnabled),
-		},
-		AllowPromotionCodes: new(true),
-		SuccessURL:          &successUrl,
-		CancelURL:           &cancelUrl,
-		Customer:            account.StripeCustomerId,
-		Discounts:           nil,
-		LineItems: []*stripe.CheckoutSessionLineItemParams{
-			{
-				Quantity: new(int64(1)),
-				Price:    &b.config.Stripe.InitialPlan.StripePriceId,
+	result, err := b.stripe.NewCheckoutSession(
+		span.Context(),
+		&stripe.CheckoutSessionParams{
+			Params: params,
+			AutomaticTax: &stripe.CheckoutSessionAutomaticTaxParams{
+				Enabled: new(taxesEnabled),
+			},
+			AllowPromotionCodes: new(true),
+			SuccessURL:          &successUrl,
+			CancelURL:           &cancelUrl,
+			Customer:            account.StripeCustomerId,
+			Discounts:           nil,
+			LineItems: []*stripe.CheckoutSessionLineItemParams{
+				{
+					Quantity: new(int64(1)),
+					Price:    &b.config.Stripe.InitialPlan.StripePriceId,
+				},
+			},
+			PaymentMethodTypes: []*string{
+				new("card"),
+			},
+			Mode: new(string(stripe.CheckoutSessionModeSubscription)),
+			SubscriptionData: &stripe.CheckoutSessionSubscriptionDataParams{
+				DefaultTaxRates: nil,
+				Metadata: map[string]string{
+					"environment": b.config.Environment,
+					"revision":    build.Revision,
+					"release":     build.Release,
+					"accountId":   accountId.String(),
+				},
+				TransferData: nil,
 			},
 		},
-		PaymentMethodTypes: []*string{
-			new("card"),
-		},
-		Mode: new(string(stripe.CheckoutSessionModeSubscription)),
-		SubscriptionData: &stripe.CheckoutSessionSubscriptionDataParams{
-			DefaultTaxRates: nil,
-			Metadata: map[string]string{
-				"environment": b.config.Environment,
-				"revision":    build.Revision,
-				"release":     build.Release,
-				"accountId":   accountId.String(),
-			},
-			TransferData: nil,
-		},
-	})
+	)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create checkout session")
 	}
@@ -208,8 +226,11 @@ func (b *baseBilling) AfterCheckout(
 	}
 
 	if checkoutSession.Customer.ID != stripeCustomerId {
-		log.WarnContext(span.Context(), "stripe customer ID from checkout session does not match the stripe customer ID on the account",
-			"bug", true,
+		log.WarnContext(
+			span.Context(),
+			"stripe customer ID from checkout session does not match the stripe customer ID on the account",
+			"bug",
+			true,
 			slog.Group("stripe",
 				"checkoutSessionId", checkoutSessionId,
 				slog.Group("customerId",
@@ -218,10 +239,14 @@ func (b *baseBilling) AfterCheckout(
 				),
 			),
 		)
-		crumbs.IndicateBug(span.Context(), "BUG: The Stripe customer Id for this account does not match the one from the checkout session", map[string]any{
-			"accountCustomerId":         account.StripeCustomerId,
-			"checkoutSessionCustomerId": checkoutSession.Customer.ID,
-		})
+		crumbs.IndicateBug(
+			span.Context(),
+			"BUG: The Stripe customer Id for this account does not match the one from the checkout session",
+			map[string]any{
+				"accountCustomerId":         account.StripeCustomerId,
+				"checkoutSessionCustomerId": checkoutSession.Customer.ID,
+			},
+		)
 		return false, errors.New("stripe customer ID mismatch")
 	}
 
@@ -239,13 +264,19 @@ func (b *baseBilling) AfterCheckout(
 		),
 	)
 
-	log.DebugContext(span.Context(), "retreiving subscription details from checkout session")
+	log.DebugContext(
+		span.Context(),
+		"retreiving subscription details from checkout session",
+	)
 	subscription, err := b.stripe.GetSubscription(
 		span.Context(),
 		checkoutSession.Subscription.ID,
 	)
 	if err != nil {
-		return false, errors.Wrap(err, "failed to retrieve subscription from checkout session")
+		return false, errors.Wrap(
+			err,
+			"failed to retrieve subscription from checkout session",
+		)
 	}
 
 	validUntil := new(time.Unix(subscription.CurrentPeriodEnd, 0))
@@ -258,7 +289,10 @@ func (b *baseBilling) AfterCheckout(
 		validUntil,
 		b.clock.Now(),
 	); err != nil {
-		return false, errors.Wrap(err, "failed to update subscription state from checkout session")
+		return false, errors.Wrap(
+			err,
+			"failed to update subscription state from checkout session",
+		)
 	}
 
 	return SubscriptionIsActive(*subscription), nil

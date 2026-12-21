@@ -44,7 +44,10 @@ func adminRegisterCode(parent *cobra.Command) {
 
 			betaCode := fmt.Sprintf("%X-%X", random[:4], random[4:])
 
-			expires := util.Midnight(time.Now().Add(14*24*time.Hour), time.Local)
+			expires := util.Midnight(
+				time.Now().Add(14*24*time.Hour),
+				time.Local,
+			)
 
 			hash := sha256.New()
 			hash.Write([]byte(strings.ToLower(betaCode)))
@@ -55,7 +58,10 @@ func adminRegisterCode(parent *cobra.Command) {
 				ExpiresAt: expires,
 			}
 
-			if _, err := db.NewInsert().Model(&beta).Returning("*").Exec(context.Background()); err != nil {
+			if _, err := db.NewInsert().
+				Model(&beta).
+				Returning("*").
+				Exec(context.Background()); err != nil {
 				log.Error("failed to generate beta code", "err", err)
 				return errors.Wrap(err, "failed to generate beta code")
 			}

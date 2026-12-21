@@ -17,11 +17,18 @@ func TestCheckStatus(t *testing.T) {
 	t.Run("healthy", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			assert.Equal(t, "/api/health", r.URL.Path, "should request the health endpoint")
-			w.WriteHeader(http.StatusOK)
-			w.Write([]byte(`{"apiHealthy":true,"dbHealthy":true}`))
-		}))
+		server := httptest.NewServer(
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				assert.Equal(
+					t,
+					"/api/health",
+					r.URL.Path,
+					"should request the health endpoint",
+				)
+				w.WriteHeader(http.StatusOK)
+				_, _ = w.Write([]byte(`{"apiHealthy":true,"dbHealthy":true}`))
+			}),
+		)
 		defer server.Close()
 
 		requestUrl, err := url.Parse(server.URL)
@@ -39,9 +46,11 @@ func TestCheckStatus(t *testing.T) {
 	t.Run("healthy over tls", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusOK)
-		}))
+		server := httptest.NewTLSServer(
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}),
+		)
 		defer server.Close()
 
 		requestUrl, err := url.Parse(server.URL)
@@ -59,10 +68,12 @@ func TestCheckStatus(t *testing.T) {
 	t.Run("unhealthy", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusInternalServerError)
-			w.Write([]byte(`{"apiHealthy":true,"dbHealthy":false}`))
-		}))
+		server := httptest.NewServer(
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusInternalServerError)
+				_, _ = w.Write([]byte(`{"apiHealthy":true,"dbHealthy":false}`))
+			}),
+		)
 		defer server.Close()
 
 		requestUrl, err := url.Parse(server.URL)
@@ -80,9 +91,11 @@ func TestCheckStatus(t *testing.T) {
 	t.Run("untrusted certificate", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusOK)
-		}))
+		server := httptest.NewTLSServer(
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}),
+		)
 		defer server.Close()
 
 		requestUrl, err := url.Parse(server.URL)
@@ -101,9 +114,11 @@ func TestCheckStatus(t *testing.T) {
 	t.Run("server not running", func(t *testing.T) {
 		t.Parallel()
 
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.WriteHeader(http.StatusOK)
-		}))
+		server := httptest.NewServer(
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}),
+		)
 		requestUrl, err := url.Parse(server.URL)
 		require.NoError(t, err, "must parse server url")
 		server.Close()

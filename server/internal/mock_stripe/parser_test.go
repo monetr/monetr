@@ -23,7 +23,17 @@ func TestParseStripeForm(t *testing.T) {
 		assert.NotEmpty(t, result, "must return at least something")
 
 		assert.Contains(t, result, "line_items", "should contain line items")
-		assert.Contains(t, result, "subscription_data", "should contain line items")
-		assert.Contains(t, result, "payment_method_types", "should contain line items")
+		assert.Contains(
+			t,
+			result,
+			"subscription_data",
+			"should contain line items",
+		)
+		assert.Contains(
+			t,
+			result,
+			"payment_method_types",
+			"should contain line items",
+		)
 	})
 }

@@ -100,12 +100,22 @@ func (s *syncPlaidJob) hydrateTransactions(
 	link *models.Link,
 	sync *platypus.SyncResult,
 ) error {
-	plaidTransactionIds := make([]string, 0, len(sync.Deleted)+len(sync.Updated)+len(sync.New))
+	plaidTransactionIds := make(
+		[]string,
+		0,
+		len(sync.Deleted)+len(sync.Updated)+len(sync.New),
+	)
 	for _, transaction := range sync.New {
-		plaidTransactionIds = append(plaidTransactionIds, transaction.GetTransactionId())
+		plaidTransactionIds = append(
+			plaidTransactionIds,
+			transaction.GetTransactionId(),
+		)
 	}
 	for _, transaction := range sync.Updated {
-		plaidTransactionIds = append(plaidTransactionIds, transaction.GetTransactionId())
+		plaidTransactionIds = append(
+			plaidTransactionIds,
+			transaction.GetTransactionId(),
+		)
 	}
 	plaidTransactionIds = append(plaidTransactionIds, sync.Deleted...)
 
@@ -126,7 +136,8 @@ func (s *syncPlaidJob) hydrateTransactions(
 		s.log.ErrorContext(
 			ctx,
 			"failed to retrieve transaction ids for updating plaid transactions",
-			"err", err,
+			"err",
+			err,
 		)
 		return err
 	}
@@ -156,7 +167,8 @@ func (s *syncPlaidJob) syncPlaidTransaction(
 	// dominos transaction, where the merchant was improperly parsed and the
 	// transaction ended up being called `Mnuslindstrom` rather than `Domino's`.
 	// This should fix that problem.
-	if input.GetMerchantName() != "" && len(input.GetMerchantName()) < len(transactionName) {
+	if input.GetMerchantName() != "" &&
+		len(input.GetMerchantName()) < len(transactionName) {
 		transactionName = input.GetMerchantName()
 	}
 
@@ -279,7 +291,10 @@ func (s *syncPlaidJob) syncPlaidTransaction(
 		existingTransaction.Amount = existingPlaidTransaction.Amount
 	}
 
-	if !myownsanity.StringPEqual(existingPlaidTransaction.Category, existingTransaction.Category) {
+	if !myownsanity.StringPEqual(
+		existingPlaidTransaction.Category,
+		existingTransaction.Category,
+	) {
 		changes = append(changes, SyncChange{
 			Field: "category",
 			Old:   existingTransaction.Category,
@@ -300,7 +315,8 @@ func (s *syncPlaidJob) syncPlaidTransaction(
 	// Overwrite the original name when the transaction clears.
 	// This seems unintuitive but see
 	// https://github.com/monetr/monetr/issues/1714 for more information.
-	if !existingPlaidTransaction.IsPending && existingTransaction.OriginalName != originalName {
+	if !existingPlaidTransaction.IsPending &&
+		existingTransaction.OriginalName != originalName {
 		changes = append(changes, SyncChange{
 			Field: "originalName",
 			Old:   existingTransaction.OriginalName,
@@ -336,7 +352,8 @@ func (s *syncPlaidJob) syncPlaidTransaction(
 	// non-pending transaction has not appeared yet. Then when the non-pending
 	// transaction becomes visible (sometime later) this happens and we have to
 	// undelete the transaction.
-	if existingPlaidTransaction.DeletedAt == nil && existingTransaction.DeletedAt != nil {
+	if existingPlaidTransaction.DeletedAt == nil &&
+		existingTransaction.DeletedAt != nil {
 		changes = append(changes, SyncChange{
 			Field: "deletedAt",
 			Old:   existingTransaction.DeletedAt,
@@ -382,14 +399,21 @@ func (s *syncPlaidJob) syncRemovedTransaction(
 	)
 	existingTransaction, exists := s.lookupTransaction(id, &id)
 	if !exists {
-		log.WarnContext(ctx, "plaid wants to remove a transaction that does not exist")
+		log.WarnContext(
+			ctx,
+			"plaid wants to remove a transaction that does not exist",
+		)
 		return nil
 	}
 	log = log.With(
-		"bankAccountId", existingTransaction.BankAccountId,
-		"transactionId", existingTransaction.TransactionId,
-		"plaidTransactionId", existingTransaction.PlaidTransactionId,
-		"pendingPlaidTransactionId", existingTransaction.PendingPlaidTransactionId,
+		"bankAccountId",
+		existingTransaction.BankAccountId,
+		"transactionId",
+		existingTransaction.TransactionId,
+		"plaidTransactionId",
+		existingTransaction.PlaidTransactionId,
+		"pendingPlaidTransactionId",
+		existingTransaction.PendingPlaidTransactionId,
 	)
 
 	action := s.actions[existingTransaction.TransactionId]
@@ -402,14 +426,24 @@ func (s *syncPlaidJob) syncRemovedTransaction(
 		// associated with the pending transaction in Plaid. As such we should not
 		// remove the transaction since it should have the correct status now.
 		// TODO Keep an eye on this, the logic is new and might be wrong.
-		log.DebugContext(ctx, "transaction to be removed has also been created or updated in this sync, it will not be removed", "action", action)
+		log.DebugContext(
+			ctx,
+			"transaction to be removed has also been created or updated in this sync, it will not be removed",
+			"action",
+			action,
+		)
 	default:
 		s.tagBankAccountForSimilarityRecalc(existingTransaction.BankAccountId)
 
 		log.DebugContext(ctx, "removing transaction")
 
 		if existingTransaction.SpendingId != nil {
-			log.DebugContext(ctx, "transaction has spending, it will be removed", "spendingId", existingTransaction.SpendingId)
+			log.DebugContext(
+				ctx,
+				"transaction has spending, it will be removed",
+				"spendingId",
+				existingTransaction.SpendingId,
+			)
 			updatedTransaction := existingTransaction
 			updatedTransaction.SpendingId = nil
 			_, err := s.repo.ProcessTransactionSpentFrom(
@@ -516,11 +550,20 @@ func (s *syncPlaidJob) syncPlaidBankAccount(
 		)
 
 		if err := s.repo.UpdateBankAccount(ctx, bankAccount); err != nil {
-			return errors.Wrap(err, "failed to persists bank account changes from plaid sync")
+			return errors.Wrap(
+				err,
+				"failed to persists bank account changes from plaid sync",
+			)
 		}
 
-		if err := s.repo.UpdatePlaidBankAccount(ctx, plaidBankAccount); err != nil {
-			return errors.Wrap(err, "failed to persists plaid bank account changes from plaid sync")
+		if err := s.repo.UpdatePlaidBankAccount(
+			ctx,
+			plaidBankAccount,
+		); err != nil {
+			return errors.Wrap(
+				err,
+				"failed to persists plaid bank account changes from plaid sync",
+			)
 		}
 	}
 
@@ -547,19 +590,33 @@ func (s *syncPlaidJob) maintainLinkStatus(
 	plaidLink.LastSuccessfulUpdate = &now
 	plaidLink.LastAttemptedUpdate = &now
 	if err := s.repo.UpdatePlaidLink(ctx, plaidLink); err != nil {
-		s.log.ErrorContext(ctx, "failed to update link after transaction sync", "err", err)
+		s.log.ErrorContext(
+			ctx,
+			"failed to update link after transaction sync",
+			"err",
+			err,
+		)
 		return err
 	}
 
 	if linkWasSetup { // Send the notification that the link has been set up.
-		channelName := fmt.Sprintf("initial:plaid:link:%s:%s", s.args.AccountId, s.args.LinkId)
+		channelName := fmt.Sprintf(
+			"initial:plaid:link:%s:%s",
+			s.args.AccountId,
+			s.args.LinkId,
+		)
 		if notifyErr := ctx.Publisher().Notify(
 			ctx,
 			s.args.AccountId,
 			channelName,
 			"success",
 		); notifyErr != nil {
-			s.log.ErrorContext(ctx, "failed to publish link status to pubsub", "err", notifyErr)
+			s.log.ErrorContext(
+				ctx,
+				"failed to publish link status to pubsub",
+				"err",
+				notifyErr,
+			)
 		}
 	}
 
@@ -584,7 +641,10 @@ func SyncPlaidCron(ctx queue.Context) error {
 		Where(`"link"."deleted_at" IS NULL`).
 		Scan(ctx)
 	if err != nil {
-		return errors.Wrap(err, "failed to retrieve links that need to by synced with plaid")
+		return errors.Wrap(
+			err,
+			"failed to retrieve links that need to by synced with plaid",
+		)
 	}
 
 	if len(links) == 0 {
@@ -608,10 +668,20 @@ func SyncPlaidCron(ctx queue.Context) error {
 				}
 			}),
 	); err != nil {
-		log.WarnContext(ctx, "failed to enqueue jobs to sync with plaid", "err", err)
-		crumbs.Warn(ctx, "Failed to enqueue jobs to sync with plaid", "job", map[string]any{
-			"error": err,
-		})
+		log.WarnContext(
+			ctx,
+			"failed to enqueue jobs to sync with plaid",
+			"err",
+			err,
+		)
+		crumbs.Warn(
+			ctx,
+			"Failed to enqueue jobs to sync with plaid",
+			"job",
+			map[string]any{
+				"error": err,
+			},
+		)
 		return err
 	}
 
@@ -662,13 +732,19 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 		}
 
 		link, err := s.repo.GetLink(ctx, s.args.LinkId)
-		if err = errors.Wrap(err, "failed to retrieve link to sync with plaid"); err != nil {
+		if err = errors.Wrap(
+			err,
+			"failed to retrieve link to sync with plaid",
+		); err != nil {
 			s.log.ErrorContext(ctx, "cannot sync without link", "err", err)
 			return err
 		}
 
 		if link.PlaidLink == nil {
-			s.log.WarnContext(ctx, "provided link does not have any plaid credentials")
+			s.log.WarnContext(
+				ctx,
+				"provided link does not have any plaid credentials",
+			)
 			crumbs.IndicateBug(
 				ctx,
 				"BUG: Link was queued to sync with plaid, but has no plaid details",
@@ -690,13 +766,23 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 		)
 		account, err := s.repo.GetAccount(ctx)
 		if err != nil {
-			s.log.ErrorContext(ctx, "failed to retrieve account for job", "err", err)
+			s.log.ErrorContext(
+				ctx,
+				"failed to retrieve account for job",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		s.timezone, err = account.GetTimezone()
 		if err != nil {
-			s.log.WarnContext(ctx, "failed to get account's time zone, defaulting to UTC", "err", err)
+			s.log.WarnContext(
+				ctx,
+				"failed to get account's time zone, defaulting to UTC",
+				"err",
+				err,
+			)
 			s.timezone = time.UTC
 		}
 
@@ -706,14 +792,26 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			ctx,
 			link.LinkId,
 		)
-		if err = errors.Wrap(err, "failed to read bank accounts for plaid sync"); err != nil {
-			s.log.ErrorContext(ctx, "cannot sync without bank accounts", "err", err)
+		if err = errors.Wrap(
+			err,
+			"failed to read bank accounts for plaid sync",
+		); err != nil {
+			s.log.ErrorContext(
+				ctx,
+				"cannot sync without bank accounts",
+				"err",
+				err,
+			)
 			return err
 		}
 
 		crumbs.IncludePlaidItemIDTag(span, link.PlaidLink.PlaidId)
 		crumbs.AddTag(ctx, "plaid.institution_id", link.PlaidLink.InstitutionId)
-		crumbs.AddTag(ctx, "plaid.institution_name", link.PlaidLink.InstitutionName)
+		crumbs.AddTag(
+			ctx,
+			"plaid.institution_name",
+			link.PlaidLink.InstitutionName,
+		)
 
 		if len(bankAccounts) == 0 {
 			s.log.WarnContext(ctx, "no bank accounts for plaid link")
@@ -722,8 +820,16 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 		}
 
 		secret, err := s.secrets.Read(ctx, plaidLink.SecretId)
-		if err = errors.Wrap(err, "failed to retrieve access token for plaid link"); err != nil {
-			s.log.ErrorContext(ctx, "could not retrieve API credentials for Plaid for link, this job will be retried", "err", err)
+		if err = errors.Wrap(
+			err,
+			"failed to retrieve access token for plaid link",
+		); err != nil {
+			s.log.ErrorContext(
+				ctx,
+				"could not retrieve API credentials for Plaid for link, this job will be retried",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -734,7 +840,12 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			plaidLink.PlaidId,
 		)
 		if err != nil {
-			s.log.ErrorContext(ctx, "failed to create plaid client for link", "err", err)
+			s.log.ErrorContext(
+				ctx,
+				"failed to create plaid client for link",
+				"err",
+				err,
+			)
 			return err
 		}
 
@@ -743,7 +854,10 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 
 		lastSync, err := s.repo.GetLastPlaidSync(ctx, *link.PlaidLinkId)
 		if err != nil {
-			return errors.Wrap(err, "failed to retrieve details about previous plaid sync")
+			return errors.Wrap(
+				err,
+				"failed to retrieve details about previous plaid sync",
+			)
 		}
 
 		var cursor *string
@@ -778,14 +892,21 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 				// breadcrumb tag below lets us audit how often this actually happens in
 				// production.
 				if nullCursorRestarts < maxNullCursorRestarts &&
-					platypus.IsPlaidErrorCode(err, platypus.ErrorCodeTransactionsSyncMutationDuringPagination) {
+					platypus.IsPlaidErrorCode(
+						err,
+						platypus.ErrorCodeTransactionsSyncMutationDuringPagination,
+					) {
 					nullCursorRestarts++
-					s.log.WarnContext(ctx,
+					s.log.WarnContext(
+						ctx,
 						"plaid reported TRANSACTIONS_SYNC_MUTATION_DURING_PAGINATION; discarding cursor and restarting pagination from null",
-						"iter", iter,
-						"previousCursor", cursor,
+						"iter",
+						iter,
+						"previousCursor",
+						cursor,
 					)
-					crumbs.Warn(ctx,
+					crumbs.Warn(
+						ctx,
 						"Plaid mutation-during-pagination; restarting sync with null cursor",
 						"plaid",
 						map[string]any{
@@ -815,14 +936,28 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			}
 
 			// If we received nothing to insert/update/remove then do nothing
-			if len(syncData.New)+len(syncData.Updated)+len(syncData.Deleted) == 0 {
+			if len(
+				syncData.New,
+			)+len(
+				syncData.Updated,
+			)+len(
+				syncData.Deleted,
+			) == 0 {
 				plaidLink.LastAttemptedUpdate = new(ctx.Clock().Now().UTC())
 				if err = s.repo.UpdatePlaidLink(ctx, plaidLink); err != nil {
-					s.log.ErrorContext(ctx, "failed to update link with last attempt timestamp", "err", err)
+					s.log.ErrorContext(
+						ctx,
+						"failed to update link with last attempt timestamp",
+						"err",
+						err,
+					)
 					return err
 				}
 
-				s.log.InfoContext(ctx, "no new data from plaid, nothing to be done")
+				s.log.InfoContext(
+					ctx,
+					"no new data from plaid, nothing to be done",
+				)
 				return nil
 			}
 
@@ -846,20 +981,42 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			// want to append directly onto syncData.New here, if it has spare capacity
 			// then the append would scribble into the backing array that syncData still
 			// points at, and we use syncData again below when we hydrate transactions.
-			plaidTransactions := make([]platypus.Transaction, 0, len(syncData.New)+len(syncData.Updated))
+			plaidTransactions := make(
+				[]platypus.Transaction,
+				0,
+				len(syncData.New)+len(syncData.Updated),
+			)
 			plaidTransactions = append(plaidTransactions, syncData.New...)
 			plaidTransactions = append(plaidTransactions, syncData.Updated...)
 
-			s.log.DebugContext(ctx, "retrieved transactions from plaid", "count", len(plaidTransactions))
-			crumbs.Debug(ctx, "Retrieved transactions from plaid.", map[string]any{
-				"count": len(plaidTransactions),
-			})
+			s.log.DebugContext(
+				ctx,
+				"retrieved transactions from plaid",
+				"count",
+				len(plaidTransactions),
+			)
+			crumbs.Debug(
+				ctx,
+				"Retrieved transactions from plaid.",
+				map[string]any{
+					"count": len(plaidTransactions),
+				},
+			)
 
 			if err := s.hydrateTransactions(ctx, link, syncData); err != nil {
-				return errors.Wrap(err, "failed to hydrate existing transaction data")
+				return errors.Wrap(
+					err,
+					"failed to hydrate existing transaction data",
+				)
 			}
 
-			s.log.DebugContext(ctx, fmt.Sprintf("found %d existing transactions", len(s.transactions)))
+			s.log.DebugContext(
+				ctx,
+				fmt.Sprintf(
+					"found %d existing transactions",
+					len(s.transactions),
+				),
+			)
 
 			transactionsToUpdate := make([]*models.Transaction, 0)
 			transactionsToInsert := make([]models.Transaction, 0)
@@ -868,10 +1025,15 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 				plaidTransaction := plaidTransactions[i]
 				bankAccount, ok := s.bankAccounts[plaidTransaction.GetBankAccountId()]
 				if !ok {
-					s.log.ErrorContext(ctx, "bank account for plaid transaction was not in the bank accounts map! there is a bug!",
-						"plaidTransactionId", plaidTransaction.GetTransactionId(),
-						"plaidBankAccountId", plaidTransaction.GetBankAccountId(),
-						"bug", true,
+					s.log.ErrorContext(
+						ctx,
+						"bank account for plaid transaction was not in the bank accounts map! there is a bug!",
+						"plaidTransactionId",
+						plaidTransaction.GetTransactionId(),
+						"plaidBankAccountId",
+						plaidTransaction.GetBankAccountId(),
+						"bug",
+						true,
 					)
 					crumbs.IndicateBug(
 						ctx,
@@ -898,35 +1060,72 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 				}
 
 				if created != nil {
-					transactionsToInsert = append(transactionsToInsert, *created)
-					s.tagBankAccountForSimilarityRecalc(bankAccount.BankAccountId)
+					transactionsToInsert = append(
+						transactionsToInsert,
+						*created,
+					)
+					s.tagBankAccountForSimilarityRecalc(
+						bankAccount.BankAccountId,
+					)
 				} else if updated != nil {
 					transactionsToUpdate = append(transactionsToUpdate, updated)
-					s.tagBankAccountForSimilarityRecalc(bankAccount.BankAccountId)
+					s.tagBankAccountForSimilarityRecalc(
+						bankAccount.BankAccountId,
+					)
 				}
 
 				if plaidCreated != nil {
-					plaidTransactionsToInsert = append(plaidTransactionsToInsert, plaidCreated)
+					plaidTransactionsToInsert = append(
+						plaidTransactionsToInsert,
+						plaidCreated,
+					)
 				}
 
 				continue
 			}
 
 			if len(plaidTransactionsToInsert) > 0 {
-				s.log.InfoContext(ctx, fmt.Sprintf("creating %d plaid transactions", len(plaidTransactionsToInsert)))
-				if err := s.repo.CreatePlaidTransactions(ctx, plaidTransactionsToInsert...); err != nil {
-					s.log.ErrorContext(ctx, "failed to create plaid transactions for job", "err", err)
+				s.log.InfoContext(
+					ctx,
+					fmt.Sprintf(
+						"creating %d plaid transactions",
+						len(plaidTransactionsToInsert),
+					),
+				)
+				if err := s.repo.CreatePlaidTransactions(
+					ctx,
+					plaidTransactionsToInsert...); err != nil {
+					s.log.ErrorContext(
+						ctx,
+						"failed to create plaid transactions for job",
+						"err",
+						err,
+					)
 					return err
 				}
 			}
 
 			if len(transactionsToUpdate) > 0 {
-				s.log.InfoContext(ctx, fmt.Sprintf("updating %d transactions", len(transactionsToUpdate)))
+				s.log.InfoContext(
+					ctx,
+					fmt.Sprintf(
+						"updating %d transactions",
+						len(transactionsToUpdate),
+					),
+				)
 				crumbs.Debug(ctx, "Updating transactions.", map[string]any{
 					"count": len(transactionsToUpdate),
 				})
-				if err = s.repo.UpdateTransactions(ctx, transactionsToUpdate); err != nil {
-					s.log.ErrorContext(ctx, "failed to update transactions for job", "err", err)
+				if err = s.repo.UpdateTransactions(
+					ctx,
+					transactionsToUpdate,
+				); err != nil {
+					s.log.ErrorContext(
+						ctx,
+						"failed to update transactions for job",
+						"err",
+						err,
+					)
 					return err
 				}
 				for i := range transactionsToUpdate {
@@ -937,15 +1136,31 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			if len(transactionsToInsert) > 0 {
 				// Sort by oldest to newest
 				sort.Slice(transactionsToInsert, func(i, j int) bool {
-					return transactionsToInsert[i].Date.Before(transactionsToInsert[j].Date)
+					return transactionsToInsert[i].Date.Before(
+						transactionsToInsert[j].Date,
+					)
 				})
 
-				s.log.InfoContext(ctx, fmt.Sprintf("creating %d transactions", len(transactionsToInsert)))
+				s.log.InfoContext(
+					ctx,
+					fmt.Sprintf(
+						"creating %d transactions",
+						len(transactionsToInsert),
+					),
+				)
 				crumbs.Debug(ctx, "Creating transactions.", map[string]any{
 					"count": len(transactionsToInsert),
 				})
-				if err = s.repo.InsertTransactions(ctx, transactionsToInsert); err != nil {
-					s.log.ErrorContext(ctx, "failed to insert new transactions", "err", err)
+				if err = s.repo.InsertTransactions(
+					ctx,
+					transactionsToInsert,
+				); err != nil {
+					s.log.ErrorContext(
+						ctx,
+						"failed to insert new transactions",
+						"err",
+						err,
+					)
 					return err
 				}
 				for i := range transactionsToInsert {
@@ -956,7 +1171,12 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			for _, item := range plaidBankAccounts {
 				bankAccount, ok := s.bankAccounts[item.GetAccountId()]
 				if !ok {
-					s.log.WarnContext(ctx, "bank was not found in map", "plaidBankAccountId", item.GetAccountId())
+					s.log.WarnContext(
+						ctx,
+						"bank was not found in map",
+						"plaidBankAccountId",
+						item.GetAccountId(),
+					)
 					continue
 				}
 
@@ -968,8 +1188,19 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 					bankAccount.PlaidBankAccount,
 					item,
 				); err != nil {
-					s.log.ErrorContext(ctx, "failed to update bank account", "err", err)
-					crumbs.ReportError(ctx, err, "Failed to update bank account", "job", nil)
+					s.log.ErrorContext(
+						ctx,
+						"failed to update bank account",
+						"err",
+						err,
+					)
+					crumbs.ReportError(
+						ctx,
+						err,
+						"Failed to update bank account",
+						"job",
+						nil,
+					)
 				}
 			}
 
@@ -981,7 +1212,10 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 					plaidLink,
 					syncData.Deleted[i],
 				); err != nil {
-					return errors.Wrap(err, "failed to sync deleted transaction")
+					return errors.Wrap(
+						err,
+						"failed to sync deleted transaction",
+					)
 				}
 			}
 
@@ -991,7 +1225,12 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 			}
 
 			exitedMidPagination = true
-			s.log.InfoContext(ctx, "there is more data to sync from plaid, continuing", "iter", iter)
+			s.log.InfoContext(
+				ctx,
+				"there is more data to sync from plaid, continuing",
+				"iter",
+				iter,
+			)
 		}
 
 		// If the pagination loop ran out of iterations while Plaid still had more
@@ -1002,7 +1241,8 @@ func SyncPlaid(ctx queue.Context, args SyncPlaidArguments) (err error) {
 		// null-cursor restart above. Surfacing this as a warning + breadcrumb turns
 		// a previously silent failure into something we can see in logs and Sentry.
 		if exitedMidPagination {
-			s.log.WarnContext(ctx,
+			s.log.WarnContext(
+				ctx,
 				"plaid sync exited at iteration cap while more pages remain; follow-up sync will continue from last recorded cursor",
 			)
 			crumbs.Warn(ctx,

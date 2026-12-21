@@ -93,7 +93,8 @@ func NameOld(required OptionalOrRequire) *validation.KeyRules[string] {
 		validation.Required.When(required).Error("Name is required"),
 		is.String,
 		is.PrintableUnicode,
-		validation.Length(1, 300).Error("Name must be between 1 and 300 characters"),
+		validation.Length(1, 300).
+			Error("Name must be between 1 and 300 characters"),
 	).Required(required)
 }
 
@@ -103,7 +104,8 @@ func Name() validation.AllOfRule {
 		// required if the key is present!
 		is.String,
 		is.PrintableUnicode,
-		validation.Length(1, 300).Error("Name must be between 1 and 300 characters"),
+		validation.Length(1, 300).
+			Error("Name must be between 1 and 300 characters"),
 		validation.Required.Error("Name is required"),
 	)
 }
@@ -120,14 +122,16 @@ func Mask() validation.AllOfRule {
 	return validation.AllOf(
 		is.String,
 		validation.Length(4, 4).Error("Mask must be exactly 4 digits"),
-		validation.Match(regexp.MustCompile(`\d{4}`)).Error("Mask must be a 4 digit string"),
+		validation.Match(regexp.MustCompile(`\d{4}`)).
+			Error("Mask must be a 4 digit string"),
 	)
 }
 
 func CurrencyCode() validation.Rule {
 	return validation.AllOf(
 		is.String,
-		validation.Length(3, 3).Error("Currency must be exactly 3 characters long"),
+		validation.Length(3, 3).
+			Error("Currency must be exactly 3 characters long"),
 		is.Alpha.Error("Currency must be alphabetical characters only"),
 		is.UpperCase.Error("Currency must be all upper case"),
 		validation.In(

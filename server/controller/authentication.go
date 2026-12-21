@@ -29,7 +29,10 @@ const ClearAuthentication = ""
 // token that token will be returned to the client in the response as a
 // Set-Cookie header. If a blank token is provided then the cookie is updated to
 // expire immediately and the value of the cookie is set to blank.
-func (c *Controller) updateAuthenticationCookie(ctx *echo.Context, token string) {
+func (c *Controller) updateAuthenticationCookie(
+	ctx *echo.Context,
+	token string,
+) {
 	sameSite := http.SameSiteDefaultMode
 	if c.Configuration.Server.Cookies.SameSiteStrict {
 		sameSite = http.SameSiteStrictMode
@@ -75,20 +78,27 @@ func (c *Controller) getSessionsNotBefore(
 	// If the cache fails then just fall back to the database.
 	key := fmt.Sprintf("monetr:%s:sessions:not_before", loginId)
 	var cached *time.Time
-	if err := c.Cache.GetEz(c.getContext(ctx), key, &cached); err == nil && cached != nil {
+	if err := c.Cache.GetEz(
+		c.getContext(ctx),
+		key,
+		&cached,
+	); err == nil &&
+		cached != nil {
 		return *cached, nil
 	}
 
-	notBefore, err := c.mustGetUnauthenticatedRepository(ctx).GetLoginSessionsNotBefore(
-		c.getContext(ctx),
-		loginId,
-	)
+	notBefore, err := c.mustGetUnauthenticatedRepository(ctx).
+		GetLoginSessionsNotBefore(
+			c.getContext(ctx),
+			loginId,
+		)
 	if err != nil {
 		return time.Time{}, err
 	}
 
 	if err := c.setSessionsNotBefore(ctx, loginId, notBefore); err != nil {
-		c.getLog(ctx).WarnContext(c.getContext(ctx), "failed to cache sessions not before", "err", err)
+		c.getLog(ctx).
+			WarnContext(c.getContext(ctx), "failed to cache sessions not before", "err", err)
 	}
 
 	return notBefore, nil
@@ -233,7 +243,11 @@ func (c *Controller) postLogin(ctx *echo.Context) error {
 			"login email address is not verified, please verify before continuing",
 		)
 		loginResult = "email_not_verified"
-		return c.failure(ctx, http.StatusPreconditionRequired, EmailNotVerifiedError{})
+		return c.failure(
+			ctx,
+			http.StatusPreconditionRequired,
+			EmailNotVerifiedError{},
+		)
 	}
 
 	if requiresPasswordChange {
@@ -324,7 +338,11 @@ func (c *Controller) postLogin(ctx *echo.Context) error {
 			c.updateAuthenticationCookie(ctx, token)
 
 			loginResult = "mfa_required"
-			return c.failure(ctx, http.StatusPreconditionRequired, MFARequiredError{})
+			return c.failure(
+				ctx,
+				http.StatusPreconditionRequired,
+				MFARequiredError{},
+			)
 		}
 
 		ctx.Set(authenticationKey, security.Claims{
@@ -467,7 +485,12 @@ func (c *Controller) postMultifactor(ctx *echo.Context) error {
 		},
 	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "could not generate token")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"could not generate token",
+		)
 	}
 
 	c.updateAuthenticationCookie(ctx, token)
@@ -481,9 +504,17 @@ func (c *Controller) postMultifactor(ctx *echo.Context) error {
 		return ctx.JSON(http.StatusOK, result)
 	}
 
-	subscriptionIsActive, err := c.Billing.GetSubscriptionIsActive(c.getContext(ctx), me.AccountId)
+	subscriptionIsActive, err := c.Billing.GetSubscriptionIsActive(
+		c.getContext(ctx),
+		me.AccountId,
+	)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "failed to determine whether or not subscription is active")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"failed to determine whether or not subscription is active",
+		)
 	}
 
 	result["isActive"] = subscriptionIsActive
@@ -496,7 +527,9 @@ func (c *Controller) postMultifactor(ctx *echo.Context) error {
 }
 
 func (c *Controller) logoutEndpoint(ctx *echo.Context) error {
-	if _, err := ctx.Cookie(c.Configuration.Server.Cookies.Name); err == http.ErrNoCookie {
+	if _, err := ctx.Cookie(
+		c.Configuration.Server.Cookies.Name,
+	); err == http.ErrNoCookie {
 		return ctx.NoContent(http.StatusOK)
 	}
 
@@ -552,12 +585,16 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 		return c.badRequest(ctx, "Locale must be specified to register")
 	}
 
-	if _, err := currency.GetCurrencyForLocale(registerRequest.Locale); err != nil {
+	if _, err := currency.GetCurrencyForLocale(
+		registerRequest.Locale,
+	); err != nil {
 		log.WarnContext(
 			c.getContext(ctx),
 			"invalid locale in register request, falling back to global default",
-			"locale", registerRequest.Locale,
-			"err", err,
+			"locale",
+			registerRequest.Locale,
+			"err",
+			err,
 		)
 		registerRequest.Locale = consts.DefaultLocale
 	}
@@ -590,7 +627,12 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 
 	timezone, err := zoneinfo.Timezone(registerRequest.Timezone)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "failed to parse timezone")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"failed to parse timezone",
+		)
 	}
 
 	// If the registration details provided look good then we want to create an
@@ -611,7 +653,10 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 			return c.badRequest(ctx, "beta code required for registration")
 		}
 
-		beta, err = repo.ValidateBetaCode(c.getContext(ctx), *registerRequest.BetaCode)
+		beta, err = repo.ValidateBetaCode(
+			c.getContext(ctx),
+			*registerRequest.BetaCode,
+		)
 		if err != nil {
 			return c.wrapPgError(ctx, err, "could not verify beta code")
 		}
@@ -641,8 +686,16 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 
 	var trialEndsAt *time.Time
 	if c.Configuration.Stripe.IsBillingEnabled() {
-		expiration := c.Clock.Now().AddDate(0, 0, c.Configuration.Stripe.FreeTrialDays)
-		log.DebugContext(c.getContext(ctx), "billing is enabled, new account for login will be on a trial", "trialDays", c.Configuration.Stripe.FreeTrialDays, "trialEndsAt", expiration)
+		expiration := c.Clock.Now().
+			AddDate(0, 0, c.Configuration.Stripe.FreeTrialDays)
+		log.DebugContext(
+			c.getContext(ctx),
+			"billing is enabled, new account for login will be on a trial",
+			"trialDays",
+			c.Configuration.Stripe.FreeTrialDays,
+			"trialEndsAt",
+			expiration,
+		)
 
 		trialEndsAt = &expiration
 	}
@@ -684,7 +737,11 @@ func (c *Controller) postRegister(ctx *echo.Context) error {
 	}
 
 	if beta != nil {
-		if err = repo.UseBetaCode(c.getContext(ctx), beta.BetaId, user.UserId); err != nil {
+		if err = repo.UseBetaCode(
+			c.getContext(ctx),
+			beta.BetaId,
+			user.UserId,
+		); err != nil {
 			return c.wrapAndReturnError(
 				ctx, err, http.StatusInternalServerError,
 				"failed to use beta code",
@@ -781,16 +838,34 @@ func (c *Controller) verifyEndpoint(ctx *echo.Context) error {
 
 	claims, err := c.ClientTokens.Parse(verifyRequest.Token)
 	if err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "Invalid email verification")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"Invalid email verification",
+		)
 	}
 
 	if err := claims.RequireScope(security.VerifyEmailScope); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "Invalid email verification")
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"Invalid email verification",
+		)
 	}
 
 	repo := c.mustGetUnauthenticatedRepository(ctx)
-	if err := repo.SetEmailVerified(c.getContext(ctx), claims.EmailAddress); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusBadRequest, "Invalid email verification")
+	if err := repo.SetEmailVerified(
+		c.getContext(ctx),
+		claims.EmailAddress,
+	); err != nil {
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusBadRequest,
+			"Invalid email verification",
+		)
 	}
 
 	emailsVerified.Inc()
@@ -818,19 +893,35 @@ func (c *Controller) resendVerification(ctx *echo.Context) error {
 	}
 
 	// Before the captcha, it is the cheap fail-fast. No-op when disabled.
-	if err := c.validateProofOfWork(ctx, powchallenge.PurposeResend, request.Challenge, request.Nonce); err != nil {
+	if err := c.validateProofOfWork(
+		ctx,
+		powchallenge.PurposeResend,
+		request.Challenge,
+		request.Nonce,
+	); err != nil {
 		return err // validateProofOfWork returns a valid http error.
 	}
 
 	request.Email = strings.TrimSpace(strings.ToLower(request.Email))
 	if request.Email == "" {
-		return c.badRequest(ctx, "email must be provided to resend verification link")
+		return c.badRequest(
+			ctx,
+			"email must be provided to resend verification link",
+		)
 	}
 
 	unauthedRepo := c.mustGetUnauthenticatedRepository(ctx)
-	login, err := unauthedRepo.GetLoginForEmail(c.getContext(ctx), request.Email)
+	login, err := unauthedRepo.GetLoginForEmail(
+		c.getContext(ctx),
+		request.Email,
+	)
 	if err != nil {
-		log.WarnContext(c.getContext(ctx), "failed to get login for email address to resend verification", "err", err)
+		log.WarnContext(
+			c.getContext(ctx),
+			"failed to get login for email address to resend verification",
+			"err",
+			err,
+		)
 		return ctx.NoContent(http.StatusOK)
 	}
 
@@ -852,7 +943,11 @@ func (c *Controller) resendVerification(ctx *echo.Context) error {
 		},
 	)
 	if err != nil {
-		c.reportWrappedError(ctx, err, "failed to regenerate email verification token")
+		c.reportWrappedError(
+			ctx,
+			err,
+			"failed to regenerate email verification token",
+		)
 		return ctx.NoContent(http.StatusOK)
 	}
 
@@ -883,10 +978,17 @@ func (c *Controller) postForgotPassword(ctx *echo.Context) error {
 	}
 
 	// Clean up some of the input provided just in case.
-	sendForgotPasswordRequest.Email = strings.TrimSpace(strings.ToLower(sendForgotPasswordRequest.Email))
+	sendForgotPasswordRequest.Email = strings.TrimSpace(
+		strings.ToLower(sendForgotPasswordRequest.Email),
+	)
 
 	// Before the captcha, it is the cheap fail-fast. No-op when disabled.
-	if err := c.validateProofOfWork(ctx, powchallenge.PurposeForgot, sendForgotPasswordRequest.Challenge, sendForgotPasswordRequest.Nonce); err != nil {
+	if err := c.validateProofOfWork(
+		ctx,
+		powchallenge.PurposeForgot,
+		sendForgotPasswordRequest.Challenge,
+		sendForgotPasswordRequest.Nonce,
+	); err != nil {
 		return err // validateProofOfWork returns a valid http error.
 	}
 
@@ -901,9 +1003,13 @@ func (c *Controller) postForgotPassword(ctx *echo.Context) error {
 		sendForgotPasswordRequest.Email,
 	)
 	if err != nil {
-		crumbs.Debug(c.getContext(ctx), "No password reset email will be sent, login for email not found", map[string]any{
-			"error": err.Error(),
-		})
+		crumbs.Debug(
+			c.getContext(ctx),
+			"No password reset email will be sent, login for email not found",
+			map[string]any{
+				"error": err.Error(),
+			},
+		)
 		// Don't return an error to the client, don't want them to know if it failed
 		// to send.
 		return ctx.NoContent(http.StatusOK)
@@ -911,7 +1017,8 @@ func (c *Controller) postForgotPassword(ctx *echo.Context) error {
 
 	// If the login's email is not verified then don't send an email verification
 	// message.
-	if c.Configuration.Email.ShouldVerifyEmails() && !login.GetEmailIsVerified() {
+	if c.Configuration.Email.ShouldVerifyEmails() &&
+		!login.GetEmailIsVerified() {
 		// TODO Would be best to also sleep for some random amount of time so that
 		// it doesn't just seem like we respond instantly.
 		return ctx.NoContent(http.StatusOK)
@@ -971,7 +1078,9 @@ func (c *Controller) resetPassword(ctx *echo.Context) error {
 	}
 
 	resetPasswordRequest.Token = strings.TrimSpace(resetPasswordRequest.Token)
-	resetPasswordRequest.Password = strings.TrimSpace(resetPasswordRequest.Password)
+	resetPasswordRequest.Password = strings.TrimSpace(
+		resetPasswordRequest.Password,
+	)
 
 	// The token is what verifies that the user is who they say they are even without a password. The token is emailed
 	// to their verified email address.
@@ -985,26 +1094,44 @@ func (c *Controller) resetPassword(ctx *echo.Context) error {
 
 	resetClaims, err := c.ClientTokens.Parse(resetPasswordRequest.Token)
 	if err != nil {
-		return c.badRequestError(ctx, err, "Failed to validate password reset token")
+		return c.badRequestError(
+			ctx,
+			err,
+			"Failed to validate password reset token",
+		)
 	}
 
 	// Make sure the token has the correct scope on it. Otherwise a user should
 	// not be able to use it to reset their password.
-	if err := resetClaims.RequireScope(security.ResetPasswordScope); err != nil {
-		return c.badRequestError(ctx, err, "Failed to validate password reset token")
+	if err := resetClaims.RequireScope(
+		security.ResetPasswordScope,
+	); err != nil {
+		return c.badRequestError(
+			ctx,
+			err,
+			"Failed to validate password reset token",
+		)
 	}
 
 	unauthenticatedRepo := c.mustGetUnauthenticatedRepository(ctx)
 
 	// Retrieve the login for the email address in the token.
-	login, err := unauthenticatedRepo.GetLoginForEmail(c.getContext(ctx), resetClaims.EmailAddress)
+	login, err := unauthenticatedRepo.GetLoginForEmail(
+		c.getContext(ctx),
+		resetClaims.EmailAddress,
+	)
 	if err != nil {
-		return c.wrapPgError(ctx, err, "Failed to verify login for email address")
+		return c.wrapPgError(
+			ctx,
+			err,
+			"Failed to verify login for email address",
+		)
 	}
 
 	// If the login's password has been changed since this token was issued, then this token is no longer valid. This
 	// will basically make sure that a token cannot be used twice.
-	if login.PasswordResetAt != nil && !login.PasswordResetAt.Before(resetClaims.CreatedAt) {
+	if login.PasswordResetAt != nil &&
+		!login.PasswordResetAt.Before(resetClaims.CreatedAt) {
 		return c.badRequest(
 			ctx,
 			"Password has already been reset, you must request another password reset link.",
@@ -1046,8 +1173,17 @@ func (c *Controller) resetPassword(ctx *echo.Context) error {
 
 	// Do this last, if anything above fails then the password reset is rolled
 	// back and we don't want to have logged everyone out for nothing.
-	if err := c.setSessionsNotBefore(ctx, login.LoginId, c.Clock.Now()); err != nil {
-		return c.wrapAndReturnError(ctx, err, http.StatusInternalServerError, "Failed to reset password")
+	if err := c.setSessionsNotBefore(
+		ctx,
+		login.LoginId,
+		c.Clock.Now(),
+	); err != nil {
+		return c.wrapAndReturnError(
+			ctx,
+			err,
+			http.StatusInternalServerError,
+			"Failed to reset password",
+		)
 	}
 
 	passwordResets.Inc()
@@ -1055,7 +1191,10 @@ func (c *Controller) resetPassword(ctx *echo.Context) error {
 	return ctx.NoContent(http.StatusOK)
 }
 
-func (c *Controller) validateRegistration(ctx *echo.Context, email, password, firstName string) error {
+func (c *Controller) validateRegistration(
+	ctx *echo.Context,
+	email, password, firstName string,
+) error {
 	if email == "" {
 		return c.badRequest(ctx, "Email cannot be blank")
 	}
@@ -1074,7 +1213,12 @@ func (c *Controller) validateRegistration(ctx *echo.Context, email, password, fi
 // validateProofOfWork verifies the challenge on an auth request, mapping typed
 // failures to 400s (no-op when disabled). Expired and already-used get their own
 // message so a real user can retry; everything else stays vague on purpose.
-func (c *Controller) validateProofOfWork(ctx *echo.Context, purpose powchallenge.Purpose, challenge string, nonce uint64) error {
+func (c *Controller) validateProofOfWork(
+	ctx *echo.Context,
+	purpose powchallenge.Purpose,
+	challenge string,
+	nonce uint64,
+) error {
 	if !c.Configuration.ProofOfWork.Enabled {
 		return nil
 	}

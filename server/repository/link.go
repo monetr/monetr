@@ -46,13 +46,19 @@ func (r *repositoryBase) GetLinks(ctx context.Context) ([]Link, error) {
 		Where(`"link"."deleted_at" IS NULL`).
 		Scan(span.Context())
 	if err != nil {
-		return nil, crumbs.WrapError(span.Context(), err, "failed to retrieve links")
+		return nil, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to retrieve links",
+		)
 	}
 
 	return result, nil
 }
 
-func (r *repositoryBase) GetNumberOfPlaidLinks(ctx context.Context) (int, error) {
+func (r *repositoryBase) GetNumberOfPlaidLinks(
+	ctx context.Context,
+) (int, error) {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
 
@@ -62,7 +68,13 @@ func (r *repositoryBase) GetNumberOfPlaidLinks(ctx context.Context) (int, error)
 		Where(`"link"."deleted_at" IS NULL`).
 		Count(span.Context())
 	if err != nil {
-		return int(count), crumbs.WrapError(span.Context(), err, "failed to retrieve links")
+		return int(
+				count,
+			), crumbs.WrapError(
+				span.Context(),
+				err,
+				"failed to retrieve links",
+			)
 	}
 
 	return int(count), nil
@@ -86,7 +98,11 @@ func (r *repositoryBase) GetLinkIsManualByBankAccountId(
 		Exists(span.Context())
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return false, crumbs.WrapError(span.Context(), err, "failed to get link by bank account Id")
+		return false, crumbs.WrapError(
+			span.Context(),
+			err,
+			"failed to get link by bank account Id",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK

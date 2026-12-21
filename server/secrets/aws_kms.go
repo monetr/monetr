@@ -33,17 +33,25 @@ type AWSKMS struct {
 	client *kms.Client
 }
 
-func NewAWSKMS(ctx context.Context, config AWSKMSConfig) (KeyManagement, error) {
+func NewAWSKMS(
+	ctx context.Context,
+	config AWSKMSConfig,
+) (KeyManagement, error) {
 	var configOptions []func(*awsconfig.LoadOptions) error
 
 	configOptions = append(
 		configOptions,
 		awsconfig.WithLogger(logging.NewAWSLogger(config.Log)),
-		awsconfig.WithClientLogMode(aws.LogRetries|aws.LogDeprecatedUsage|aws.LogSigning),
+		awsconfig.WithClientLogMode(
+			aws.LogRetries|aws.LogDeprecatedUsage|aws.LogSigning,
+		),
 	)
 
 	if config.Region != "" {
-		configOptions = append(configOptions, awsconfig.WithRegion(config.Region))
+		configOptions = append(
+			configOptions,
+			awsconfig.WithRegion(config.Region),
+		)
 	}
 
 	if config.AccessKey != "" {
@@ -74,7 +82,10 @@ func NewAWSKMS(ctx context.Context, config AWSKMSConfig) (KeyManagement, error) 
 	}, nil
 }
 
-func (a *AWSKMS) Encrypt(ctx context.Context, input string) (keyId, version *string, result string, _ error) {
+func (a *AWSKMS) Encrypt(
+	ctx context.Context,
+	input string,
+) (keyId, version *string, result string, _ error) {
 	span := sentry.StartSpan(ctx, "Encrypt KMS")
 	defer span.Finish()
 	span.SetTag("kms", "aws")
@@ -93,7 +104,10 @@ func (a *AWSKMS) Encrypt(ctx context.Context, input string) (keyId, version *str
 	response, err := a.client.Encrypt(span.Context(), request)
 	if err != nil {
 		span.Status = sentry.SpanStatusInternalError
-		return nil, nil, "", errors.Wrap(err, "failed to encrypt data using AWS KMS")
+		return nil, nil, "", errors.Wrap(
+			err,
+			"failed to encrypt data using AWS KMS",
+		)
 	}
 
 	span.Status = sentry.SpanStatusOK
@@ -102,7 +116,11 @@ func (a *AWSKMS) Encrypt(ctx context.Context, input string) (keyId, version *str
 	return response.KeyId, nil, encrypted, nil
 }
 
-func (a *AWSKMS) Decrypt(ctx context.Context, keyId, _ *string, encrypted string) (result string, _ error) {
+func (a *AWSKMS) Decrypt(
+	ctx context.Context,
+	keyId, _ *string,
+	encrypted string,
+) (result string, _ error) {
 	span := sentry.StartSpan(ctx, "Decrypt KMS")
 	defer span.Finish()
 	span.SetTag("kms", "aws")
