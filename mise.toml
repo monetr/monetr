@@ -16,7 +16,7 @@ GOTOOLCHAIN = "local"
 [tools]
 node = "24.22.3"
 gotestsum = "1.13.0"
-babashka = "1.13.231"
+babashka = "v1.13.232"
 # monetr's forks, used for the local TLS certificate and /etc/hosts entries.
 "github:monetr/mkcert" = "1.4.6"
 "github:monetr/hostess" = "0.6.0"
