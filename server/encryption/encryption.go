@@ -489,6 +489,12 @@ func initialize(
 				return errors.Wrapf(err, "failed to wrap root key with %s", wrapper.Kind())
 			}
 			rootKey.Wrappers = append(rootKey.Wrappers, wrapped)
+			log.InfoContext(
+				ctx,
+				"wrapped root key",
+				"rootKeyId", rootKey.RootKeyId,
+				"kind", wrapper.Kind(),
+			)
 		}
 		if err := repo.CreateRootKey(ctx, rootKey); err != nil {
 			return err
@@ -510,6 +516,12 @@ func initialize(
 		if kek.Wrapped, err = seal(rawRootKey, rawKEK, kekAAD); err != nil {
 			return err
 		}
+		log.InfoContext(
+			ctx,
+			"wrapped key encryption key",
+			"keyEncryptionKeyId", kek.KeyEncryptionKeyId,
+			"rootKeyId", rootKey.RootKeyId,
+		)
 		if err := repo.CreateKeyEncryptionKey(ctx, kek); err != nil {
 			return err
 		}
@@ -533,6 +545,12 @@ func initialize(
 		); err != nil {
 			return err
 		}
+		log.InfoContext(
+			ctx,
+			"wrapped data key",
+			"keyEncryptionKeyId", kek.KeyEncryptionKeyId,
+			"aad", string(secretboxKeyAAD),
+		)
 		if err := repo.CreateSecretboxKey(ctx, secretboxKey); err != nil {
 			return err
 		}
@@ -557,6 +575,7 @@ type setupKEK struct {
 
 func (k setupKEK) WrapDataKey(
 	_ context.Context,
+	_ []byte,
 	dek []byte,
 ) (models.ID[models.KeyEncryptionKey], []byte, error) {
 	wrapped, err := sealDataKey(k.raw, k.id, dek)
@@ -566,6 +585,7 @@ func (k setupKEK) WrapDataKey(
 func (k setupKEK) UnwrapDataKey(
 	context.Context,
 	models.ID[models.KeyEncryptionKey],
+	[]byte,
 	[]byte,
 ) ([]byte, error) {
 	return nil, errors.New("unwrapping is not supported during encryption setup")

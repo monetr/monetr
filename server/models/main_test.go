@@ -32,6 +32,7 @@ func NewTestDataKeyWrapper(t *testing.T) *TestDataKeyWrapper {
 
 func (w *TestDataKeyWrapper) WrapDataKey(
 	_ context.Context,
+	_ []byte,
 	dek []byte,
 ) (ID[KeyEncryptionKey], []byte, error) {
 	aead, err := chacha20poly1305.NewX(w.kek)
@@ -47,6 +48,7 @@ func (w *TestDataKeyWrapper) WrapDataKey(
 func (w *TestDataKeyWrapper) UnwrapDataKey(
 	_ context.Context,
 	_ ID[KeyEncryptionKey],
+	_ []byte,
 	wrapped []byte,
 ) ([]byte, error) {
 	aead, err := chacha20poly1305.NewX(w.kek)

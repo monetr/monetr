@@ -27,18 +27,21 @@ var EncryptionEncoding = base32.
 // DataKeyWrapper wraps and unwraps DEKs with a KEK. The keyring implements it.
 // It is defined here so models doesn't import the encryption package, and so
 // raw KEK bytes never leave the keyring. This is here because of weird import
-// cycles.
+// cycles. The aad passed in is the AAD of the value the DEK belongs to, it is
+// only used to log which value a key was wrapped or unwrapped for.
 type DataKeyWrapper interface {
 	// WrapDataKey wraps dek with the active KEK and returns that KEK's ID along
 	// with the wrapped DEK.
 	WrapDataKey(
 		ctx context.Context,
+		aad []byte,
 		dek []byte,
 	) (ID[KeyEncryptionKey], []byte, error)
 	// UnwrapDataKey unwraps a DEK that was wrapped by the given KEK.
 	UnwrapDataKey(
 		ctx context.Context,
 		kekId ID[KeyEncryptionKey],
+		aad []byte,
 		wrapped []byte,
 	) ([]byte, error)
 }
@@ -90,7 +93,7 @@ func (e *Encrypted[T]) Encrypt(
 	rand.Read(nonce)
 	ciphertext := aead.Seal(nil, nonce, plaintext, aad)
 
-	kekId, wrappedDEK, err := keys.WrapDataKey(ctx, dek)
+	kekId, wrappedDEK, err := keys.WrapDataKey(ctx, aad, dek)
 	if err != nil {
 		return errors.Wrap(err, "failed to wrap data key")
 	}
@@ -120,7 +123,7 @@ func (e *Encrypted[T]) Decrypt(
 		return result, err
 	}
 
-	dek, err := keys.UnwrapDataKey(ctx, e.KeyEncryptionKeyId, blob.wrappedDEK)
+	dek, err := keys.UnwrapDataKey(ctx, e.KeyEncryptionKeyId, aad, blob.wrappedDEK)
 	if err != nil {
 		return result, errors.Wrap(err, "failed to unwrap data key")
 	}

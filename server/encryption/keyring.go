@@ -22,6 +22,7 @@ type Keyring struct {
 	rootKeys map[models.ID[models.RootKey]][]byte
 	keks     map[models.ID[models.KeyEncryptionKey]][]byte
 
+	log  *slog.Logger
 	db   bun.IDB
 	repo repository.EncryptionRepository
 }
@@ -42,6 +43,7 @@ func NewKeyring(
 		wrapper:  wrapper,
 		rootKeys: map[models.ID[models.RootKey]][]byte{},
 		keks:     map[models.ID[models.KeyEncryptionKey]][]byte{},
+		log:      log,
 		db:       db,
 		repo:     repository.NewEncryptionRepository(log, clock, db),
 	}, nil
@@ -96,8 +98,21 @@ func (k *Keyring) rootKey(
 
 	raw, err = unwrapRootKey(span.Context(), k.db, k.wrapper, row)
 	if err != nil {
+		k.log.WarnContext(
+			span.Context(),
+			"failed to unwrap root key",
+			"rootKeyId", id,
+			"kind", k.wrapper.Kind(),
+			"err", err,
+		)
 		return nil, err
 	}
+	k.log.InfoContext(
+		span.Context(),
+		"unwrapped root key",
+		"rootKeyId", id,
+		"kind", k.wrapper.Kind(),
+	)
 	return k.cacheRootKey(id, raw), nil
 }
 
@@ -116,8 +131,21 @@ func (k *Keyring) loadKEK(ctx context.Context, row *models.KeyEncryptionKey) ([]
 
 	raw, err := unseal(rootKey, row.Wrapped, aad)
 	if err != nil {
+		k.log.WarnContext(
+			ctx,
+			"failed to unwrap key encryption key",
+			"keyEncryptionKeyId", row.KeyEncryptionKeyId,
+			"rootKeyId", row.RootKeyId,
+			"err", err,
+		)
 		return nil, errors.Wrapf(err, "failed to unwrap KEK %s", row.KeyEncryptionKeyId)
 	}
+	k.log.InfoContext(
+		ctx,
+		"unwrapped key encryption key",
+		"keyEncryptionKeyId", row.KeyEncryptionKeyId,
+		"rootKeyId", row.RootKeyId,
+	)
 	return k.cacheKEK(row.KeyEncryptionKeyId, raw), nil
 }
 
@@ -226,6 +254,7 @@ func (k *Keyring) verify(ctx context.Context) error {
 func (k *Keyring) UnwrapDataKey(
 	ctx context.Context,
 	kekId models.ID[models.KeyEncryptionKey],
+	aad []byte,
 	wrapped []byte,
 ) ([]byte, error) {
 	span := crumbs.StartFnTrace(ctx)
@@ -236,7 +265,24 @@ func (k *Keyring) UnwrapDataKey(
 		return nil, err
 	}
 
-	return unsealDataKey(kek, kekId, wrapped)
+	dek, err := unsealDataKey(kek, kekId, wrapped)
+	if err != nil {
+		k.log.WarnContext(
+			span.Context(),
+			"failed to unwrap data key",
+			"keyEncryptionKeyId", kekId,
+			"aad", string(aad),
+			"err", err,
+		)
+		return nil, err
+	}
+	k.log.InfoContext(
+		span.Context(),
+		"unwrapped data key",
+		"keyEncryptionKeyId", kekId,
+		"aad", string(aad),
+	)
+	return dek, nil
 }
 
 // WrapDataKey implements [models.DataKeyWrapper]. Writes always read the
@@ -245,6 +291,7 @@ func (k *Keyring) UnwrapDataKey(
 // comes from the cache.
 func (k *Keyring) WrapDataKey(
 	ctx context.Context,
+	aad []byte,
 	dek []byte,
 ) (models.ID[models.KeyEncryptionKey], []byte, error) {
 	span := crumbs.StartFnTrace(ctx)
@@ -259,5 +306,11 @@ func (k *Keyring) WrapDataKey(
 	if err != nil {
 		return "", nil, err
 	}
+	k.log.InfoContext(
+		span.Context(),
+		"wrapped data key",
+		"keyEncryptionKeyId", kekId,
+		"aad", string(aad),
+	)
 	return kekId, wrapped, nil
 }

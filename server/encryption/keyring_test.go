@@ -27,7 +27,8 @@ func TestKeyring_UnwrapDataKey(t *testing.T) {
 		keyring := fixtures.GivenIHaveEncryption(t, clock)
 
 		expected := []byte("0123456789abcdef0123456789abcdef")
-		kekId, wrapped, err := keyring.WrapDataKey(t.Context(), expected)
+		aad := []byte("aad://test")
+		kekId, wrapped, err := keyring.WrapDataKey(t.Context(), aad, expected)
 		assert.NoError(t, err, "must be able to wrap the data key")
 
 		repo := repository.NewEncryptionRepository(log, clock, db)
@@ -42,13 +43,14 @@ func TestKeyring_UnwrapDataKey(t *testing.T) {
 		err = repo.CreateKeyEncryptionKey(t.Context(), &copied)
 		assert.NoError(t, err, "must be able to store the copied KEK")
 
-		result, err := keyring.UnwrapDataKey(t.Context(), kekId, wrapped)
+		result, err := keyring.UnwrapDataKey(t.Context(), kekId, aad, wrapped)
 		assert.NoError(t, err, "should still unwrap with the original KEK")
 		assert.Equal(t, expected, result, "unwrapped data key should match the original")
 
 		result, err = keyring.UnwrapDataKey(
 			t.Context(),
 			copied.KeyEncryptionKeyId,
+			aad,
 			wrapped,
 		)
 		assert.EqualError(
