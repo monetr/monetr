@@ -15,7 +15,10 @@ import (
 	"github.com/monetr/monetr/server/internal/mockqueue"
 	"github.com/monetr/monetr/server/internal/testutils"
 	. "github.com/monetr/monetr/server/models"
+	"github.com/monetr/monetr/server/repository"
+	"github.com/monetr/monetr/server/secrets"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 )
 
@@ -323,6 +326,96 @@ func TestPostSimpleFinLink(t *testing.T) {
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
 		response.JSON().Path("$.problems.setupToken").String().IsEqual("required key is missing")
 		assert.Zero(t, httpmock.GetTotalCallCount(), "should not have made any requests")
+	})
+
+	t.Run("without encryption", func(t *testing.T) {
+		// Installs that haven't set up encryption yet must still be able to link,
+		// with the access URL only in the secrets table.
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/unencrypted")
+		accessUrl := mock_simplefin.AccessUrl(t)
+		mock_simplefin.MockClaimSetupToken(t, claimUrl, accessUrl)
+
+		app, e := NewTestApplication(t)
+		token := GivenIHaveToken(t, e)
+
+		var simpleFinLinkId ID[SimpleFinLink]
+		{ // Create the SimpleFIN link
+			response := e.POST("/api/simplefin/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":       "SimpleFIN Bridge",
+					"setupToken": mock_simplefin.SetupToken(t, claimUrl),
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			simpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+			assert.NotZero(t, simpleFinLinkId, "must be able to extract the SimpleFIN link ID")
+		}
+
+		db := testutils.GetPgDatabase(t)
+		var link SimpleFinLink
+		err := db.NewSelect().
+			Model(&link).
+			Where(`"simplefin_link"."simplefin_link_id" = ?`, simpleFinLinkId).
+			Scan(t.Context())
+		require.NoError(t, err, "must be able to read the SimpleFIN link")
+		assert.False(t, link.IsEncrypted(), "should not store an encrypted access URL without encryption")
+
+		secret, err := repository.NewSecretsRepository(
+			testutils.GetLog(t),
+			app.Clock,
+			db,
+			secrets.NewPlaintextKMS(),
+			link.AccountId,
+		).Read(t.Context(), link.SecretId)
+		require.NoError(t, err, "must be able to read the access URL from the secrets table")
+		assert.Equal(t, accessUrl, secret.Value, "access URL should be stored in the secrets table")
+	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		httpmock.Activate()
+		defer httpmock.DeactivateAndReset()
+
+		claimUrl := mock_simplefin.Path(t, "/simplefin/claim/encrypted")
+		accessUrl := mock_simplefin.AccessUrl(t)
+		mock_simplefin.MockClaimSetupToken(t, claimUrl, accessUrl)
+
+		app, e := NewTestApplicationWithEncryption(t)
+		token := GivenIHaveToken(t, e)
+
+		var simpleFinLinkId ID[SimpleFinLink]
+		{ // Create the SimpleFIN link
+			response := e.POST("/api/simplefin/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":       "SimpleFIN Bridge",
+					"setupToken": mock_simplefin.SetupToken(t, claimUrl),
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			simpleFinLinkId = ID[SimpleFinLink](response.JSON().Path("$.simpleFinLinkId").String().Raw())
+			assert.NotZero(t, simpleFinLinkId, "must be able to extract the SimpleFIN link ID")
+		}
+
+		var link SimpleFinLink
+		err := testutils.GetPgDatabase(t).NewSelect().
+			Model(&link).
+			Where(`"simplefin_link"."simplefin_link_id" = ?`, simpleFinLinkId).
+			Scan(t.Context())
+		assert.NoError(t, err, "must be able to read the SimpleFIN link")
+		assert.NotZero(t, link.SecretId, "should still store the access URL in the secrets table")
+		assert.True(t, link.IsEncrypted(), "should store the encrypted access URL on the link")
+
+		aad, err := EncryptionAAD(&link)
+		assert.NoError(t, err, "must be able to build the link AAD")
+		result, err := link.Decrypt(t.Context(), app.Encryption, aad)
+		assert.NoError(t, err, "should decrypt the access URL")
+		assert.Equal(t, accessUrl, result.Secret, "decrypted access URL should match the claimed one")
 	})
 }
 

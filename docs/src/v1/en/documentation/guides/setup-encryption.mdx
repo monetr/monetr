@@ -1,0 +1,292 @@
+---
+title: Set Up Encryption
+description: This guide explains how to initialize encryption on your self hosted monetr instance and back up the key it generates.
+---
+
+import { Steps } from '@rspress/core/theme'
+
+# Set Up Encryption
+
+monetr stores a handful of things that are sensitive. Plaid access tokens, Lunch Flow API keys, SimpleFIN access URLs,
+and the secrets behind your TOTP (two factor) codes. If someone got a copy of your database, those are the things I
+don't want them to be able to read.
+
+Up until now that was handled by the [Key Management](/documentation/configure/kms) configuration, which defaults to
+`plaintext` for self hosted instances. That meant most self hosted instances were storing these secrets as is, simply
+because setting up a KMS is a lot to ask of someone who just wants to budget. monetr now has encryption built in that
+works with nothing more than a key file, and this guide walks through setting it up.
+
+:::warning
+**Key Management is deprecated.** The [Key Management](/documentation/configure/kms) configuration is being replaced by
+[Encryption](/documentation/configure/encryption). Keep your existing `keyManagement` configuration in place for now,
+secrets stored before encryption was set up still use it, but new setups should only configure encryption.
+
+**Encryption will be required.** Storing secrets in plaintext is no longer an option going forward. If you don't do
+anything, nothing breaks today: monetr keeps working the way it always has and logs a warning on startup that encryption
+isn't set up. In a near future release monetr will not start until encryption is set up, so do this sooner rather than
+later.
+:::
+
+## How it works
+
+When encryption is set up monetr generates a **secretbox key**. It looks something like this:
+
+```text title="Secretbox key"
+monetr_sbk_abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrst
+```
+
+That key is the one thing you need to hold on to. monetr uses it to unlock the rest of its keys, which are stored in the
+database already encrypted. Those keys are what actually encrypt your secrets. Without the secretbox key the rest of
+them are useless, which is the whole point, but it also means losing it is a big problem. Once encryption is set up,
+monetr **will not start** if it can't load the secretbox key. This is intentional.
+
+:::warning
+Back up your secretbox key somewhere outside of the server monetr runs on, a password manager is a great place for it.
+If you lose the key and you aren't using a KMS (see [below](#using-a-kms)), there is no way to recover it and monetr
+will not be able to start against that database again. The only exception is if nothing has been encrypted with it
+yet, see [below](#i-lost-the-key-before-anything-was-encrypted).
+:::
+
+## Docker Compose
+
+If you are running monetr using the [Docker Compose](/documentation/install/docker) setup then this is pretty painless.
+The provided `docker-compose.yaml` already points the secretbox key at the same volume that monetr stores its
+certificates in. It does not set encryption up on startup yet, you need to turn that on yourself with the
+`--init-encryption` flag.
+
+This will be enabled by default in an upcoming update.
+
+<Steps>
+
+### Update your compose file
+
+If you set up monetr from the repository, pull the latest changes to get the updated compose file:
+
+```shell title="Retrieve changes"
+git pull --rebase
+```
+
+Then uncomment the `--init-encryption` flag in the monetr service's `command`:
+
+```yaml title="docker-compose.yaml"
+services:
+  monetr:
+    # ...
+    command:
+      - serve
+      - --migrate
+      - --generate-certificates
+      # If encryption is not already set up then set it up now.
+      - --init-encryption # [!code highlight]
+```
+
+:::warning
+Only enable `--init-encryption` once the monetr `image` in your compose file is a version that supports encryption.
+Older versions don't recognize the flag and will fail to start.
+:::
+
+If you are maintaining your own compose file instead, add the `--init-encryption` flag and the two encryption
+environment variables to your monetr service:
+
+```yaml title="docker-compose.yaml"
+services:
+  monetr:
+    # ...
+    command:
+      - serve
+      - --migrate
+      - --generate-certificates
+      # If encryption is not already set up then set it up now.
+      - --init-encryption # [!code highlight]
+    volumes:
+      - monetrData:/etc/monetr
+    environment:
+      # ...
+      MONETR_ENCRYPTION_KIND: secretbox                                   # [!code highlight]
+      MONETR_ENCRYPTION_SECRETBOX_PATH: /etc/monetr/encryption/secret.key # [!code highlight]
+```
+
+The path needs to be somewhere on a volume. If it isn't, the key will disappear the next time the container is recreated
+and monetr won't start.
+
+### Restart monetr
+
+Pull the new images and start monetr again like you would for any upgrade:
+
+```shell title="Restart monetr"
+docker compose pull
+docker compose up --wait
+```
+
+On the first start monetr will generate the keys and write the secretbox key to `/etc/monetr/encryption/secret.key`. You
+should see this in the logs:
+
+```text
+encryption initialized and secret has been written to disk
+```
+
+If you don't see that message, check that the `--init-encryption` line is no longer commented out. Without it monetr
+starts normally but logs a warning that encryption is not set up.
+
+It is safe to leave `--init-encryption` in your compose file. Once encryption is set up, monetr skips this step and
+loads the key from the path.
+
+### Back up the key
+
+Print the key so you can store it somewhere safe:
+
+```shell title="Show secretbox key"
+docker compose exec monetr /usr/bin/monetr encryption show-secret-key
+```
+
+Copy the `monetr_sbk_...` value into your password manager (or wherever you keep things you can't lose).
+
+</Steps>
+
+:::warning
+`docker compose down -v` removes the `monetrData` volume, and the secretbox key along with it. That command also removes
+your database so it is not a problem on its own, but if you are ever deleting volumes one at a time be careful to keep
+both of them, or neither.
+:::
+
+## Other setups
+
+If you aren't using the provided compose file, like running monetr on Kubernetes or directly on a server, you have two
+options for setting up encryption. Every option used below is covered in more detail in the [Encryption
+Configuration](/documentation/configure/encryption) docs.
+
+### Let monetr set it up on startup
+
+This works the same as the compose setup. Point `encryption.secretbox.path` at a file on persistent storage and start
+monetr with `--init-encryption`:
+
+```yaml title="config.yaml"
+encryption:
+  kind: secretbox
+  secretbox:
+    path: /etc/monetr/encryption/secret.key
+```
+
+```shell title="Initialize on startup"
+monetr serve --migrate --init-encryption
+```
+
+The file must not exist yet, monetr will never overwrite an existing key file. It is created with `0600` permissions and
+any missing directories are created with `0700`.
+
+### Initialize encryption separately
+
+If you would rather set up encryption as its own step, for example so you can put the key into a Kubernetes secret
+before monetr starts, you can run the init command once against your database:
+
+```shell title="Initialize and print secret"
+monetr encryption init --print-secret
+```
+
+This sets up encryption for the database monetr is configured to connect to and prints the secretbox key for it to
+stdout (logs go to stderr so you can pipe it somewhere). You can also use `--secret-file /path/to/secret.key` to write
+it to a file instead. One of the two is required, if neither is provided monetr will refuse to set up encryption with a
+key that would just be thrown away. If monetr hasn't run its migrations against this database yet, add `--migrate`.
+
+:::info
+**Note**: You can't bring your own key. monetr has to be the one to generate the secretbox key for the database it is
+connected to, because the rest of its keys are encrypted with it when encryption is set up. A key you generated
+yourself, or one from another monetr instance, will be rejected on startup even if it looks the same. If you already
+have `encryption.secretbox.secret` set when you run init, monetr will ignore it and generate a new one.
+:::
+
+Then give monetr the key on startup, either as a file:
+
+```yaml title="config.yaml"
+encryption:
+  kind: secretbox
+  secretbox:
+    path: /etc/monetr/encryption/secret.key
+```
+
+Or directly through an environment variable:
+
+```shell title="Environment Variables"
+MONETR_ENCRYPTION_KIND=secretbox
+MONETR_ENCRYPTION_SECRETBOX_SECRET=monetr_sbk_...
+```
+
+Only set one of `path` or `secret`, monetr will not start if both are set.
+
+## Using a KMS
+
+If you already run AWS KMS or OpenBao you can set `encryption.kind` to `aws` or `openbao` instead. monetr still
+generates a secretbox key in that case, but it also has the KMS protect its keys. That means monetr can start using just
+the KMS and you don't have to give it the secretbox key at all. If you ever need the secretbox key later, like if you
+are moving away from your KMS, `monetr encryption show-secret-key` can recover it through the KMS.
+
+The configuration for each KMS is covered in the Encryption Configuration docs for [AWS
+KMS](/documentation/configure/encryption#aws-kms) and [OpenBao](/documentation/configure/encryption#openbao-transit).
+
+## What gets encrypted
+
+Right now, once encryption is set up, new Plaid links, Lunch Flow links, SimpleFIN links and TOTP setups are encrypted
+using the new system. Secrets that already existed before you set up encryption are left where they are and keep working
+exactly like they did before. A future release will encrypt those existing secrets as well, you won't need to do
+anything for that other than have encryption set up.
+
+## Troubleshooting
+
+### monetr won't start after setting up encryption
+
+If you see something like this in your logs:
+
+```text title="Failing to start log message"
+failed to start encryption: failed to read secret key file: stat /etc/monetr/encryption/secret.key: no such file or directory
+```
+
+Then encryption has been set up for your database but monetr can't find the secretbox key. Usually this means the volume
+the key was on was removed or isn't mounted anymore. Put the key you backed up back at the configured path and start
+monetr again.
+
+If you would rather provide the key with `MONETR_ENCRYPTION_SECRETBOX_SECRET` than put the file back, remove the path
+setting first. The provided `docker-compose.yaml` sets `MONETR_ENCRYPTION_SECRETBOX_PATH`, and monetr will not start if
+both the path and the secret are set.
+
+If the key is there but monetr says it is the wrong key, double check that the key you provided is the one that was
+generated for this database. A key from a different monetr instance will not work.
+
+### I lost the key before anything was encrypted
+
+This one usually happens when the key was written somewhere that wasn't actually on a volume, so it disappeared the next
+time the container was recreated. If nothing has been encrypted with the key yet, you can remove monetr's encryption
+keys from the database and set encryption up again from scratch. With monetr stopped, run:
+
+```shell title="Uninitialize encryption"
+monetr encryption reset --yes-i-really-mean-it
+```
+
+Or with Docker Compose:
+
+```shell title="Uninitialize encryption via Docker compose"
+docker compose run --rm monetr encryption reset --yes-i-really-mean-it
+```
+
+This is only an escape hatch for keys that haven't been used yet. If anything is already encrypted with the key, like a
+Plaid link created after encryption was set up, monetr refuses to remove anything and tells you what is still using it.
+That happens even with `--yes-i-really-mean-it`, because removing the keys at that point would make that data unreadable
+for good.
+
+Once the reset is done, fix wherever the key is supposed to be stored and start monetr again with `--init-encryption` to
+generate a new key.
+
+### Setup fails because the key file already exists
+
+monetr will not overwrite an existing key file. If setup fails because of this, then a key file is already at that path
+but encryption hasn't been set up for the database it is connecting to. This can happen if the database was reset but
+the volume with the key file wasn't. If you are sure that key file isn't needed anymore, remove it and start monetr
+again.
+
+### Warning about key file permissions
+
+monetr will warn on startup if the key file can be read by anyone other than its owner. It will still start, but you
+should fix the permissions:
+
+```shell
+chmod 600 /etc/monetr/encryption/secret.key
+```

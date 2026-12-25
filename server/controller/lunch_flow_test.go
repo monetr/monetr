@@ -12,7 +12,10 @@ import (
 	"github.com/monetr/monetr/server/internal/mock_lunch_flow"
 	"github.com/monetr/monetr/server/internal/testutils"
 	. "github.com/monetr/monetr/server/models"
+	"github.com/monetr/monetr/server/repository"
+	"github.com/monetr/monetr/server/secrets"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestPostLunchFlowLink(t *testing.T) {
@@ -347,6 +350,84 @@ func TestPostLunchFlowLink(t *testing.T) {
 		response.Status(http.StatusBadRequest)
 		response.JSON().Path("$.error").String().IsEqual("Invalid request")
 		response.JSON().Path("$.problems.apiKey").String().IsEqual("must be a string")
+	})
+
+	t.Run("without encryption", func(t *testing.T) {
+		// Installs that haven't set up encryption yet must still be able to link,
+		// with the api key only in the secrets table.
+		app, e := NewTestApplication(t)
+		token := GivenIHaveToken(t, e)
+
+		var lunchFlowLinkId ID[LunchFlowLink]
+		{ // Create the Lunch Flow link
+			response := e.POST("/api/lunch_flow/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":         "US Bank",
+					"lunchFlowURL": "https://www.lunchflow.app/api/v1",
+					"apiKey":       "foobar",
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			lunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			assert.NotZero(t, lunchFlowLinkId, "must be able to extract the Lunch Flow link ID")
+		}
+
+		db := testutils.GetPgDatabase(t)
+		var link LunchFlowLink
+		err := db.NewSelect().
+			Model(&link).
+			Where(`"lunch_flow_link"."lunch_flow_link_id" = ?`, lunchFlowLinkId).
+			Scan(t.Context())
+		require.NoError(t, err, "must be able to read the Lunch Flow link")
+		assert.False(t, link.IsEncrypted(), "should not store an encrypted api key without encryption")
+
+		secret, err := repository.NewSecretsRepository(
+			testutils.GetLog(t),
+			app.Clock,
+			db,
+			secrets.NewPlaintextKMS(),
+			link.AccountId,
+		).Read(t.Context(), link.SecretId)
+		require.NoError(t, err, "must be able to read the api key from the secrets table")
+		assert.Equal(t, "foobar", secret.Value, "api key should be stored in the secrets table")
+	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		app, e := NewTestApplicationWithEncryption(t)
+		token := GivenIHaveToken(t, e)
+
+		var lunchFlowLinkId ID[LunchFlowLink]
+		{ // Create the Lunch Flow link
+			response := e.POST("/api/lunch_flow/link").
+				WithCookie(TestCookieName, token).
+				WithJSON(map[string]any{
+					"name":         "US Bank",
+					"lunchFlowURL": "https://www.lunchflow.app/api/v1",
+					"apiKey":       "foobar",
+				}).
+				Expect()
+
+			response.Status(http.StatusOK)
+			lunchFlowLinkId = ID[LunchFlowLink](response.JSON().Path("$.lunchFlowLinkId").String().Raw())
+			assert.NotZero(t, lunchFlowLinkId, "must be able to extract the Lunch Flow link ID")
+		}
+
+		var link LunchFlowLink
+		err := testutils.GetPgDatabase(t).NewSelect().
+			Model(&link).
+			Where(`"lunch_flow_link"."lunch_flow_link_id" = ?`, lunchFlowLinkId).
+			Scan(t.Context())
+		assert.NoError(t, err, "must be able to read the Lunch Flow link")
+		assert.NotZero(t, link.SecretId, "should still store the api key in the secrets table")
+		assert.True(t, link.IsEncrypted(), "should store the encrypted api key on the link")
+
+		aad, err := EncryptionAAD(&link)
+		assert.NoError(t, err, "must be able to build the link AAD")
+		result, err := link.Decrypt(t.Context(), app.Encryption, aad)
+		assert.NoError(t, err, "should decrypt the api key")
+		assert.Equal(t, "foobar", result.APIKey, "decrypted api key should match the one provided")
 	})
 }
 

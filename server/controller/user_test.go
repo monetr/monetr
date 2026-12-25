@@ -616,6 +616,76 @@ func TestChangePassword(t *testing.T) {
 func TestSetupTOTP(t *testing.T) {
 	t.Parallel()
 
+	t.Run("without encryption", func(t *testing.T) {
+		// Installs that haven't set up encryption yet must still be able to set up
+		// TOTP, with the secret only in the plaintext column.
+		t.Parallel()
+
+		app, e := NewTestApplication(t)
+		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+		token := GivenILogin(t, e, user.Login.Email, currentPassword)
+
+		var uri string
+		{ // Start the TOTP setup process.
+			response := e.POST(`/api/users/security/totp/setup`).
+				WithCookie(TestCookieName, token).
+				Expect()
+
+			response.Status(http.StatusOK)
+			uri = response.JSON().Path("$.uri").String().Raw()
+		}
+
+		parsed, err := url.Parse(uri)
+		require.NoError(t, err, "must be able to parse the TOTP URI")
+
+		var login models.Login
+		err = testutils.GetPgDatabase(t).NewSelect().
+			Model(&login).
+			Where(`"login"."login_id" = ?`, user.LoginId).
+			Scan(t.Context())
+		require.NoError(t, err, "must be able to read the login")
+		assert.Equal(t, parsed.Query().Get("secret"), login.TOTP, "TOTP secret should be stored in plaintext")
+		assert.NotEmpty(t, login.TOTPRecoveryCodes, "recovery codes should be stored in plaintext")
+		assert.False(t, login.IsEncrypted(), "should not store an encrypted TOTP secret without encryption")
+	})
+
+	t.Run("with encryption", func(t *testing.T) {
+		t.Parallel()
+
+		app, e := NewTestApplicationWithEncryption(t)
+		user, currentPassword := fixtures.GivenIHaveABasicAccount(t, app.Clock)
+		token := GivenILogin(t, e, user.Login.Email, currentPassword)
+
+		var uri string
+		{ // Start the TOTP setup process.
+			response := e.POST(`/api/users/security/totp/setup`).
+				WithCookie(TestCookieName, token).
+				Expect()
+
+			response.Status(http.StatusOK)
+			uri = response.JSON().Path("$.uri").String().Raw()
+		}
+
+		parsed, err := url.Parse(uri)
+		require.NoError(t, err, "must be able to parse the TOTP URI")
+
+		var login models.Login
+		err = testutils.GetPgDatabase(t).NewSelect().
+			Model(&login).
+			Where(`"login"."login_id" = ?`, user.LoginId).
+			Scan(t.Context())
+		require.NoError(t, err, "must be able to read the login")
+		require.True(t, login.IsEncrypted(), "should store the encrypted TOTP secret on the login")
+
+		aad, err := models.EncryptionAAD(&login)
+		require.NoError(t, err, "must be able to build the login AAD")
+		result, err := login.Decrypt(t.Context(), app.Encryption, aad)
+		require.NoError(t, err, "should decrypt the TOTP settings")
+		assert.Equal(t, parsed.Query().Get("secret"), result.TOTP, "decrypted TOTP secret should match the URI")
+		assert.Equal(t, login.TOTP, result.TOTP, "decrypted TOTP secret should match the plaintext copy")
+		assert.Equal(t, login.TOTPRecoveryCodes, result.TOTPRecoveryCodes, "decrypted recovery codes should match the plaintext copy")
+	})
+
 	t.Run("setup twice", func(t *testing.T) {
 		t.Parallel()
 
