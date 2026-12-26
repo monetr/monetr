@@ -6,6 +6,7 @@ import { useLocation, useParams } from 'wouter';
 import type { ApiError } from '@monetr/interface/api/client';
 import { Button } from '@monetr/interface/components/Button';
 import Divider from '@monetr/interface/components/Divider';
+import ExpenseTransactionList from '@monetr/interface/components/expenses/ExpenseTransactionList';
 import FormAmountField from '@monetr/interface/components/FormAmountField';
 import FormButton from '@monetr/interface/components/FormButton';
 import FormDatePicker from '@monetr/interface/components/FormDatePicker';
@@ -246,6 +247,7 @@ export default function GoalDetails(): React.JSX.Element | null {
               Goal Timeline
             </Typography>
             <GoalTimeline spendingId={spending.spendingId} />
+            <ExpenseTransactionList spending={spending} />
           </div>
         </div>
       </div>
