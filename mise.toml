@@ -14,7 +14,7 @@ lockfile_idiomatic_version_files = false
 GOTOOLCHAIN = "local"
 
 [tools]
-node = "24.22.3"
+node = "24.24.0"
 gotestsum = "1.13.0"
 babashka = "v1.13.232"
 # monetr's forks, used for the local TLS certificate and /etc/hosts entries.
