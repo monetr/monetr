@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.23.1](https://github.com/monetr/monetr/compare/v1.23.0...v1.23.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* Fixing local dev ([59950c8](https://github.com/monetr/monetr/commit/59950c8f4639dafc5874a35033a82a2ec3b5307c))
+* Fixing local dev cleanup ([77b2ab3](https://github.com/monetr/monetr/commit/77b2ab3dfece9676229427d6265ad987d8df9903))
+* Fixing local dev permissions ([f8ceb9c](https://github.com/monetr/monetr/commit/f8ceb9c690b5e2dd9d40c6dad3dd72f15d6cfafa))
+* **test:** Fixing unnecessary code ([b291124](https://github.com/monetr/monetr/commit/b29112415253f24adf7b50fb7871905fe021f869))
+
+
+### Documentation
+
+* Tweaking local development docs ([00325d1](https://github.com/monetr/monetr/commit/00325d192e90cd46902d9f4ea77836c9631a6c50))
+
+
+### Dependencies
+
+* **api:** update module github.com/labstack/echo/v5 to v5.5.0 ([#3898](https://github.com/monetr/monetr/issues/3898)) ([b62b306](https://github.com/monetr/monetr/commit/b62b30632f990a156a1a7a73981f732aa46c7c03))
+* **api:** update module github.com/micahparks/jwkset to v0.13.0 ([#3899](https://github.com/monetr/monetr/issues/3899)) ([4d3e246](https://github.com/monetr/monetr/commit/4d3e2466e211d53600f1ea719c1c7777265c09e5))
+* **renovate:** update dependency babashka to v1.13.232 ([#3904](https://github.com/monetr/monetr/issues/3904)) ([da5901e](https://github.com/monetr/monetr/commit/da5901e9becce442c10face1b72ccd7f34f4c169))
+* **ui:** update dependency downshift to v9.6.0 ([#3888](https://github.com/monetr/monetr/issues/3888)) ([1c7aaec](https://github.com/monetr/monetr/commit/1c7aaec401c161284883e68974848827b45ef38e))
+
 ## [1.23.0](https://github.com/monetr/monetr/compare/v1.22.5...v1.23.0) (2026-12-19)
 
 
