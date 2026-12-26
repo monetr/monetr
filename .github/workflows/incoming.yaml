@@ -26,7 +26,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - id: go-cache-paths
         name: Configure cache paths
@@ -98,7 +98,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - id: go-cache-paths
         name: Configure cache paths
@@ -181,7 +181,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - name: Configure cache paths
         run: |
@@ -261,7 +261,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - id: go-cache-paths
         name: Configure cache paths
@@ -315,7 +315,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - name: Set up QEMU
         uses: step-security/setup-qemu-action@d21542abd2ae44772cf2276e75ee4ec531d598b6 # v4.4.0
@@ -346,7 +346,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - id: go-cache-paths
         name: Configure cache paths
@@ -409,7 +409,7 @@ jobs:
       - name: Setup toolchain
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.8
+          version: 2026.12.12
 
       - name: Build
         run: mise run build:docs
