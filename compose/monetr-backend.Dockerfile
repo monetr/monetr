@@ -1,5 +1,5 @@
 # vim: set ft=dockerfile
-FROM golang:1.27.4-trixie
+FROM golang:1.27.5-trixie
 RUN apt-get update && apt-get install -y locales-all tzdata
 
 # Compose runs this container as whatever uid and gid you have on the host, so
