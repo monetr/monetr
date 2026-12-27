@@ -23,6 +23,7 @@ import (
 	"github.com/monetr/monetr/server/communication"
 	"github.com/monetr/monetr/server/config"
 	"github.com/monetr/monetr/server/crumbs"
+	"github.com/monetr/monetr/server/encryption"
 	"github.com/monetr/monetr/server/internal/myownsanity"
 	"github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/platypus"
@@ -40,6 +41,8 @@ type Context interface {
 	Configuration() config.Configuration
 	DB() bun.IDB
 	Email() communication.EmailCommunication
+	// Encryption is nil when encryption has not been set up yet.
+	Encryption() encryption.Encryption
 	Enqueuer() Enqueuer
 	Job() models.Job
 	KMS() secrets.KeyManagement

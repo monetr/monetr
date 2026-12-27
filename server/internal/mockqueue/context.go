@@ -10,6 +10,7 @@ import (
 	"github.com/monetr/monetr/server/billing"
 	"github.com/monetr/monetr/server/communication"
 	"github.com/monetr/monetr/server/config"
+	"github.com/monetr/monetr/server/encryption"
 	"github.com/monetr/monetr/server/internal/mockgen"
 	"github.com/monetr/monetr/server/models"
 	"github.com/monetr/monetr/server/platypus"
@@ -82,6 +83,11 @@ func (m *mockContext) Done() <-chan struct{} {
 // Email implements [queue.Context].
 func (m *mockContext) Email() communication.EmailCommunication {
 	return m.context.Email()
+}
+
+// Encryption implements [queue.Context].
+func (m *mockContext) Encryption() encryption.Encryption {
+	return m.context.Encryption()
 }
 
 // Err implements [queue.Context].

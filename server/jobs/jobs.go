@@ -10,6 +10,7 @@ import (
 	"github.com/monetr/monetr/server/datasources/ofx/ofx_jobs"
 	"github.com/monetr/monetr/server/datasources/plaid/plaid_jobs"
 	"github.com/monetr/monetr/server/datasources/simplefin/simplefin_jobs"
+	"github.com/monetr/monetr/server/encryption/encryption_jobs"
 	"github.com/monetr/monetr/server/funding/funding_jobs"
 	"github.com/monetr/monetr/server/internal/myownsanity"
 	"github.com/monetr/monetr/server/links/link_jobs"
@@ -76,6 +77,7 @@ func RegisterJobs(
 		queue.Register(ctx, processor, spending_jobs.ProcessSpending),
 		queue.Register(ctx, processor, storage_jobs.RemoveFile),
 		queue.RegisterCron(ctx, processor, CleanupJobsCron, "0 0 8 * * *"),
+		queue.RegisterCron(ctx, processor, encryption_jobs.BackfillEncryptionCron, "0 40 * * * *"),
 		queue.RegisterCron(ctx, processor, RecoverStalledJobsCron, "0 */15 * * * *"),
 		queue.RegisterCron(ctx, processor, funding_jobs.ProcessFundingSchedulesCron, "0 0 * * * *"),
 		queue.RegisterCron(ctx, processor, plaid_jobs.SyncPlaidAccountsCron, "0 15 */12 * * *"),

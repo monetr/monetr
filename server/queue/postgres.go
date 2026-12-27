@@ -166,6 +166,11 @@ func (p *postgresContext) Email() communication.EmailCommunication {
 	return p.email
 }
 
+// Encryption implements [Context].
+func (p *postgresContext) Encryption() encryption.Encryption {
+	return p.encryption
+}
+
 // Err implements [Context].
 // Subtle: this method shadows the method (Context).Err of postgresContext.Context.
 func (p *postgresContext) Err() error {
