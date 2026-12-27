@@ -179,12 +179,16 @@ func NewOpenBaoTransit(
 		return nil, errors.Wrap(err, "failed to parse openbao URL")
 	}
 
+	usingCustomTLS := config.TLSCAPath != "" ||
+		config.TLSCertificatePath != "" ||
+		config.TLSKeyPath != "" ||
+		config.InsecureSkipVerify
 	helper := &OpenBaoTransit{
 		host:           host.Hostname(),
 		config:         config,
 		log:            log,
 		client:         nil,
-		usingCustomTLS: config.TLSCAPath != "",
+		usingCustomTLS: usingCustomTLS,
 	}
 
 	transport := &http.Transport{
@@ -227,9 +231,9 @@ func NewOpenBaoTransit(
 		SRVLookup:        false,
 	}
 
-	// If we have a custom certificate authority specified then we are using
-	// custom TLS certificates too. We need to watch the certificate files to see
-	// if they change at all.
+	// If any TLS settings are specified then we need our own TLS config. Without
+	// a CA the system pool is still used to verify the server. We need to watch
+	// the certificate files to see if they change at all.
 	if helper.usingCustomTLS {
 		helper.certificates, err = certs.NewFileSource(log, certs.Options{
 			CACertificatePath:  config.TLSCAPath,
