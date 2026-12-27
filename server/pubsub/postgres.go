@@ -74,7 +74,7 @@ func (p *postgresPubSub) Subscribe(
 		hashedChannel: hashedChannel,
 		log:           p.log.With("channel", channel),
 		listener:      listener,
-		dataChannel:   make(chan Notification),
+		dataChannel:   make(chan Notification, 8),
 		closeChannel:  make(chan struct{}, 1),
 	}
 	go pgListener.backgroundListener()
