@@ -14,7 +14,8 @@ import (
 
 func encryptionReset(parent *cobra.Command) {
 	var arguments struct {
-		Confirm bool
+		Confirm                bool
+		DiscardEncryptedCopies string
 	}
 
 	command := &cobra.Command{
@@ -22,9 +23,11 @@ func encryptionReset(parent *cobra.Command) {
 		Short: "Removes monetr's encryption keys so encryption can be set up again.",
 		Long: strings.Join([]string{
 			"Removes monetr's encryption keys from the database so encryption can be",
-			"set up again. This is for when the secretbox key was lost before anything",
-			"was encrypted with it. If anything is still encrypted with the keys then",
-			"nothing is removed and this fails, even with --yes-i-really-mean-it.",
+			"set up again. This is for when the secretbox key was lost. If anything is",
+			"still encrypted with the keys then nothing is removed and this fails,",
+			"even with --yes-i-really-mean-it. While monetr still keeps an unencrypted",
+			"copy of that data the encrypted copies can be discarded first with",
+			"--discard-encrypted-copies, the error tells you the value to use.",
 			"Stop monetr before running this.",
 		}, " "),
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -46,10 +49,33 @@ func encryptionReset(parent *cobra.Command) {
 			}
 			defer db.Close()
 
-			err = encryption.Reset(cmd.Context(), log, clock, db)
-			if errors.Is(err, encryption.ErrEncryptionNotInitialized) {
+			err = encryption.Reset(
+				cmd.Context(),
+				log,
+				clock,
+				db,
+				arguments.DiscardEncryptedCopies,
+			)
+			var encrypted *encryption.EncryptedDataError
+			switch {
+			case errors.Is(err, encryption.ErrEncryptionNotInitialized):
 				return errors.New("encryption has not been set up, there is nothing to reset")
-			} else if err != nil {
+			case errors.As(err, &encrypted) && arguments.DiscardEncryptedCopies == "":
+				return errors.New(strings.Join([]string{
+					err.Error() + ".",
+					"",
+					"monetr still keeps an unencrypted copy of this data. If you lost the",
+					"secretbox key you can discard the encrypted copies and set encryption",
+					"up again. Stop every monetr server first, then run:",
+					"",
+					"  monetr encryption reset --yes-i-really-mean-it --discard-encrypted-copies=" + encrypted.SecretboxKeyId.String(),
+					"",
+					"This option will be removed in a future release, once monetr no longer",
+					"keeps the unencrypted copies.",
+				}, "\n"))
+			case errors.As(err, &encrypted):
+				return errors.New(err.Error() + ". These rows don't have an unencrypted copy to fall back on, so nothing was removed.")
+			case err != nil:
 				return err
 			}
 
@@ -59,6 +85,7 @@ func encryptionReset(parent *cobra.Command) {
 	}
 
 	command.PersistentFlags().BoolVar(&arguments.Confirm, "yes-i-really-mean-it", false, "Confirms that the encryption keys should be removed. Defaults to: false")
+	command.PersistentFlags().StringVar(&arguments.DiscardEncryptedCopies, "discard-encrypted-copies", "", "Discards the encrypted copies of data that monetr still has an unencrypted copy of before removing the keys. Must be this database's secretbox key ID, which the reset prints when it is needed.")
 
 	parent.AddCommand(command)
 }

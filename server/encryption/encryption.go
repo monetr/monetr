@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 
 	"github.com/benbjohnson/clock"
 	"github.com/monetr/monetr/server/config"
@@ -49,6 +50,43 @@ var (
 	// doesn't belong to any keys.
 	ErrEncryptionSetupFailed = errors.New("failed to set up envelope encryption")
 )
+
+// EncryptedDataError is returned by Reset when data is still encrypted with the
+// keys it would remove.
+type EncryptedDataError struct {
+	// SecretboxKeyId is the value Reset needs to discard the encrypted copies.
+	SecretboxKeyId models.ID[models.SecretboxKey]
+	// Rows is how many rows in each table are still encrypted, only tables with
+	// encrypted rows are included.
+	Rows []EncryptedRows
+}
+
+type EncryptedRows struct {
+	Table string
+	Count int
+}
+
+func (e *EncryptedDataError) Error() string {
+	tables := make([]string, len(e.Rows))
+	for i, rows := range e.Rows {
+		tables[i] = fmt.Sprintf("%s: %d", rows.Table, rows.Count)
+	}
+	return "cannot reset encryption, data is still encrypted with these keys (" +
+		strings.Join(tables, ", ") + ")"
+}
+
+// encryptedTables is every table with data encrypted by a KEK. Until monetr
+// stops writing them, previous is the column that holds the same data the way
+// it was stored before encryption, unencrypted.
+var encryptedTables = []struct {
+	table    string
+	previous string
+}{
+	{table: "plaid_links", previous: "secret_id"},
+	{table: "lunch_flow_links", previous: "secret_id"},
+	{table: "simplefin_links", previous: "secret_id"},
+	{table: "logins", previous: "totp"},
+}
 
 var secretKeyEncoding = base32.
 	NewEncoding("abcdefghijklmnopqrstuvwxyz234567").
@@ -268,15 +306,21 @@ func CurrentSecretboxKey(
 }
 
 // Reset removes every encryption key from the database so encryption can be
-// set up again. It's the way out when the secretbox key was lost before
-// anything was encrypted with it. If any data is still encrypted with one of
-// the keys the foreign keys stop the delete and nothing is removed. Returns
-// ErrEncryptionNotInitialized if there is nothing to reset.
+// set up again. It's the way out when the secretbox key was lost. If any data is
+// still encrypted with the keys it returns an EncryptedDataError and nothing is
+// removed.
+//
+// discard is how the caller confirms that the encrypted copies should be thrown
+// away first, it must be the ID of this database's secretbox key. That's only
+// safe while monetr still keeps the unencrypted copies, rows without one are
+// left alone and still stop the reset. Leave it empty to not discard anything.
+// Returns ErrEncryptionNotInitialized if there is nothing to reset.
 func Reset(
 	ctx context.Context,
 	log *slog.Logger,
 	clock clock.Clock,
 	db *bun.DB,
+	discard string,
 ) error {
 	span := crumbs.StartFnTrace(ctx)
 	defer span.Finish()
@@ -293,13 +337,48 @@ func Reset(
 		}
 
 		repo := repository.NewEncryptionRepository(log, clock, tx)
-		if initialized, err := isEncryptionInitialized(ctx, repo); err != nil {
-			return err
-		} else if !initialized {
+		key, err := repo.GetSecretboxKey(ctx)
+		if errors.Is(err, sql.ErrNoRows) {
 			return ErrEncryptionNotInitialized
+		} else if err != nil {
+			return errors.Wrap(err, "failed to check whether encryption is set up")
 		}
 
-		err := repo.DeleteAllKeys(ctx)
+		if discard != "" {
+			if discard != key.SecretboxKeyId.String() {
+				return errors.New("cannot discard encrypted copies, the value provided is not this database's secretbox key ID")
+			}
+			if err := discardEncryptedCopies(ctx, log, tx); err != nil {
+				return err
+			}
+		}
+
+		encrypted := make([]EncryptedRows, 0, len(encryptedTables))
+		for _, item := range encryptedTables {
+			var count int
+			if err := tx.NewRaw(
+				"SELECT count(*) FROM ? WHERE key_encryption_key_id IS NOT NULL",
+				bun.Ident(item.table),
+			).Scan(ctx, &count); err != nil {
+				return errors.Wrapf(err, "failed to count encrypted rows in %s", item.table)
+			}
+			if count > 0 {
+				encrypted = append(encrypted, EncryptedRows{
+					Table: item.table,
+					Count: count,
+				})
+			}
+		}
+		if len(encrypted) > 0 {
+			return &EncryptedDataError{
+				SecretboxKeyId: key.SecretboxKeyId,
+				Rows:           encrypted,
+			}
+		}
+
+		// The foreign keys still catch anything a running server encrypted after
+		// the count above.
+		err = repo.DeleteAllKeys(ctx)
 		var pgErr pgdriver.Error
 		if errors.As(err, &pgErr) && pgErr.Field('C') == "23503" {
 			return errors.Errorf(
@@ -309,6 +388,38 @@ func Reset(
 		}
 		return err
 	})
+}
+
+// discardEncryptedCopies removes the encrypted copy from every row that still
+// has an unencrypted copy of the same data, so nothing is lost by removing the
+// keys. Rows that only have the encrypted copy are left alone, which keeps them
+// counted as encrypted and stops the reset.
+//
+// TODO Remove this along with the unencrypted columns. Once those are gone the
+// encrypted copy is the only copy, and throwing it away loses the data.
+func discardEncryptedCopies(
+	ctx context.Context,
+	log *slog.Logger,
+	tx bun.Tx,
+) error {
+	for _, item := range encryptedTables {
+		result, err := tx.NewRaw(
+			"UPDATE ? SET key_encryption_key_id = NULL, encrypted_data = NULL WHERE key_encryption_key_id IS NOT NULL AND ? IS NOT NULL",
+			bun.Ident(item.table),
+			bun.Ident(item.previous),
+		).Exec(ctx)
+		if err != nil {
+			return errors.Wrapf(err, "failed to discard encrypted copies in %s", item.table)
+		}
+		discarded, _ := result.RowsAffected()
+		log.InfoContext(
+			ctx, "discarded encrypted copies",
+			"table", item.table,
+			"rows", discarded,
+		)
+	}
+
+	return nil
 }
 
 // isEncryptionInitialized reports whether setup has run. Setup creates every

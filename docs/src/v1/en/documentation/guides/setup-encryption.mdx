@@ -226,9 +226,9 @@ KMS](/documentation/configure/encryption#aws-kms) and [OpenBao](/documentation/c
 ## What gets encrypted
 
 Right now, once encryption is set up, new Plaid links, Lunch Flow links, SimpleFIN links and TOTP setups are encrypted
-using the new system. Secrets that already existed before you set up encryption are left where they are and keep working
-exactly like they did before. A future release will encrypt those existing secrets as well, you won't need to do
-anything for that other than have encryption set up.
+using the new system. Secrets that already existed before you set up encryption are encrypted in the background within
+about an hour, you don't need to do anything for that other than have encryption set up. monetr also still keeps the
+copy of each secret the way it was stored before, a future release will remove those.
 
 ## Troubleshooting
 
@@ -251,11 +251,11 @@ both the path and the secret are set.
 If the key is there but monetr says it is the wrong key, double check that the key you provided is the one that was
 generated for this database. A key from a different monetr instance will not work.
 
-### I lost the key before anything was encrypted
+### I lost the secretbox key
 
 This one usually happens when the key was written somewhere that wasn't actually on a volume, so it disappeared the next
-time the container was recreated. If nothing has been encrypted with the key yet, you can remove monetr's encryption
-keys from the database and set encryption up again from scratch. With monetr stopped, run:
+time the container was recreated. You can remove monetr's encryption keys from the database and set encryption up again
+from scratch. Stop every monetr server first, then run:
 
 ```shell title="Uninitialize encryption"
 monetr encryption reset --yes-i-really-mean-it
@@ -267,13 +267,26 @@ Or with Docker Compose:
 docker compose run --rm monetr encryption reset --yes-i-really-mean-it
 ```
 
-This is only an escape hatch for keys that haven't been used yet. If anything is already encrypted with the key, like a
-Plaid link created after encryption was set up, monetr refuses to remove anything and tells you what is still using it.
-That happens even with `--yes-i-really-mean-it`, because removing the keys at that point would make that data unreadable
-for good.
+If nothing was encrypted with the key yet, that's all there is to it. If something was, monetr refuses to remove
+anything and tells you what is still encrypted. For now monetr still keeps the copy of that data the way it was stored
+before encryption, so the encrypted copies can be thrown away instead of being lost. The error includes the exact command
+to do that, it looks like this:
+
+```shell title="Discard the encrypted copies"
+monetr encryption reset --yes-i-really-mean-it --discard-encrypted-copies=sbk_...
+```
+
+The value is the ID of the secretbox key for your database, so copy the command from the error rather than from here.
+Anything that doesn't have a copy from before encryption is never thrown away, if there is any the reset fails and
+nothing is removed.
 
 Once the reset is done, fix wherever the key is supposed to be stored and start monetr again with `--init-encryption` to
-generate a new key.
+generate a new key. Everything gets encrypted again with the new key within about an hour.
+
+:::warning
+`--discard-encrypted-copies` will be removed in a future release, once monetr stops keeping the copies from before
+encryption. From then on a lost secretbox key means the encrypted data is lost too, so keep a backup of it.
+:::
 
 ### Setup fails because the key file already exists
 

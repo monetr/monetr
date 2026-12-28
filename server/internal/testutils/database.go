@@ -84,29 +84,35 @@ func init() {
 	}
 }
 
+// PgSettings is how tests connect to PostgreSQL, read from the environment.
+type PgSettings struct {
+	Address  string
+	Port     string
+	Username string
+	Password string
+	Database string
+}
+
+func GetPgSettings() PgSettings {
+	// The trailing PG* / "postgres" tiers mirror go-pg's own defaulting for
+	// empty values; pgdriver panics on empty options instead of defaulting.
+	return PgSettings{
+		Address:  myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_ADDRESS"), os.Getenv("POSTGRES_HOST"), os.Getenv("PGHOST"), "localhost"),
+		Port:     myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PORT"), os.Getenv("POSTGRES_PORT"), os.Getenv("PGPORT"), "5432"),
+		Username: myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_USERNAME"), os.Getenv("POSTGRES_USER"), os.Getenv("PGUSER"), "postgres"),
+		Password: myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PASSWORD"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("PGPASSWORD"), "postgres"),
+		Database: myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_DATABASE"), os.Getenv("POSTGRES_DB"), os.Getenv("PGDATABASE"), "postgres"),
+	}
+}
+
 func GetPgOptions(_ *testing.T) []pgdriver.Option {
-	port := myownsanity.CoalesceStrings(
-		os.Getenv("MONETR_PG_PORT"),
-		os.Getenv("POSTGRES_PORT"),
-		os.Getenv("PGPORT"),
-		"5432",
-	)
-
-	host := myownsanity.CoalesceStrings(
-		os.Getenv("MONETR_PG_ADDRESS"),
-		os.Getenv("POSTGRES_HOST"),
-		os.Getenv("PGHOST"),
-		"localhost",
-	)
-
+	settings := GetPgSettings()
 	return []pgdriver.Option{
 		pgdriver.WithNetwork("tcp"),
-		pgdriver.WithAddr(net.JoinHostPort(host, port)),
-		// The trailing PG* / "postgres" tiers mirror go-pg's own defaulting for
-		// empty values; pgdriver panics on empty options instead of defaulting.
-		pgdriver.WithUser(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_USERNAME"), os.Getenv("POSTGRES_USER"), os.Getenv("PGUSER"), "postgres")),
-		pgdriver.WithPassword(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PASSWORD"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("PGPASSWORD"), "postgres")),
-		pgdriver.WithDatabase(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_DATABASE"), os.Getenv("POSTGRES_DB"), os.Getenv("PGDATABASE"), "postgres")),
+		pgdriver.WithAddr(net.JoinHostPort(settings.Address, settings.Port)),
+		pgdriver.WithUser(settings.Username),
+		pgdriver.WithPassword(settings.Password),
+		pgdriver.WithDatabase(settings.Database),
 		pgdriver.WithApplicationName("monetr - api - tests"),
 		pgdriver.WithReadTimeout(0),
 		pgdriver.WithWriteTimeout(0),

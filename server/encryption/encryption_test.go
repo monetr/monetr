@@ -451,7 +451,7 @@ func TestReset(t *testing.T) {
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 		fixtures.GivenIHaveEncryption(t, clock)
 
-		err := encryption.Reset(t.Context(), log, clock, db)
+		err := encryption.Reset(t.Context(), log, clock, db, "")
 		assert.NoError(t, err, "should reset encryption when nothing is encrypted")
 
 		for _, model := range []any{
@@ -491,8 +491,8 @@ func TestReset(t *testing.T) {
 			SetupTOTP(t.Context(), login.LoginId)
 		require.NoError(t, err, "must be able to set up TOTP with encryption")
 
-		err = encryption.Reset(t.Context(), log, clock, db)
-		assert.EqualError(t, err, "cannot reset encryption, logins still has data encrypted with it")
+		err = encryption.Reset(t.Context(), log, clock, db, "")
+		assert.EqualError(t, err, "cannot reset encryption, data is still encrypted with these keys (logins: 1)")
 
 		for _, model := range []any{
 			new(models.SecretboxKey),
@@ -512,7 +512,7 @@ func TestReset(t *testing.T) {
 		log := testutils.GetLog(t)
 		db := testutils.GetPgDatabase(t, testutils.IsolatedDatabase)
 
-		err := encryption.Reset(t.Context(), log, clock, db)
+		err := encryption.Reset(t.Context(), log, clock, db, "")
 		assert.EqualError(t, err, "envelope encryption has not been set up")
 	})
 }
