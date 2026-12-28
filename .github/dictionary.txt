@@ -46,6 +46,7 @@ GBP
 GCS
 GKE
 GNUMake
+GPC
 Geolocation
 GitLab
 GithubIssue
@@ -76,6 +77,7 @@ MergeDiagram
 Nginx
 OAuth.*
 OFX
+OpenAI
 OpenAPI
 OpenBao
 OpenStack
@@ -163,6 +165,7 @@ build-time
 captcha
 centroid
 conveniens
+cookieless
 cors
 cron
 cryptographic
