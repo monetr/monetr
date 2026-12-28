@@ -242,15 +242,19 @@ export default defineConfig({
     html: {
       tags: [
         {
-          // Only include umami if we are doing a production build
+          // Only include umami if we are doing a production build, and skip it entirely when the browser sends a
+          // Do-Not-Track or Global Privacy Control signal. The privacy policy promises this, see section 9 of
+          // src/v1/en/policy/privacy.mdx.
           tag: 'script',
-          attrs: !isDevelopment
-            ? {
-                defer: true,
-                src: 'https://a.monetr.app/script.js',
-                'data-website-id': 'ccbdfaf9-683f-4487-b97f-5516e1353715',
-              }
-            : {},
+          children: !isDevelopment
+            ? `if (navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://a.monetr.app/script.js';
+  s.dataset.websiteId = 'ccbdfaf9-683f-4487-b97f-5516e1353715';
+  document.head.appendChild(s);
+}`
+            : '',
         },
       ],
     },

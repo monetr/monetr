@@ -6,6 +6,8 @@ footer: false
 
 # Privacy Policy
 
+**Effective date:** December 27, 2026
+
 This Privacy Notice for monetr LLC (doing business as monetr) ("**we**," "**us**," or "**our**"), describes how and why
 we might access, collect, store, use, and/or share ("**process**") your personal information when you use our services
 ("**Services**"), including when you:
@@ -48,8 +50,13 @@ Learn more about [how we process your information](#2-how-do-we-process-your-inf
 
 **In what situations and with whom do we share personal information?** We only share your information with trusted
 service providers like Stripe or Plaid, and only when necessary to deliver the Services you request. Data sharing with
-Plaid is entirely opt-in and requires your explicit consent. Learn more about [when and with whom we share your personal
+Plaid is entirely opt-in and requires your explicit consent. If monetr is ever sold, merged, or goes through bankruptcy,
+your data only goes to the new owner if you opt in. Learn more about [when and with whom we share your personal
 information](#3-when-and-with-whom-do-we-share-your-personal-information).
+
+**Do we use artificial intelligence (AI) with your data?** No. We never send your account data, such as your financial
+data, to AI providers, and your data is never used to train AI models. Learn more about [when and with whom we share
+your personal information](#3-when-and-with-whom-do-we-share-your-personal-information).
 
 **How do we keep your information safe?** We use industry-standard security measures such as encryption, restricted
 access, and regular updates to protect your information. While we strive to safeguard your data, no system can guarantee
@@ -112,17 +119,20 @@ and the features you use. This may include:
 
 - **Names:** To identify you in your account and communications.
 - **Email addresses:** To communicate with you and provide account-related notifications.
-- **Passwords:** To secure your account and enable authentication (encrypted for your protection).
-- **Payment details (e.g., debit/credit card numbers, billing addresses):** Collected solely to process transactions.
-  Payment data is securely handled by our third-party provider, [Stripe](https://stripe.com/privacy).
+- **Passwords:** To secure your account and enable authentication. We only store a one-way cryptographic hash of your
+  password, so we never see or store your actual password.
+- **Payment details:** Collected solely to process your subscription payments. You enter your card details directly with
+  our third-party payment provider, [Stripe](https://stripe.com/privacy); we never see or store your card number or
+  security code. We only receive limited information from Stripe, such as the status of your subscription.
 
 ### 1.2. Sensitive Information
 
 **Sensitive Information:** With your explicit consent or as permitted by applicable law, we process the following
 categories of sensitive information:
 
-- **Financial Data:** This includes information such as account numbers, transaction histories, and balances. Financial
-  data can be provided in the following ways:
+- **Financial Data:** This includes information such as the last four digits of your account numbers, transaction
+  histories, and balances. If you upload a file from your bank, that file may contain your full account number.
+  Financial data can be provided in the following ways:
   - **Via Plaid (Third-Party Integration):** To provide certain services, we utilize Plaid, a third-party service that
     facilitates secure connections to your financial accounts. Data is shared with Plaid only on an opt-in basis,
     requiring your explicit consent. You must authenticate and authorize Plaid to access your financial information for
@@ -132,9 +142,9 @@ categories of sensitive information:
     uploading a file containing the relevant information. This option gives you full control over what data you share
     with us.
 
-**Payment Data:** If you choose to make purchases, we may collect data necessary to process your payment, such as your
-payment instrument number and associated security code. All payment data is handled and stored by Stripe. You can find
-their privacy notice here: [https://stripe.com/privacy](https://stripe.com/privacy).
+**Payment Data:** If you choose to make purchases, your payment card number and security code are collected, handled,
+and stored by Stripe, not by us. You can find their privacy notice here:
+[https://stripe.com/privacy](https://stripe.com/privacy).
 
 For certain types of information, such as billing or payment details, we rely on you to provide accurate and complete
 information to process transactions and maintain your account.
@@ -200,23 +210,78 @@ We are committed to maintaining your privacy and will only share your personal i
 - **Legal Obligations.** We may disclose information if required to do so by law or in response to valid legal requests,
   such as subpoenas or court orders.
 
+- **Business Transfers.** If monetr is sold, merged, or goes through bankruptcy, your personal information is only made
+  available to the new owner if you opt in. Learn more in "[Business Transfers](#31-business-transfers)".
+
 We will never sell, rent, or share your personal information for marketing, advertising, or other unrelated purposes
 without your explicit consent.
 
+**Artificial Intelligence.** We do not send your account data to artificial intelligence (AI) providers, such as OpenAI,
+Anthropic, or Google, for any purpose, including support and operations. Your account data includes your financial data,
+transactions, balances, budgets, and the name and email address on your account. No feature of monetr sends this data to
+an AI model, and your data is never used to train AI models, whether ours or anyone else's. This does not cover
+operational records, such as service metrics, network logs, and error reports, which can include an IP address or
+account identifier and which we may review with the help of AI tools to keep the Services secure and reliable. Those
+tools have read-only access to these records and no access to the databases where your account data is stored. If we
+ever add a feature that uses an AI provider, it will be opt-in, it will be off by default, and we will update this
+Privacy Notice before it launches.
+
+### 3.1. Business Transfers
+
+**_In Short:_** _If monetr is sold, merged, or goes through bankruptcy, your data on our hosted service only goes to the
+new owner if you opt in. If you do not opt in, we delete it, after giving you time to download a copy._
+
+This section applies only to personal information we hold as part of our hosted service at
+[https://monetr.app](https://monetr.app) and [https://my.monetr.app](https://my.monetr.app). If you run monetr yourself
+(self-hosted), we never have access to that data and it is never part of a business transfer.
+
+A "**Business Transfer**" is any merger, acquisition, change of control of monetr LLC, sale or transfer of all or part
+of our hosted service or its assets, bankruptcy, insolvency, receivership, or similar transaction that would give
+another party (the "**New Owner**") control over, or access to, personal information we hold.
+
+We will not provide personal information to a prospective New Owner during negotiations or due diligence. We may share
+aggregate, identityless metrics as described in "[How Do We Process Your
+Information?](#2-how-do-we-process-your-information)".
+
+If a Business Transfer occurs:
+
+- **Advance notice.** At least 60 days before your personal information would become accessible to the New Owner, we
+  will email the address on your account and show a notice within the Services. The notice will name the New Owner,
+  explain what will happen to your data, and explain how to opt in.
+
+- **Opt-in only.** Your personal information will only be made available to the New Owner if you affirmatively opt in.
+  Not responding is not consent, and continuing to use the Services during the notice period is not consent.
+
+- **Download a copy.** Throughout the notice period, you can download a copy of your data in a machine-readable format,
+  so you can keep it or move it to a self-hosted instance of monetr.
+
+- **If you do not opt in.** Before the New Owner gains access, we will close your account and delete your personal
+  information. Where data cannot be removed right away, such as from backup archives, we will isolate it so the New
+  Owner cannot access it and delete it within 90 days, consistent with "[How Long Do We Keep Your
+  Information?](#5-how-long-do-we-keep-your-information)".
+
+- **Billing records.** Records of past payments, such as invoices, payment dates and amounts, and the billing name and
+  address associated with them, may be transferred whether or not you opt in, but only as needed for accounting, tax,
+  and legal obligations. The New Owner may use these records only for those purposes and must delete them once they are
+  no longer legally required.
+
+- **This Privacy Notice follows your data.** If you opt in, the New Owner must honor this Privacy Notice, including this
+  section, for the data transferred. Any change that makes this Privacy Notice less protective will not apply to data
+  collected before that change unless you consent to it.
+
+These commitments also apply in bankruptcy or insolvency, and we will ask any court overseeing a sale of our assets to
+honor them.
+
 ## 4. Do We Use Cookies And Other Tracking Technologies?
 
-**_In Short:_** _We use cookies only for essential functionality, such as authentication and customer support. We do not
-use cookies for analytics or advertising._
+**_In Short:_** _We use cookies only for essential functionality, such as authentication. We do not use cookies for
+analytics or advertising._
 
 We may use cookies and similar tracking technologies to facilitate certain essential functions when you interact with
 our Services. Specifically, we use cookies to:
 
 - Enable authentication and secure access to your account.
-- Provide customer support and maintain the functionality of our Services
-
-**Customer Support Cookies:** We use [Chatwoot](https://github.com/chatwoot/chatwoot), a self-hosted customer support
-application. Chatwoot uses cookies to maintain chat session continuity, ensuring a seamless support experience. These
-cookies are used solely to provide customer support and do not track your activity outside the support chat.
+- Maintain the functionality of our Services.
 
 **Analytics Without Cookies:**  We use [Umami](https://github.com/umami-software/umami), a privacy-focused, cookieless,
 and self-hosted analytics solution. Umami collects anonymous usage data to help us improve our Services. No personal
@@ -304,15 +369,19 @@ If you have questions or comments about your privacy rights, you may email us at
 
 ## 9. Controls For Do-Not-Track Features
 
-Most web browsers and some mobile operating systems and mobile applications include a Do-Not-Track ("DNT") feature or
-setting you can activate to signal your privacy preference not to have data about your online browsing activities
-monitored and collected. At this stage, no uniform technology standard for recognizing and implementing DNT signals has
-been finalized. As such, we do not currently respond to DNT browser signals or any other mechanism that automatically
-communicates your choice not to be tracked online. If a standard for online tracking is adopted that we must follow in
-the future, we will inform you about that practice in a revised version of this Privacy Notice.
+**_In Short:_** _We do not track you across websites, and we honor Do-Not-Track and Global Privacy Control signals._
 
-California law requires us to let you know how we respond to web browser DNT signals. Because there currently is not an
-industry or legal standard for recognizing or honoring DNT signals, we do not respond to them at this time.
+monetr does not track your activity across other websites or apps, and we do not allow advertisers or other third
+parties to track you through our Services. That means a Do-Not-Track ("DNT") or Global Privacy Control ("GPC") signal
+has nothing to turn off in the way those signals are usually meant.
+
+We still respect them. If your browser sends a DNT or GPC signal, our website at
+[https://monetr.app](https://monetr.app) does not load our analytics tool, so not even an anonymous, cookieless page
+view is recorded for your visit. Our application at [https://my.monetr.app](https://my.monetr.app) does not use
+analytics at all; it only reports errors and performance problems to us so we can fix them.
+
+We also treat a GPC signal as a request to opt out of the sale or sharing of your personal information. We do not sell
+or share personal information in any case.
 
 ## 10. Do United States Residents Have Specific Privacy Rights?
 
@@ -334,7 +403,7 @@ We have collected the following categories of personal information in the past t
 | **C. Protected classification characteristics under state or federal law**        | Gender, age, date of birth, race and ethnicity, national origin, marital status, and other demographic data                                                                                              | NO            |
 | **D. Commercial information**                                                     | Transaction information, purchase history, financial details, and payment information                                                                                                                    | YES           |
 | **E. Biometric information**                                                      | Fingerprints and voiceprints                                                                                                                                                                             | NO            |
-| **F. Internet or other similar network activity**                                 | Browsing history, search history, online behavior, interest data, and interactions with our and other websites, applications, systems, and advertisements                                                | NO            |
+| **F. Internet or other similar network activity**                                 | Interactions with our Services, such as request logs, IP addresses, and error reports (not browsing history, search history, or activity on other websites)                                              | YES           |
 | **G. Geolocation data**                                                           | Device location                                                                                                                                                                                          | NO            |
 | **H. Audio, electronic, sensory, or similar information**                         | Images and audio, video or call recordings created in connection with our business activities                                                                                                            | NO            |
 | **I. Professional or employment-related information**                             | Business contact details in order to provide you our Services at a business level or job title, work history, and professional qualifications if you apply for a job with us                             | NO            |
@@ -458,8 +527,8 @@ Notice?](#12-how-can-you-contact-us-about-this-notice)"
 
 _**In Short:** Yes, we will update this notice as necessary to stay compliant with relevant laws._
 
-We may update this Privacy Notice from time to time. The updated version will be indicated by an updated "Revised" date
-at the top of this Privacy Notice. If we make material changes to this Privacy Notice, we may notify you either by
+We may update this Privacy Notice from time to time. The updated version will be indicated by an updated "Effective
+date" at the top of this Privacy Notice. If we make material changes to this Privacy Notice, we may notify you either by
 prominently posting a notice of such changes or by directly sending you a notification. We encourage you to review this
 Privacy Notice frequently to be informed of how we are protecting your information.
 
