@@ -225,11 +225,10 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 						balanceCurrency,
 					)
 					if err != nil {
-						return c.wrapAndReturnError(
-							ctx,
-							err,
-							http.StatusInternalServerError,
-							"Failed to parse balance from lunch flow",
+						log.WarnContext(
+							c.getContext(ctx),
+							"failed to parse account balance, will default to 0",
+							"err", err,
 						)
 					}
 				}
@@ -261,7 +260,8 @@ func (c *Controller) postLunchFlowLinkBankAccountsRefresh(ctx *echo.Context) err
 			// that there is a bug and you should report it via github issues on
 			// monetr. You may be asked to provide additional information upon
 			// reporting this bug!
-			log.ErrorContext(c.getContext(ctx),
+			log.ErrorContext(
+				c.getContext(ctx),
 				"multiple Lunch Flow bank accounts found for the same external ID, this should not be possible!",
 				"bug", true,
 				"lunchFlowId", joined.From.Id,

@@ -518,6 +518,8 @@ func TestPostLunchFlowLinkBankAccountsRefresh(t *testing.T) {
 			{name: "three decimal places", amount: "1.234", currency: "BHD", expected: 1234},
 			// Unsupported currencies can't be parsed so the balance defaults to 0
 			{name: "unsupported currency", amount: "1234.56", currency: "ZZZ", expected: 0},
+			// Too big for an int64, the balance defaults to 0 here too
+			{name: "balance out of range", amount: "99999999999999999999", currency: "USD", expected: 0},
 		}
 		for _, item := range cases {
 			t.Run(item.name, func(t *testing.T) {
