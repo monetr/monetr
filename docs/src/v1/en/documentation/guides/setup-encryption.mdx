@@ -43,8 +43,7 @@ monetr **will not start** if it can't load the secretbox key. This is intentiona
 :::warning
 Back up your secretbox key somewhere outside of the server monetr runs on, a password manager is a great place for it.
 If you lose the key and you aren't using a KMS (see [below](#using-a-kms)), there is no way to recover it and monetr
-will not be able to start against that database again. The only exception is if nothing has been encrypted with it
-yet, see [below](#i-lost-the-key-before-anything-was-encrypted).
+will not be able to start against that database until encryption is reset, see [below](#i-lost-the-secretbox-key).
 :::
 
 ## Docker Compose
