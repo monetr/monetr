@@ -7,6 +7,7 @@ AMD
 ANG
 AOA
 API.*
+ARN
 ARS
 AUD
 AVX
@@ -58,6 +59,7 @@ HTTPS
 HandCoins
 Hashicorp
 Headscale
+IAM
 Ingress-Nginx
 IntellJ
 JPY
@@ -79,7 +81,7 @@ OAuth.*
 OFX
 OpenAI
 OpenAPI
-OpenBao
+OpenBao.*
 OpenStack
 PBKDF2
 PEM
@@ -148,6 +150,7 @@ YAML
 [rR]edis
 [rR]spress
 [rR]uleset
+[sS]ecretbox
 [uU]npaus.*
 [wW]eb[sS]ocket.*
 [wW]ebhook.*
@@ -186,6 +189,7 @@ hostname
 href
 identityless
 idf
+init
 inlined
 integrations
 issueNumber
@@ -228,6 +232,8 @@ severable
 sexualized
 simplefin
 sqrt
+stderr
+stdout
 structs?
 submodule.*
 templating

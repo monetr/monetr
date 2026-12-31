@@ -19,6 +19,7 @@ import (
 	billing "github.com/monetr/monetr/server/billing"
 	communication "github.com/monetr/monetr/server/communication"
 	config "github.com/monetr/monetr/server/config"
+	encryption "github.com/monetr/monetr/server/encryption"
 	models "github.com/monetr/monetr/server/models"
 	platypus "github.com/monetr/monetr/server/platypus"
 	pubsub "github.com/monetr/monetr/server/pubsub"
@@ -150,6 +151,20 @@ func (m *MockContext) Email() communication.EmailCommunication {
 func (mr *MockContextMockRecorder) Email() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Email", reflect.TypeOf((*MockContext)(nil).Email))
+}
+
+// Encryption mocks base method.
+func (m *MockContext) Encryption() encryption.Encryption {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Encryption")
+	ret0, _ := ret[0].(encryption.Encryption)
+	return ret0
+}
+
+// Encryption indicates an expected call of Encryption.
+func (mr *MockContextMockRecorder) Encryption() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Encryption", reflect.TypeOf((*MockContext)(nil).Encryption))
 }
 
 // Enqueuer mocks base method.

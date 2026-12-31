@@ -27,7 +27,7 @@ func NewRuleSet(t *testing.T, year, month, day int, timezone *time.Location, rul
 func RuleToSet(t *testing.T, timezone *time.Location, ruleString string, now time.Time) *models.RuleSet {
 	rule, err := rrule.StrToRRule(ruleString)
 	require.NoError(t, err, "must be able to parse rule string")
-	rule.DTStart(now)
+	rule.DTStart(now.In(timezone))
 
 	after := rule.After(now, false)
 	dtstart := util.Midnight(after, timezone)

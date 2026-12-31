@@ -8,6 +8,9 @@ services:
   monetr:
     links:
       - kms
+    environment:
+      # Used for the new encryption stuff
+      MONETR_ENCRYPTION_KIND: "aws"
     depends_on:
       kms:
         condition: service_started

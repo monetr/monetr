@@ -36,7 +36,7 @@ documentation on building that file **[here](/documentation/configure)**.
 
 Here is an example of the ConfigMap for monetr with the yaml file. Customize as needed:
 
-```yaml title="configmap.yaml" copy
+```yaml title="configmap.yaml"
 kind: ConfigMap
 apiVersion: v1
 metadata:
@@ -122,7 +122,7 @@ data:
 monetr requires an Ed25519 certificate to protect authentication tokens and temporary email tokens. You can generate the
 Kubernetes secret for this certificate with the following command:
 
-```shell title="Shell" copy
+```shell title="Shell"
 openssl genpkey -algorithm ED25519 -out /dev/stdout | kubectl create secret generic monetr-certificate \
     --type=string --from-file=ed25519.key=/dev/stdin
 ```
@@ -136,7 +136,7 @@ monetr requires persistent storage if you are going to use the file upload funct
 persistent volume claim for monetr to use. What storage class you decide is up to you; the following example will use
 the default storage class configured for your cluster.
 
-```yaml title="storage.yaml" copy
+```yaml title="storage.yaml"
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -172,7 +172,7 @@ Below is a simple deployment for monetr, it will contain a single replica. Resta
 images if you remain on the `latest` image tag. Database migrations are performed as part of the `initContainers`
 process.
 
-```yaml title="deployment.yaml" copy
+```yaml title="deployment.yaml"
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -374,7 +374,7 @@ HAProxy Kubernetes Ingress Controller is what is used in monetr's production env
 For TLS (or for authentication) monetr is using [cert-manager](https://cert-manager.io/) in production. If you also want
 to issue authentication certificates with cert-manager you can use the following manifests:
 
-```yaml title="issuer.yaml" copy
+```yaml title="issuer.yaml"
 apiVersion: cert-manager.io/v1
 kind: Issuer
 metadata:
@@ -385,7 +385,7 @@ spec:
 
 Then you can create a Certificate resource for authentication:
 
-```yaml title="authentication.yaml" copy
+```yaml title="authentication.yaml"
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:

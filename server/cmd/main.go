@@ -6,7 +6,6 @@ import (
 
 	"github.com/monetr/monetr/server/build"
 	"github.com/monetr/monetr/server/commands"
-	"github.com/spf13/cobra"
 )
 
 var (
@@ -16,27 +15,6 @@ var (
 	buildType     = "binary"
 	release       = ""
 )
-
-var (
-	rootCommand = &cobra.Command{
-		Use:   "monetr",
-		Short: "monetr's budgeting application",
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			return cmd.Help()
-		},
-	}
-)
-
-func init() {
-	commands.RegisterGlobalFlags(rootCommand)
-	commands.AdminCommand(rootCommand)
-	commands.DatabaseCommand(rootCommand)
-	commands.DevelopmentCommand(rootCommand)
-	commands.JobCommand(rootCommand)
-	commands.ServeCommand(rootCommand)
-	commands.StatusCommand(rootCommand)
-	commands.VersionCommand(rootCommand)
-}
 
 func main() {
 	info, ok := debug.ReadBuildInfo()
@@ -58,7 +36,7 @@ func main() {
 		build.Release = release
 	}
 	// This is going to be the final actual program that is distributed.
-	if err := rootCommand.Execute(); err != nil {
+	if err := commands.NewRootCommand().Execute(); err != nil {
 		log.Fatalf("failed: %+v", err)
 	}
 }

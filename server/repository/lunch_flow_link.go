@@ -34,6 +34,10 @@ func (r *repositoryBase) UpdateLunchFlowLink(
 	link.AccountId = r.AccountId()
 	link.UpdatedAt = r.clock.Now().UTC()
 	_, err := r.txn.NewUpdate().Model(link).
+		// The encrypted secret is only written when the link is created or by the
+		// encryption backfill. A sync can hold onto a link for a while before it
+		// saves it, and we don't want it to write an old value back.
+		ExcludeColumn("key_encryption_key_id", "encrypted_data").
 		WherePK().
 		Exec(span.Context())
 	return errors.Wrap(err, "failed to update Lunch Flow link")

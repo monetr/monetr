@@ -28,9 +28,35 @@ func (r *repositoryBase) UpdatePlaidLink(ctx context.Context, link *PlaidLink) e
 	span.SetTag("plaidItemId", link.PlaidId)
 
 	_, err := r.txn.NewUpdate().Model(link).
+		// The encrypted secret is written by UpdatePlaidLinkSecret instead. A sync
+		// can hold onto a link for a while before it saves it, and we don't want it
+		// to write an old secret back over a new one.
+		ExcludeColumn("key_encryption_key_id", "encrypted_data").
 		WherePK().
 		Exec(span.Context())
 	return errors.Wrap(err, "failed to update Plaid link")
+}
+
+// UpdatePlaidLinkSecret will replace the encrypted secret on a Plaid link. This
+// is the only thing that should write the encrypted columns after the link has
+// been created.
+func (r *repositoryBase) UpdatePlaidLinkSecret(
+	ctx context.Context,
+	plaidLinkId ID[PlaidLink],
+	secret *Encrypted[PlaidLinkSecret],
+) error {
+	span := crumbs.StartFnTrace(ctx)
+	defer span.Finish()
+	span.SetData("accountId", r.AccountId())
+	span.SetData("plaidLinkId", plaidLinkId)
+
+	_, err := r.txn.NewUpdate().Model(&PlaidLink{}).
+		Set(`"key_encryption_key_id" = ?`, secret.KeyEncryptionKeyId).
+		Set(`"encrypted_data" = ?`, secret.EncryptedData).
+		Where(`"plaid_link"."account_id" = ?`, r.AccountId()).
+		Where(`"plaid_link"."plaid_link_id" = ?`, plaidLinkId).
+		Exec(span.Context())
+	return errors.Wrap(err, "failed to update Plaid link secret")
 }
 
 func (r *repositoryBase) DeletePlaidLink(

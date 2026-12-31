@@ -44,6 +44,7 @@ import (
 	"github.com/monetr/monetr/server/communication"
 	"github.com/monetr/monetr/server/config"
 	"github.com/monetr/monetr/server/crumbs"
+	"github.com/monetr/monetr/server/encryption"
 	"github.com/monetr/monetr/server/internal/myownsanity"
 	"github.com/monetr/monetr/server/logging"
 	"github.com/monetr/monetr/server/models"
@@ -58,12 +59,10 @@ import (
 	"github.com/uptrace/bun/driver/pgdriver"
 )
 
-var (
-	// workerSignal is a pointer to an empty struct that will get passed around
-	// via channels. It means nothing on its own, and depends entirely on which
-	// channel the signal is sent on.
-	workerSignal struct{}
-)
+// workerSignal is a pointer to an empty struct that will get passed around
+// via channels. It means nothing on its own, and depends entirely on which
+// channel the signal is sent on.
+var workerSignal struct{}
 
 const (
 	numberOfWorkers = 4
@@ -167,6 +166,11 @@ func (p *postgresContext) Email() communication.EmailCommunication {
 	return p.email
 }
 
+// Encryption implements [Context].
+func (p *postgresContext) Encryption() encryption.Encryption {
+	return p.encryption
+}
+
 // Err implements [Context].
 // Subtle: this method shadows the method (Context).Err of postgresContext.Context.
 func (p *postgresContext) Err() error {
@@ -227,6 +231,7 @@ type postgresProcessor struct {
 	fileStorage   storage.Storage
 	billing       billing.Billing
 	email         communication.EmailCommunication
+	encryption    encryption.Encryption
 
 	// queues represents an array of queue names used to build the jobQuery. This
 	// array is appended as handlers are registered.
@@ -298,6 +303,7 @@ func NewPostgresQueue(
 	fileStorage storage.Storage,
 	billing billing.Billing,
 	email communication.EmailCommunication,
+	encryption encryption.Encryption,
 ) Processor {
 	return &postgresProcessor{
 		clock:          clock,
@@ -310,6 +316,7 @@ func NewPostgresQueue(
 		fileStorage:    fileStorage,
 		billing:        billing,
 		email:          email,
+		encryption:     encryption,
 		registeredJobs: map[string]InternalJobWrapper{},
 	}
 }

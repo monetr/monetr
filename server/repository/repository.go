@@ -119,6 +119,7 @@ type BaseRepository interface {
 	UpdateLink(ctx context.Context, link *Link) error
 	UpdateFundingSchedule(ctx context.Context, fundingSchedule *FundingSchedule) error
 	UpdatePlaidLink(ctx context.Context, plaidLink *PlaidLink) error
+	UpdatePlaidLinkSecret(ctx context.Context, plaidLinkId ID[PlaidLink], secret *Encrypted[PlaidLinkSecret]) error
 	UpdateTransaction(ctx context.Context, bankAccountId ID[BankAccount], transaction *Transaction) error
 
 	// UpdateTransactions is unique in that it REQUIRES that all data on each transaction object be populated. It is

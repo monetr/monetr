@@ -6,12 +6,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
 	"sync"
 	"testing"
-
-	"log/slog"
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/monetr/monetr/server/internal/myownsanity"
@@ -24,9 +23,7 @@ import (
 	"github.com/uptrace/bun/driver/pgdriver"
 )
 
-var (
-	_ bun.QueryHook = &queryHook{}
-)
+var _ bun.QueryHook = &queryHook{}
 
 type queryHook struct {
 	log *slog.Logger
@@ -87,29 +84,35 @@ func init() {
 	}
 }
 
+// PgSettings is how tests connect to PostgreSQL, read from the environment.
+type PgSettings struct {
+	Address  string
+	Port     string
+	Username string
+	Password string
+	Database string
+}
+
+func GetPgSettings() PgSettings {
+	// The trailing PG* / "postgres" tiers mirror go-pg's own defaulting for
+	// empty values; pgdriver panics on empty options instead of defaulting.
+	return PgSettings{
+		Address:  myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_ADDRESS"), os.Getenv("POSTGRES_HOST"), os.Getenv("PGHOST"), "localhost"),
+		Port:     myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PORT"), os.Getenv("POSTGRES_PORT"), os.Getenv("PGPORT"), "5432"),
+		Username: myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_USERNAME"), os.Getenv("POSTGRES_USER"), os.Getenv("PGUSER"), "postgres"),
+		Password: myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PASSWORD"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("PGPASSWORD"), "postgres"),
+		Database: myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_DATABASE"), os.Getenv("POSTGRES_DB"), os.Getenv("PGDATABASE"), "postgres"),
+	}
+}
+
 func GetPgOptions(_ *testing.T) []pgdriver.Option {
-	port := myownsanity.CoalesceStrings(
-		os.Getenv("MONETR_PG_PORT"),
-		os.Getenv("POSTGRES_PORT"),
-		os.Getenv("PGPORT"),
-		"5432",
-	)
-
-	host := myownsanity.CoalesceStrings(
-		os.Getenv("MONETR_PG_ADDRESS"),
-		os.Getenv("POSTGRES_HOST"),
-		os.Getenv("PGHOST"),
-		"localhost",
-	)
-
+	settings := GetPgSettings()
 	return []pgdriver.Option{
 		pgdriver.WithNetwork("tcp"),
-		pgdriver.WithAddr(net.JoinHostPort(host, port)),
-		// The trailing PG* / "postgres" tiers mirror go-pg's own defaulting for
-		// empty values; pgdriver panics on empty options instead of defaulting.
-		pgdriver.WithUser(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_USERNAME"), os.Getenv("POSTGRES_USER"), os.Getenv("PGUSER"), "postgres")),
-		pgdriver.WithPassword(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_PASSWORD"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("PGPASSWORD"), "postgres")),
-		pgdriver.WithDatabase(myownsanity.CoalesceStrings(os.Getenv("MONETR_PG_DATABASE"), os.Getenv("POSTGRES_DB"), os.Getenv("PGDATABASE"), "postgres")),
+		pgdriver.WithAddr(net.JoinHostPort(settings.Address, settings.Port)),
+		pgdriver.WithUser(settings.Username),
+		pgdriver.WithPassword(settings.Password),
+		pgdriver.WithDatabase(settings.Database),
 		pgdriver.WithApplicationName("monetr - api - tests"),
 		pgdriver.WithReadTimeout(0),
 		pgdriver.WithWriteTimeout(0),
@@ -175,9 +178,14 @@ func GetPgDatabase(t *testing.T, databaseOptions ...DatabaseOption) *bun.DB {
 			switch option {
 			case IsolatedDatabase:
 				log.DebugContext(context.Background(), "creating isolated database for test")
-				databaseName := fmt.Sprintf("%x", sha256.Sum256([]byte(t.Name())))
+				// go test runs packages in parallel and each test binary runs in its
+				// package's directory, include that so the same test name in two
+				// packages doesn't get the same database.
+				packageDirectory, err := os.Getwd()
+				require.NoError(t, err, "must be able to get the test package directory")
+				databaseName := fmt.Sprintf("%x", sha256.Sum256([]byte(packageDirectory+"/"+t.Name())))
 
-				_, err := db.Exec(fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName))
+				_, err = db.Exec(fmt.Sprintf(`DROP DATABASE IF EXISTS %q;`, databaseName))
 				require.NoError(t, err, "must be able to drop an isolated database if it exists")
 
 				_, err = db.Exec(fmt.Sprintf(`CREATE DATABASE %q;`, databaseName))
