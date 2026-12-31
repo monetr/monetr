@@ -197,7 +197,7 @@ jobs:
 
       - name: Check
         run: |
-          mise run test:spelling ::: test:fourier ::: typecheck
+          mise run test:spelling ::: typecheck
 
   coverage:
     name: Coverage

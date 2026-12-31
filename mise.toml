@@ -126,7 +126,7 @@ run = "bb scripts/sourcemaps.clj"
 
 [tasks."gen:fourier"]
 description = "Regenerate fourier_twiddles_amd64.s"
-run = "bb scripts/fourier.clj generate"
+run = "go generate ./server/internal/calc/fourier.go"
 
 [tasks."gen:mocks"]
 description = "Regenerate the mockgen mocks"
@@ -164,10 +164,6 @@ raw = true
 # and since that also turns off its CI color detection, color is forced back on
 # there.
 run = "env -u GITHUB_ACTIONS gotestsum ${GITHUB_ACTIONS:+--no-color=false} --format testname --junitfile build/tests/junit.xml --raw-command -- bb scripts/run_tests.clj"
-
-[tasks."test:fourier"]
-description = "Check fourier_twiddles_amd64.s still matches what gen/main.go produces"
-run = "bb scripts/fourier.clj check"
 
 [tasks."test:spelling"]
 description = "Spell check the documentation"

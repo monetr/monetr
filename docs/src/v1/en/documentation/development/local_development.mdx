@@ -215,9 +215,8 @@ mise run test
 ```
 
 `--filter` narrows the run down to tests whose name matches a regex, using Go's `-run` rules for both the Go and the
-interface tests. `--parallel` changes how many tests run at once within each Go package. The documentation spell check,
-the Fourier table check and the type checks are separate: `mise run test:spelling`, `mise run test:fourier` and
-`mise run typecheck`.
+interface tests. `--parallel` changes how many tests run at once within each Go package. The documentation spell check
+and the type checks are separate: `mise run test:spelling` and `mise run typecheck`.
 
 ```shell title="Shell"
 mise run test --filter TestGetLinks
