@@ -5,6 +5,7 @@ linters:
   enable:
     - paralleltest
     - tparallel
+    - wsl_v5
   settings:
     paralleltest:
       # Only top level tests have to call t.Parallel(), tparallel then makes
@@ -17,6 +18,12 @@ linters:
       # boilerplate.
       dot-import-whitelist:
         - github.com/monetr/monetr/server/models
+    wsl_v5:
+      # Only the one rule: a block's closing } has to be followed by a blank
+      # line before the next statement.
+      default: none
+      enable:
+        - after-block
   exclusions:
     rules:
       # A failed deferred Close or Stop has nowhere useful to go, the function
@@ -27,6 +34,7 @@ linters:
 
 formatters:
   enable:
+    - gofmt
     - golines
   settings:
     golines:
