@@ -2,15 +2,15 @@
   "Runs the Go and interface tests together as Go test2json events for gotestsum."
   (:require
    [babashka.fs :as fs]
-   [babashka.process :refer [process]]
+   [babashka.process :refer [process shell]]
    [clojure.java.io :as io]
    [clojure.string :as str]
    [util]))
 
-;; Both test suites run in parallel and write Go test2json events to stdout, this
-;; is meant to be run by gotestsum with --raw-command so both show up in the
-;; same output. `mise run test` does that, and these options come from its
-;; usage spec:
+;; Both test suites run in parallel and write Go test2json events to stdout, the
+;; run argument does that and without it this runs itself with run under
+;; gotestsum's --raw-command so both show up in the same output. `mise run test`
+;; does that, and these options come from its usage spec:
 ;;
 ;; --filter <regex>  Only run tests whose name matches. Uses Go's -run rules on
 ;;                   both sides: "/" separates levels, so "Foo/bar" is a
@@ -127,4 +127,22 @@
         (flush)))
     (System/exit (if (every? zero? (conj @go-exits (:exit @rstest))) 0 1))))
 
-(util/main! run-tests!)
+(defn gotestsum!
+  "Runs this script again under gotestsum, which shows the events it writes."
+  []
+  ;; On GitHub Actions gotestsum swaps testname for its github-actions format,
+  ;; which prints every test's output in a collapsed group even when it passes.
+  ;; Hiding GITHUB_ACTIONS keeps testname, which only prints output for
+  ;; failures, and since that also turns off its CI color detection, color is
+  ;; forced back on there.
+  (apply shell {:env (dissoc (into {} (System/getenv)) "GITHUB_ACTIONS")}
+         (concat ["gotestsum"]
+                 (when (util/env "GITHUB_ACTIONS") ["--no-color=false"])
+                 ["--format" "testname"
+                  "--junitfile" "build/tests/junit.xml"
+                  "--raw-command" "--" "bb" "scripts/run_tests.clj" "run"])))
+
+(util/main!
+ #(if (= "run" (first *command-line-args*))
+    (run-tests!)
+    (gotestsum!)))

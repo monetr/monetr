@@ -20,7 +20,9 @@ if (developmentLite) {
   console.log(`development lite environment will be used, upstream: ${developmentLiteTarget}`);
 }
 
-const version = `v${process.env.RELEASE_VERSION ?? ''}`;
+// CI passes the release in without the leading v, local builds get it from git
+// describe which already has one.
+const version = `v${(process.env.RELEASE_VERSION ?? '').replace(/^v/, '')}`;
 
 // HMR replacement gets **fucked** if we are using content hash. So use name when we are
 // in development mode.

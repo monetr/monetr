@@ -23,12 +23,7 @@ babashka = "v1.13.232"
 
 [tasks."deps:node"]
 description = "Install node modules"
-run = [
-  "pnpm install --frozen-lockfile --ignore-scripts",
-  # pnpm leaves this alone when there is nothing to install, touching it keeps
-  # the install from running again on every task that depends on it.
-  "touch node_modules/.modules.yaml",
-]
+run = "bb scripts/deps.clj"
 sources = [
   "package.json",
   "pnpm-lock.yaml",
@@ -61,15 +56,7 @@ sources = [
   "interface/pluginPWA.ts",
 ]
 outputs = ["server/ui/static/index.html"]
-run = [
-  # Output files are hashed, so whatever the last build left behind is cleared
-  # out first.
-  "git clean -f -X server/ui/static",
-  # The release and revision end up in the Sentry config, CI passes the release
-  # in and otherwise they come from git.
-  "RELEASE_VERSION=${RELEASE_VERSION:-$(git describe --tag --dirty)} RELEASE_REVISION=${RELEASE_REVISION:-$(git rev-parse HEAD)} pnpm --dir interface exec rsbuild build --mode production",
-  "mkdir -p server/ui/static/assets/resources",
-]
+run = "bb scripts/interface.clj build"
 
 [tasks."build:email"]
 description = "Build the email templates into server/communication/email_templates"
@@ -93,11 +80,7 @@ sources = [
   "docs/*.config.*",
 ]
 outputs = ["build/docs/out/index.html"]
-run = [
-  "GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD) OUTPUT_DIR={{ config_root }}/build/docs/out pnpm --dir docs exec rspress build",
-  # GitHub pages skips underscore prefixed directories without this.
-  "touch build/docs/out/.nojekyll",
-]
+run = "bb scripts/docs.clj build"
 
 [tasks.gen]
 description = "Run every gen task"
@@ -158,18 +141,13 @@ flag "--parallel <n>" default="4" help="How many t.Parallel() tests go test runs
 '''
 # gotestsum only colors its output when it is writing to a terminal.
 raw = true
-# On GitHub Actions gotestsum swaps testname for its github-actions format,
-# which prints every test's output in a collapsed group even when it passes.
-# Hiding GITHUB_ACTIONS keeps testname, which only prints output for failures,
-# and since that also turns off its CI color detection, color is forced back on
-# there.
-run = "env -u GITHUB_ACTIONS gotestsum ${GITHUB_ACTIONS:+--no-color=false} --format testname --junitfile build/tests/junit.xml --raw-command -- bb scripts/run_tests.clj"
+run = "bb scripts/run_tests.clj"
 
 [tasks."test:spelling"]
 description = "Spell check the documentation"
 depends = ["deps:node"]
 dir = "docs"
-run = "pnpm exec spellchecker -l en-US -d ../.github/dictionary.txt -p spell indefinite-article repeated-words syntax-mentions syntax-urls frontmatter --frontmatter-keys description -f 'src/**/*.md*'"
+run = "pnpm exec spellchecker -l en-US -d ../.github/dictionary.txt -p spell indefinite-article repeated-words syntax-mentions syntax-urls frontmatter --frontmatter-keys description -f \"src/**/*.md*\""
 
 [tasks."db:migrate"]
 description = "Run the database migrations against the database in MONETR_PG_*"
@@ -228,16 +206,14 @@ run = "bb scripts/dev.clj valkey"
 [tasks."dev:lite"]
 description = "Run only the frontend against a remote API, MONETR_DEVELOPMENT_LITE_TARGET picks the API (default my.monetr.dev)"
 depends = ["deps:node"]
-dir = "interface"
 raw = true
-run = "BABEL_DISABLE_CACHE=1 MONETR_DEVELOPMENT_LITE=true MONETR_DEVELOPMENT_LITE_TARGET=${MONETR_DEVELOPMENT_LITE_TARGET:-my.monetr.dev} pnpm exec rsbuild dev"
+run = "bb scripts/interface.clj lite"
 
 [tasks."dev:docs"]
 description = "Run the documentation dev server"
 depends = ["deps:node"]
-dir = "docs"
 raw = true
-run = "GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD) pnpm exec rspress dev"
+run = "bb scripts/docs.clj dev"
 
 [tasks."dev:email"]
 description = "Run the email template dev server"

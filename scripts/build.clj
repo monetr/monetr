@@ -16,7 +16,7 @@
                (= "true" (util/usage "nosimd"))
                (conj "nosimd"))
         ldflags (cond-> ["-s" "-w"
-                         "-X" (str "main.buildHost=" (or (util/env "BUILD_HOST") (util/output-of "uname -n")))
+                         "-X" (str "main.buildHost=" (or (util/env "BUILD_HOST") (util/build-host)))
                          "-X" (str "main.release="   (util/release-version))
                          "-X" (str "main.revision="  (util/release-revision))
                          "-X" (str "main.buildTime=" (.truncatedTo (Instant/now) ChronoUnit/SECONDS))]

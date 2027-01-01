@@ -1,6 +1,7 @@
 (ns util
   "Helpers shared by the scripts that mise runs."
   (:require
+   [babashka.fs :as fs]
    [babashka.process :refer [shell]]
    [clojure.string :as str]))
 
@@ -13,10 +14,19 @@
   [k]
   (env (str "usage_" k)))
 
-(defn fail! [message]
+(defn warn! [message]
   (binding [*out* *err*]
-    (println message))
+    (println message)))
+
+(defn fail! [message]
+  (warn! message)
   (System/exit 1))
+
+(def docker-missing
+  "Warning: docker is not installed, the dev and container tasks won't work without it")
+
+(defn docker? []
+  (some? (fs/which "docker")))
 
 (defn output-of [& args]
   (->> args
@@ -32,6 +42,13 @@
 
 (defn release-revision []
   (or (env "RELEASE_REVISION") (output-of "git rev-parse HEAD")))
+
+(defn build-host
+  "Name of the machine doing the build, Windows has no uname."
+  []
+  (if (fs/windows?)
+    (env "COMPUTERNAME")
+    (output-of "uname -n")))
 
 (defn main!
   "Runs f, and when a shell command in it fails exits with that command's exit

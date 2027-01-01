@@ -45,6 +45,8 @@
   "Builds the image for every platform with buildx, and pushes it to every
   registry when push? is true."
   [push?]
+  (when-not (util/docker?)
+    (util/fail! util/docker-missing))
   (let [release (util/release-version)
         revision (util/release-revision)
         ;; Container tags don't have the leading v.
@@ -60,7 +62,7 @@
                     "--platform"      (or (util/env "CONTAINER_PLATFORMS") "linux/amd64,linux/arm64")
                     "--build-arg"     (str "RELEASE=" release)
                     "--build-arg"     (str "REVISION=" revision)
-                    "--build-arg"     (str "BUILD_HOST=" (util/output-of "uname -n"))
+                    "--build-arg"     (str "BUILD_HOST=" (util/build-host))
                     "--metadata-file" (if push? push-metadata-file build-metadata-file)]
                    (mapcat (fn [[k v]] ["--label" (str "index:" k "=" v)]) metadata)
                    (mapcat (fn [[k v]] ["--annotation" (str "index:" k "=" v)]) metadata)

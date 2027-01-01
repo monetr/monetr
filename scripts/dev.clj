@@ -169,13 +169,15 @@
 
 ;; The containers run as you so anything they write into the repo, like the
 ;; encryption key, is yours. Bash doesn't export UID and doesn't set GID at all,
-;; so compose would otherwise fall back to running monetr as root.
-(def host-user
-  {"UID" (str/trim (:out (shell {:out :string} "id -u")))
-   "GID" (str/trim (:out (shell {:out :string} "id -g")))})
+;; so compose would otherwise fall back to running monetr as root. Windows has no
+;; id, and Docker Desktop doesn't map users onto the repo the same way anyway.
+(defn host-user []
+  (when-not (fs/windows?)
+    {"UID" (util/output-of "id -u")
+     "GID" (util/output-of "id -g")}))
 
 (defn compose! [{:keys [compose vars]} & args]
-  (apply shell {:extra-env (merge host-user
+  (apply shell {:extra-env (merge (host-user)
                                   {"LOCAL_PROTOCOL"      (get vars "LOCAL_PROTOCOL")
                                    "MONETR_LOCAL_DOMAIN" local-domain})}
          "docker" (concat compose args)))
@@ -243,14 +245,20 @@
       (fs/delete-tree output-dir))))
 
 (util/main!
- #(case (first *command-line-args*)
-    "up" (up!)
-    "down" (down!)
-    "logs" (apply compose! (configure!) "logs" (remove nil? [(when-not (= "true" (util/usage "no_follow")) "-f")
-                                                             (util/usage "container")]))
-    "restart" (apply compose! (configure!) "restart" (remove nil? [(util/usage "container")]))
-    "shell" (compose! (configure!) "exec" (util/usage "container") "/bin/sh")
-    "sql" (compose! (configure!) "exec" "postgres" "psql" "-U" "postgres")
-    "valkey" (let [config (configure!)]
-               (compose! config "exec" "valkey" "valkey-cli" "--no-auth-warning"
-                         "--user" "monetr" "--pass" (get-in config [:vars "VALKEY_PASSWORD"])))))
+ #(let [command (first *command-line-args*)]
+    (when-not (util/docker?)
+      (util/warn! util/docker-missing)
+      ;; clean depends on dev:down, without docker there is nothing to shut down
+      ;; so that shouldn't stop it.
+      (System/exit (if (= "down" command) 0 1)))
+    (case command
+      "up" (up!)
+      "down" (down!)
+      "logs" (apply compose! (configure!) "logs" (remove nil? [(when-not (= "true" (util/usage "no_follow")) "-f")
+                                                               (util/usage "container")]))
+      "restart" (apply compose! (configure!) "restart" (remove nil? [(util/usage "container")]))
+      "shell" (compose! (configure!) "exec" (util/usage "container") "/bin/sh")
+      "sql" (compose! (configure!) "exec" "postgres" "psql" "-U" "postgres")
+      "valkey" (let [config (configure!)]
+                 (compose! config "exec" "valkey" "valkey-cli" "--no-auth-warning"
+                           "--user" "monetr" "--pass" (get-in config [:vars "VALKEY_PASSWORD"]))))))
