@@ -1,5 +1,45 @@
 # Changelog
 
+## [1.24.0](https://github.com/monetr/monetr/compare/v1.23.0...v1.24.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** show transactions spent from a goal on its details page ([#3893](https://github.com/monetr/monetr/issues/3893)) ([04a8c08](https://github.com/monetr/monetr/commit/04a8c08bcbb02787c72cbee9e1a43a663500bdb9))
+
+
+### Bug Fixes
+
+* **build:** Allow build and other tasks to work on windows ([222b160](https://github.com/monetr/monetr/commit/222b1606bce062129e2135ffe02c9dc26495405a))
+* **deps:** Resolving some dependabot alerts ([b751254](https://github.com/monetr/monetr/commit/b751254a2a690d40059ac572d44927fe26385554))
+* Fixed unbuffered pubsub ([dcff7b3](https://github.com/monetr/monetr/commit/dcff7b330389f861202cfdd173fce0410c340735))
+* Fixing local dev ([59950c8](https://github.com/monetr/monetr/commit/59950c8f4639dafc5874a35033a82a2ec3b5307c))
+* Fixing local dev cleanup ([77b2ab3](https://github.com/monetr/monetr/commit/77b2ab3dfece9676229427d6265ad987d8df9903))
+* Fixing local dev permissions ([f8ceb9c](https://github.com/monetr/monetr/commit/f8ceb9c690b5e2dd9d40c6dad3dd72f15d6cfafa))
+* More accurate fourier transform ([9f2cdfe](https://github.com/monetr/monetr/commit/9f2cdfe391df4d56f739ef44ec9ff7b9522ab7db))
+* **test:** Fixing unnecessary code ([b291124](https://github.com/monetr/monetr/commit/b29112415253f24adf7b50fb7871905fe021f869))
+
+
+### Miscellaneous
+
+* Updating dictionary ([44e67c5](https://github.com/monetr/monetr/commit/44e67c57e43822d18c04a535168a796f7093a683))
+
+
+### Documentation
+
+* Improving privacy policy ([89c7516](https://github.com/monetr/monetr/commit/89c75165893360aeb892db8414ea3a7c1d1cdecf))
+* More privacy policy improvements ([f1426b2](https://github.com/monetr/monetr/commit/f1426b2e4ae8cd21797095fd09745c1d83dbb876))
+* Tweaking local development docs ([00325d1](https://github.com/monetr/monetr/commit/00325d192e90cd46902d9f4ea77836c9631a6c50))
+
+
+### Dependencies
+
+* **api:** update module github.com/andybalholm/brotli to v1.2.7 [security] ([#3906](https://github.com/monetr/monetr/issues/3906)) ([6695a68](https://github.com/monetr/monetr/commit/6695a68eca1ab82fd728ee51018a869bfdf607d3))
+* **api:** update module github.com/labstack/echo/v5 to v5.5.0 ([#3898](https://github.com/monetr/monetr/issues/3898)) ([b62b306](https://github.com/monetr/monetr/commit/b62b30632f990a156a1a7a73981f732aa46c7c03))
+* **api:** update module github.com/micahparks/jwkset to v0.13.0 ([#3899](https://github.com/monetr/monetr/issues/3899)) ([4d3e246](https://github.com/monetr/monetr/commit/4d3e2466e211d53600f1ea719c1c7777265c09e5))
+* **renovate:** update dependency babashka to v1.13.232 ([#3904](https://github.com/monetr/monetr/issues/3904)) ([da5901e](https://github.com/monetr/monetr/commit/da5901e9becce442c10face1b72ccd7f34f4c169))
+* **ui:** update dependency downshift to v9.6.0 ([#3888](https://github.com/monetr/monetr/issues/3888)) ([1c7aaec](https://github.com/monetr/monetr/commit/1c7aaec401c161284883e68974848827b45ef38e))
+
 ## [1.23.0](https://github.com/monetr/monetr/compare/v1.22.5...v1.23.0) (2026-12-19)
 
 
